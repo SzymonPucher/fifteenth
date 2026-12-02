@@ -26,8 +26,18 @@ export class Cinematographer {
     for (const e of recent) {
       let score = 0;
       for (const o of recent) if (Math.hypot(o.x - e.x, o.y - e.y) < 2.5) score += o.weight * (1 - (now - o.t) / 1.6);
-      const zoom = e.kind === 'brute' ? 1.45 : e.kind === 'breach' ? 1.25 : 1.3;
-      const caption = e.kind === 'brute' ? 'A Bark-brute crests the ridge' : e.kind === 'breach' ? 'They reach the gate!' : e.kind === 'arrive' ? 'The Procession arrives' : 'The line holds';
+      const zoom = e.kind === 'boss' ? 1.1 : e.kind === 'brute' ? 1.45 : e.kind === 'breach' ? 1.25 : 1.3;
+      const caption = {
+        boss: 'Something old walks at the head of the Procession',
+        brute: 'A Bark-brute crests the ridge',
+        breach: 'They reach the gate!',
+        arrive: 'The Procession arrives',
+        block: 'They pile up against the barricade',
+        blockbreak: 'The blockade gives way!',
+        kill: 'The line holds',
+        fire: 'The machines open fire',
+        leak: 'They reach the gate!',
+      }[e.kind];
       if (!best || score > best.score) best = { x: e.x, y: e.y, zoom, score, caption };
     }
     // fallback: the vanguard, framed with the pack behind it
@@ -41,6 +51,8 @@ export class Cinematographer {
       const fallback = { x: (cx + front.x) / 2, y: (cy + front.y) / 2, zoom: Math.max(0.75, Math.min(1.35, 4 / spread)), score: 2.5, caption: `${alive.length} on the road` };
       if (!best || best.score < fallback.score) best = fallback;
     }
+    const boss = sim.enemies.find((e) => e.alive && e.def.boss);
+    if (boss && (!best || best.score < 10)) best = { x: boss.x, y: boss.y, zoom: 1.05, score: 10, caption: `${boss.def.name} \u00b7 ${Math.max(0, Math.round(boss.hp))} / ${boss.maxHp}` };
     if (!best) return;
     const switching = !this.current || Math.hypot(best.x - this.current.x, best.y - this.current.y) > 1.5;
     if (switching && this.hold > 0 && best.score < (this.current?.score ?? 0) * 2) return;

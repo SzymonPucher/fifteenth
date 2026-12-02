@@ -2,7 +2,7 @@ import type { ItemId } from '../data/items';
 import type { BuildingId } from '../data/buildings';
 import type { Season } from '../data/seasons';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export type Vec2 = [number, number];
 
@@ -110,6 +110,9 @@ export type OrderStage = 'materials' | 'fabricate' | 'transport' | 'assemble' | 
 
 export interface ProductionOrder {
   id: number;
+  /** A machine (fabricate -> haul -> assemble) or a blockade (built in place). */
+  kind: 'machine' | 'blockade';
+  blockade?: string;
   blueprintId: number;
   blueprintVersion: number;
   name: string;
@@ -140,6 +143,22 @@ export interface DeployedMachine {
   battles: number;
 }
 
+export interface DeployedBlockade {
+  id: number;
+  type: string;
+  tile: Vec2;
+  hp: number;
+  maxHp: number;
+  serviceRemaining: number;
+  servicePaid: boolean;
+}
+
+export interface Vehicle {
+  id: number;
+  type: string;
+  gear: string[];
+}
+
 export interface ScheduleItem {
   orderId: number;
   name: string;
@@ -168,6 +187,17 @@ export interface PopulationState {
   };
   starvingDays: number;
   growthCounter: number;
+  school: SchoolEntry[];
+}
+
+export type Role = 'fighters' | 'engineers' | 'scouts';
+
+export interface SchoolEntry {
+  id: number;
+  from: Role;
+  to: Role;
+  count: number;
+  daysLeft: number;
 }
 
 export interface FoodState {
@@ -182,9 +212,22 @@ export interface ResearchState {
   progress: Record<string, number>;
 }
 
-export interface ScoutState {
-  /** How many months ahead waves are revealed. MVP: scouts always see the next wave. */
+export interface Expedition {
+  id: number;
+  scouts: number;
+  provisions: number;
+  daysOut: number;
+  duration: number;
+  /** Months ahead (from departure) this expedition will reveal. */
   reach: number;
+  departedMonthIndex: number;
+  reported: boolean;
+}
+
+export interface ScoutState {
+  /** Waves are known up to and including this month index. */
+  revealedUntil: number;
+  expeditions: Expedition[];
 }
 
 export interface WaveSummary {
@@ -217,6 +260,7 @@ export interface BattleReport {
   salvagePoints: number;
   durationSec: number;
   machinesFought: number;
+  blockadesBroken: number;
   survived: boolean;
 }
 
@@ -245,6 +289,8 @@ export interface GameState {
   // --- supporting state ---
   stock: Record<ItemId, number>;
   machines: DeployedMachine[];
+  blockades: DeployedBlockade[];
+  vehicles: Vehicle[];
   componentInventory: Record<string, number>;
   hearth: { integrity: number; max: number };
   salvage: { pool: number };

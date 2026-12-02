@@ -9,6 +9,23 @@ type Raw = Record<string, unknown> & { version: number };
 export const MIGRATIONS: Record<number, (s: Raw) => Raw> = {
   // 0 -> 1: pre-release saves had no component inventory or log.
   0: (s) => ({ ...s, componentInventory: s.componentInventory ?? {}, log: s.log ?? [], version: 1 }),
+  // 1 -> 2: Phase 2/3 — blockades, vehicles, school, scout expeditions.
+  1: (s) => {
+    const cal = s.calendar as { monthIndex: number };
+    const scouts = (s.scouts ?? {}) as { reach?: number };
+    let nextId = s.nextId as number;
+    const pop = s.population as Record<string, unknown>;
+    return {
+      ...s,
+      productionOrders: ((s.productionOrders as Record<string, unknown>[]) ?? []).map((o) => ({ kind: 'machine', ...o })),
+      blockades: [],
+      vehicles: [{ id: nextId++, type: 'cart', gear: [] }],
+      population: { ...pop, school: [] },
+      scouts: { revealedUntil: cal.monthIndex + (scouts.reach ?? 1), expeditions: [] },
+      nextId,
+      version: 2,
+    };
+  },
 };
 
 export function migrate(raw: Raw): GameState {

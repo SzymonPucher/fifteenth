@@ -8,18 +8,32 @@ import { PHASE_LABEL, dayPhase, daysInMonth } from '../sim/calendar';
 import { costLabel } from '../sim/systems/factory';
 import { effectiveBom } from '../sim/systems/orders';
 import { dailyFoodConsumption, dailyFoodProduction, isSalvageDay } from '../sim/systems/population';
-import { availableResearch } from '../sim/systems/research';
+import { availableResearch, isResearched } from '../sim/systems/research';
+import { BLOCKADES } from '../data/blockades';
+import { GEAR, VEHICLES } from '../data/vehicles';
+import { SEASONS } from '../data/seasons';
+import { bestVehicle, vehicleMultiplier } from '../sim/systems/transport';
+import { planExpedition, provisionPerDay } from '../sim/systems/scouting';
+import { dailySpoilage, homeScouts, scoutsAway } from '../sim/systems/population';
+import { repairWood } from '../sim/systems/orders';
 import type { GameState } from '../sim/types';
 import { waveThreat } from '../sim/waves';
 import { esc, fmt } from './dom';
 
-export type Tab = 'month' | 'people' | 'factory' | 'machines' | 'research' | 'salvage' | 'log';
+export type Tab = 'month' | 'people' | 'scouts' | 'factory' | 'machines' | 'haul' | 'research' | 'salvage' | 'log';
+
+export interface UiDraft {
+  expScouts: number;
+  expFood: number;
+}
 
 export const TABS: { id: Tab; label: string }[] = [
   { id: 'month', label: 'Month' },
   { id: 'people', label: 'People' },
+  { id: 'scouts', label: 'Scouts' },
   { id: 'factory', label: 'Factory' },
-  { id: 'machines', label: 'Machines' },
+  { id: 'machines', label: 'Defences' },
+  { id: 'haul', label: 'Haul' },
   { id: 'research', label: 'Research' },
   { id: 'salvage', label: 'Salvage' },
   { id: 'log', label: 'Log' },
@@ -72,19 +86,17 @@ export function renderMonth(s: GameState): string {
   out.push(`<h3>Defences for the 15th</h3>
     <div class="row"><span>Machines on the line</span><b>${s.machines.length}</b></div>
     <div class="row"><span>Archers (all Fighters)</span><b>${s.population.fighters} · ${fmt(s.population.fighters * BALANCE.battle.archerDpsPerFighter, 1)} dps</b></div>
+    <div class="row"><span>Blockades on the road</span><b>${s.blockades.length}${s.blockades.length ? ` \u00b7 ${s.blockades.reduce((a, b) => a + b.hp, 0)} hp` : ''}</b></div>
     <div class="row"><span>Machine damage</span><b>${fmt(s.machines.reduce((a, m) => a + m.stats.dps, 0), 1)} dps</b></div>
     <div class="row"><span>Ammunition / appetite</span><b class="${s.stock.ammo < ammoNeed ? 'warn' : ''}">${fmt(s.stock.ammo)} / ${fmt(ammoNeed)} per min</b></div>`);
 
   out.push(`<h3>Scout reports</h3>`);
-  for (const w of s.revealedWaves.filter((x) => !(x.monthIndex === cal.monthIndex && cal.day > BALANCE.schedule.battleDay))) {
-    out.push(`<div class="card"><div class="row"><b>${esc(w.label)}</b><span class="small muted">${w.total} creatures · threat ${fmt(waveThreat(w))}</span></div>
-      <div class="small">${Object.entries(w.counts).map(([id, n]) => `${n}× ${esc(ENEMIES[id]?.name ?? id)}`).join(' · ')}</div></div>`);
-  }
+  out.push(renderWaves(s));
   if (s.lastBattle) {
     const b = s.lastBattle;
     out.push(`<h3>Last battle (${esc(b.label)})</h3><div class="card small">
       Felled <b>${b.kills}/${b.enemies}</b> · reached gate <b class="${b.leaked ? 'bad' : 'good'}">${b.leaked}</b> · hearth −${b.hearthDamage}${b.casualties ? ` · ${b.casualties} Fighters lost` : ''}<br>
-      ${b.machinesFought} machine(s), ${b.shots} shots, ${b.ammoUsed} ammunition, ${b.salvagePoints} salvage left on the field</div>`);
+      ${b.machinesFought} machine(s), ${b.blockadesBroken ? `${b.blockadesBroken} blockade(s) broken, ` : ''}${b.shots} shots, ${b.ammoUsed} ammunition, ${b.salvagePoints} salvage left on the field</div>`);
   }
   return out.join('');
 }
@@ -104,7 +116,9 @@ export function renderPeople(s: GameState): string {
   <h2>Food</h2>
   <div class="row"><span>Granary</span><b>${fmt(s.food.stock, 1)}</b></div>
   <div class="row"><span>Farmed per day (${freeF} Fighters in the fields)</span><b class="good">+${fmt(prod, 1)}</b></div>
-  <div class="row"><span>Eaten per day (incl. scout provisions)</span><b class="bad">−${fmt(cons, 1)}</b></div>
+  <div class="row"><span>Eaten per day</span><b class="bad">−${fmt(cons, 1)}</b></div>
+  ${dailySpoilage(s) > 0 ? `<div class="row"><span>Spoiling per day (stock above ${BALANCE.food.spoilageSafe})</span><b class="warn">−${fmt(dailySpoilage(s), 1)}</b></div>` : ''}
+  <div class="row"><span>${esc(SEASONS[s.calendar.season].name)} harvest factor</span><b>×${SEASONS[s.calendar.season].farming}</b></div>
   <div class="row"><span>Balance</span><b class="${net < 0 ? 'bad' : 'good'}">${net >= 0 ? '+' : ''}${fmt(net, 1)}/day${net < 0 ? ` · ${days} days left` : ''}</b></div>
   ${p.starvingDays > 0 ? `<div class="card bad small">The town is starving (${p.starvingDays} days): all work at half pace, people will die.</div>` : ''}
 
@@ -122,7 +136,15 @@ export function renderPeople(s: GameState): string {
   <div class="row"><span>Idle</span><b class="${freeE > 0 ? 'warn' : ''}">${freeE}</b></div>
 
   <h2 style="margin-top:14px">Scouts · ${p.scouts}</h2>
-  <div class="small muted">Carry provisions into the Wilds and report the next ${s.scouts.reach} month(s) of the Procession. Expeditions, reskilling school and long-range scouting arrive in a later phase.</div>`;
+  <div class="small muted">${homeScouts(s)} at home, ${scoutsAway(s)} in the Wilds. Send expeditions from the Scouts tab.</div>
+
+  <h2 style="margin-top:14px">School</h2>
+  <div class="small muted">Retraining takes ${BALANCE.school.days} days. Students leave all work (and combat) but still eat.</div>
+  ${(['fighters', 'engineers', 'scouts'] as const).flatMap((from) => (['fighters', 'engineers', 'scouts'] as const).filter((to) => to !== from).map((to) => {
+    const avail = from === 'scouts' ? homeScouts(s) : p[from];
+    return `<div class="row"><span>${from} → ${to}</span><button data-act="school" data-arg="${from}:${to}" ${avail > (from === 'fighters' ? 1 : 0) ? '' : 'disabled'}>Send 1</button></div>`;
+  })).join('')}
+  ${p.school.length ? `<h3>At school</h3>${p.school.map((e) => `<div class="row small"><span>${e.count} ${e.from} → ${e.to}</span><b>${e.daysLeft} days left</b></div>`).join('')}` : ''}`;
 }
 
 export function renderFactory(s: GameState): string {
@@ -162,13 +184,13 @@ export function renderFactory(s: GameState): string {
 
 export function renderMachines(s: GameState): string {
   const out: string[] = [];
-  out.push(`<div class="row"><h2>Blueprints</h2><button class="primary" data-act="creator" data-arg="">New design</button></div>`);
+  out.push(`<div class="row"><h2>Machine blueprints</h2><button class="primary" data-act="creator" data-arg="">New design</button></div>`);
   for (const bp of s.blueprints) {
     const st = bp.stats;
     const { bom, salvaged } = effectiveBom(s, bp.cells);
     out.push(`<div class="card"><div class="row"><b>${esc(bp.name)} <span class="small muted">v${bp.version}</span></b>${st.valid ? '' : '<span class="pill late">invalid</span>'}</div>
       <div class="small">${fmt(st.dps, 1)} dps · range ${fmt(st.maxRange, 1)} · elevation ${st.elevation} · weight ${st.weight}</div>
-      <div class="small muted">Costs ${mats(bom)}${salvaged.length ? ` (+${salvaged.length} salvaged part)` : ''} · workshop ${st.fabricateWork}d · haul ${st.transportWork} · assembly ${st.assemblyDays}d · ${st.ammoPerMinute} ammo/min</div>
+      <div class="small muted">${bestVehicle(s, st.weight) ? '' : '<span class="warn">Too heavy for your vehicles. </span>'}Costs ${mats(bom)}${salvaged.length ? ` (+${salvaged.length} salvaged part)` : ''} · workshop ${st.fabricateWork}d · haul ${st.transportWork} · assembly ${st.assemblyDays}d · ${st.ammoPerMinute} ammo/min</div>
       <div class="row" style="justify-content:flex-start;gap:6px"><button data-act="order" data-arg="${bp.id}" ${st.valid ? '' : 'disabled'}>Order…</button><button data-act="creator" data-arg="${bp.id}">Edit</button><button data-act="delete-bp" data-arg="${bp.id}">Delete</button></div></div>`);
   }
   out.push(`<h3>Orders (${s.productionOrders.length})</h3>`);
@@ -183,6 +205,11 @@ export function renderMachines(s: GameState): string {
       <div class="small muted">Plot ${m.origin.join(',')} · ${fmt(m.stats.dps, 1)} dps · range ${fmt(m.stats.maxRange, 1)} · ${m.battles} battle(s)</div>
       ${m.serviceRemaining > 0 ? `<div class="small warn">Needs service: ${fmt(m.serviceRemaining, 1)} field-days${m.servicePaid ? '' : `, ${m.stats.serviceIron} iron`}</div>` : ''}
       <div class="row" style="justify-content:flex-end"><button data-act="dismantle" data-arg="${m.id}">Dismantle</button></div></div>`);
+  }
+  out.push(`<h3>Blockades (${s.blockades.length})</h3><div class="small muted">Use the road tools on the left to place them. They don't kill: they stall the Procession inside your firing arcs.</div>`);
+  for (const b of s.blockades) {
+    const def = BLOCKADES[b.type];
+    out.push(`<div class="row small"><span><b>${esc(def.name)}</b> at ${b.tile.join(',')} \u00b7 ${Math.round(b.hp)}/${b.maxHp} hp${b.serviceRemaining > 0 ? ` <span class="warn">needs repair${b.servicePaid ? '' : ` (${repairWood(b.type, b.hp, b.maxHp)} wood)`}</span>` : ''}</span><button data-act="dismantle" data-arg="${b.id}">Clear</button></div>`);
   }
   const inv = Object.entries(s.componentInventory).filter(([, n]) => n > 0);
   out.push(`<h3>Parts store (salvaged)</h3>`);
@@ -227,8 +254,62 @@ export function renderLog(s: GameState): string {
   return `<ul class="log">${s.log.map((l) => `<li class="${l.tone}"><small>${esc(l.date)}</small>${esc(l.text)}</li>`).join('')}</ul>`;
 }
 
-export function renderTab(s: GameState, tab: Tab): string {
+export function renderWaves(s: GameState): string {
+  const cal = s.calendar;
+  return s.revealedWaves
+    .filter((x) => !(x.monthIndex === cal.monthIndex && cal.day > BALANCE.schedule.battleDay))
+    .map((w) => `<div class="card"><div class="row"><b>${esc(w.label)}</b><span class="small muted">${w.total} creatures \u00b7 threat ${fmt(waveThreat(w))}</span></div>
+      <div class="small">${Object.entries(w.counts).map(([id, n]) => `${n}\u00d7 ${ENEMIES[id]?.boss ? `<b class="bad">${esc(ENEMIES[id].name)}</b>` : esc(ENEMIES[id]?.name ?? id)}`).join(' \u00b7 ')}</div></div>`)
+    .join('') || '<div class="small muted">Nothing known beyond this month.</div>';
+}
+
+export function renderScouts(s: GameState, d: UiDraft): string {
+  const home = homeScouts(s);
+  const plan = planExpedition(s, d.expScouts, d.expFood);
+  const ahead = s.scouts.revealedUntil - s.calendar.monthIndex;
+  const out: string[] = [];
+  out.push(`<h2>Scouting</h2><div class="small muted">More scouts and more provisions reach farther and reveal more months of the Procession. Provisions come out of the granary up front. ${s.research.completed.includes('comms') ? 'Signal mirrors: reports arrive halfway through the journey.' : 'Reports arrive when the scouts return.'}${s.research.completed.includes('hunting') ? ' Hunting kits halve provisions.' : ''}</div>`);
+  out.push(`<div class="row"><span>Known ahead</span><b>${ahead} month(s)</b></div><div class="row"><span>Scouts at home / away</span><b>${home} / ${scoutsAway(s)}</b></div>`);
+  out.push(`<h3>Plan an expedition</h3>
+    <div class="row"><span>Scouts</span><span class="stepper"><button data-act="exp" data-arg="scouts:-1">\u2212</button><b>${d.expScouts}</b><button data-act="exp" data-arg="scouts:1">+</button></span></div>
+    <div class="row"><span>Provisions (food)</span><span class="stepper"><button data-act="exp" data-arg="food:-10">\u2212</button><b>${d.expFood}</b><button data-act="exp" data-arg="food:10">+</button></span></div>
+    <div class="row"><span>Days out</span><b>${plan.duration}</b></div>
+    <div class="row"><span>Reveals</span><b>${plan.reach} month(s) ahead</b></div>
+    <div class="small muted">${fmt(provisionPerDay(s), 2)} food per scout per day. Journeys past 20 days risk losing scouts.</div>
+    <div style="margin-top:6px"><button class="primary" data-act="launch" ${d.expScouts >= 1 && d.expScouts <= home && plan.reach >= 1 && d.expFood <= s.food.stock ? '' : 'disabled'}>Send expedition</button></div>`);
+  if (s.scouts.expeditions.length) {
+    out.push(`<h3>In the Wilds</h3>`);
+    for (const e of s.scouts.expeditions) out.push(`<div class="row small"><span>${e.scouts} scout(s), ${e.reach} month(s) reach${e.reported ? ' \u00b7 reported' : ''}</span><b>day ${e.daysOut}/${e.duration}</b></div>`);
+  }
+  out.push(`<h3>Known waves</h3>${renderWaves(s)}`);
+  return out.join('');
+}
+
+export function renderHaul(s: GameState): string {
+  const season = SEASONS[s.calendar.season];
+  const out: string[] = [];
+  out.push(`<h2>Transport</h2><div class="small muted">Finished machines are hauled to their plot by field engineers with a vehicle that can carry their weight. ${esc(season.name)} haul factor: <b>\u00d7${season.transport}</b>. Outdoor assembly: <b>\u00d7${season.assembly}</b>.</div>`);
+  out.push(`<h3>Vehicles</h3>`);
+  for (const v of s.vehicles) {
+    const def = VEHICLES[v.type];
+    const gear = Object.values(GEAR).map((g) => v.gear.includes(g.id) ? `<span class="pill on-track">${esc(g.name)}</span>` : isResearched(s, g.research) ? `<button data-act="gear" data-arg="${v.id}:${g.id}" title="${esc(g.description)}">+ ${esc(g.name)} <small>(${esc(costLabel(g.cost))})</small></button>` : '').join(' ');
+    out.push(`<div class="card"><div class="row"><b>${esc(def.name)}</b><span class="small">carries ${def.capacity} \u00b7 pace now \u00d7${fmt(vehicleMultiplier(s, v), 2)}</span></div>
+      <div class="small muted">${esc(def.description)}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${gear}<span class="spacer"></span><button data-act="scrap" data-arg="${v.id}">Scrap</button></div></div>`);
+  }
+  out.push(`<h3>Build a vehicle</h3>`);
+  for (const def of Object.values(VEHICLES)) {
+    const ok = isResearched(s, def.research);
+    out.push(`<div class="row"><span>${esc(def.name)} <span class="small muted">carries ${def.capacity}, speed \u00d7${def.speed}</span></span><button data-act="vehicle" data-arg="${def.id}" ${ok ? '' : 'disabled'}>${ok ? esc(costLabel(def.cost)) : 'locked'}</button></div>`);
+  }
+  const heavy = s.productionOrders.filter((o) => o.kind === 'machine' && !bestVehicle(s, o.stats.weight));
+  if (heavy.length) out.push(`<div class="card warn small">${heavy.map((o) => `${esc(o.name)} (weight ${o.stats.weight})`).join(', ')}: no vehicle can carry it.</div>`);
+  return out.join('');
+}
+
+export function renderTab(s: GameState, tab: Tab, d: UiDraft): string {
   switch (tab) {
+    case 'scouts': return renderScouts(s, d);
+    case 'haul': return renderHaul(s);
     case 'month': return renderMonth(s);
     case 'people': return renderPeople(s);
     case 'factory': return renderFactory(s);

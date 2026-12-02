@@ -13,7 +13,8 @@ import { createInitialState } from './sim/state';
 import { Store } from './sim/store';
 import type { GameState } from './sim/types';
 import { toast } from './ui/dom';
-import { showGameOver, showTitle } from './ui/menus';
+import { showGameOver, showRoleSetup, showTitle } from './ui/menus';
+import { BALANCE } from './data/balance';
 
 type Mode = 'title' | 'planning' | 'battle';
 
@@ -35,7 +36,9 @@ export class Game {
     this.store = new Store(createInitialState('title'));
     this.saves = new SaveManager(document);
     this.view = new WorldView(assets);
-    app.stage.addChild(this.view.root);
+    app.stage.addChild(this.view.root, this.view.weatherLayer);
+    this.view.setViewport(app.screen.width, app.screen.height);
+    app.renderer.on('resize', (w: number, h: number) => this.view.setViewport(w, h));
     this.camera = new Camera(this.view.root, () => ({ w: app.screen.width, h: app.screen.height }));
     this.input = new Input(app.canvas, this.camera);
     this.planning = new PlanningScene(this);
@@ -80,9 +83,12 @@ export class Game {
   }
 
   newGame(): void {
-    this.start(createInitialState(`hearthfall-${Date.now().toString(36)}`));
-    this.save('autosave');
-    toast('A new run begins. Open Help (bottom left) for the basics.');
+    const R = BALANCE.roles;
+    showRoleSetup(R.total, R.minFighters, R.minEngineers, (roles) => {
+      this.start(createInitialState(`hearthfall-${Date.now().toString(36)}`, roles));
+      this.save('autosave');
+      toast('A new run begins. Open Help (bottom left) for the basics.');
+    });
   }
 
   start(state: GameState): void {
@@ -101,11 +107,13 @@ export class Game {
     this.view.sync(state);
     this.camera.bounds = this.view.bounds(state);
     this.grade.apply(this.view.root, state.calendar.season);
+    this.view.setSeason(state.calendar.season);
   }
 
   toPlanning(): void {
     this.mode = 'planning';
-    this.grade.apply(this.view.root, this.store.state.calendar.season);
+    this.gradedSeason = '';
+    this.applySeason();
     this.planning.enter();
   }
 
@@ -114,8 +122,19 @@ export class Game {
     this.planning.exit();
     this.mode = 'battle';
     this.grade.apply(this.view.root, this.store.state.calendar.season, 0.35);
+    this.gradedSeason = '';
     this.battle = new BattleScene(this);
     await this.battle.enter();
+  }
+
+  private gradedSeason = '';
+  /** Re-grade the world and switch weather when the season turns. */
+  applySeason(): void {
+    const season = this.store.state.calendar.season;
+    if (season === this.gradedSeason) return;
+    this.gradedSeason = season;
+    this.grade.apply(this.view.root, season);
+    this.view.setSeason(season);
   }
 
   gameOver(): void {

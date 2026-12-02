@@ -1,4 +1,4 @@
-import { ENEMIES, WAVE_TEMPLATES } from '../data/enemies';
+import { BOSS, ENEMIES, WAVE_TEMPLATES } from '../data/enemies';
 import { SEASONS, MONTH_SEASON } from '../data/seasons';
 import { monthAfter, monthLabel } from './calendar';
 import { Rng, hashSeed } from './rng';
@@ -26,8 +26,13 @@ export function generateWave(seed: string, monthIndex: number, month: number): S
       spawns.push({ enemy: g.enemy, time: Math.round(t * 20) / 20 });
     }
   }
+  if (isBossMonth(monthIndex)) spawns.push({ enemy: BOSS.enemy, time: BOSS.at });
   spawns.sort((a, b) => a.time - b.time || a.enemy.localeCompare(b.enemy));
   return spawns;
+}
+
+export function isBossMonth(monthIndex: number): boolean {
+  return monthIndex >= BOSS.firstMonthIndex && (monthIndex - BOSS.firstMonthIndex) % BOSS.everyMonths === 0;
 }
 
 export function summarizeWave(spawns: Spawn[], monthIndex: number, label: string): WaveSummary {
@@ -36,13 +41,14 @@ export function summarizeWave(spawns: Spawn[], monthIndex: number, label: string
   return { monthIndex, label, counts, total: spawns.length };
 }
 
-/** Scouts reveal this month's wave plus `reach` months ahead. */
+/** The ridge watch always sees this month's gathering; scouts reveal up to `revealedUntil`. */
 export function revealWaves(state: GameState): void {
   const out: WaveSummary[] = [];
-  for (let off = 0; off <= state.scouts.reach; off++) {
+  const ahead = Math.max(0, state.scouts.revealedUntil - state.calendar.monthIndex);
+  for (let off = 0; off <= ahead; off++) {
     const { month, year } = monthAfter(state.calendar, off);
     const mi = state.calendar.monthIndex + off;
-    out.push(summarizeWave(generateWave(state.seed, mi, month), mi, monthLabel(month, year)));
+    out.push(summarizeWave(generateWave(state.seed, mi, month), mi, `${monthLabel(month, year)} \u00b7 ${SEASONS[MONTH_SEASON[month]].name}`));
   }
   state.revealedWaves = out;
 }

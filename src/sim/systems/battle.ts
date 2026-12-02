@@ -1,5 +1,7 @@
 import { BALANCE } from '../../data/balance';
-import { ENEMIES, type EnemyDef } from '../../data/enemies';
+import { BOSS, ENEMIES, type EnemyDef } from '../../data/enemies';
+import { BLOCKADES } from '../../data/blockades';
+import { SEASONS } from '../../data/seasons';
 import { BATTLE_DT } from '../clock';
 import { monthLabel } from '../calendar';
 import { Rng, hashSeed } from '../rng';
@@ -20,6 +22,23 @@ export interface BEnemy {
   alive: boolean;
   leaked: boolean;
   hitFlash: number;
+  speed: number;
+  armor: number;
+  /** Stuck behind a blockade this tick. */
+  blocked: boolean;
+}
+
+export interface BBlockade {
+  id: number;
+  type: string;
+  dist: number;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  blocks: boolean;
+  slow: number;
+  broken: boolean;
 }
 
 export interface BWeapon {
@@ -58,7 +77,7 @@ export interface BShot {
 
 export interface BEvent {
   t: number;
-  kind: 'kill' | 'leak' | 'fire' | 'arrive' | 'breach' | 'brute';
+  kind: 'kill' | 'leak' | 'fire' | 'arrive' | 'breach' | 'brute' | 'boss' | 'block' | 'blockbreak';
   x: number;
   y: number;
   weight: number;
@@ -84,6 +103,8 @@ export interface BattleSim {
   nextEnemyId: number;
   label: string;
   monthIndex: number;
+  blockades: BBlockade[];
+  mods: { hp: number; speed: number; armor: number };
 }
 
 export function createBattle(state: GameState): BattleSim {
@@ -116,7 +137,17 @@ export function createBattle(state: GameState): BattleSim {
       ammo: share, ammoGiven: share, condition: m.condition, armor: m.stats.armor, shots: 0, usesAmmo: true,
     });
   }
+  const blockades: BBlockade[] = [];
+  for (const b of state.blockades) {
+    const i = path.findIndex((p) => Math.floor(p.x) === b.tile[0] && Math.floor(p.y) === b.tile[1]);
+    if (i < 0 || b.hp <= 0) continue;
+    const def = BLOCKADES[b.type];
+    blockades.push({ id: b.id, type: b.type, dist: path[i].d, x: path[i].x, y: path[i].y, hp: b.hp, maxHp: b.maxHp, blocks: def.blocks, slow: def.slow ?? 1, broken: false });
+  }
+  blockades.sort((a, b) => a.dist - b.dist);
   return {
+    blockades,
+    mods: { ...SEASONS[cal.season].enemy },
     tick: 0, time: 0,
     rng: new Rng(hashSeed(`${state.seed}:battle:${cal.monthIndex}`)),
     path, pathLength: path[path.length - 1].d,
@@ -150,8 +181,13 @@ export function stepBattle(sim: BattleSim): void {
     const def = ENEMIES[sp.enemy];
     const lane = (sim.rng.next() - 0.5) * 0.6;
     const pos = positionAt(sim, 0, lane);
-    sim.enemies.push({ id: sim.nextEnemyId++, def, hp: def.hp, maxHp: def.hp, dist: 0, lane, x: pos.x, y: pos.y, alive: true, leaked: false, hitFlash: 0 });
-    if (def.id === 'brute') sim.events.push({ t: sim.time, kind: 'brute', x: pos.x, y: pos.y, weight: 6 });
+    const hp = Math.round(def.hp * sim.mods.hp * (def.boss ? 1 + BOSS.hpPerMonth * sim.monthIndex : 1));
+    sim.enemies.push({
+      id: sim.nextEnemyId++, def, hp, maxHp: hp, dist: 0, lane, x: pos.x, y: pos.y, alive: true, leaked: false, hitFlash: 0,
+      speed: def.speed * sim.mods.speed, armor: def.armor + sim.mods.armor, blocked: false,
+    });
+    if (def.boss) sim.events.push({ t: sim.time, kind: 'boss', x: pos.x, y: pos.y, weight: 14 });
+    else if (def.id === 'brute') sim.events.push({ t: sim.time, kind: 'brute', x: pos.x, y: pos.y, weight: 6 });
     else if (sim.spawnIndex === 1) sim.events.push({ t: sim.time, kind: 'arrive', x: pos.x, y: pos.y, weight: 4 });
   }
 
@@ -159,7 +195,33 @@ export function stepBattle(sim: BattleSim): void {
   for (const e of sim.enemies) {
     if (!e.alive) continue;
     e.hitFlash = Math.max(0, e.hitFlash - dt);
-    e.dist += e.def.speed * dt;
+    let speed = e.speed;
+    e.blocked = false;
+    if (!e.def.flies) {
+      for (const b of sim.blockades) {
+        if (b.broken) continue;
+        if (b.blocks) {
+          const stop = b.dist - 0.45 - Math.abs(e.lane) * 0.3;
+          if (e.dist <= stop && e.dist + speed * dt >= stop) {
+            // stuck: batter the blockade
+            e.dist = stop;
+            speed = 0;
+            e.blocked = true;
+            b.hp -= e.def.breakDps * dt;
+            if (b.hp <= 0) {
+              b.broken = true;
+              sim.events.push({ t: sim.time, kind: 'blockbreak', x: b.x, y: b.y, weight: 8 });
+            } else if (sim.tick % 40 === 0) sim.events.push({ t: sim.time, kind: 'block', x: b.x, y: b.y, weight: 2 });
+            break;
+          }
+        } else if (Math.abs(e.dist - b.dist) < 0.5) {
+          speed *= b.slow;
+          b.hp -= e.def.breakDps * 0.25 * dt;
+          if (b.hp <= 0) b.broken = true;
+        }
+      }
+    }
+    e.dist += speed * dt;
     if (e.dist >= sim.pathLength) {
       e.alive = false;
       e.leaked = true;
@@ -212,7 +274,8 @@ export function stepBattle(sim: BattleSim): void {
         s.condition = Math.max(1, s.condition - BALANCE.battle.wearPerShot);
       }
       s.shots += 1;
-      const dmg = Math.max(1, w.damage - best.def.armor);
+      // massed arrows find gaps: armour counts half against the archer camp
+      const dmg = Math.max(1, w.damage - best.armor * (w.component === 'archers' ? 0.5 : 1));
       best.hp -= dmg;
       best.hitFlash = 0.12;
       sim.shots.push({ fromX: s.x, fromY: s.y, fromZ: s.z, toX: best.x, toY: best.y, kind: w.component, age: 0 });
@@ -277,6 +340,23 @@ export function applyBattleOutcome(state: GameState, sim: BattleSim): BattleRepo
   state.population.fighters -= casualties;
   normalizeAssignments(state);
   state.salvage.pool = sim.salvage;
+  // blockades: broken ones are gone, damaged ones need repair
+  for (const bb of sim.blockades) {
+    const b = state.blockades.find((x) => x.id === bb.id);
+    if (!b) continue;
+    if (bb.broken) {
+      state.grid.occupancy[b.tile[1] * state.grid.cols + b.tile[0]] = 0;
+      b.hp = 0;
+    } else {
+      b.hp = Math.max(1, Math.round(bb.hp));
+      if (b.hp < b.maxHp) {
+        b.serviceRemaining = Math.round((1 - b.hp / b.maxHp) * BLOCKADES[b.type].buildDays * 100) / 100;
+        b.servicePaid = false;
+      }
+    }
+  }
+  const brokenCount = sim.blockades.filter((b) => b.broken).length;
+  state.blockades = state.blockades.filter((b) => b.hp > 0);
   const survived = state.hearth.integrity > 0;
   const report: BattleReport = {
     monthIndex: sim.monthIndex,
@@ -291,11 +371,12 @@ export function applyBattleOutcome(state: GameState, sim: BattleSim): BattleRepo
     salvagePoints: sim.salvage,
     durationSec: Math.round(sim.time),
     machinesFought: fought,
+    blockadesBroken: brokenCount,
     survived,
   };
   state.lastBattle = report;
   if (survived) {
-    log(state, `The Fifteenth: ${sim.kills}/${sim.spawns.length} of the Procession fell. ${sim.leaked} reached the gate (−${sim.hearthDamage} hearth${casualties ? `, ${casualties} Fighters lost` : ''}).`, sim.leaked === 0 ? 'good' : 'warn');
+    log(state, `The Fifteenth: ${sim.kills}/${sim.spawns.length} of the Procession fell. ${sim.leaked} reached the gate (−${sim.hearthDamage} hearth${casualties ? `, ${casualties} Fighters lost` : ''}).${brokenCount ? ` ${brokenCount} blockade(s) broken.` : ''}`, sim.leaked === 0 ? 'good' : 'warn');
   } else {
     state.status = 'lost';
     log(state, `The hearth went dark. Hearthfall held for ${state.calendar.monthIndex} month(s).`, 'bad');
@@ -305,5 +386,5 @@ export function applyBattleOutcome(state: GameState, sim: BattleSim): BattleRepo
 }
 
 export function battleSignature(sim: BattleSim): string {
-  return `${sim.tick}|${sim.kills}|${sim.leaked}|${sim.hearthDamage}|${sim.shooters.map((s) => `${s.id}:${s.shots}:${s.ammo}:${s.condition.toFixed(3)}`).join(',')}`;
+  return `${sim.tick}|${sim.blockades.map((b) => b.hp.toFixed(2)).join(',')}|${sim.kills}|${sim.leaked}|${sim.hearthDamage}|${sim.shooters.map((s) => `${s.id}:${s.shots}:${s.ammo}:${s.condition.toFixed(3)}`).join(',')}`;
 }

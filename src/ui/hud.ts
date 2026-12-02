@@ -7,17 +7,21 @@ import { costLabel } from '../sim/systems/factory';
 import { dailyFoodConsumption, dailyFoodProduction } from '../sim/systems/population';
 import type { GameState } from '../sim/types';
 import { el, esc, fmt, onAct } from './dom';
-import { TABS, renderTab, tabBadge, type Tab } from './panels';
+import { TABS, renderTab, tabBadge, type Tab, type UiDraft } from './panels';
+import { BLOCKADES, blockadeMaxHp } from '../data/blockades';
+import { isResearched } from '../sim/systems/research';
 
 export type Tool =
   | { kind: 'inspect' }
   | { kind: 'build'; building: BuildingId }
   | { kind: 'conveyor'; from: number | null }
   | { kind: 'demolish' }
-  | { kind: 'order'; blueprintId: number };
+  | { kind: 'order'; blueprintId: number }
+  | { kind: 'blockade'; type: string };
 
 export interface HudController {
   tool: Tool;
+  draft: UiDraft;
   setTool(t: Tool): void;
   act(act: string, arg: string): void;
 }
@@ -83,19 +87,25 @@ export class Hud {
     this.tools.innerHTML = `<h3 style="margin:2px 0 4px">Tools</h3>
       <button class="${isTool('inspect') ? 'active' : ''}" data-act="tool" data-arg="inspect">Inspect <small>Esc</small></button>
       <h3 style="margin:8px 0 4px">Factory</h3>
-      ${BUILDABLE.map((b) => `<button class="${isTool('build', b.id) ? 'active' : ''}" data-act="tool" data-arg="build:${b.id}" title="${esc(b.description)}">${esc(b.name)} <small>${esc(costLabel(b.cost))}</small></button>`).join('')}
+      ${BUILDABLE.filter((b) => isResearched(s, b.research)).map((b) => `<button class="${isTool('build', b.id) ? 'active' : ''}" data-act="tool" data-arg="build:${b.id}" title="${esc(b.description)}">${esc(b.name)} <small>${esc(costLabel(b.cost))}</small></button>`).join('')}
       <button class="${isTool('conveyor') ? 'active' : ''}" data-act="tool" data-arg="conveyor" title="Click a source building, then a destination">Conveyor <small>1 wood/tile</small></button>
       <button class="${isTool('demolish') ? 'active' : ''}" data-act="tool" data-arg="demolish">Demolish</button>
       <h3 style="margin:8px 0 4px">Defence</h3>
-      <button data-act="tab" data-arg="machines">Machines…</button>
-      <button data-act="creator" data-arg="">Machine Creator</button>`;
+      <button data-act="creator" data-arg="">Machine Creator</button>
+      <button data-act="tab" data-arg="machines">Order machines…</button>
+      <h3 style="margin:8px 0 4px">Road blockades</h3>
+      ${Object.values(BLOCKADES).map((b) => {
+        const ok = isResearched(s, b.research) && blockadeMaxHp(b, s.calendar.season) > 0;
+        const active = t.kind === 'blockade' && t.type === b.id;
+        return `<button class="${active ? 'active' : ''}" data-act="tool" data-arg="blockade:${b.id}" ${ok ? '' : 'disabled'} title="${esc(b.description)}">${esc(b.name)} <small>${ok ? esc(costLabel(b.cost)) : isResearched(s, b.research) ? 'not this season' : 'locked'}</small></button>`;
+      }).join('')}`;
 
     this.tabsEl.innerHTML = TABS.map((tb) => {
       const n = tabBadge(s, tb.id);
       return `<button class="${this.tab === tb.id ? 'active' : ''}" data-act="tab" data-arg="${tb.id}">${tb.label}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
     }).join('');
     const scroll = this.body.scrollTop;
-    this.body.innerHTML = renderTab(s, this.tab);
+    this.body.innerHTML = renderTab(s, this.tab, this.ctl.draft);
     this.body.scrollTop = scroll;
 
     const lost = s.status === 'lost';
@@ -109,6 +119,7 @@ export class Hud {
     if (t.kind === 'build') hint = `Place ${BUILDINGS[t.building].name} (${costLabel(BUILDINGS[t.building].cost)}). ${BUILDINGS[t.building].requiresTerrain ? `Must cover ${BUILDINGS[t.building].requiresTerrain === 'ore' ? 'an ore seam' : 'woodland'}. ` : ''}Right-click or Esc to stop.`;
     else if (t.kind === 'conveyor') hint = t.from == null ? 'Conveyor: click the SOURCE building.' : 'Conveyor: now click the DESTINATION building (Depot, Smelter, Press…).';
     else if (t.kind === 'demolish') hint = 'Demolish: click a building or belt (half the cost back).';
+    else if (t.kind === 'blockade') hint = `${BLOCKADES[t.type].name}: click a road tile (${costLabel(BLOCKADES[t.type].cost)}, ${BLOCKADES[t.type].buildDays} day(s) for field engineers). ${BLOCKADES[t.type].description}`;
     else if (t.kind === 'order') hint = 'Choose a highlighted build plot beside the road for this machine.';
     this.hint.style.display = hint ? '' : 'none';
     this.hint.textContent = hint;

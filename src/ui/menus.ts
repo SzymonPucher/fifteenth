@@ -77,3 +77,45 @@ export function showHelp(): void {
     (_a, _b, close) => close(),
   );
 }
+
+export function showRoleSetup(total: number, minF: number, minE: number, on: (r: { fighters: number; engineers: number; scouts: number }) => void): void {
+  const r = { fighters: 20, engineers: 8, scouts: 2 };
+  const back = el('div', 'modal-back');
+  document.getElementById('ui')!.appendChild(back);
+  const render = () => {
+    const row = (k: keyof typeof r, label: string, hint: string, min: number) => `
+      <div class="row"><span><b>${label}</b><br><span class="small muted">${hint}</span></span>
+      <span class="stepper"><button data-act="d" data-arg="${k}:-1" ${r[k] > min ? '' : 'disabled'}>−</button><b>${r[k]}</b><button data-act="d" data-arg="${k}:1">+</button></span></div>`;
+    back.innerHTML = `<div class="modal panel" style="width:480px"><h2>Who will hold Hearthfall?</h2>
+      <p class="small muted">${total} residents. Assign them now; changing a role later means three months at school.</p>
+      ${row('fighters', 'Fighters', 'Farm, man the factory by hand, defend on the 15th, search the battlefield.', minF)}
+      ${row('engineers', 'Engineers', 'Research, fabricate, haul, assemble and service machines.', minE)}
+      ${row('scouts', 'Scouts', 'Carry provisions into the Wilds to reveal future waves.', 0)}
+      <p class="small muted">A balanced start: about 20 / 8 / 2.</p>
+      <button class="primary" data-act="go" style="width:100%">Begin · 1 June, Year 1</button></div>`;
+  };
+  onAct(back, (act, arg) => {
+    if (act === 'go') {
+      back.remove();
+      on(r);
+      return;
+    }
+    const [k, d] = arg.split(':') as [keyof typeof r, string];
+    const delta = Number(d);
+    // keep the total fixed: take from / give to the largest other pool
+    const others = (Object.keys(r) as (keyof typeof r)[]).filter((x) => x !== k).sort((a, b) => r[b] - r[a]);
+    const mins = { fighters: minF, engineers: minE, scouts: 0 };
+    if (delta > 0) {
+      const donor = others.find((o) => r[o] > mins[o]);
+      if (!donor) return;
+      r[donor] -= 1;
+      r[k] += 1;
+    } else {
+      if (r[k] <= mins[k]) return;
+      r[k] -= 1;
+      r[k === 'fighters' ? 'engineers' : 'fighters'] += 1;
+    }
+    render();
+  });
+  render();
+}

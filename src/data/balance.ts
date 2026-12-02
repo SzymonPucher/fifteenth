@@ -10,10 +10,21 @@ export const BALANCE = {
     stock: { wood: 40, iron: 16, ore: 0, ammo: 60 },
     hearth: 100,
   },
+  roles: { total: 30, minFighters: 8, minEngineers: 3 },
+  school: { days: 90 },
+  scouting: {
+    perScoutPerDay: 1, // provisions eaten in the field
+    minDays: 4,
+    daysPerMonthOfReach: 8,
+    extraScoutReach: 0.15,
+    maxReach: 12,
+    lossChancePer10Days: 0.03, // per scout, beyond the first 20 days out
+  },
   food: {
+    spoilagePerDay: 0.004, // fraction of the stock above the safe amount
+    spoilageSafe: 100,
     perPerson: 1,
-    scoutProvision: 0.5, // extra per scout carried into the Wilds
-    perFarmer: 1.8,
+    perFarmer: 2.0,
     starvationWorkPenalty: 0.5,
     starvationDaysBeforeLoss: 3,
     growthSurplusThreshold: 80,
@@ -31,6 +42,8 @@ export const BALANCE = {
   },
   conveyor: {
     throughputPerDay: 24,
+    /** Belts leaving the depot keep this much of each item back for the workshop. */
+    depotReserve: 20,
     costPerTile: { wood: 1 },
   },
   battle: {

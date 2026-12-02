@@ -5,7 +5,10 @@ import { log } from './state';
 import { applyBattleOutcome, createBattle, runBattleToEnd, type BattleSim } from './systems/battle';
 import { factorySystem } from './systems/factory';
 import { ordersSystem, scheduleSystem } from './systems/orders';
-import { foodSystem } from './systems/population';
+import { foodSystem, schoolSystem } from './systems/population';
+import { scoutingSystem } from './systems/scouting';
+import { BLOCKADES, blockadeMaxHp } from '../data/blockades';
+import { setOccupancy } from './grid';
 import { researchSystem } from './systems/research';
 import { salvageSystem } from './systems/salvage';
 import type { GameState } from './types';
@@ -33,6 +36,8 @@ export function advanceDay(state: GameState): void {
   researchSystem(state);
   ordersSystem(state);
   salvageSystem(state);
+  schoolSystem(state);
+  scoutingSystem(state);
   state.hearth.integrity = Math.min(state.hearth.max, state.hearth.integrity + 1);
   endOfDay(state);
 }
@@ -45,6 +50,8 @@ export function beginBattle(state: GameState): BattleSim {
 export function finishBattleDay(state: GameState, sim: BattleSim): void {
   normalizeAssignments(state);
   foodSystem(state, true);
+  schoolSystem(state);
+  scoutingSystem(state);
   applyBattleOutcome(state, sim);
   if (state.status === 'playing') {
     if (state.salvage.pool > 0) log(state, `The field is strewn with remains (${state.salvage.pool} salvage). Assign Fighters to search on days 16–17.`, 'info');
@@ -65,6 +72,7 @@ function endOfDay(state: GameState): void {
   const day = state.calendar.day;
   if (newMonth) {
     state.salvage.pool = 0;
+    seasonalBlockades(state);
     revealWaves(state);
     const w = state.revealedWaves[0];
     log(state, `${dateLabel(state.calendar)}. ${SEASONS[state.calendar.season].name}. Scouts report ${w.total} of the Procession gathering for the 15th.`, 'info');
@@ -73,6 +81,23 @@ function endOfDay(state: GameState): void {
   if (day === 14) log(state, 'Eve of the battle: engineers will hand over to the Fighters tonight.', 'warn');
   if (day === BALANCE.schedule.battleDay) log(state, 'The Fifteenth. The Procession is coming down the valley.', 'bad');
   scheduleSystem(state);
+}
+
+/** Season change: ice melts, wet logs swell. Max HP follows the season. */
+function seasonalBlockades(state: GameState): void {
+  for (const b of state.blockades) {
+    const max = blockadeMaxHp(BLOCKADES[b.type], state.calendar.season);
+    if (max <= 0) {
+      setOccupancy(state.grid, [b.tile], 0);
+      log(state, `The ${BLOCKADES[b.type].name} melted away.`, 'warn');
+      b.hp = 0;
+      continue;
+    }
+    const frac = b.hp / Math.max(1, b.maxHp);
+    b.maxHp = max;
+    b.hp = Math.round(max * frac);
+  }
+  state.blockades = state.blockades.filter((b) => b.hp > 0);
 }
 
 /** Advance until the battle day (does not start the battle). */

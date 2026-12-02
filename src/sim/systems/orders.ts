@@ -1,14 +1,16 @@
 import { BALANCE } from '../../data/balance';
+import { BLOCKADES, blockadeMaxHp } from '../../data/blockades';
 import { COMPONENT_BY_ID } from '../../data/components';
 import type { ItemId, Materials } from '../../data/items';
 import { computeBlueprintStats } from '../blueprint';
 import { dateLabel } from '../calendar';
-import { idx, isPlot, setOccupancy } from '../grid';
+import { idx, isPlot, setOccupancy, terrainAt } from '../grid';
 import { log, newId } from '../state';
-import type { BlueprintCell, DeployedMachine, GameState, ProductionOrder, ScheduleItem, Vec2 } from '../types';
-import { effectiveHeadcount, laborMultiplier, transportMultiplier } from '../work';
-import { canAfford, pay, refund, type ActionResult } from './factory';
-import { isComponentUnlocked } from './research';
+import { Terrain, type BlueprintCell, type DeployedMachine, type GameState, type ProductionOrder, type ScheduleItem, type Vec2 } from '../types';
+import { assemblyMultiplier, effectiveHeadcount, hungerMultiplier, laborMultiplier } from '../work';
+import { canAfford, costLabel, pay, refund, type ActionResult } from './factory';
+import { isComponentUnlocked, isResearched } from './research';
+import { bestVehicle, maxCapacity, vehicleMultiplier } from './transport';
 
 const ASSEMBLY_CREW = 2;
 
@@ -59,6 +61,11 @@ export function effectiveBom(state: GameState, cells: { component: string }[]): 
   return { bom, salvaged };
 }
 
+function orderCost(state: GameState, o: ProductionOrder): { bom: Materials; salvaged: string[] } {
+  if (o.kind === 'blockade') return { bom: BLOCKADES[o.blockade!].cost, salvaged: [] };
+  return effectiveBom(state, o.cells);
+}
+
 export function createOrder(state: GameState, blueprintId: number, plot: Vec2): ActionResult {
   const bp = state.blueprints.find((b) => b.id === blueprintId);
   if (!bp) return { ok: false, reason: 'Unknown blueprint' };
@@ -67,6 +74,7 @@ export function createOrder(state: GameState, blueprintId: number, plot: Vec2): 
   if (plotReserved(state, plot[0], plot[1])) return { ok: false, reason: 'Plot already taken' };
   const order: ProductionOrder = {
     id: newId(state),
+    kind: 'machine',
     blueprintId: bp.id,
     blueprintVersion: bp.version,
     name: bp.name,
@@ -82,35 +90,89 @@ export function createOrder(state: GameState, blueprintId: number, plot: Vec2): 
     salvagedUsed: [],
   };
   state.productionOrders.push(order);
-  tryStartFabrication(state, order);
+  tryStartWork(state, order);
   log(state, `Ordered a ${bp.name} for plot ${plot[0]},${plot[1]}.`);
+  return { ok: true };
+}
+
+/** Blockades sit on the road itself, away from the Wilds edge and the gate. */
+export function canPlaceBlockade(state: GameState, type: string, tile: Vec2): ActionResult {
+  const def = BLOCKADES[type];
+  if (!def) return { ok: false, reason: 'Unknown blockade' };
+  if (!isResearched(state, def.research)) return { ok: false, reason: 'Not researched' };
+  if (terrainAt(state.grid, tile[0], tile[1]) !== Terrain.Path) return { ok: false, reason: 'Blockades go on the road' };
+  const i = state.grid.path.findIndex(([c, r]) => c === tile[0] && r === tile[1]);
+  if (i < 3 || i > state.grid.path.length - 4) return { ok: false, reason: 'Too close to the Wilds edge or the gate' };
+  if (plotReserved(state, tile[0], tile[1])) return { ok: false, reason: 'Something is already there' };
+  if (blockadeMaxHp(def, state.calendar.season) <= 0) return { ok: false, reason: `${def.name} cannot hold this season` };
+  return { ok: true };
+}
+
+export function createBlockadeOrder(state: GameState, type: string, tile: Vec2): ActionResult {
+  const can = canPlaceBlockade(state, type, tile);
+  if (!can.ok) return can;
+  const def = BLOCKADES[type];
+  const order: ProductionOrder = {
+    id: newId(state),
+    kind: 'blockade',
+    blockade: type,
+    blueprintId: 0,
+    blueprintVersion: 0,
+    name: def.name,
+    plot: tile,
+    stage: 'materials',
+    remaining: 0,
+    assemblyDays: def.buildDays,
+    transportWork: 0,
+    fabricateWork: 0,
+    stats: computeBlueprintStats([]),
+    cells: [],
+    createdOn: dateLabel(state.calendar),
+    salvagedUsed: [],
+  };
+  state.productionOrders.push(order);
+  tryStartWork(state, order);
+  log(state, `Ordered a ${def.name} on the road at ${tile[0]},${tile[1]} (${costLabel(def.cost)}).`);
   return { ok: true };
 }
 
 export function cancelOrder(state: GameState, orderId: number): ActionResult {
   const o = state.productionOrders.find((x) => x.id === orderId);
   if (!o) return { ok: false, reason: 'No such order' };
-  if (o.stage !== 'materials') {
-    refund(state, o.stats.bom, 0.5);
-  }
+  if (o.stage !== 'materials') refund(state, o.kind === 'blockade' ? BLOCKADES[o.blockade!].cost : o.stats.bom, 0.5);
   state.productionOrders = state.productionOrders.filter((x) => x !== o);
   return { ok: true };
 }
 
-function tryStartFabrication(state: GameState, order: ProductionOrder): boolean {
+function tryStartWork(state: GameState, order: ProductionOrder): boolean {
   if (order.stage !== 'materials') return false;
-  const { bom, salvaged } = effectiveBom(state, order.cells);
+  const { bom, salvaged } = orderCost(state, order);
   if (!canAfford(state, bom)) return false;
   pay(state, bom);
+  if (order.kind === 'blockade') {
+    order.stage = 'assemble';
+    order.remaining = order.assemblyDays;
+    return true;
+  }
   for (const c of salvaged) state.componentInventory[c] -= 1;
   order.salvagedUsed = salvaged;
   order.stage = 'fabricate';
   // salvaged ready parts also save workshop time
-  order.remaining = Math.max(0.5, order.fabricateWork * (1 - salvaged.length / Math.max(1, order.cells.length) * 0.5));
+  order.remaining = Math.max(0.5, order.fabricateWork * (1 - (salvaged.length / Math.max(1, order.cells.length)) * 0.5));
   return true;
 }
 
 function deploy(state: GameState, order: ProductionOrder): void {
+  order.stage = 'done';
+  if (order.kind === 'blockade') {
+    const def = BLOCKADES[order.blockade!];
+    const hp = blockadeMaxHp(def, state.calendar.season);
+    const b = { id: newId(state), type: def.id, tile: order.plot, hp, maxHp: hp, serviceRemaining: 0, servicePaid: true };
+    state.blockades.push(b);
+    setOccupancy(state.grid, [order.plot], b.id);
+    log(state, `${def.name} raised across the road at ${order.plot[0]},${order.plot[1]}.`, 'good');
+    return;
+  }
   const m: DeployedMachine = {
     id: newId(state),
     blueprintId: order.blueprintId,
@@ -125,18 +187,27 @@ function deploy(state: GameState, order: ProductionOrder): void {
   };
   state.machines.push(m);
   setOccupancy(state.grid, [order.plot], m.id);
-  order.stage = 'done';
   log(state, `${order.name} assembled and battle-ready on plot ${order.plot[0]},${order.plot[1]}.`, 'good');
 }
 
 export function dismantleMachine(state: GameState, machineId: number): ActionResult {
   const m = state.machines.find((x) => x.id === machineId);
-  if (!m) return { ok: false, reason: 'No such machine' };
-  setOccupancy(state.grid, [m.origin], 0);
-  state.machines = state.machines.filter((x) => x !== m);
-  refund(state, m.stats.bom, 0.4);
-  log(state, `Dismantled ${m.name}; some parts recovered.`);
-  return { ok: true };
+  if (m) {
+    setOccupancy(state.grid, [m.origin], 0);
+    state.machines = state.machines.filter((x) => x !== m);
+    refund(state, m.stats.bom, 0.4);
+    log(state, `Dismantled ${m.name}; some parts recovered.`);
+    return { ok: true };
+  }
+  const b = state.blockades.find((x) => x.id === machineId);
+  if (b) {
+    setOccupancy(state.grid, [b.tile], 0);
+    state.blockades = state.blockades.filter((x) => x !== b);
+    refund(state, BLOCKADES[b.type].cost, 0.3);
+    log(state, `Cleared the ${BLOCKADES[b.type].name} from the road.`);
+    return { ok: true };
+  }
+  return { ok: false, reason: 'Nothing to dismantle' };
 }
 
 /** Engineers in the workshop fabricate; field engineers haul, assemble and service. */
@@ -145,7 +216,7 @@ export function ordersSystem(state: GameState): void {
   const mult = laborMultiplier(state);
   const a = state.population.assign;
 
-  for (const o of state.productionOrders) if (o.stage === 'materials') tryStartFabrication(state, o);
+  for (const o of state.productionOrders) if (o.stage === 'materials') tryStartWork(state, o);
 
   // Workshop: work flows to the oldest order first.
   let shop = effectiveHeadcount(a.workshop) * mult;
@@ -162,109 +233,151 @@ export function ordersSystem(state: GameState): void {
     }
   }
 
-  // Field crew: assembly first (needs a fixed crew), then hauling, then service.
-  // No field work on the battle day itself.
-  let crew = day === BALANCE.schedule.battleDay ? 0 : a.field;
-  if (day < BALANCE.schedule.battleDay || day > BALANCE.schedule.battleDay) {
-    for (const o of state.productionOrders) {
-      if (crew <= 0) break;
-      if (o.stage !== 'assemble') continue;
-      const c = Math.min(ASSEMBLY_CREW, crew);
-      crew -= c;
-      o.remaining = round(o.remaining - (c / ASSEMBLY_CREW) * mult);
-      if (o.remaining <= 0) deploy(state, o);
-    }
-    const haulCap = effectiveHeadcount(crew) * transportMultiplier(state);
-    let haul = haulCap;
-    for (const o of state.productionOrders) {
-      if (haul <= 0) break;
-      if (o.stage !== 'transport') continue;
-      const used = Math.min(haul, o.remaining);
-      o.remaining = round(o.remaining - used);
-      haul -= used;
-      if (o.remaining <= 0) {
-        o.stage = 'assemble';
-        o.remaining = o.assemblyDays;
-        log(state, `${o.name} delivered to plot ${o.plot[0]},${o.plot[1]}.`);
-      }
-    }
-    // Service the machines that fought.
-    let svc = haulCap > 0 ? effectiveHeadcount(crew) * (haul / haulCap) * mult : 0;
-    for (const m of state.machines) {
-      if (svc <= 0) break;
-      if (m.serviceRemaining <= 0) continue;
-      if (!m.servicePaid) {
-        const iron = m.stats.serviceIron;
-        if (state.stock.iron < iron) continue;
-        state.stock.iron -= iron;
-        m.servicePaid = true;
-      }
-      const used = Math.min(svc, m.serviceRemaining);
-      svc -= used;
-      m.serviceRemaining = round(m.serviceRemaining - used);
-      if (m.serviceRemaining <= 0) {
-        m.condition = 100;
-        log(state, `${m.name} serviced and back to full condition.`, 'good');
-      }
+  // Field crew: assembly first (needs a fixed crew), then hauling, then service. Nobody works the field on the 15th.
+  if (day === BALANCE.schedule.battleDay) return finish(state);
+  let crew = a.field;
+  const asm = assemblyMultiplier(state);
+  for (const o of state.productionOrders) {
+    if (crew <= 0) break;
+    if (o.stage !== 'assemble') continue;
+    const c = Math.min(ASSEMBLY_CREW, crew);
+    crew -= c;
+    o.remaining = round(o.remaining - (c / ASSEMBLY_CREW) * asm);
+    if (o.remaining <= 0) deploy(state, o);
+  }
+  // Hauling: each order needs a vehicle able to carry it; gear decides the season penalty.
+  const haulCap = effectiveHeadcount(crew) * hungerMultiplier(state);
+  let haul = haulCap;
+  const busy = new Set<number>();
+  for (const o of state.productionOrders) {
+    if (haul <= 0) break;
+    if (o.stage !== 'transport') continue;
+    const v = bestVehicle(state, o.stats.weight, busy);
+    if (!v) continue;
+    busy.add(v.id);
+    const vm = vehicleMultiplier(state, v);
+    const spend = Math.min(haul, o.remaining / vm);
+    o.remaining = round(o.remaining - spend * vm);
+    haul -= spend;
+    if (o.remaining <= 0) {
+      o.stage = 'assemble';
+      o.remaining = o.assemblyDays;
+      log(state, `${o.name} delivered to plot ${o.plot[0]},${o.plot[1]}.`);
     }
   }
+  // Service machines and repair blockades with whatever crew time is left.
+  let svc = haulCap > 0 ? effectiveHeadcount(crew) * (haul / haulCap) * mult : 0;
+  for (const m of state.machines) {
+    if (svc <= 0) break;
+    if (m.serviceRemaining <= 0) continue;
+    if (!m.servicePaid) {
+      if (state.stock.iron < m.stats.serviceIron) continue;
+      state.stock.iron -= m.stats.serviceIron;
+      m.servicePaid = true;
+    }
+    const used = Math.min(svc, m.serviceRemaining);
+    svc -= used;
+    m.serviceRemaining = round(m.serviceRemaining - used);
+    if (m.serviceRemaining <= 0) {
+      m.condition = 100;
+      log(state, `${m.name} serviced and back to full condition.`, 'good');
+    }
+  }
+  for (const b of state.blockades) {
+    if (svc <= 0) break;
+    if (b.serviceRemaining <= 0) continue;
+    if (!b.servicePaid) {
+      const wood = repairWood(b.type, b.hp, b.maxHp);
+      if (state.stock.wood < wood) continue;
+      state.stock.wood -= wood;
+      b.servicePaid = true;
+    }
+    const used = Math.min(svc, b.serviceRemaining);
+    svc -= used;
+    b.serviceRemaining = round(b.serviceRemaining - used);
+    if (b.serviceRemaining <= 0) {
+      b.hp = b.maxHp;
+      log(state, `${BLOCKADES[b.type].name} repaired.`, 'good');
+    }
+  }
+  finish(state);
+}
+
+function finish(state: GameState): void {
   state.productionOrders = state.productionOrders.filter((o) => o.stage !== 'done');
+}
+
+export function repairWood(type: string, hp: number, maxHp: number): number {
+  return Math.ceil((BLOCKADES[type].cost.wood ?? 0) * (1 - hp / Math.max(1, maxHp)) * 0.6);
 }
 
 /** Scheduler: projects each order's ready day against the day-14 deadline. */
 export function scheduleSystem(state: GameState): void {
   const day = state.calendar.day;
   const a = state.population.assign;
-  const mult = laborMultiplier(state);
-  const shopRate = effectiveHeadcount(a.workshop) * mult;
-  const fieldRate = effectiveHeadcount(a.field) * transportMultiplier(state);
+  const shopRate = effectiveHeadcount(a.workshop) * laborMultiplier(state);
+  const asm = assemblyMultiplier(state);
   const ready = BALANCE.schedule.readyByDay;
   const items: ScheduleItem[] = [];
   const warnings: string[] = [];
   let shopQueue = 0;
   let haulQueue = 0;
+  const cap = maxCapacity(state);
   for (const o of state.productionOrders) {
-    let t = day - 1; // projected day the current work completes (end of day)
+    let t = day - 1; // projected end-of-day when the current work completes
     let note = '';
     let blocked = false;
     if (o.stage === 'materials') {
       blocked = true;
-      const need = effectiveBom(state, o.cells).bom;
+      const need = orderCost(state, o).bom;
       const miss = (Object.entries(need) as [ItemId, number][]).filter(([k, v]) => state.stock[k] < v).map(([k, v]) => `${v - Math.floor(state.stock[k])} ${k}`);
       note = `Waiting for materials: ${miss.join(', ')}`;
     }
-    const fab = o.stage === 'materials' ? o.fabricateWork : o.stage === 'fabricate' ? o.remaining : 0;
-    shopQueue += fab;
-    if (fab > 0) t += shopRate > 0 ? Math.ceil(shopQueue / shopRate) : 99;
-    const haul = o.stage === 'transport' ? o.remaining : ['materials', 'fabricate'].includes(o.stage) ? o.transportWork : 0;
-    haulQueue += haul;
-    if (haul > 0) t += fieldRate > 0 ? Math.ceil(haulQueue / fieldRate) : 99;
-    const asm = o.stage === 'assemble' ? o.remaining : o.assemblyDays;
+    if (o.kind === 'machine') {
+      const fab = o.stage === 'materials' ? o.fabricateWork : o.stage === 'fabricate' ? o.remaining : 0;
+      shopQueue += fab;
+      if (fab > 0) t += shopRate > 0 ? Math.ceil(shopQueue / shopRate) : 99;
+      const haul = o.stage === 'transport' ? o.remaining : ['materials', 'fabricate'].includes(o.stage) ? o.transportWork : 0;
+      if (haul > 0) {
+        const v = bestVehicle(state, o.stats.weight);
+        if (!v) {
+          blocked = true;
+          note = `No vehicle can haul weight ${o.stats.weight} (largest carries ${cap}). Build a bigger one in Logistics.`;
+          t += 99;
+        } else {
+          haulQueue += haul / vehicleMultiplier(state, v);
+          const rate = effectiveHeadcount(Math.max(0, a.field - ASSEMBLY_CREW)) * hungerMultiplier(state) || effectiveHeadcount(a.field) * 0.5;
+          t += rate > 0 ? Math.ceil(haulQueue / rate) : 99;
+        }
+      }
+    }
+    const asmLeft = o.stage === 'assemble' ? o.remaining : o.assemblyDays;
     const transportDeadline = ready - o.assemblyDays;
     const transportDoneBy = t;
-    t += Math.ceil(asm / Math.max(0.01, a.field >= 2 ? mult : (a.field / 2) * mult));
+    const asmRate = Math.min(1, a.field / ASSEMBLY_CREW) * asm;
+    t += asmRate > 0 ? Math.ceil(asmLeft / asmRate) : 99;
     let status: ScheduleItem['status'];
     if (blocked) status = 'blocked';
-    else if (day > BALANCE.schedule.battleDay) status = t <= 99 ? 'on-track' : 'late';
+    else if (day > BALANCE.schedule.battleDay) status = t < 99 ? 'on-track' : 'late';
     else if (t <= ready - 1) status = 'on-track';
     else if (t <= ready) status = 'at-risk';
     else status = 'late';
-    if (day <= ready && o.stage !== 'assemble' && transportDoneBy > transportDeadline && !blocked) {
+    if (o.kind === 'machine' && day <= ready && o.stage !== 'assemble' && transportDoneBy > transportDeadline && !blocked) {
       note = note || `Haul must finish by day ${transportDeadline} (assembly takes ${o.assemblyDays}d)`;
     }
     if (day <= BALANCE.schedule.battleDay && status === 'late') warnings.push(`${o.name} will NOT be ready for the 15th.`);
-    if (day <= BALANCE.schedule.battleDay && status === 'blocked') warnings.push(`${o.name} is waiting for materials.`);
+    if (day <= BALANCE.schedule.battleDay && status === 'blocked') warnings.push(`${o.name}: ${note}`);
     items.push({ orderId: o.id, name: o.name, stage: o.stage, transportDeadline, projectedReadyDay: Math.min(t, 99), status, note });
   }
-  if (state.food.producedLastDay < state.food.consumedLastDay && state.food.stock < (state.food.consumedLastDay - state.food.producedLastDay) * 4) {
+  if (state.food.producedLastDay < state.food.consumedLastDay && state.food.stock < (state.food.consumedLastDay - state.food.producedLastDay) * 6) {
     warnings.push('Food will run out within days: move Fighters back to the fields.');
   }
   const ammoNeed = state.machines.reduce((s, m) => s + m.stats.ammoPerMinute, 0) * 1.2;
   if (day <= BALANCE.schedule.battleDay && state.machines.length > 0 && state.stock.ammo < ammoNeed) {
     warnings.push(`Low ammunition: ${Math.floor(state.stock.ammo)} in the depot, machines could fire ~${Math.ceil(ammoNeed)}.`);
   }
-  const unserviced = state.machines.filter((m) => m.serviceRemaining > 0).length;
-  if (unserviced > 0) warnings.push(`${unserviced} machine(s) still need service.`);
+  const unserviced = state.machines.filter((m) => m.serviceRemaining > 0).length + state.blockades.filter((b) => b.serviceRemaining > 0).length;
+  if (unserviced > 0) warnings.push(`${unserviced} machine(s)/blockade(s) still need service.`);
   state.schedule = { items, warnings };
 }
 

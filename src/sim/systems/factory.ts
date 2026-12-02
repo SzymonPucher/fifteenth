@@ -150,7 +150,7 @@ export function conveyorSystem(state: GameState): void {
     for (const item of ITEM_IDS) {
       if (cap <= 0) break;
       if (!wants(item)) continue;
-      const avail = Math.floor(source[item] ?? 0);
+      const avail = Math.floor(source[item] ?? 0) - (from.type === 'depot' ? BALANCE.conveyor.depotReserve : 0);
       const n = Math.min(avail, cap, destCap(item));
       if (n <= 0) continue;
       source[item] = (source[item] ?? 0) - n;

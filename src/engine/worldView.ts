@@ -2,10 +2,13 @@ import { Container, Graphics } from 'pixi.js';
 import { BUILDINGS } from '../data/buildings';
 import { COMPONENT_BY_ID } from '../data/components';
 import type { BattleSim } from '../sim/systems/battle';
-import { Terrain, type GameState, type DeployedMachine, type ProductionOrder } from '../sim/types';
+import { Terrain, type GameState, type DeployedMachine, type ProductionOrder, type DeployedBlockade } from '../sim/types';
+import { SEASONS, type Season } from '../data/seasons';
 import { TILE_H, TILE_W, depthKey, footprintPoly, hash2, project, tileCenter } from './iso';
 import { mix, prism, roof, shade, softShadow } from './paint';
 import type { AssetLibrary } from './assets';
+
+const BLOCKADES_COL: Record<string, number> = { barricade: 0x8a5a30, tangle: 0x5a4028 };
 
 const TERRAIN_COLOR: Record<Terrain, number> = {
   [Terrain.Grass]: 0x7f8a50,
@@ -24,6 +27,7 @@ export interface OverlayState {
   highlightIds: number[];
   rangeAt: { c: number; r: number; range: number } | null;
   plotsVisible: boolean;
+  roadVisible?: boolean;
 }
 
 export class WorldView {
@@ -102,6 +106,21 @@ export class WorldView {
       }
     }
     this.ground.addChild(g);
+    // winter ground cover: drawn once, shown only in winter
+    const snow = new Graphics();
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        const t = grid.terrain[r * grid.cols + c] as Terrain;
+        const n = hash2(c, r, 77);
+        const a = t === Terrain.Path ? 0.35 : t === Terrain.Yard || t === Terrain.City ? 0.55 : 0.75;
+        snow.poly(footprintPoly(c, r)).fill({ color: 0xeef3f8, alpha: a * (0.8 + n * 0.2) });
+        const ctr = tileCenter(c, r);
+        if (n > 0.5) snow.ellipse(ctr.x + (n - 0.75) * 30, ctr.y, 14, 5).fill({ color: 0xffffff, alpha: 0.5 });
+      }
+    }
+    snow.visible = this.season === 'winter';
+    this.snowCover = snow;
+    this.ground.addChild(snow);
     // scenery objects (trees, houses) live in the sorted object layer
     this.scenery = [];
     for (let r = 0; r < grid.rows; r++) {
@@ -120,6 +139,7 @@ export class WorldView {
   }
 
   private scenery: Container[] = [];
+  private snowCover: Graphics | null = null;
 
   private tree(c: number, r: number, dark: boolean): Container {
     const ct = new Container();
@@ -236,11 +256,50 @@ export class WorldView {
       this.dynamic.push(ct);
     }
     for (const o of state.productionOrders) this.dynamic.push(this.orderGhost(o));
+    this.blockadeGfx.clear();
+    for (const b of state.blockades) {
+      const ct = this.blockade(b);
+      this.blockadeGfx.set(b.id, ct);
+      this.dynamic.push(ct);
+    }
     for (const m of state.machines) {
       const ct = this.machine(m);
       this.machineGfx.set(m.id, ct);
       this.dynamic.push(ct);
     }
+  }
+
+  private blockadeGfx = new Map<number, Container>();
+
+  private blockade(b: DeployedBlockade): Container {
+    const ct = new Container();
+    const g = new Graphics();
+    const [c, r] = b.tile;
+    const ctr = tileCenter(c, r);
+    if (b.type === 'pit') {
+      g.poly(footprintPoly(c + 0.15, r + 0.15, 0.7, 0.7)).fill({ color: 0x241a10 });
+      for (let i = 0; i < 4; i++) g.moveTo(ctr.x - 12 + i * 8, ctr.y - 2).lineTo(ctr.x - 10 + i * 8, ctr.y - 12).stroke({ width: 2, color: 0x8a6a40 });
+    } else if (b.type === 'ice_dam') {
+      prism(g, c + 0.05, r + 0.05, 0.9, 0.9, 14, 0xb8d4e8, 0, 0xe4f0f8);
+      g.alpha = 0.9;
+    } else {
+      const logs = b.type === 'tangle' ? 5 : 3;
+      for (let i = 0; i < logs; i++) {
+        const y = ctr.y - 4 - i * 6;
+        const dx = b.type === 'tangle' ? (i % 2 ? 8 : -8) : 0;
+        g.roundRect(ctr.x - 26 + dx, y - 5, 52, 9, 4).fill({ color: shade(BLOCKADES_COL[b.type] ?? 0x8a5a30, 0.85 + i * 0.07) });
+        g.circle(ctr.x + 26 + dx, y - 0.5, 4.5).fill({ color: 0xc8a070 });
+      }
+      for (const sx of [-18, 18]) g.moveTo(ctr.x + sx, ctr.y + 2).lineTo(ctr.x + sx * 1.2, ctr.y - 26).stroke({ width: 3, color: 0x5a3a20 });
+    }
+    if (b.hp < b.maxHp) {
+      g.rect(ctr.x - 16, ctr.y - 40, 32, 4).fill({ color: 0x2a1a10 });
+      g.rect(ctr.x - 16, ctr.y - 40, (32 * b.hp) / b.maxHp, 4).fill({ color: 0xd8a040 });
+    }
+    ct.addChild(g);
+    ct.zIndex = depthKey(c, r);
+    this.objects.addChild(ct);
+    return ct;
   }
 
   private orderGhost(o: ProductionOrder): Container {
@@ -316,6 +375,12 @@ export class WorldView {
   drawOverlay(state: GameState, o: OverlayState): void {
     const g = this.overlay;
     g.clear();
+    if (o.roadVisible) {
+      for (let i = 3; i < state.grid.path.length - 3; i++) {
+        const [c, r] = state.grid.path[i];
+        if (state.grid.occupancy[r * state.grid.cols + c] === 0) g.poly(footprintPoly(c + 0.1, r + 0.1, 0.8, 0.8)).fill({ color: 0xf6e3a0, alpha: 0.18 });
+      }
+    }
     if (o.plotsVisible) {
       for (let r = 0; r < state.grid.rows; r++)
         for (let c = 0; c < state.grid.cols; c++) {
@@ -347,9 +412,65 @@ export class WorldView {
     }
   }
 
-  /** Per-frame ambient animation (hearth flicker). */
+  private weather = new Graphics();
+  private particles: { x: number; y: number; vx: number; vy: number; s: number; ph: number }[] = [];
+  private season: Season = 'summer';
+  private viewRect = { x: 0, y: 0, w: 1600, h: 900 };
+
+  /** Weather layer lives in screen space; call once when attaching to the stage. */
+  get weatherLayer(): Graphics {
+    return this.weather;
+  }
+
+  setSeason(season: Season): void {
+    if (this.snowCover) this.snowCover.visible = season === 'winter';
+    if (season === this.season && this.particles.length) return;
+    this.season = season;
+    const n = { snow: 220, rain: 260, leaves: 60, motes: 70 }[SEASONS[season].weather];
+    this.particles = [];
+    for (let i = 0; i < n; i++) this.particles.push(this.spawnParticle(true));
+  }
+
+  setViewport(w: number, h: number): void {
+    this.viewRect = { x: 0, y: 0, w, h };
+  }
+
+  private spawnParticle(anywhere: boolean) {
+    const { w, h } = this.viewRect;
+    const weather = SEASONS[this.season].weather;
+    const base = { snow: [8, 40], rain: [-60, 600], leaves: [30, 50], motes: [6, -4] }[weather];
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -10,
+      vx: base[0] * (0.6 + Math.random() * 0.8),
+      vy: base[1] * (0.6 + Math.random() * 0.8),
+      s: 0.6 + Math.random() * 1.2,
+      ph: Math.random() * 6.28,
+    };
+  }
+
+  private drawWeather(dt: number): void {
+    const g = this.weather;
+    g.clear();
+    const weather = SEASONS[this.season].weather;
+    const { w, h } = this.viewRect;
+    for (const p of this.particles) {
+      p.ph += dt;
+      p.x += (p.vx + (weather === 'snow' || weather === 'leaves' ? Math.sin(p.ph * 1.5) * 20 : 0)) * dt;
+      p.y += p.vy * dt;
+      if (weather === 'motes') p.y += Math.sin(p.ph) * 6 * dt;
+      if (p.y > h + 10 || p.x > w + 20 || p.x < -20 || p.y < -20) Object.assign(p, this.spawnParticle(false), weather === 'motes' ? { y: Math.random() * h, x: -10 } : {});
+      if (weather === 'snow') g.circle(p.x, p.y, 1.6 * p.s).fill({ color: 0xffffff, alpha: 0.75 });
+      else if (weather === 'rain') g.moveTo(p.x, p.y).lineTo(p.x - 3, p.y + 12 * p.s).stroke({ width: 1, color: 0xc8d4e0, alpha: 0.35 });
+      else if (weather === 'leaves') g.ellipse(p.x, p.y, 4 * p.s, 2 * p.s).fill({ color: p.s > 1.2 ? 0xb8642a : 0xd8a040, alpha: 0.8 });
+      else g.circle(p.x, p.y, 1.4 * p.s).fill({ color: 0xfff0b0, alpha: 0.35 + 0.25 * Math.sin(p.ph * 2) });
+    }
+  }
+
+  /** Per-frame ambient animation (hearth flicker, weather). */
   tick(dtSec: number): void {
     this.time += dtSec;
+    this.drawWeather(dtSec);
     const f = 0.75 + Math.sin(this.time * 7) * 0.1 + Math.sin(this.time * 13.3) * 0.08;
     this.hearthGlow.clear();
     this.hearthGlow.circle(0, 0, 26 * f).fill({ color: 0xff9a3a, alpha: 0.18 });
@@ -397,7 +518,7 @@ export class WorldView {
         this.battleLayer.addChild(g);
       }
       const p = project(e.x, e.y);
-      const bob = Math.sin(this.time * 10 * e.def.speed + e.id) * 1.5;
+      const bob = Math.sin(this.time * 10 * e.def.speed + e.id) * (e.def.flies ? 5 : 1.5) - (e.def.flies ? 10 : 0);
       g.position.set(p.x, p.y + bob);
       g.zIndex = (e.x + e.y) * 100 + 50;
       g.tint = e.hitFlash > 0 ? 0xffd0a0 : 0xffffff;
@@ -433,6 +554,16 @@ export class WorldView {
       fg.circle(f.x, f.y - 6 - k * 10, 6 + k * 14).fill({ color: 0x5a4a3a, alpha: Math.max(0, 0.5 * (1 - k)) });
     }
     this.fx = this.fx.filter((f) => f.age < 0.6);
+    for (const b of sim.blockades) {
+      const ct = this.blockadeGfx.get(b.id);
+      if (!ct) continue;
+      if (b.broken && ct.visible) {
+        ct.visible = false;
+        const p = project(b.x, b.y);
+        for (let i = 0; i < 5; i++) this.fx.push({ x: p.x + (i - 2) * 8, y: p.y, age: -i * 0.05, kind: 'death' });
+      }
+      ct.alpha = b.broken ? 0 : 0.55 + 0.45 * (b.hp / b.maxHp);
+    }
     // machine damage tint
     for (const s of sim.shooters) {
       const ct = this.machineGfx.get(s.id);
@@ -452,6 +583,29 @@ export class WorldView {
       g.circle(s * 0.8, -s * 0.95, s * 0.38).fill({ color: shade(color, 1.1) });
       g.circle(s * 0.95, -s, 2).fill({ color: 0xffd070 });
       g.ellipse(-s * 0.4, -s * 0.95, s * 0.5, s * 0.18).fill({ color: 0xd8642a, alpha: 0.6 });
+    } else if (id === 'wight') {
+      g.poly([-s * 0.6, 0, s * 0.6, 0, s * 0.3, -s * 2.2, -s * 0.3, -s * 2.2]).fill({ color, alpha: 0.9 });
+      g.circle(0, -s * 2.3, s * 0.4).fill({ color: 0xe8f0f6 });
+      g.circle(-s * 0.12, -s * 2.35, 1.8).fill({ color: 0x60a0e0 });
+      g.circle(s * 0.12, -s * 2.35, 1.8).fill({ color: 0x60a0e0 });
+    } else if (id === 'crawler') {
+      g.ellipse(0, -s * 0.35, s * 1.1, s * 0.4).fill({ color });
+      for (let i = -2; i <= 2; i++) g.moveTo(i * s * 0.35, -s * 0.2).lineTo(i * s * 0.45, s * 0.15).stroke({ width: 1.5, color: shade(color, 0.6) });
+      g.circle(s * 0.9, -s * 0.45, 2).fill({ color: 0xc8d060 });
+    } else if (id === 'moth') {
+      g.ellipse(-s * 0.5, -s * 1.6, s * 0.6, s * 0.35).fill({ color, alpha: 0.85 });
+      g.ellipse(s * 0.5, -s * 1.6, s * 0.6, s * 0.35).fill({ color, alpha: 0.85 });
+      g.ellipse(0, -s * 1.6, s * 0.15, s * 0.5).fill({ color: 0x4a3a20 });
+      g.circle(0, -s * 1.6, s * 0.9).fill({ color: 0xffd880, alpha: 0.15 });
+    } else if (id === 'antlered') {
+      g.roundRect(-s * 0.6, -s * 2.1, s * 1.2, s * 2, s * 0.4).fill({ color });
+      g.circle(0, -s * 2.3, s * 0.42).fill({ color: shade(color, 1.4) });
+      for (const sx of [-1, 1]) {
+        g.moveTo(sx * s * 0.2, -s * 2.6).lineTo(sx * s * 0.9, -s * 3.4).lineTo(sx * s * 1.3, -s * 3.3).stroke({ width: 3, color: 0xd8c8a8 });
+        g.moveTo(sx * s * 0.6, -s * 3.0).lineTo(sx * s * 0.5, -s * 3.6).stroke({ width: 2.5, color: 0xd8c8a8 });
+      }
+      g.circle(-s * 0.15, -s * 2.3, 2.5).fill({ color: 0xff6a30 });
+      g.circle(s * 0.15, -s * 2.3, 2.5).fill({ color: 0xff6a30 });
     } else {
       g.roundRect(-s * 0.7, -s * 2, s * 1.4, s * 1.9, s * 0.4).fill({ color });
       g.circle(0, -s * 2.1, s * 0.45).fill({ color: shade(color, 1.2) });

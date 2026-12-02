@@ -11,6 +11,13 @@ import { normalizeAssignments } from '../sim/work';
 import { MachineCreator } from '../ui/creator';
 import { esc, toast } from '../ui/dom';
 import { Hud, type HudController, type Tool } from '../ui/hud';
+import type { UiDraft } from '../ui/panels';
+import { canPlaceBlockade, createBlockadeOrder } from '../sim/systems/orders';
+import { enrollSchool, homeScouts } from '../sim/systems/population';
+import { launchExpedition } from '../sim/systems/scouting';
+import { buildVehicle, fitGear, scrapVehicle } from '../sim/systems/transport';
+import { BLOCKADES } from '../data/blockades';
+import type { Role } from '../sim/types';
 import { showHelp } from '../ui/menus';
 import type { Game } from '../game';
 
@@ -27,6 +34,7 @@ const TERRAIN_NAME: Record<Terrain, string> = {
 
 export class PlanningScene implements HudController {
   tool: Tool = { kind: 'inspect' };
+  draft: UiDraft = { expScouts: 2, expFood: 40 };
   readonly hud: Hud;
   private hover: { c: number; r: number } | null = null;
   private focusMachine: number | null = null;
@@ -75,6 +83,7 @@ export class PlanningScene implements HudController {
   private onLeave = () => this.hud.showTooltip(null, 0, 0);
 
   refresh(): void {
+    this.game.applySeason();
     this.game.view.sync(this.state);
     this.hud.render(this.state);
     this.drawOverlay();
@@ -115,6 +124,9 @@ export class PlanningScene implements HudController {
       ghost = { tiles: [[h.c, h.r]], ok };
       if (bp && ok) rangeAt = { c: h.c, r: h.r, range: bp.stats.maxRange };
     }
+    if (h && t.kind === 'blockade') {
+      ghost = { tiles: [[h.c, h.r]], ok: canPlaceBlockade(s, t.type, [h.c, h.r]).ok };
+    }
     if (h && t.kind === 'inspect' && inBounds(s.grid, h.c, h.r)) {
       const id = s.grid.occupancy[idx(s.grid, h.c, h.r)];
       const m = s.machines.find((x) => x.id === id);
@@ -126,7 +138,7 @@ export class PlanningScene implements HudController {
       const m = s.machines.find((x) => x.id === this.focusMachine);
       if (m) rangeAt = { c: m.origin[0], r: m.origin[1], range: m.stats.maxRange };
     }
-    this.game.view.drawOverlay(s, { hover: h, ghost, highlightIds, rangeAt, plotsVisible: t.kind === 'order' });
+    this.game.view.drawOverlay(s, { hover: h, ghost, highlightIds, rangeAt, plotsVisible: t.kind === 'order', roadVisible: t.kind === 'blockade' });
   }
 
   private describeTile(c: number, r: number): string | null {
@@ -152,6 +164,8 @@ export class PlanningScene implements HudController {
     if (m) parts.push(`<b>${esc(m.name)}</b><br>${Math.round(m.condition)}% condition · ${m.stats.dps} dps · range ${m.stats.maxRange}`);
     const conv = s.factory.conveyors.find((x) => x.id === id);
     if (conv) parts.push(`Conveyor · moved ${conv.movedLastDay} yesterday`);
+    const bl = s.blockades.find((x) => x.id === id);
+    if (bl) parts.push(`<b>${esc(BLOCKADES[bl.type].name)}</b><br>${Math.round(bl.hp)}/${bl.maxHp} hp`);
     const o = s.productionOrders.find((x) => x.plot[0] === c && x.plot[1] === r);
     if (o) parts.push(`Reserved for <b>${esc(o.name)}</b> (${o.stage})`);
     return parts.join('<br>');
@@ -174,6 +188,10 @@ export class PlanningScene implements HudController {
         if (!res.ok) toast(res.reason, 'bad');
         this.setTool({ kind: 'conveyor', from: null });
       }
+    } else if (t.kind === 'blockade') {
+      const res = store.update((st) => createBlockadeOrder(st, t.type, [c, r]));
+      if (!res.ok) toast(res.reason, 'bad');
+      else toast(`${BLOCKADES[t.type].name} ordered. Field engineers will raise it.`);
     } else if (t.kind === 'demolish') {
       const res = store.update((st) => demolishAt(st, c, r));
       if (!res.ok) toast(res.reason, 'bad');
@@ -207,6 +225,7 @@ export class PlanningScene implements HudController {
         if (arg === 'inspect') return this.setTool({ kind: 'inspect' });
         if (arg === 'conveyor') return this.setTool({ kind: 'conveyor', from: null });
         if (arg === 'demolish') return this.setTool({ kind: 'demolish' });
+        if (arg.startsWith('blockade:')) return this.setTool({ kind: 'blockade', type: arg.slice(9) });
         if (arg.startsWith('build:')) return this.setTool({ kind: 'build', building: arg.slice(6) as BuildingId });
         return;
       }
@@ -252,6 +271,39 @@ export class PlanningScene implements HudController {
         this.drawOverlay();
         return;
       }
+      case 'school': {
+        const [from, to] = arg.split(':') as [Role, Role];
+        const res = store.update((st) => enrollSchool(st, from, to, 1));
+        if (!res.ok) toast(res.reason, 'bad');
+        return;
+      }
+      case 'exp': {
+        const [k, d] = arg.split(':');
+        if (k === 'scouts') this.draft.expScouts = Math.max(1, Math.min(Math.max(1, homeScouts(this.state)), this.draft.expScouts + Number(d)));
+        else this.draft.expFood = Math.max(0, this.draft.expFood + Number(d));
+        return this.refresh();
+      }
+      case 'launch': {
+        const res = store.update((st) => launchExpedition(st, this.draft.expScouts, this.draft.expFood));
+        if (!res.ok) toast(res.reason, 'bad');
+        else toast('The scouts set out into the Wilds.');
+        return;
+      }
+      case 'vehicle': {
+        const res = store.update((st) => buildVehicle(st, arg));
+        if (!res.ok) toast(res.reason, 'bad');
+        return;
+      }
+      case 'gear': {
+        const [vid, g] = arg.split(':');
+        const res = store.update((st) => fitGear(st, Number(vid), g));
+        if (!res.ok) toast(res.reason, 'bad');
+        return;
+      }
+      case 'scrap':
+        if (this.state.vehicles.length <= 1) return toast('Keep at least one vehicle', 'bad');
+        store.update((st) => scrapVehicle(st, Number(arg)));
+        return;
       case 'research':
         store.update((st) => (st.research.current = arg));
         return;

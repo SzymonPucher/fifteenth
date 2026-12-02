@@ -15,8 +15,13 @@ export function laborMultiplier(state: GameState): number {
   return season.labor * starving;
 }
 
-export function transportMultiplier(state: GameState): number {
-  return SEASONS[state.calendar.season].transport * (state.population.starvingDays > 0 ? BALANCE.food.starvationWorkPenalty : 1);
+export function hungerMultiplier(state: GameState): number {
+  return state.population.starvingDays > 0 ? BALANCE.food.starvationWorkPenalty : 1;
+}
+
+/** Outdoor on-site assembly pace: frost slows it. */
+export function assemblyMultiplier(state: GameState): number {
+  return SEASONS[state.calendar.season].assembly * hungerMultiplier(state);
 }
 
 /** Clamp assignments to the actual headcount (call after any population change). */
