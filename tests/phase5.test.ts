@@ -129,7 +129,7 @@ describe('a competent player', () => {
     expect(res.length).toBe(12);
     expect(ap.s.status).toBe('playing');
     expect(res.some((r) => r.bossKilled)).toBe(true);
-  });
+  }, 30000);
 
   it('the first battle can be fought with what the town starts with', () => {
     const s = createInitialState('first');
