@@ -13,6 +13,8 @@ npm install
 npm run dev        # opens http://localhost:5173
 ```
 
+On Windows you can instead run `.\start.ps1` from PowerShell. It installs dependencies when `node_modules` is missing (or `package.json` changed), then starts the dev server and opens the game. Options: `-Port 8080`, `-Install` (force a reinstall), `-Preview` (production build + preview server). If PowerShell blocks scripts, run `powershell -ExecutionPolicy Bypass -File .\start.ps1`.
+
 Other scripts:
 
 | Command | What it does |
