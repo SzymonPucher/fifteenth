@@ -4,10 +4,11 @@ import { dateLabel, nextDay } from './calendar';
 import { log } from './state';
 import { applyBattleOutcome, createBattle, runBattleToEnd, type BattleSim } from './systems/battle';
 import { factorySystem } from './systems/factory';
-import { ordersSystem, scheduleSystem } from './systems/orders';
+import { blockadeHp, ordersSystem, scheduleSystem } from './systems/orders';
+import { dampSystem } from './systems/munitions';
 import { foodSystem, schoolSystem } from './systems/population';
 import { scoutingSystem } from './systems/scouting';
-import { BLOCKADES, blockadeMaxHp } from '../data/blockades';
+import { BLOCKADES } from '../data/blockades';
 import { setOccupancy } from './grid';
 import { researchSystem } from './systems/research';
 import { salvageSystem } from './systems/salvage';
@@ -35,6 +36,7 @@ export function advanceDay(state: GameState): void {
   factorySystem(state);
   researchSystem(state);
   ordersSystem(state);
+  dampSystem(state);
   salvageSystem(state);
   schoolSystem(state);
   scoutingSystem(state);
@@ -86,7 +88,7 @@ function endOfDay(state: GameState): void {
 /** Season change: ice melts, wet logs swell. Max HP follows the season. */
 function seasonalBlockades(state: GameState): void {
   for (const b of state.blockades) {
-    const max = blockadeMaxHp(BLOCKADES[b.type], state.calendar.season);
+    const max = blockadeHp(state, b.type);
     if (max <= 0) {
       setOccupancy(state.grid, [b.tile], 0);
       log(state, `The ${BLOCKADES[b.type].name} melted away.`, 'warn');

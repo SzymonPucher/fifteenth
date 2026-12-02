@@ -1,8 +1,9 @@
-import type { ItemId } from '../data/items';
+import type { AmmoType, ItemId, Materials } from '../data/items';
+import type { DamageType } from '../data/components';
 import type { BuildingId } from '../data/buildings';
 import type { Season } from '../data/seasons';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type Vec2 = [number, number];
 
@@ -45,6 +46,8 @@ export interface Building {
   outBuf: Partial<Record<ItemId, number>>;
   cycleCarry: number;
   staffing: number; // 0..1 last day
+  /** Stopped by the player: takes no labour, runs no recipe. */
+  paused?: boolean;
   producedLastDay: Partial<Record<ItemId, number>>;
 }
 
@@ -74,6 +77,11 @@ export interface WeaponStat {
   rate: number; // effective shots/s
   range: number; // effective tiles
   elevation: number;
+  ammoType?: AmmoType | 'none';
+  damageType?: DamageType;
+  splash?: number;
+  minRange?: number;
+  groundOnly?: boolean;
 }
 
 export interface BlueprintStats {
@@ -87,7 +95,10 @@ export interface BlueprintStats {
   powerDemand: number;
   feedRate: number;
   shotDemand: number;
+  /** Bolts per minute of sustained fire. */
   ammoPerMinute: number;
+  /** Shells per minute of sustained fire. */
+  shellsPerMinute?: number;
   armor: number;
   weapons: WeaponStat[];
   bom: Partial<Record<ItemId, number>>;
@@ -235,15 +246,19 @@ export interface WaveSummary {
   label: string;
   counts: Record<string, number>;
   total: number;
+  elites?: number;
+  boss?: string | null;
 }
 
-export type SalvageKind = 'component' | 'accelerant' | 'discovery';
+export type SalvageKind = 'component' | 'accelerant' | 'discovery' | 'materials' | 'relic';
+export type SalvageFocus = 'parts' | 'knowledge' | 'scrap';
 
 export interface SalvageItem {
   id: number;
   kind: SalvageKind;
-  ref: string; // component id or research id
+  ref: string; // component id, research id or relic id
   label: string;
+  materials?: Materials;
   foundOn: string;
 }
 
@@ -262,6 +277,11 @@ export interface BattleReport {
   machinesFought: number;
   blockadesBroken: number;
   survived: boolean;
+  shellsUsed?: number;
+  boss?: string | null;
+  bossKilled?: boolean;
+  elites?: number;
+  killed?: Record<string, number>;
 }
 
 export interface LogEntry {
@@ -293,7 +313,12 @@ export interface GameState {
   vehicles: Vehicle[];
   componentInventory: Record<string, number>;
   hearth: { integrity: number; max: number };
-  salvage: { pool: number };
+  salvage: { pool: number; killed: Record<string, number>; focus: SalvageFocus };
+  /** Munitions stacked at the gun line: machines can only fire what has been hauled out. */
+  front: Record<AmmoType, number>;
+  /** How much the field crew keeps at the front. auto = sized to the machines' appetite. */
+  ammoPlan: { auto: boolean; ammo: number; shells: number };
+  relics: string[];
   lastBattle: BattleReport | null;
   log: LogEntry[];
   nextId: number;

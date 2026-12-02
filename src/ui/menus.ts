@@ -1,4 +1,6 @@
 import type { BattleReport } from '../sim/types';
+import { ENEMIES } from '../data/enemies';
+import type { RunRecord } from '../save/records';
 import { el, esc, onAct } from './dom';
 
 function modal(html: string, onAction: (act: string, arg: string, close: () => void) => void, cls = ''): () => void {
@@ -10,13 +12,14 @@ function modal(html: string, onAction: (act: string, arg: string, close: () => v
   return close;
 }
 
-export function showTitle(opts: { continueLabel: string | null }, on: (act: 'continue' | 'new' | 'import') => void): () => void {
+export function showTitle(opts: { continueLabel: string | null; best?: number | null }, on: (act: 'continue' | 'new' | 'import') => void): () => void {
   return modal(
     `<h1>The Fifteenth</h1>
      <div class="sub">Hearthfall is the last lit town at the mouth of the Wilds. Every month, on the 15th, the Procession comes down the valley.</div>
      ${opts.continueLabel ? `<button class="primary" data-act="continue">Continue · ${esc(opts.continueLabel)}</button>` : ''}
      <button class="${opts.continueLabel ? '' : 'primary'}" data-act="new">New game</button>
      <button data-act="import">Import save file…</button>
+     ${opts.best ? `<div class="small" style="margin-top:12px">Longest vigil so far: <b>${opts.best} month(s)</b></div>` : ''}
      <div class="small muted" style="margin-top:16px">Design machines · build a factory to make them · haul them to the road by day 11 · assemble by day 14 · watch the 15th.</div>`,
     (act, _a, close) => {
       close();
@@ -36,7 +39,9 @@ export function showReport(r: BattleReport, on: () => void): void {
         <span>Hearth damage</span><b>${r.hearthDamage}</b>
         <span>Fighters lost</span><b>${r.casualties}</b>
         <span>Machines fought</span><b>${r.machinesFought}</b>
-        <span>Shots / ammunition spent</span><b>${r.shots} / ${r.ammoUsed}</b>
+        <span>Shots / bolts${r.shellsUsed ? ' / shells' : ''} spent</span><b>${r.shots} / ${r.ammoUsed}${r.shellsUsed ? ` / ${r.shellsUsed}` : ''}</b>
+        ${r.boss ? `<span>${esc(ENEMIES[r.boss]?.name ?? r.boss)}</span><b class="${r.bossKilled ? 'good' : 'bad'}">${r.bossKilled ? 'slain: a relic lies on the road' : 'walked away'}</b>` : ''}
+        ${r.elites ? `<span>Elites in the Procession</span><b>${r.elites}</b>` : ''}
         <span>Salvage left on the field</span><b>${r.salvagePoints}</b>
         <span>Battle length</span><b>${Math.floor(r.durationSec / 60)}m ${r.durationSec % 60}s</b>
       </div>
@@ -49,9 +54,10 @@ export function showReport(r: BattleReport, on: () => void): void {
   );
 }
 
-export function showGameOver(months: number, on: () => void): void {
+export function showGameOver(months: number, records: RunRecord[], on: () => void): void {
   modal(
     `<div class="report"><h2>The hearth went dark</h2><div class="big bad">Hearthfall held for ${months} month(s).</div>
+     ${records.length ? `<h3>Longest vigils</h3><div class="statgrid">${records.map((r) => `<span>${esc(r.date)} \u00b7 ${r.relics} relic(s), ${r.bosses} boss(es) slain</span><b>${r.months} month(s)</b>`).join('')}</div>` : ''}
      <p class="small muted">Every run is a new valley: the seed changes the Procession and the salvage.</p>
      <button class="primary" data-act="new" style="width:100%">Begin again</button></div>`,
     (_a, _b, close) => {
@@ -66,11 +72,12 @@ export function showHelp(): void {
     `<div style="width:560px"><h2>How Hearthfall survives</h2>
      <ol class="small" style="line-height:1.6;padding-left:18px">
       <li><b>Feed the town.</b> Fighters farm unless you pull them into factory labour. Watch the food balance on the People tab.</li>
-      <li><b>Build a factory.</b> Lumber Camp on the woods, Hand Mine on an ore seam, Smelter for iron, Ammunition Press for ammo. Link them with conveyors (source, then destination). Finished goods must reach the Depot.</li>
+      <li><b>Build a factory.</b> Lumber Camp on the woods, Hand Mine on an ore seam, Smelter for iron, Bolt Press for bolts. Link them with conveyors (source, then destination; belts may join). Finished goods must reach the Depot. Research opens charcoal, steel, parts and shells, then automated buildings that free your Fighters.</li>
       <li><b>Design machines</b> in the Machine Creator: frames carry weapons; every weapon needs power (a crank) and must touch a magazine. Pistons lift weapons for range.</li>
       <li><b>Order</b> a blueprint onto a plot beside the road. Workshop engineers fabricate it, field engineers haul it and assemble it on site. Haul must finish by day <b>14 − assembly days</b>; it must be ready by day 14.</li>
-      <li><b>The 15th</b> plays itself. Your Fighters man the archer camp at the gate; machines fire while they have ammunition.</li>
-      <li><b>Aftermath.</b> Machines need service (iron + field engineers). Send Fighters to search the field on days 16–17 for parts and research finds.</li>
+      <li><b>Munitions.</b> Machines fire only what field engineers have carted to the front (Haul tab). Bolts feed crossbows, ballistae and rattle-guns; shells feed cannons and mortars.</li>
+      <li><b>The 15th</b> plays itself. Your Fighters man the archer camp at the gate. From the fourth month a boss walks with every Procession; long runs bring elites and tougher hides. Pierce, blunt and blast damage meet different armour and resistances: hover an enemy in a scout report to see them.</li>
+      <li><b>Aftermath.</b> Machines need service (iron + field engineers). Send Fighters to search the field on days 16–17 for parts, scrap and research finds; pick a search focus on the Salvage tab. Slain bosses leave relics.</li>
      </ol>
      <p class="small muted">Camera: drag to pan, wheel to zoom, WASD/arrows. Right-click or Esc cancels a tool.</p>
      <button class="primary" data-act="ok" style="width:100%">Back to work</button></div>`,

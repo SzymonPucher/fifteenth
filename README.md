@@ -2,7 +2,7 @@
 
 A painterly, slightly-isometric browser game: tower defense × factory builder × machine design, with a light roguelike pull. Hearthfall is the last lit town at the mouth of the Wilds; every month, on the **15th**, the Procession comes down the valley and the battle plays itself.
 
-The full design is in [`implementation-plan.md`](implementation-plan.md). This repository currently implements **Phase 0 (foundations)**, **Phase 1 (the MVP monthly loop)**, **Phase 2 (seasons & logistics)** and **Phase 3 (population & scouting)**.
+The full design is in [`implementation-plan.md`](implementation-plan.md). This repository currently implements **Phase 0 (foundations)**, **Phase 1 (the MVP monthly loop)**, **Phase 2 (seasons & logistics)**, **Phase 3 (population & scouting)**, **Phase 4 (factory & research depth)** and **Phase 5 (roguelike & content)**.
 
 ## Run it
 
@@ -20,6 +20,7 @@ Other scripts:
 | `npm test` | Headless Vitest suite: RNG, saves (IndexedDB + cookie), blueprint validation, schedule gates, food, factory, deterministic battle, full-month replay |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run build` | Type-check and produce a static build in `dist/` (works from any static host) |
+| `npx vite-node scripts/balance.ts 24 alpha bravo` | Balance run: a scripted "competent player" (`tests/support/autoplayer.ts`) plays N months per seed and prints each battle |
 
 ## How to play (one month)
 
@@ -76,8 +77,27 @@ Design rules kept from the plan:
 - **Food pressure**: winter harvests a quarter, stock above 100 slowly spoils (Root Cellars slow it), starvation halves work and then kills.
 - Research tree grew to 16 projects, including Steam Automation (Steam Drill, Saw Mill: no labour).
 
+## Phase 4: factory & research depth
+
+- **Materials**: ore, timber, charcoal, iron, steel, parts, bolts, shells. New manual buildings: Charcoal Kiln, Machine Shop, Crucible Steelworks, Shell Foundry.
+- **Manual → automated arc**: manual buildings take Fighters from the fields (in build order; any building can be **stopped** to free its workers). Research replaces them with Steam Drill, Saw Mill, Blast Furnace and Cartridge Works, which need nobody and ignore the season. The Factory tab shows the share of output made by machines. Support buildings: Assembly Hall (faster fabrication), Welding Shop (cheaper service).
+- **Belts can join and cross**, so the depot no longer runs out of sides.
+- **Components**: Steel Plating, Pile Driver (blunt, no ammunition), Field Cannon and Mortar (shells, splash; mortars can't hit flyers or anything within 2 tiles), Steam Boiler, Shell Hoist, Range-finder (+1 range to neighbours).
+- **Munitions logistics**: machines only fire what field engineers have carted to the front. Auto target sizes the stockpile to the machines' appetite, or set it by hand. Wet seasons spoil uncovered munitions (Oilcloth Tarps stop it); Ammunition Trains double convoys.
+- **Research tree**: 34 projects in four branches (arms, industry, logistics, town), each card listing what it unlocks.
+
+## Phase 5: roguelike & content
+
+- **Damage types**: pierce, blunt (armour counts half) and blast (armour counts a quarter). Enemies carry resistances, and some change with the season (winter wights regenerate, mud-caked crawlers wear more armour, spring moths scatter from blasts).
+- **New enemies**: Shellback (bolts skid off, shells crack it), Gnawer (sapper), Carrion Kite (flyer), Thornback (bursts into skitterlings), Mire-witch (heals the Procession).
+- **Monthly bosses** from the fourth month: Brood-Mother (summer, births skitterlings), Hollow Reeve (autumn, heals), Rime Colossus (winter, chills machines to half rate), Flood-Wyrm (spring, bursts barricades). The Antlered One still walks every third month. Boss health bars in the battle HUD.
+- **Relics**: every slain boss leaves one (Antler Crown, Brood-sac, Reeve's Lantern, Rime Heart, Wyrm Scale); minor relics turn up in searches.
+- **Salvage**: a search focus (parts, knowledge, scrap), finds biased towards what you killed, scrap caches, Salvage Rigs and Field Laboratory research.
+- **Long-run scaling**: the Procession's health grows faster every month after the fourth, and from the eighth month elites appear (tougher, armoured, richer remains). Run records (longest vigils) on the title and game-over screens.
+- **Balance**: in the scripted runs a simple strategy holds a full year and falls around month 19; a passive town falls by month 4.
+
 ## What came in Phase 1 and what's next
 
 Phase 1: the run starts 1 June, Year 1 (summer, to learn the loop before winter arrives), a 10-component Machine Creator with live validation and derived stats, one defence lane, a 4-building factory with conveyors, three population pools with a food balance, research (7 projects), the day-11 / day-14 / day-15 schedule gates with projections and warnings, the automatic 15th-day battle with a dynamic camera, service, salvage, autosave/continue, export/import, and game over.
 
-Next (Phases 4\u20136 in the plan): a fuller research tree and more buildings/components, richer ammo logistics, more salvage and enemy variety, long-run balancing, then painted art, shaders, audio and polish.
+Next (Phase 6 in the plan): painted art, season/day-night shaders, parallax, audio, UX polish, tutorialisation, accessibility and a performance pass.

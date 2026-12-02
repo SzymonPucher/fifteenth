@@ -125,3 +125,22 @@ input[type='text'] { width: 100%; padding: 6px 8px; border: 1px solid var(--line
 .report .big { font-family: var(--serif); font-size: 22px; margin: 4px 0 12px; }
 .toast { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); padding: 8px 16px; z-index: 20; transition: opacity 0.3s; }
 .tooltip { position: fixed; pointer-events: none !important; padding: 6px 9px; font-size: 11px; max-width: 260px; z-index: 5; }
+
+/* Phase 4/5 */
+button.tier-automated { border-left: 3px solid var(--good); }
+button.tier-support { border-left: 3px solid #4a6a7a; }
+.bossbar { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: #f0d8b0; }
+.bossbar .bar { flex: 1; height: 6px; }
+.bossbar .bar i { background: #c0392b; }
+.tree-cat { margin-top: 12px; }
+.tree-cat h3 { border-bottom: 1px solid rgba(0,0,0,.12); padding-bottom: 2px; }
+.rcard { padding: 6px 8px; margin: 4px 0; border-radius: 6px; border: 1px solid rgba(0,0,0,.1); background: rgba(255,255,255,.35); }
+.rcard.done { opacity: .62; }
+.rcard.locked { opacity: .55; }
+.rcard.current { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+.rcard .unl { font-size: 11px; color: #5a4a3a; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button.active { background: var(--accent); color: #fff3e0; }
+.relic { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 10px; background: #3a2e22; color: #f0d890; font-size: 12px; }
+.meter { height: 8px; background: rgba(0,0,0,.12); border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.meter i { display: block; height: 100%; background: var(--good); }

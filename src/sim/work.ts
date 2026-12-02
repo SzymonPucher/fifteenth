@@ -21,7 +21,9 @@ export function hungerMultiplier(state: GameState): number {
 
 /** Outdoor on-site assembly pace: frost slows it. */
 export function assemblyMultiplier(state: GameState): number {
-  return SEASONS[state.calendar.season].assembly * hungerMultiplier(state);
+  let f = SEASONS[state.calendar.season].assembly;
+  if (state.relics?.includes('rime_heart')) f = Math.max(f, 0.85);
+  return f * hungerMultiplier(state);
 }
 
 /** Clamp assignments to the actual headcount (call after any population change). */

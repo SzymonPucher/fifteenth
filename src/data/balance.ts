@@ -7,7 +7,8 @@ export const BALANCE = {
     engineers: 8,
     scouts: 2,
     food: 120,
-    stock: { wood: 40, iron: 16, ore: 0, ammo: 60 },
+    stock: { wood: 40, iron: 16, ore: 0, coal: 0, steel: 0, parts: 0, ammo: 20, shells: 0 },
+    front: { ammo: 60, shells: 0 },
     hearth: 100,
   },
   roles: { total: 30, minFighters: 8, minEngineers: 3 },
@@ -63,5 +64,40 @@ export const BALANCE = {
     findChancePerSearcher: 0.18,
     pointsPerItem: 6,
     accelerantWork: 5,
+    /** Chance a find is a minor relic (from month 3). */
+    relicChance: 0.05,
+    /** Share of component finds drawn from what was actually killed. */
+    dropBias: 0.6,
+  },
+  /** Munitions logistics: depot -> front by the field crew. */
+  ammo: {
+    boltsPerCrewDay: 60,
+    shellsPerCrewDay: 20,
+    /** Wet seasons: unprotected munitions at the front spoil this fraction per day. */
+    dampPerDay: 0.02,
+    /** Auto target = this many minutes of every machine's sustained fire. */
+    targetMinutes: 1.25,
+  },
+  /** Damage-type vs armour: share of armour that counts. */
+  armorFactor: { pierce: 1, blunt: 0.5, blast: 0.25 },
+  /** Long-run scaling of the Procession. */
+  scaling: {
+    hpFromMonth: 4,
+    hpPerMonth: 0.06,
+    /** Quadratic term: the Procession keeps accelerating in long runs. */
+    hpPerMonthSq: 0.004,
+    eliteFromMonth: 7,
+    eliteChance: 0.05,
+    elitePerMonth: 0.012,
+    eliteMax: 0.3,
+    eliteHp: 1.8,
+    eliteArmor: 1,
+    eliteSalvage: 2,
+  },
+  factory: {
+    assemblyHallEngineers: 3,
+    maxAssemblyHalls: 2,
+    weldingIron: 0.5,
+    weldingWork: 0.7,
   },
 };

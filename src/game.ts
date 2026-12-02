@@ -14,6 +14,8 @@ import { Store } from './sim/store';
 import type { GameState } from './sim/types';
 import { toast } from './ui/dom';
 import { showGameOver, showRoleSetup, showTitle } from './ui/menus';
+import { bestMonths, recordRun } from './save/records';
+import { RELICS } from './data/relics';
 import { BALANCE } from './data/balance';
 
 type Mode = 'title' | 'planning' | 'battle';
@@ -70,7 +72,7 @@ export class Game {
         label = null;
       }
     }
-    showTitle({ continueLabel: label }, async (act) => {
+    showTitle({ continueLabel: label, best: bestMonths() }, async (act) => {
       if (act === 'continue') {
         const st = await this.saves.loadContinue().catch(() => null);
         if (st) this.start(st);
@@ -139,7 +141,9 @@ export class Game {
 
   gameOver(): void {
     this.toPlanning();
-    showGameOver(this.store.state.calendar.monthIndex, () => this.newGame());
+    const st = this.store.state;
+    const records = recordRun({ months: st.calendar.monthIndex, seed: st.seed, date: new Date().toISOString().slice(0, 10), relics: st.relics.length, bosses: st.relics.filter((r) => RELICS[r]?.source === 'boss').length });
+    showGameOver(st.calendar.monthIndex, records, () => this.newGame());
   }
 
   focusTile(c: number, r: number): void {

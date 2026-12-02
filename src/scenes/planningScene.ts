@@ -4,9 +4,10 @@ import { ITEMS, type ItemId } from '../data/items';
 import { Terrain, type GameState, type Vec2 } from '../sim/types';
 import { advanceDay, isBattleDay } from '../sim/day';
 import { canPlaceBuilding, footprintTiles, idx, inBounds, isPlot, terrainAt } from '../sim/grid';
-import { buildingAt, buildingTiles, demolishAt, placeBuilding, placeConveyor, planConveyor } from '../sim/systems/factory';
+import { buildingAt, buildingTiles, demolishAt, placeBuilding, placeConveyor, planConveyor, togglePause } from '../sim/systems/factory';
+import { ammoTargets, recallMunitions } from '../sim/systems/munitions';
 import { cancelOrder, createOrder, deleteBlueprint, dismantleMachine, plotReserved, saveBlueprint } from '../sim/systems/orders';
-import { claimSalvage, discardSalvage } from '../sim/systems/salvage';
+import { claimSalvage, discardSalvage, setSalvageFocus } from '../sim/systems/salvage';
 import { normalizeAssignments } from '../sim/work';
 import { MachineCreator } from '../ui/creator';
 import { esc, toast } from '../ui/dom';
@@ -17,7 +18,7 @@ import { enrollSchool, homeScouts } from '../sim/systems/population';
 import { launchExpedition } from '../sim/systems/scouting';
 import { buildVehicle, fitGear, scrapVehicle } from '../sim/systems/transport';
 import { BLOCKADES } from '../data/blockades';
-import type { Role } from '../sim/types';
+import type { Role, SalvageFocus } from '../sim/types';
 import { showHelp } from '../ui/menus';
 import type { Game } from '../game';
 
@@ -306,6 +307,35 @@ export class PlanningScene implements HudController {
         return;
       case 'research':
         store.update((st) => (st.research.current = arg));
+        return;
+      case 'pause':
+        store.update((st) => togglePause(st, Number(arg)));
+        return;
+      case 'focus':
+        store.update((st) => setSalvageFocus(st, arg as SalvageFocus));
+        return;
+      case 'ammo-auto':
+        store.update((st) => {
+          if (arg === '0' && st.ammoPlan.auto) {
+            const t = ammoTargets(st);
+            st.ammoPlan.ammo = t.ammo;
+            st.ammoPlan.shells = t.shells;
+          }
+          st.ammoPlan.auto = arg === '1';
+        });
+        return;
+      case 'ammo-target': {
+        const [k, d] = arg.split(':') as ['ammo' | 'shells', string];
+        store.update((st) => (st.ammoPlan[k] = Math.max(0, st.ammoPlan[k] + Number(d))));
+        return;
+      }
+      case 'recall':
+        store.update((st) => {
+          st.ammoPlan.auto = false;
+          st.ammoPlan.ammo = 0;
+          st.ammoPlan.shells = 0;
+          recallMunitions(st);
+        });
         return;
       case 'claim':
         store.update((st) => claimSalvage(st, Number(arg)));

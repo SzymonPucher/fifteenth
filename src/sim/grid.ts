@@ -99,8 +99,12 @@ export function canPlaceBuilding(grid: GridState, type: BuildingId, origin: Vec2
 
 const CONVEYOR_TERRAIN = new Set([Terrain.Yard, Terrain.Ore, Terrain.Grass]);
 
-/** BFS a conveyor route between two footprints. Returns [] when they touch, null if no route. */
-export function routeConveyor(grid: GridState, fromTiles: Vec2[], toTiles: Vec2[]): Vec2[] | null {
+/**
+ * BFS a conveyor route between two footprints. Returns [] when they touch, null if no route.
+ * Tiles occupied by an id in `passable` (existing belts) can be shared: belts join and cross.
+ */
+export function routeConveyor(grid: GridState, fromTiles: Vec2[], toTiles: Vec2[], passable: Set<number> = new Set()): Vec2[] | null {
+  const free = (k: number) => grid.occupancy[k] === 0 || passable.has(grid.occupancy[k]);
   const key = (c: number, r: number) => r * grid.cols + c;
   const toSet = new Set(toTiles.map(([c, r]) => key(c, r)));
   const dirs: Vec2[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -114,7 +118,7 @@ export function routeConveyor(grid: GridState, fromTiles: Vec2[], toTiles: Vec2[
       const nc = c + dc, nr = r + dr;
       const k = key(nc, nr);
       if (!inBounds(grid, nc, nr) || fromSet.has(k) || prev.has(k)) continue;
-      if (!CONVEYOR_TERRAIN.has(terrainAt(grid, nc, nr)) || grid.occupancy[k] !== 0) continue;
+      if (!CONVEYOR_TERRAIN.has(terrainAt(grid, nc, nr)) || !free(k)) continue;
       prev.set(k, -1);
       queue.push([nc, nr]);
     }
@@ -138,7 +142,7 @@ export function routeConveyor(grid: GridState, fromTiles: Vec2[], toTiles: Vec2[
       const nc = c + dc, nr = r + dr;
       const nk = key(nc, nr);
       if (!inBounds(grid, nc, nr) || prev.has(nk) || fromSet.has(nk)) continue;
-      if (!CONVEYOR_TERRAIN.has(terrainAt(grid, nc, nr)) || grid.occupancy[nk] !== 0) continue;
+      if (!CONVEYOR_TERRAIN.has(terrainAt(grid, nc, nr)) || !free(nk)) continue;
       prev.set(nk, k);
       queue.push([nc, nr]);
     }

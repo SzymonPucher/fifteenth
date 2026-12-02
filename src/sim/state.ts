@@ -16,6 +16,10 @@ export interface StartRoles {
 import { revealWaves } from './waves';
 import { normalizeAssignments } from './work';
 
+export function hasRelic(state: GameState, id: string): boolean {
+  return state.relics.includes(id);
+}
+
 export function newId(state: GameState): number {
   return state.nextId++;
 }
@@ -74,7 +78,10 @@ export function createInitialState(seed: string = String(Date.now()), roles?: St
     vehicles: [],
     componentInventory: {},
     hearth: { integrity: s.hearth, max: s.hearth },
-    salvage: { pool: 0 },
+    salvage: { pool: 0, killed: {}, focus: 'parts' },
+    front: { ...s.front },
+    ammoPlan: { auto: true, ammo: 0, shells: 0 },
+    relics: [],
     lastBattle: null,
     log: [],
     nextId: 1,

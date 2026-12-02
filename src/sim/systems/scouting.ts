@@ -1,5 +1,5 @@
 import { BALANCE } from '../../data/balance';
-import { log, newId } from '../state';
+import { hasRelic, log, newId } from '../state';
 import { chance } from '../rng';
 import type { GameState } from '../types';
 import { revealWaves } from '../waves';
@@ -16,8 +16,9 @@ export function provisionPerDay(state: GameState): number {
 export function planExpedition(state: GameState, scouts: number, provisions: number): { duration: number; reach: number } {
   if (scouts <= 0) return { duration: 0, reach: 0 };
   const duration = Math.floor(provisions / (scouts * provisionPerDay(state)));
-  const reach = Math.min(S.maxReach, Math.floor((duration / S.daysPerMonthOfReach) * (1 + S.extraScoutReach * (scouts - 1))));
-  return { duration, reach };
+  let reach = Math.floor((duration / S.daysPerMonthOfReach) * (1 + S.extraScoutReach * (scouts - 1)));
+  if (reach >= 1 && hasRelic(state, 'surveyors_chain')) reach += 1;
+  return { duration, reach: Math.min(S.maxReach, reach) };
 }
 
 export function launchExpedition(state: GameState, scouts: number, provisions: number): ActionResult {

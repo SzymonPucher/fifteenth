@@ -1,6 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { BUILDABLE, BUILDINGS, type BuildingId } from '../data/buildings';
-import { ITEMS, ITEM_IDS } from '../data/items';
+import { BASIC_ITEMS, ITEMS, ITEM_IDS } from '../data/items';
 import { SEASONS } from '../data/seasons';
 import { PHASE_LABEL, dateLabel, dayPhase } from '../sim/calendar';
 import { costLabel } from '../sim/systems/factory';
@@ -79,7 +79,8 @@ export class Hud {
       <div class="spacer"></div>
       <div class="stat"><b>${fmt(s.hearth.integrity)}/${s.hearth.max}</b><span>Hearth</span><div class="bar"><i style="width:${(s.hearth.integrity / s.hearth.max) * 100}%"></i></div></div>
       <div class="stat"><b class="${prod < cons ? 'bad' : ''}">${fmt(s.food.stock)} <small>(${prod - cons >= 0 ? '+' : ''}${fmt(prod - cons, 1)})</small></b><span>Food</span></div>
-      ${ITEM_IDS.map((it) => `<div class="stat"><b>${fmt(s.stock[it])}</b><span>${ITEMS[it].name}</span></div>`).join('')}
+      ${ITEM_IDS.filter((it) => BASIC_ITEMS.includes(it) || s.stock[it] >= 1).map((it) => `<div class="stat"><b>${fmt(s.stock[it])}</b><span>${ITEMS[it].name}</span></div>`).join('')}
+      <div class="stat" title="Munitions hauled out to the gun line"><b>${fmt(s.front.ammo)}${s.front.shells >= 1 ? ` · ${fmt(s.front.shells)}` : ''}</b><span>At the front</span></div>
       <div class="stat"><b>${s.population.fighters} · ${s.population.engineers} · ${s.population.scouts}</b><span>Fight · Eng · Scout</span></div>`;
 
     const t = this.ctl.tool;
@@ -87,7 +88,7 @@ export class Hud {
     this.tools.innerHTML = `<h3 style="margin:2px 0 4px">Tools</h3>
       <button class="${isTool('inspect') ? 'active' : ''}" data-act="tool" data-arg="inspect">Inspect <small>Esc</small></button>
       <h3 style="margin:8px 0 4px">Factory</h3>
-      ${BUILDABLE.filter((b) => isResearched(s, b.research)).map((b) => `<button class="${isTool('build', b.id) ? 'active' : ''}" data-act="tool" data-arg="build:${b.id}" title="${esc(b.description)}">${esc(b.name)} <small>${esc(costLabel(b.cost))}</small></button>`).join('')}
+      ${BUILDABLE.filter((b) => isResearched(s, b.research)).map((b) => `<button class="${isTool('build', b.id) ? 'active' : ''} tier-${b.tier}" data-act="tool" data-arg="build:${b.id}" title="${esc(b.description)}">${esc(b.name)} <small>${esc(costLabel(b.cost))}</small></button>`).join('')}
       <button class="${isTool('conveyor') ? 'active' : ''}" data-act="tool" data-arg="conveyor" title="Click a source building, then a destination">Conveyor <small>1 wood/tile</small></button>
       <button class="${isTool('demolish') ? 'active' : ''}" data-act="tool" data-arg="demolish">Demolish</button>
       <h3 style="margin:8px 0 4px">Defence</h3>

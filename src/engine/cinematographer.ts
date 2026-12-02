@@ -26,10 +26,11 @@ export class Cinematographer {
     for (const e of recent) {
       let score = 0;
       for (const o of recent) if (Math.hypot(o.x - e.x, o.y - e.y) < 2.5) score += o.weight * (1 - (now - o.t) / 1.6);
-      const zoom = e.kind === 'boss' ? 1.1 : e.kind === 'brute' ? 1.45 : e.kind === 'breach' ? 1.25 : 1.3;
+      const zoom = e.kind === 'boss' || e.kind === 'bossdown' ? 1.1 : e.kind === 'brute' ? 1.45 : e.kind === 'breach' ? 1.25 : 1.3;
       const caption = {
         boss: 'Something old walks at the head of the Procession',
-        brute: 'A Bark-brute crests the ridge',
+        brute: 'Something heavy crests the ridge',
+        elite: 'An elite marches with the Procession',
         breach: 'They reach the gate!',
         arrive: 'The Procession arrives',
         block: 'They pile up against the barricade',
@@ -37,6 +38,9 @@ export class Cinematographer {
         kill: 'The line holds',
         fire: 'The machines open fire',
         leak: 'They reach the gate!',
+        blast: 'Shells burst among them',
+        split: 'The brood spills out',
+        bossdown: 'It falls. Something old is dead.',
       }[e.kind];
       if (!best || score > best.score) best = { x: e.x, y: e.y, zoom, score, caption };
     }

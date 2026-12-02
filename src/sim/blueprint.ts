@@ -62,7 +62,7 @@ export function computeBlueprintStats(cells: BlueprintCell[]): BlueprintStats {
     powerSupply += def.power ?? 0;
     if (def.kind === 'weapon') {
       powerDemand += def.powerDraw ?? 0;
-      shotDemand += def.fireRate ?? 0;
+      if ((def.ammoType ?? 'ammo') !== 'none') shotDemand += def.fireRate ?? 0;
       weaponsCells.push(cell);
     }
   }
@@ -99,12 +99,13 @@ export function computeBlueprintStats(cells: BlueprintCell[]): BlueprintStats {
     }
     // feeders not connected to any magazine contribute nothing
   }
+  const needsAmmo = (w: BlueprintCell) => (COMPONENT_BY_ID[w.component].ammoType ?? 'ammo') !== 'none';
   for (const w of weaponsCells) {
-    if (!fed.has(key(w.x, w.y))) issues.push(`${COMPONENT_BY_ID[w.component].name} has no ammo path (touch a magazine or feeder chain).`);
+    if (needsAmmo(w) && !fed.has(key(w.x, w.y))) issues.push(`${COMPONENT_BY_ID[w.component].name} has no ammo path (touch a magazine or feeder chain).`);
   }
 
   const powerFactor = powerDemand > 0 ? Math.min(1, powerSupply / powerDemand) : 1;
-  const fedDemand = weaponsCells.filter((w) => fed.has(key(w.x, w.y))).reduce((s, w) => s + (COMPONENT_BY_ID[w.component].fireRate ?? 0), 0);
+  const fedDemand = weaponsCells.filter((w) => needsAmmo(w) && fed.has(key(w.x, w.y))).reduce((s, w) => s + (COMPONENT_BY_ID[w.component].fireRate ?? 0), 0);
   const feedFactor = fedDemand > 0 ? Math.min(1, feedRate / fedDemand) : 0;
 
   const weapons: WeaponStat[] = [];
@@ -114,18 +115,30 @@ export function computeBlueprintStats(cells: BlueprintCell[]): BlueprintStats {
     const def = COMPONENT_BY_ID[w.component];
     const under = base.get(key(w.x, w.y));
     const elev = under ? (COMPONENT_BY_ID[under.component]?.lift ?? 0) : 0;
-    const fedOk = fed.has(key(w.x, w.y));
+    const ammoType = def.ammoType ?? 'ammo';
+    const fedOk = ammoType === 'none' || fed.has(key(w.x, w.y));
+    let bonus = 0;
+    for (const [dx, dy] of N4) {
+      const n = top.get(key(w.x + dx, w.y + dy));
+      if (n) bonus += COMPONENT_BY_ID[n.component]?.rangeBonus ?? 0;
+    }
     weapons.push({
       component: def.id,
       damage: def.damage! * (1 + elev * BALANCE.battle.elevationDamageBonus),
-      rate: fedOk ? def.fireRate! * powerFactor * feedFactor : 0,
-      range: def.range! + elev * BALANCE.battle.elevationRangeBonus,
+      rate: fedOk ? def.fireRate! * powerFactor * (ammoType === 'none' ? 1 : feedFactor) : 0,
+      range: def.range! + elev * BALANCE.battle.elevationRangeBonus + Math.min(1, bonus),
       elevation: elev,
+      ammoType,
+      damageType: def.damageType ?? 'pierce',
+      splash: def.splash ?? 0,
+      minRange: def.minRange ?? 0,
+      groundOnly: !!def.groundOnly,
     });
   }
   const dps = weapons.reduce((s, w) => s + w.damage * w.rate, 0);
   const maxRange = weapons.reduce((m, w) => Math.max(m, w.range), 0);
-  const ammoPerMinute = weapons.reduce((s, w) => s + w.rate * 60, 0);
+  const ammoPerMinute = weapons.filter((w) => w.ammoType === 'ammo').reduce((s, w) => s + w.rate * 60, 0);
+  const shellsPerMinute = weapons.filter((w) => w.ammoType === 'shells').reduce((s, w) => s + w.rate * 60, 0);
 
   const valid = issues.length === 0;
   return {
@@ -140,6 +153,7 @@ export function computeBlueprintStats(cells: BlueprintCell[]): BlueprintStats {
     feedRate,
     shotDemand,
     ammoPerMinute: Math.round(ammoPerMinute),
+    shellsPerMinute: Math.round(shellsPerMinute),
     armor,
     weapons,
     bom,

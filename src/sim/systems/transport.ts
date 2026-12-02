@@ -12,6 +12,7 @@ export function vehicleMultiplier(state: GameState, v: Vehicle): number {
   let f = SEASONS[season].transport;
   if (v.gear.includes('chains')) f = Math.min(1, f + 0.25);
   if (v.gear.includes('runners') && season === 'winter') f = 1;
+  if (state.relics?.includes('rime_heart')) f = Math.max(f, 0.85);
   return def.speed * f;
 }
 

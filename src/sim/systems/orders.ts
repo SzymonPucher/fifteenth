@@ -5,10 +5,11 @@ import type { ItemId, Materials } from '../../data/items';
 import { computeBlueprintStats } from '../blueprint';
 import { dateLabel } from '../calendar';
 import { idx, isPlot, setOccupancy, terrainAt } from '../grid';
-import { log, newId } from '../state';
+import { hasRelic, log, newId } from '../state';
 import { Terrain, type BlueprintCell, type DeployedMachine, type GameState, type ProductionOrder, type ScheduleItem, type Vec2 } from '../types';
 import { assemblyMultiplier, effectiveHeadcount, hungerMultiplier, laborMultiplier } from '../work';
-import { canAfford, costLabel, pay, refund, type ActionResult } from './factory';
+import { canAfford, costLabel, countBuildings, pay, refund, type ActionResult } from './factory';
+import { ammoTargets, convoySystem } from './munitions';
 import { isComponentUnlocked, isResearched } from './research';
 import { bestVehicle, maxCapacity, vehicleMultiplier } from './transport';
 
@@ -166,7 +167,7 @@ function deploy(state: GameState, order: ProductionOrder): void {
   order.stage = 'done';
   if (order.kind === 'blockade') {
     const def = BLOCKADES[order.blockade!];
-    const hp = blockadeMaxHp(def, state.calendar.season);
+    const hp = blockadeHp(state, def.id);
     const b = { id: newId(state), type: def.id, tile: order.plot, hp, maxHp: hp, serviceRemaining: 0, servicePaid: true };
     state.blockades.push(b);
     setOccupancy(state.grid, [order.plot], b.id);
@@ -218,8 +219,8 @@ export function ordersSystem(state: GameState): void {
 
   for (const o of state.productionOrders) if (o.stage === 'materials') tryStartWork(state, o);
 
-  // Workshop: work flows to the oldest order first.
-  let shop = effectiveHeadcount(a.workshop) * mult;
+  // Workshop: work flows to the oldest order first. Assembly Halls add fixed capacity.
+  let shop = workshopRate(state);
   for (const o of state.productionOrders) {
     if (shop <= 0) break;
     if (o.stage !== 'fabricate') continue;
@@ -265,14 +266,16 @@ export function ordersSystem(state: GameState): void {
       log(state, `${o.name} delivered to plot ${o.plot[0]},${o.plot[1]}.`);
     }
   }
-  // Service machines and repair blockades with whatever crew time is left.
-  let svc = haulCap > 0 ? effectiveHeadcount(crew) * (haul / haulCap) * mult : 0;
+  // Munition convoys to the front, then service with whatever crew time is left.
+  haul -= convoySystem(state, haul);
+  let svc = haulCap > 0 ? effectiveHeadcount(crew) * (Math.max(0, haul) / haulCap) * mult : 0;
   for (const m of state.machines) {
     if (svc <= 0) break;
     if (m.serviceRemaining <= 0) continue;
     if (!m.servicePaid) {
-      if (state.stock.iron < m.stats.serviceIron) continue;
-      state.stock.iron -= m.stats.serviceIron;
+      const iron = serviceIron(state, m.stats.serviceIron);
+      if (state.stock.iron < iron) continue;
+      state.stock.iron -= iron;
       m.servicePaid = true;
     }
     const used = Math.min(svc, m.serviceRemaining);
@@ -303,6 +306,28 @@ export function ordersSystem(state: GameState): void {
   finish(state);
 }
 
+/** Engineer-days of fabrication per day: workshop crew plus Assembly Halls. */
+export function workshopRate(state: GameState): number {
+  const halls = Math.min(BALANCE.factory.maxAssemblyHalls, countBuildings(state, 'assembly_hall'));
+  return (effectiveHeadcount(state.population.assign.workshop) + halls * BALANCE.factory.assemblyHallEngineers) * laborMultiplier(state);
+}
+
+export function serviceIron(state: GameState, base: number): number {
+  return countBuildings(state, 'welding_shop') > 0 ? Math.ceil(base * BALANCE.factory.weldingIron) : base;
+}
+
+export function serviceWorkFactor(state: GameState): number {
+  return countBuildings(state, 'welding_shop') > 0 ? BALANCE.factory.weldingWork : 1;
+}
+
+/** A blockade's max HP for this town: season, Fortified Barricades, Wyrm Scale. */
+export function blockadeHp(state: GameState, type: string): number {
+  let f = 1;
+  if (state.research.completed.includes('fortify')) f += 0.3;
+  if (hasRelic(state, 'wyrm_scale')) f += 0.4;
+  return Math.round(blockadeMaxHp(BLOCKADES[type], state.calendar.season) * f);
+}
+
 function finish(state: GameState): void {
   state.productionOrders = state.productionOrders.filter((o) => o.stage !== 'done');
 }
@@ -315,7 +340,7 @@ export function repairWood(type: string, hp: number, maxHp: number): number {
 export function scheduleSystem(state: GameState): void {
   const day = state.calendar.day;
   const a = state.population.assign;
-  const shopRate = effectiveHeadcount(a.workshop) * laborMultiplier(state);
+  const shopRate = workshopRate(state);
   const asm = assemblyMultiplier(state);
   const ready = BALANCE.schedule.readyByDay;
   const items: ScheduleItem[] = [];
@@ -372,9 +397,10 @@ export function scheduleSystem(state: GameState): void {
   if (state.food.producedLastDay < state.food.consumedLastDay && state.food.stock < (state.food.consumedLastDay - state.food.producedLastDay) * 6) {
     warnings.push('Food will run out within days: move Fighters back to the fields.');
   }
-  const ammoNeed = state.machines.reduce((s, m) => s + m.stats.ammoPerMinute, 0) * 1.2;
-  if (day <= BALANCE.schedule.battleDay && state.machines.length > 0 && state.stock.ammo < ammoNeed) {
-    warnings.push(`Low ammunition: ${Math.floor(state.stock.ammo)} in the depot, machines could fire ~${Math.ceil(ammoNeed)}.`);
+  if (day <= BALANCE.schedule.battleDay && state.machines.length > 0) {
+    const target = ammoTargets(state);
+    if (state.front.ammo < target.ammo * 0.6) warnings.push(`Low bolts at the front: ${Math.floor(state.front.ammo)} of ~${target.ammo} the machines want (Haul tab).`);
+    if (target.shells > 0 && state.front.shells < target.shells * 0.6) warnings.push(`Low shells at the front: ${Math.floor(state.front.shells)} of ~${target.shells}.`);
   }
   const unserviced = state.machines.filter((m) => m.serviceRemaining > 0).length + state.blockades.filter((b) => b.serviceRemaining > 0).length;
   if (unserviced > 0) warnings.push(`${unserviced} machine(s)/blockade(s) still need service.`);

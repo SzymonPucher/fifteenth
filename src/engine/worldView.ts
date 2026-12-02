@@ -228,7 +228,7 @@ export class WorldView {
       const height = b.type === 'depot' ? 26 : b.type === 'workshop' ? 28 : 22;
       prism(g, c + 0.12, r + 0.12, w - 0.24, h - 0.24, height, def.color);
       roof(g, c + 0.12, r + 0.12, w - 0.24, h - 0.24, height, 16, def.roof);
-      if (b.type === 'smelter' || b.type === 'ammo_press') {
+      if (def.chimney) {
         const ch = project(c + w - 0.5, r + 0.5);
         g.rect(ch.x - 5, ch.y - height - 40, 10, 30).fill({ color: 0x3e3029 });
         if (b.staffing > 0) {
@@ -514,6 +514,9 @@ export class WorldView {
       if (!g) {
         g = new Graphics();
         this.drawEnemy(g, e.def.id, e.def.color, e.def.size);
+        if (e.elite) g.ellipse(0, 2, e.def.size * 26, e.def.size * 10).stroke({ width: 2, color: 0xf0c040, alpha: 0.85 });
+        if (e.ability?.kind === 'heal') g.circle(0, 0, (e.ability.radius ?? 2) * 30).fill({ color: 0x80d070, alpha: 0.08 });
+        if (e.ability?.kind === 'chill') g.circle(0, 0, (e.ability.radius ?? 2) * 30).fill({ color: 0xa0d0ff, alpha: 0.1 });
         this.enemyGfx.set(e.id, g);
         this.battleLayer.addChild(g);
       }
@@ -541,9 +544,22 @@ export class WorldView {
       const b = project(s.toX, s.toY, 0);
       const t = Math.min(1, s.age / 0.15);
       const hx = a.x + (b.x - a.x) * t, hy = ay + (b.y - 8 - ay) * t;
-      const col = s.kind === 'archers' ? 0xe8d8a8 : s.kind === 'autogun' ? 0xffd070 : 0xfff0c0;
-      sg.moveTo(hx - (b.x - a.x) * 0.08, hy - (b.y - ay) * 0.08).lineTo(hx, hy).stroke({ width: s.kind === 'ballista' ? 3 : 1.6, color: col, alpha: 0.9 });
-      if (s.age < 0.06 && s.kind !== 'archers') sg.circle(a.x, ay, 5).fill({ color: 0xffb050, alpha: 0.7 });
+      const shell = s.kind === 'cannon' || s.kind === 'mortar';
+      if (shell) {
+        const lift = s.kind === 'mortar' ? Math.sin(t * Math.PI) * 60 : Math.sin(t * Math.PI) * 10;
+        sg.circle(hx, hy - lift, 3.2).fill({ color: 0x2a2420 });
+        if (s.age < 0.05) sg.circle(a.x, ay, 8).fill({ color: 0xffa040, alpha: 0.8 });
+        if (t >= 1 && s.splash > 0) {
+          const k = Math.min(1, (s.age - 0.15) / 0.1);
+          sg.circle(b.x, b.y - 4, 8 + s.splash * 30 * k).fill({ color: 0xff9a40, alpha: 0.35 * (1 - k) });
+        }
+      } else if (s.kind === 'piledriver') {
+        sg.circle(b.x, b.y - 4, 10 + s.age * 40).stroke({ width: 3, color: 0xe8d8b0, alpha: Math.max(0, 0.8 - s.age * 3) });
+      } else {
+        const col = s.kind === 'archers' ? 0xe8d8a8 : s.kind === 'autogun' ? 0xffd070 : 0xfff0c0;
+        sg.moveTo(hx - (b.x - a.x) * 0.08, hy - (b.y - ay) * 0.08).lineTo(hx, hy).stroke({ width: s.kind === 'ballista' ? 3 : 1.6, color: col, alpha: 0.9 });
+        if (s.age < 0.06 && s.kind !== 'archers') sg.circle(a.x, ay, 5).fill({ color: 0xffb050, alpha: 0.7 });
+      }
     }
     // death puffs
     const fg = this.fxG;
@@ -606,6 +622,49 @@ export class WorldView {
       }
       g.circle(-s * 0.15, -s * 2.3, 2.5).fill({ color: 0xff6a30 });
       g.circle(s * 0.15, -s * 2.3, 2.5).fill({ color: 0xff6a30 });
+    } else if (id === 'shellback') {
+      g.ellipse(0, -s * 0.7, s * 1.2, s * 0.8).fill({ color });
+      for (let i = -1; i <= 1; i++) g.moveTo(i * s * 0.6, -s * 1.4).lineTo(i * s * 0.7, -s * 0.2).stroke({ width: 2, color: shade(color, 0.7) });
+      g.circle(s * 1.1, -s * 0.5, s * 0.3).fill({ color: shade(color, 1.2) });
+    } else if (id === 'gnawer') {
+      g.ellipse(0, -s * 0.5, s * 0.9, s * 0.45).fill({ color });
+      g.poly([s * 0.8, -s * 0.6, s * 1.3, -s * 0.4, s * 0.8, -s * 0.3]).fill({ color: 0xe8e0c8 });
+      g.moveTo(-s * 0.9, -s * 0.5).lineTo(-s * 1.5, -s * 0.2).stroke({ width: 1.5, color: shade(color, 0.6) });
+    } else if (id === 'kite') {
+      g.poly([0, -s * 1.8, -s * 1.6, -s * 1.4, -s * 0.3, -s * 1.5]).fill({ color });
+      g.poly([0, -s * 1.8, s * 1.6, -s * 1.4, s * 0.3, -s * 1.5]).fill({ color });
+      g.ellipse(0, -s * 1.6, s * 0.25, s * 0.5).fill({ color: shade(color, 1.3) });
+      g.circle(0, -s * 2.0, 1.8).fill({ color: 0xe04030 });
+    } else if (id === 'thornback') {
+      g.ellipse(0, -s * 0.8, s, s * 0.7).fill({ color });
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI + (i / 5) * Math.PI;
+        g.moveTo(Math.cos(a) * s * 0.8, -s * 0.8 + Math.sin(a) * s * 0.6).lineTo(Math.cos(a) * s * 1.3, -s * 0.8 + Math.sin(a) * s * 1.0).stroke({ width: 2, color: 0x8a6a40 });
+      }
+      g.circle(0, -s * 0.8, s * 0.35).fill({ color: 0x9a5a3a, alpha: 0.7 });
+    } else if (id === 'mirewitch') {
+      g.poly([-s * 0.6, 0, s * 0.6, 0, s * 0.2, -s * 2, -s * 0.2, -s * 2]).fill({ color });
+      g.circle(0, -s * 2.1, s * 0.35).fill({ color: shade(color, 1.3) });
+      g.circle(s * 0.5, -s * 1.5, s * 0.25).fill({ color: 0xa0f080, alpha: 0.8 });
+    } else if (id === 'broodmother') {
+      g.ellipse(0, -s * 0.9, s * 1.3, s * 0.9).fill({ color });
+      for (let i = 0; i < 5; i++) g.circle(-s * 0.8 + i * s * 0.4, -s * 1.1 - (i % 2) * s * 0.3, s * 0.22).fill({ color: 0xc8a060, alpha: 0.8 });
+      g.circle(s * 1.1, -s * 1.0, s * 0.4).fill({ color: shade(color, 1.2) });
+      g.circle(s * 1.2, -s * 1.05, 2.5).fill({ color: 0xffb060 });
+    } else if (id === 'reeve') {
+      g.roundRect(-s * 0.5, -s * 2.4, s, s * 2.3, s * 0.3).fill({ color });
+      g.circle(0, -s * 2.6, s * 0.35).fill({ color: 0x1a140e });
+      g.moveTo(s * 0.5, -s * 1.8).lineTo(s * 1.1, -s * 2.4).stroke({ width: 2, color: 0x6a5a40 });
+      g.circle(s * 1.1, -s * 2.2, s * 0.28).fill({ color: 0xffd060 });
+      g.circle(s * 1.1, -s * 2.2, s * 0.8).fill({ color: 0xffd060, alpha: 0.15 });
+    } else if (id === 'colossus') {
+      g.poly([-s * 0.9, 0, s * 0.9, 0, s * 0.7, -s * 2.2, -s * 0.7, -s * 2.2]).fill({ color });
+      g.poly([-s * 0.5, -s * 2.2, s * 0.5, -s * 2.2, 0, -s * 2.9]).fill({ color: 0xe4f0f8 });
+      g.circle(-s * 0.2, -s * 2.4, 2.2).fill({ color: 0x60c0ff });
+      g.circle(s * 0.2, -s * 2.4, 2.2).fill({ color: 0x60c0ff });
+    } else if (id === 'wyrm') {
+      for (let i = 0; i < 6; i++) g.circle(-s * 1.2 + i * s * 0.45, -s * 0.5 - Math.sin(i) * s * 0.25, s * (0.35 + i * 0.04)).fill({ color: shade(color, 0.85 + i * 0.05) });
+      g.circle(s * 1.3, -s * 0.8, 2.5).fill({ color: 0xa0ffe0 });
     } else {
       g.roundRect(-s * 0.7, -s * 2, s * 1.4, s * 1.9, s * 0.4).fill({ color });
       g.circle(0, -s * 2.1, s * 0.45).fill({ color: shade(color, 1.2) });

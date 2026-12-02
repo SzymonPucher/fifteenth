@@ -26,6 +26,22 @@ export const MIGRATIONS: Record<number, (s: Raw) => Raw> = {
       version: 2,
     };
   },
+  // 2 -> 3: Phase 4/5 — new materials, munitions at the front, salvage focus, relics.
+  2: (s) => {
+    const stock: Record<string, number> = { coal: 0, steel: 0, parts: 0, shells: 0, ...(s.stock as Record<string, number>) };
+    const front = { ammo: stock.ammo ?? 0, shells: 0 };
+    stock.ammo = 0;
+    const salvage = (s.salvage ?? {}) as Record<string, unknown>;
+    return {
+      ...s,
+      stock,
+      front,
+      ammoPlan: { auto: true, ammo: 0, shells: 0 },
+      salvage: { pool: 0, ...salvage, killed: {}, focus: 'parts' },
+      relics: [],
+      version: 3,
+    };
+  },
 };
 
 export function migrate(raw: Raw): GameState {

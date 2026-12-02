@@ -143,6 +143,7 @@ export class MachineCreator {
             <span>Ammo feed / demand</span><b class="${st.feedRate < st.shotDemand ? 'warn' : ''}">${fmt(st.feedRate, 1)} / ${fmt(st.shotDemand, 1)} shots/s</b>
             <span>Armour</span><b>${st.armor}</b>
           </div>
+          ${st.weapons.length ? `<div class="small muted" style="margin-top:4px">${st.weapons.map((w) => `${esc(COMPONENT_BY_ID[w.component].name)}: ${w.damageType ?? 'pierce'}${w.splash ? `, blast ${w.splash}` : ''}${w.groundOnly ? ', ground only' : ''}${w.ammoType === 'none' ? ', no ammo' : w.ammoType === 'shells' ? ', shells' : ''}, range ${fmt(w.range, 1)}`).join(' · ')}</div>` : ''}
           <h3>Logistics</h3>
           <div class="statgrid">
             <span>Weight</span><b>${st.weight}</b>
@@ -151,7 +152,8 @@ export class MachineCreator {
             <span>Haul effort</span><b>${st.transportWork} eng-days</b>
             <span>On-site assembly</span><b>${st.assemblyDays} day(s)</b>
             <span>→ Haul deadline</span><b>day ${14 - st.assemblyDays}</b>
-            <span>Ammo / minute</span><b>${st.ammoPerMinute}</b>
+            <span>Bolts / minute</span><b>${st.ammoPerMinute}</b>
+            ${st.shellsPerMinute ? `<span>Shells / minute</span><b>${st.shellsPerMinute}</b>` : ''}
             <span>Service / battle</span><b>~${st.serviceWork}d, ${st.serviceIron} iron</b>
           </div>
           ${this.error ? `<div class="bad small" style="margin-top:8px">${esc(this.error)}</div>` : ''}

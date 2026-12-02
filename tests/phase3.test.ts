@@ -15,6 +15,7 @@ describe('school', () => {
     expect(s.population.fighters).toBe(18);
     expect(dailyFoodConsumption(s)).toBe(before);
     s.food.stock = 5000;
+    s.hearth.max = s.hearth.integrity = 100000; // passive town: keep it alive for the test
     for (let i = 0; i < 89; i++) advanceDay(s);
     expect(s.population.school.length).toBe(1);
     advanceDay(s);
@@ -68,7 +69,7 @@ describe('food pressure', () => {
 });
 
 describe('save migration', () => {
-  it('upgrades a v1 save to v2', () => {
+  it('upgrades a v1 save all the way to the current version', () => {
     const v2 = JSON.parse(serializeState(createInitialState('mig')));
     const v1 = { ...v2, version: 1, scouts: { reach: 1 } };
     delete v1.blockades;
@@ -76,7 +77,7 @@ describe('save migration', () => {
     delete v1.population.school;
     v1.productionOrders = [];
     const m = migrate(v1);
-    expect(m.version).toBe(2);
+    expect(m.version).toBe(3);
     expect(m.vehicles.length).toBe(1);
     expect(m.population.school).toEqual([]);
     expect(m.scouts.revealedUntil).toBe(1);

@@ -56,7 +56,7 @@ export function planConveyor(state: GameState, fromId: number, toId: number): { 
   if (to.type === 'workshop' || from.type === 'workshop') return { error: 'The workshop draws straight from the depot' };
   if (!BUILDINGS[to.type].recipe && to.type !== 'depot') return { error: 'That building takes no input' };
   if (state.factory.conveyors.some((c) => c.from === fromId && c.to === toId)) return { error: 'Already linked' };
-  const tiles = routeConveyor(state.grid, buildingTiles(from), buildingTiles(to));
+  const tiles = routeConveyor(state.grid, buildingTiles(from), buildingTiles(to), new Set(state.factory.conveyors.map((c) => c.id)));
   if (!tiles) return { error: 'No free route for a belt' };
   return { tiles };
 }
@@ -64,12 +64,14 @@ export function planConveyor(state: GameState, fromId: number, toId: number): { 
 export function placeConveyor(state: GameState, fromId: number, toId: number): ActionResult {
   const plan = planConveyor(state, fromId, toId);
   if ('error' in plan) return { ok: false, reason: plan.error };
-  const cost: Materials = { wood: plan.tiles.length * (BALANCE.conveyor.costPerTile.wood ?? 0) };
+  // shared stretches of existing belt cost nothing
+  const fresh = plan.tiles.filter(([c, r]) => state.grid.occupancy[idx(state.grid, c, r)] === 0).length;
+  const cost: Materials = { wood: fresh * (BALANCE.conveyor.costPerTile.wood ?? 0) };
   if (!canAfford(state, cost)) return { ok: false, reason: `Needs ${costLabel(cost)}` };
   pay(state, cost);
   const conv: Conveyor = { id: newId(state), from: fromId, to: toId, tiles: plan.tiles, movedLastDay: 0 };
   state.factory.conveyors.push(conv);
-  setOccupancy(state.grid, plan.tiles, conv.id);
+  setOccupancy(state.grid, plan.tiles.filter(([c, r]) => state.grid.occupancy[idx(state.grid, c, r)] === 0), conv.id);
   log(state, `Laid a ${plan.tiles.length}-tile conveyor.`);
   return { ok: true };
 }
@@ -97,8 +99,12 @@ export function demolishAt(state: GameState, c: number, r: number): ActionResult
 }
 
 function removeConveyor(state: GameState, conv: Conveyor): void {
-  setOccupancy(state.grid, conv.tiles, 0);
+  setOccupancy(state.grid, conv.tiles.filter(([c, r]) => state.grid.occupancy[idx(state.grid, c, r)] === conv.id), 0);
   state.factory.conveyors = state.factory.conveyors.filter((x) => x !== conv);
+  // shared tiles stay claimed by the belts that still use them
+  for (const other of state.factory.conveyors) {
+    setOccupancy(state.grid, other.tiles.filter(([c, r]) => state.grid.occupancy[idx(state.grid, c, r)] === 0), other.id);
+  }
 }
 
 /** Daily factory tick: Fighters staff buildings, recipes run, conveyors move goods. */
@@ -109,11 +115,15 @@ export function factorySystem(state: GameState): void {
     const def = BUILDINGS[b.type];
     b.producedLastDay = {};
     if (!def.recipe) continue;
+    if (b.paused) {
+      b.staffing = 0;
+      continue;
+    }
     const take = Math.min(def.workers, laborLeft);
     laborLeft -= take;
     b.staffing = def.workers > 0 ? take / def.workers : 1;
-    const bonus = b.type === 'smelter' && state.research.completed.includes('smelting2') ? 1.5 : 1;
-    b.cycleCarry += def.recipe.cyclesPerDay * b.staffing * mult * bonus;
+    b.cycleCarry += def.recipe.cyclesPerDay * b.staffing * (def.workers > 0 ? mult : 1) * buildingSpeed(state, b.type);
+    const yieldMult = outputBonus(state, b.type);
     while (b.cycleCarry >= 1) {
       const ins = Object.entries(def.recipe.inputs) as [ItemId, number][];
       if (!ins.every(([k, v]) => (b.inBuf[k] ?? 0) >= v)) {
@@ -122,13 +132,57 @@ export function factorySystem(state: GameState): void {
       }
       for (const [k, v] of ins) b.inBuf[k] = (b.inBuf[k] ?? 0) - v;
       for (const [k, v] of Object.entries(def.recipe.outputs) as [ItemId, number][]) {
-        b.outBuf[k] = (b.outBuf[k] ?? 0) + v;
-        b.producedLastDay[k] = (b.producedLastDay[k] ?? 0) + v;
+        const n = v * yieldMult;
+        b.outBuf[k] = (b.outBuf[k] ?? 0) + n;
+        b.producedLastDay[k] = Math.round(((b.producedLastDay[k] ?? 0) + n) * 10) / 10;
       }
       b.cycleCarry -= 1;
     }
   }
   conveyorSystem(state);
+}
+
+/** Research speed-ups per building type (cycles per day). */
+export function buildingSpeed(state: GameState, type: BuildingId): number {
+  const done = state.research.completed;
+  if ((type === 'smelter' || type === 'blast_furnace') && done.includes('smelting2')) return 1.5;
+  return 1;
+}
+
+/** Research yield bonuses per building type (output per cycle). */
+export function outputBonus(state: GameState, type: BuildingId): number {
+  if ((type === 'mine' || type === 'drill') && state.research.completed.includes('deep_seams')) return 1.4;
+  return 1;
+}
+
+export function countBuildings(state: GameState, type: BuildingId): number {
+  return state.factory.buildings.filter((b) => b.type === type).length;
+}
+
+/** Share of yesterday's raw output (all items) that came from automated buildings. */
+export function automationShare(state: GameState): number {
+  let auto = 0;
+  let total = 0;
+  for (const b of state.factory.buildings) {
+    const def = BUILDINGS[b.type];
+    if (def.tier !== 'manual' && def.tier !== 'automated') continue;
+    const n = Object.values(b.producedLastDay).reduce((a, v) => a + (v ?? 0), 0);
+    total += n;
+    if (def.tier === 'automated') auto += n;
+  }
+  return total > 0 ? auto / total : 0;
+}
+
+/** Fighters the factory would need to staff every manual building fully. */
+export function laborDemand(state: GameState): number {
+  return state.factory.buildings.reduce((n, b) => n + (b.paused ? 0 : BUILDINGS[b.type].workers), 0);
+}
+
+export function togglePause(state: GameState, buildingId: number): void {
+  const b = state.factory.buildings.find((x) => x.id === buildingId);
+  if (!b || !BUILDINGS[b.type].recipe) return;
+  b.paused = !b.paused;
+  log(state, `${BUILDINGS[b.type].name} ${b.paused ? 'stopped: its workers go back to the pool' : 'restarted'}.`);
 }
 
 export function conveyorSystem(state: GameState): void {
