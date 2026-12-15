@@ -1,0 +1,120 @@
+[
+  { "id": "drowned_harbor", "name": "Drowned Harbor", "tier": "starting", "biome": "drowned",
+    "enemies": ["crab_hermit", "ticking_gull", "pale_ferryman"], "bosses": [], "contractCost": 260, "difficulty": 1.0, "mapPos": [0.14, 0.5],
+    "flavor": "Half the docks are under water. The other half are under attack.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,3],[5,3],[5,13],[10,13],[10,5],[15,5],[15,15],[20,15],[20,8],[24,8]],
+      "features": [
+        { "kind": "water", "poly": [[0,15.2],[7.5,15.4],[8.6,18],[0,18]], "buildable": false },
+        { "kind": "water", "poly": [[21.5,0],[26,0],[26,5.5],[23,4.6]], "buildable": false },
+        { "kind": "highground", "poly": [[11.4,6.6],[13.6,6.6],[13.6,11.2],[11.4,11.2]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "rock", "poly": [[17,10.5],[18.6,10.2],[18.8,12.2],[17.2,12.4]], "buildable": false },
+        { "kind": "ruins", "poly": [[1,5],[3.4,5],[3.4,8],[1,8]], "buildable": true, "rangeBonus": 0.1 }
+      ] } },
+  { "id": "frostbound_mine", "name": "Frostbound Mine", "tier": "starting", "biome": "frostmarch",
+    "enemies": ["sporecap_mite", "iron_sentinel"], "bosses": ["frostbound_stag_king"], "contractCost": 260, "difficulty": 1.0, "mapPos": [0.48, 0.12],
+    "flavor": "Ice ridges force the road into switchbacks down to the mine mouth.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,9],[4,9],[4,2],[9,2],[9,15],[14,15],[14,4],[19,4],[19,13],[24,13]],
+      "features": [
+        { "kind": "ridge", "poly": [[5.4,3.6],[7.6,3.6],[7.6,16.5],[5.4,16.5]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "ridge", "poly": [[10.4,0.6],[12.6,0.6],[12.6,13.4],[10.4,13.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "ridge", "poly": [[15.4,5.6],[17.6,5.6],[17.6,17.4],[15.4,17.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "ice", "poly": [[21,1],[25.5,1],[25.5,9.5],[21,9.5]], "buildable": false },
+        { "kind": "rock", "poly": [[0,12],[2.6,11.4],[3,17],[0,17.5]], "buildable": false }
+      ] } },
+  { "id": "clockwork_foundry", "name": "Clockwork Foundry", "tier": "starting", "biome": "clockwork",
+    "enemies": ["iron_sentinel", "cinder_wisp", "rust_leech"], "bosses": [], "contractCost": 260, "difficulty": 1.0, "mapPos": [0.5, 0.5],
+    "flavor": "The road spirals in through the works to the furnace heart.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,15],[6,15],[6,3],[20,3],[20,14],[11,14],[11,8],[16,8],[16,11]],
+      "features": [
+        { "kind": "gears", "poly": [[22,6],[25.4,6],[25.4,10.5],[22,10.5]], "buildable": false },
+        { "kind": "highground", "poly": [[7.4,4.6],[9.6,4.6],[9.6,12.6],[7.4,12.6]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "highground", "poly": [[12.4,9.4],[14.6,9.4],[14.6,12.6],[12.4,12.6]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "gears", "poly": [[0.5,0.5],[4,0.5],[4,3.5],[0.5,3.5]], "buildable": false },
+        { "kind": "highground", "poly": [[17.4,4.6],[18.6,4.6],[18.6,12.4],[17.4,12.4]], "buildable": true, "rangeBonus": 0.1 }
+      ] } },
+  { "id": "ashfall_forge", "name": "Ashfall Forge", "tier": "advanced", "biome": "ashlands",
+    "enemies": ["cinder_wisp", "orc_shield"], "bosses": ["glasshorn_serpent"], "contractCost": 520, "difficulty": 1.15, "mapPos": [0.82, 0.42],
+    "flavor": "The road zigzags between ash dunes toward the forge gates.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,2],[7,2],[3,9],[10,9],[6,16],[15,16],[13,8],[19,8],[17,2],[24,3],[24,12]],
+      "features": [
+        { "kind": "dune", "poly": [[8.5,3.2],[11.5,3.4],[10,7.6],[6.8,7.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "dune", "poly": [[0,4],[3.2,3.8],[1.4,7.6],[0,7.6]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "dune", "poly": [[10.6,10.6],[12.6,10.4],[13.4,14.6],[9,14.6]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "lava", "poly": [[19,10.5],[22.6,10],[22.2,17],[18,16.4]], "buildable": false },
+        { "kind": "dune", "poly": [[19.6,4],[22.6,4.4],[22.6,7],[20.4,6.6]], "buildable": true, "rangeBonus": 0.2 }
+      ] } },
+  { "id": "sporehollow_depot", "name": "Sporehollow Depot", "tier": "advanced", "biome": "deepwood",
+    "enemies": ["mossback_stagbeast", "sporecap_mite", "gasmoth_shepherd"], "bosses": [], "contractCost": 480, "difficulty": 1.1, "mapPos": [0.36, 0.86],
+    "flavor": "Through the root tunnels and down to the old supply depot.",
+    "map": { "width": 26, "height": 18,
+      "path": [[13,-1],[13,4],[4,4],[4,9],[22,9],[22,14],[8,14],[8,16.5]],
+      "features": [
+        { "kind": "trees", "poly": [[0,0],[10.5,0],[10.5,2.4],[0,2.4]], "buildable": false },
+        { "kind": "trees", "poly": [[16,0],[26,0],[26,5.6],[16,6.2]], "buildable": false },
+        { "kind": "highground", "poly": [[6,5.6],[11,5.6],[11,7.4],[6,7.4]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "highground", "poly": [[11,10.6],[20,10.6],[20,12.4],[11,12.4]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "trees", "poly": [[23.8,11],[26,11],[26,18],[23.8,18]], "buildable": false }
+      ] } },
+  { "id": "bellhollow_chapel", "name": "Bellhollow Chapel", "tier": "advanced", "biome": "gloam",
+    "enemies": ["hollow_choir", "orc_raider"], "bosses": ["hollow_bellwether"], "contractCost": 500, "difficulty": 1.15, "mapPos": [0.78, 0.16],
+    "flavor": "A canyon road to a chapel whose bell rings on its own.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,14],[4,14],[4,4],[9,4],[12,10],[16,10],[16,2],[21,2],[21,15],[24,15]],
+      "features": [
+        { "kind": "canyon", "poly": [[5.5,5.6],[8.2,5.6],[10,10.5],[5.5,12.5]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "canyon", "poly": [[12,1.5],[14.6,1.5],[14.6,8.5],[12.4,8.2]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "canyon", "poly": [[17.4,3.6],[19.6,3.6],[19.6,16],[17.4,16]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "rock", "poly": [[0,0],[3,0],[2.4,12.4],[0,12.4]], "buildable": false },
+        { "kind": "crystal", "poly": [[22.6,4],[25.6,4],[25.6,12.6],[22.6,12.6]], "buildable": true, "rangeBonus": 0.1 }
+      ] } },
+  { "id": "glacier_citadel", "name": "Glacier Citadel", "tier": "advanced", "biome": "frostmarch",
+    "enemies": ["orc_shield", "iron_sentinel", "ticking_gull"], "bosses": [], "contractCost": 560, "difficulty": 1.2, "mapPos": [0.3, 0.08],
+    "flavor": "A fortress cut into the glacier, approached from the east.",
+    "map": { "width": 26, "height": 18,
+      "path": [[26.5,3],[18,3],[18,10],[24,10],[24,16],[10,16],[10,6],[3,6],[3,14]],
+      "features": [
+        { "kind": "ridge", "poly": [[19.6,4.6],[25.4,4.6],[25.4,8.4],[19.6,8.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "ridge", "poly": [[11.6,7.6],[16.4,7.6],[16.4,14.4],[11.6,14.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "ice", "poly": [[0,0],[8,0],[8,4],[0,4]], "buildable": false },
+        { "kind": "ice", "poly": [[4.6,8],[8.4,8],[8.4,17.6],[4.6,17.6]], "buildable": true, "rangeBonus": 0.05 }
+      ] } },
+  { "id": "thornmantle_warren", "name": "Thornmantle Warren", "tier": "advanced", "biome": "deepwood",
+    "enemies": ["elf_skirmisher", "mossback_stagbeast"], "bosses": ["thornmantle_oktal"], "contractCost": 540, "difficulty": 1.2, "mapPos": [0.62, 0.84],
+    "flavor": "A warren of thorn hedges where the elves know every turn.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,8],[3,8],[3,2],[8,2],[8,8],[13,8],[13,2],[18,2],[18,15],[12,15],[12,12],[5,12],[5,16]],
+      "features": [
+        { "kind": "trees", "poly": [[4.4,3.6],[6.6,3.6],[6.6,6.6],[4.4,6.6]], "buildable": true, "rangeBonus": 0.0 },
+        { "kind": "highground", "poly": [[9.4,3.4],[11.6,3.4],[11.6,6.6],[9.4,6.6]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "highground", "poly": [[13.6,9.4],[16.6,9.4],[16.6,13.6],[13.6,13.6]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "trees", "poly": [[19.6,0],[26,0],[26,18],[19.6,18]], "buildable": false },
+        { "kind": "trees", "poly": [[0,13],[3.4,13],[3.4,18],[0,18]], "buildable": false }
+      ] } },
+  { "id": "sunken_reliquary", "name": "Sunken Reliquary", "tier": "advanced", "biome": "drowned",
+    "enemies": ["pale_ferryman", "ticking_gull", "crab_hermit"], "bosses": [], "contractCost": 600, "difficulty": 1.25, "mapPos": [0.1, 0.78],
+    "flavor": "Saints' bones in a flooded crypt. Something wants them back.",
+    "map": { "width": 26, "height": 18,
+      "path": [[5,-1],[5,6],[12,6],[12,1],[20,1],[20,9],[9,9],[9,15],[20,15],[20,12],[25,12]],
+      "features": [
+        { "kind": "water", "poly": [[0,8],[6.6,8],[6.6,18],[0,18]], "buildable": false },
+        { "kind": "ruins", "poly": [[13.6,2.6],[18.4,2.6],[18.4,7.4],[13.6,7.4]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "highground", "poly": [[10.6,10.6],[18.4,10.6],[18.4,13.4],[10.6,13.4]], "buildable": true, "rangeBonus": 0.15 },
+        { "kind": "water", "poly": [[22,0],[26,0],[26,9],[22,9]], "buildable": false }
+      ] } },
+  { "id": "obsidian_spire", "name": "Obsidian Spire", "tier": "advanced", "biome": "ashlands",
+    "enemies": ["orc_raider", "orc_shield", "elf_skirmisher", "iron_sentinel", "cinder_wisp", "mossback_stagbeast", "sporecap_mite", "crab_hermit", "ticking_gull", "hollow_choir", "gasmoth_shepherd", "rust_leech", "pale_ferryman"],
+    "bosses": ["thornmantle_oktal", "glasshorn_serpent", "hollow_bellwether", "frostbound_stag_king"], "contractCost": 1100, "difficulty": 1.45, "mapPos": [0.92, 0.72],
+    "flavor": "Every horror in the Reach climbs this glass spiral. The pay is extraordinary.",
+    "map": { "width": 26, "height": 18,
+      "path": [[-1,1],[24,1],[24,16],[2,16],[2,5],[20,5],[20,12],[7,12],[7,8.5],[15,8.5]],
+      "features": [
+        { "kind": "crystal", "poly": [[4,6.6],[18.4,6.6],[18.4,7.2],[4,7.2]], "buildable": true, "rangeBonus": 0.1 },
+        { "kind": "highground", "poly": [[21.4,2.6],[22.6,2.6],[22.6,14.4],[21.4,14.4]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "highground", "poly": [[3.4,13.4],[19,13.4],[19,14.6],[3.4,14.6]], "buildable": true, "rangeBonus": 0.2 },
+        { "kind": "lava", "poly": [[0,2.6],[1,2.6],[1,15],[0,15]], "buildable": false }
+      ] } }
+]

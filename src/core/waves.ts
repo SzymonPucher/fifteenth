@@ -1,0 +1,156 @@
+// Wave generation: each facility gets its own wave on the 15th of every month, built from
+// its enemy mix, the month, the year and its seasonal boss.
+import { dateOf, isBossMonth, monthIndex, seasonOf } from './calendar';
+import { balance, enemyDef, facilityDef } from './content';
+import { pick, rand, randInt, shuffle, type RngState } from './rng';
+import { isFireEnemy, seasonEffects } from './season';
+import type { EnemyDef } from './types';
+
+export interface WaveGroup {
+  defId: string;
+  count: number;
+  escort?: boolean;
+}
+
+export interface WavePlan {
+  facilityId: string;
+  month: number; // month index
+  groups: WaveGroup[];
+  boss?: string;
+  elite?: boolean;
+  hpMult: number;
+  speedMult: number;
+  armorAdd: number;
+  label: string;
+}
+
+const GENERIC_INTRO: [string, number][] = [
+  ['orc_raider', 0],
+  ['elf_skirmisher', 2],
+  ['orc_shield', 4],
+  ['iron_sentinel', 7],
+  ['cinder_wisp', 9],
+];
+
+/** Threat cost of one enemy in budget units (before HP scaling). */
+export function enemyCost(def: EnemyDef): number {
+  let c = (def.hp * (1 + def.armor) * (0.55 + 0.22 * def.speed)) / 10;
+  if (def.flying) c *= 1.3;
+  if (def.abilities.includes('spillCorpses')) c += 20;
+  if (def.abilities.includes('choirHeal')) c *= 1.3;
+  if (def.abilities.includes('dodge')) c *= 1.15;
+  if (def.abilities.includes('hasteAura')) c *= 1.4;
+  return c;
+}
+
+/** Enemy types a facility has introduced by a given month, in introduction order. */
+export function introducedTypes(facilityId: string, month: number): string[] {
+  const fac = facilityDef(facilityId);
+  const intro: [string, number][] = [];
+  // Facility-specific enemies arrive early and in order, one new type per wave at most in year 1.
+  const specific = fac.enemies.filter((e) => !enemyDef(e).boss);
+  const slots = [1, 3, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17];
+  specific.forEach((e, i) => intro.push([e, slots[i] ?? 12 + i]));
+  for (const [e, m] of GENERIC_INTRO) {
+    if (!intro.some(([x]) => x === e)) intro.push([e, m]);
+  }
+  // Avoid two new types in the same month during year 1.
+  intro.sort((a, b) => a[1] - b[1]);
+  let last = -1;
+  for (const it of intro) {
+    if (it[1] < 12 && it[1] <= last) it[1] = last + 1;
+    last = Math.max(last, it[1]);
+  }
+  return intro.filter(([, m]) => m <= month).map(([e]) => e);
+}
+
+export function newestType(facilityId: string, month: number): string | undefined {
+  const now = introducedTypes(facilityId, month);
+  const before = introducedTypes(facilityId, month - 1);
+  return now.find((e) => !before.includes(e));
+}
+
+export function waveBudget(facilityId: string, month: number): number {
+  const b = balance();
+  const fac = facilityDef(facilityId);
+  return (b.waveBudgetBase + b.waveBudgetPerMonth * month) * Math.pow(b.waveBudgetGrowth, month / 12) * fac.difficulty;
+}
+
+export function planWave(rng: RngState, facilityId: string, day: number): WavePlan {
+  const b = balance();
+  const date = dateOf(day);
+  const month = monthIndex(date);
+  const fac = facilityDef(facilityId);
+  const season = seasonOf(date.month);
+  const se = seasonEffects(facilityId, day);
+  const year = date.year;
+  const hpYear = b.yearHpMult[Math.min(year - 1, b.yearHpMult.length - 1)] * (year > b.yearHpMult.length ? Math.pow(1.4, year - b.yearHpMult.length) : 1);
+  const hpMult = hpYear * (1 + b.hpPerWave * date.month);
+  const speedMult = (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
+  const armorAdd = 0.03 * (year - 1);
+
+  let budget = waveBudget(facilityId, month);
+  const plan: WavePlan = { facilityId, month, groups: [], hpMult, speedMult, armorAdd, label: '' };
+
+  if (isBossMonth(date.month) && month > 0) {
+    const boss = fac.bosses.find((id) => enemyDef(id).season === season);
+    if (boss) {
+      plan.boss = boss;
+      budget *= b.bossEscortBudget;
+    } else {
+      plan.elite = true;
+      budget *= b.eliteMonthBudget;
+    }
+  }
+
+  const pool = introducedTypes(facilityId, month);
+  const newest = newestType(facilityId, month);
+  let types: string[];
+  if (date.month === 11 && year >= 3) {
+    types = pool.slice(); // the year-end full mix
+  } else {
+    const n = Math.min(pool.length, year === 1 ? randInt(rng, 1, 2) : year === 2 ? randInt(rng, 2, 3) : randInt(rng, 3, 4));
+    const rest = shuffle(rng, pool.filter((e) => e !== newest));
+    types = newest ? [newest, ...rest.slice(0, n - 1)] : rest.slice(0, n);
+    if (types.length === 0) types = [pool[0]];
+  }
+
+  // Split the budget across the chosen types; the newest gets a fair share so it is noticed.
+  const shares = types.map(() => 0.6 + rand(rng));
+  const total = shares.reduce((a, c) => a + c, 0);
+  types.forEach((id, i) => {
+    const def = enemyDef(id);
+    let cost = enemyCost(def);
+    if (isFireEnemy(id)) cost *= 1 + se.fireEnemyPower;
+    const count = Math.max(1, Math.round((budget * shares[i]) / total / cost));
+    plan.groups.push({ defId: id, count, escort: !!plan.boss });
+  });
+
+  // Interleave groups so a wave reads as a sequence of packs rather than one long line.
+  const packs: WaveGroup[] = [];
+  for (const g of plan.groups) {
+    const gs = enemyDef(g.defId).group;
+    let left = g.count;
+    while (left > 0) {
+      const c = Math.min(gs, left);
+      packs.push({ defId: g.defId, count: c, escort: g.escort });
+      left -= c;
+    }
+  }
+  plan.groups = shuffle(rng, packs);
+  if (plan.boss) {
+    // The boss walks in the middle of its escort.
+    const mid = Math.floor(plan.groups.length / 2);
+    plan.groups.splice(mid, 0, { defId: plan.boss, count: 1 });
+  }
+  const names = [...new Set(plan.groups.map((g) => enemyDef(g.defId).name))];
+  plan.label = (plan.boss ? 'BOSS ' : plan.elite ? 'Elite: ' : '') + names.join(', ');
+  return plan;
+}
+
+/** Rough threat preview for the UI, without consuming the game RNG. */
+export function previewThreat(facilityId: string, month: number): { types: string[]; budget: number } {
+  return { types: introducedTypes(facilityId, month), budget: waveBudget(facilityId, month) };
+}
+
+export { pick };

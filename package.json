@@ -1,0 +1,33 @@
+{
+  "name": "fifteenth",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "tsx src/sim/cli.ts",
+    "playtest": "tsx src/playtest/cli.ts",
+    "items": "tsx scripts/import-items.ts",
+    "placeholders": "tsx scripts/gen-placeholders.ts",
+    "validate": "tsx scripts/validate-content.ts",
+    "smoke": "playwright test"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  }
+}

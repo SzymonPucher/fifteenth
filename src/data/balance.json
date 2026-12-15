@@ -1,0 +1,72 @@
+{
+  "startingGold": 330,
+  "machineSellRefund": 0.5,
+  "orderCancelRefund": 1.0,
+  "itemBuyMult": 1.5,
+  "itemSellMult": 0.6,
+  "itemShopSize": 15,
+  "shopCosts": [0, 300, 650, 1200, 2000],
+  "shopNames": ["Brassworks Yard", "Tallow & Sons", "The Iron Choir", "Greywater Arsenal", "Spire Foundry"],
+  "transferGoldPerMachine": 15,
+  "transferGoldPerFootprint": 10,
+  "transferDays": 4,
+  "contractCostGrowth": 0.15,
+  "facilityIntegrity": 1,
+
+  "tickRate": 20,
+  "pathWidth": 1.1,
+  "spawnSpacing": 0.7,
+  "groupSpacing": 2.6,
+  "maxBattleSeconds": 360,
+
+  "waveBudgetBase": 60,
+  "waveBudgetPerMonth": 34,
+  "waveBudgetGrowth": 1.075,
+  "bossEscortBudget": 0.55,
+  "eliteMonthBudget": 1.3,
+  "yearHpMult": [1, 1.5, 2.5, 3.6, 5, 7],
+  "hpPerWave": 0.03,
+  "speedPerYear": 0.05,
+  "armorCap": 0.6,
+  "firstWaveCount": 10,
+
+  "dropTierWeights": {
+    "1": { "common": 80, "uncommon": 18, "rare": 2, "epic": 0, "legendary": 0 },
+    "2": { "common": 45, "uncommon": 38, "rare": 14, "epic": 3, "legendary": 0 },
+    "3": { "common": 15, "uncommon": 40, "rare": 32, "epic": 11, "legendary": 2 },
+    "4": { "common": 0, "uncommon": 10, "rare": 45, "epic": 35, "legendary": 10 }
+  },
+  "scrapGold": 3,
+  "bossExtraDrops": 2,
+
+  "critMultDefault": 2,
+  "burnDuration": 3,
+  "chainFalloff": 0.2,
+  "splashFromStat": 2.5,
+  "splashFromStatDamage": 0.5,
+  "burnFromStat": 0.6,
+  "chainFromStatDamage": 0.5,
+  "slowFromStatTime": 1.2,
+  "slowCap": 0.75,
+  "machineHealAfterWave": true,
+  "wreckReturnsItems": true,
+  "highGroundRange": 1.0,
+
+  "affinityBonus": 0.25,
+  "oppositePenalty": 0.2,
+  "seasonItemBonus": 0.15,
+
+  "season": {
+    "winter": { "machineFireRate": -0.12, "frostEnemyHp": 0.2, "januaryExtra": 0.5 },
+    "spring": { "buildTime": 0.25, "enemySpeed": -0.12 },
+    "summer": { "productionSpeed": 0.2, "fireEnemyPower": 0.25 },
+    "autumn": { "dropChance": 0.2 }
+  },
+  "frostmarchAmbientCold": 0.35,
+
+  "eventEveryDays": 6,
+  "eventChance": 0.55,
+  "expansionEventChance": 0.8,
+
+  "unlockedFamiliesAtStart": ["cannon", "gatling", "frost", "antiair", "wall", "scarecrow"]
+}

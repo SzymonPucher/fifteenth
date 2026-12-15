@@ -1,0 +1,2146 @@
+[
+ {
+  "id": "cannon",
+  "name": "Cannon",
+  "family": "cannon",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1.2
+  },
+  "cost": 60,
+  "buildDays": 3,
+  "unlockMonth": 0,
+  "hp": 120,
+  "armor": 0.1,
+  "damage": 34,
+  "fireRate": 0.75,
+  "range": 3.6,
+  "damageType": "physical",
+  "targets": "ground",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A heavy bore on a squat iron carriage. Slow, loud and final."
+ },
+ {
+  "id": "gatling",
+  "name": "Gatling",
+  "family": "gatling",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 45,
+  "buildDays": 2,
+  "unlockMonth": 0,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 5,
+  "fireRate": 6,
+  "range": 3,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Six barrels and a crank boy who never sleeps."
+ },
+ {
+  "id": "mortar",
+  "name": "Mortar",
+  "family": "mortar",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 75,
+  "buildDays": 4,
+  "unlockMonth": 1,
+  "hp": 110,
+  "armor": 0.1,
+  "damage": 26,
+  "fireRate": 0.45,
+  "range": 5.2,
+  "minRange": 1.4,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 1.1,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Lobs a fat shell over the wall. Cannot see the sky."
+ },
+ {
+  "id": "arc",
+  "name": "Arc Tower",
+  "family": "arc",
+  "behavior": "chain",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 70,
+  "buildDays": 3,
+  "unlockMonth": 1,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 16,
+  "fireRate": 0.9,
+  "range": 3,
+  "damageType": "electric",
+  "targets": "both",
+  "chain": 3,
+  "chainRange": 1.8,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Copper coils that hum a hymn before they strike."
+ },
+ {
+  "id": "frost",
+  "name": "Frost Emitter",
+  "family": "frost",
+  "behavior": "pulse",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 55,
+  "buildDays": 3,
+  "unlockMonth": 0,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 3,
+  "fireRate": 1,
+  "range": 2.4,
+  "damageType": "frost",
+  "targets": "both",
+  "slow": 0.35,
+  "slowDuration": 1.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Breathes the cold of the deep mines over the road."
+ },
+ {
+  "id": "sniper",
+  "name": "Sniper",
+  "family": "sniper",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 0.9,
+   "h": 0.9
+  },
+  "cost": 95,
+  "buildDays": 5,
+  "unlockMonth": 3,
+  "hp": 70,
+  "armor": 0,
+  "damage": 85,
+  "fireRate": 0.32,
+  "range": 7.5,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.3,
+  "critMult": 2.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A long rifle on a tripod, aimed by a patient eye."
+ },
+ {
+  "id": "antiair",
+  "name": "Anti-air",
+  "family": "antiair",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.1,
+   "h": 1.1
+  },
+  "cost": 55,
+  "buildDays": 3,
+  "unlockMonth": 0,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 22,
+  "fireRate": 2.2,
+  "range": 4.6,
+  "damageType": "physical",
+  "targets": "air",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Twin flak barrels that only ever look up."
+ },
+ {
+  "id": "wall",
+  "name": "Wall",
+  "family": "wall",
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 20,
+  "buildDays": 1,
+  "unlockMonth": 0,
+  "hp": 320,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Stacked stone and timber across the whole road."
+ },
+ {
+  "id": "spiked",
+  "name": "Spiked Barrier",
+  "family": "spiked",
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 35,
+  "buildDays": 2,
+  "unlockMonth": 1,
+  "hp": 220,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 10,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Iron thorns that bite whatever pushes them."
+ },
+ {
+  "id": "gate",
+  "name": "Gate",
+  "family": "gate",
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 40,
+  "buildDays": 2,
+  "unlockMonth": 1,
+  "hp": 260,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "params": {
+   "siegeSlow": 0.5
+  },
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "A barred gate. Those hammering on it tire quickly."
+ },
+ {
+  "id": "scarecrow",
+  "name": "Scarecrow Decoy",
+  "family": "scarecrow",
+  "behavior": "decoy",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 30,
+  "buildDays": 2,
+  "unlockMonth": 0,
+  "hp": 140,
+  "armor": 0,
+  "damage": 4,
+  "fireRate": 1.5,
+  "range": 2,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "weapon",
+   "plating",
+   "core"
+  ],
+  "flavor": "A straw man with a pistol. Everyone hates him."
+ },
+ {
+  "id": "tar",
+  "name": "Tar Launcher",
+  "family": "tar",
+  "behavior": "tar",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1
+  },
+  "cost": 50,
+  "buildDays": 3,
+  "unlockMonth": 3,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.35,
+  "range": 3.5,
+  "damageType": "physical",
+  "targets": "ground",
+  "slow": 0.4,
+  "slowDuration": 5,
+  "splash": 1.2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Spits black pitch onto the road. Deals no damage at all."
+ },
+ {
+  "id": "magnet",
+  "name": "Magnet Crane",
+  "family": "magnet",
+  "behavior": "magnet",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.2
+  },
+  "cost": 85,
+  "buildDays": 4,
+  "unlockMonth": 5,
+  "hp": 140,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0.15,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "pull": 2.5
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Grabs the biggest brute in reach and hauls it back."
+ },
+ {
+  "id": "bell",
+  "name": "Bell Tower",
+  "family": "bell",
+  "behavior": "bell",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 65,
+  "buildDays": 3,
+  "unlockMonth": 3,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.25,
+  "range": 2.6,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "buff": 0.35,
+   "buffTime": 2.5
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Each toll sets every crank and gear around it racing."
+ },
+ {
+  "id": "mines",
+  "name": "Trapdoor Mine Layer",
+  "family": "mines",
+  "behavior": "mines",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 60,
+  "buildDays": 3,
+  "unlockMonth": 5,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 55,
+  "fireRate": 0.25,
+  "range": 2.5,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 0.9,
+  "params": {
+   "maxMines": 5,
+   "passable": 1
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Buries hidden charges in the road. Nobody sees them coming."
+ },
+ {
+  "id": "mirror",
+  "name": "Mirror Machine",
+  "family": "mirror",
+  "behavior": "mirror",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 70,
+  "buildDays": 3,
+  "unlockMonth": 6,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 14,
+  "fireRate": 1,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "copyRange": 1.8,
+   "copyPower": 0.7
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Silvered panes that copy whatever burns beside them."
+ },
+ {
+  "id": "catapult",
+  "name": "Rotting-fruit Catapult",
+  "family": "catapult",
+  "behavior": "rot",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 55,
+  "buildDays": 3,
+  "unlockMonth": 4,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.33,
+  "range": 4.2,
+  "damageType": "physical",
+  "targets": "ground",
+  "splash": 1.2,
+  "params": {
+   "rotTime": 8,
+   "rotDrop": 0.6
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Kills nothing. Whatever dies rotten drops something better."
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1.2
+  },
+  "cost": 75,
+  "buildDays": 4,
+  "unlockMonth": 2,
+  "hp": 120,
+  "armor": 0.1,
+  "damage": 34,
+  "fireRate": 0.6,
+  "range": 4.86,
+  "damageType": "physical",
+  "targets": "ground",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A longer barrel that reaches the far bends.",
+  "id": "long_cannon",
+  "name": "Long Cannon",
+  "family": "cannon"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.2
+  },
+  "cost": 81,
+  "buildDays": 3,
+  "unlockMonth": 5,
+  "hp": 120,
+  "armor": 0.1,
+  "damage": 20.4,
+  "fireRate": 1.425,
+  "range": 3.6,
+  "damageType": "physical",
+  "targets": "ground",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Two bores, half the bite, twice the noise.",
+  "id": "twin_cannon",
+  "name": "Twin Cannon",
+  "family": "cannon"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.6
+  },
+  "cost": 96,
+  "buildDays": 5,
+  "unlockMonth": 10,
+  "hp": 156,
+  "armor": 0.1,
+  "damage": 78.2,
+  "fireRate": 0.375,
+  "range": 3.6,
+  "damageType": "physical",
+  "targets": "ground",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Built for castle walls. Works on brutes too.",
+  "id": "siege_bombard",
+  "name": "Siege Bombard",
+  "family": "cannon",
+  "splash": 0.6
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 50,
+  "buildDays": 2,
+  "unlockMonth": 2,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 5,
+  "fireRate": 8.4,
+  "range": 2.55,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Faster spin, shorter reach.",
+  "id": "rotary_gun",
+  "name": "Rotary Gun",
+  "family": "gatling"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.3,
+   "h": 1.3
+  },
+  "cost": 63,
+  "buildDays": 3,
+  "unlockMonth": 5,
+  "hp": 117,
+  "armor": 0.05,
+  "damage": 8.5,
+  "fireRate": 4.5,
+  "range": 3,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Bigger rounds that chew through plate.",
+  "id": "heavy_gatling",
+  "name": "Heavy Gatling",
+  "family": "gatling"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 59,
+  "buildDays": 2,
+  "unlockMonth": 8,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 6,
+  "fireRate": 6,
+  "range": 3.3,
+  "damageType": "physical",
+  "targets": "air",
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Bursting rounds for the sky only.",
+  "id": "flak_gatling",
+  "name": "Flak Gatling",
+  "family": "gatling",
+  "splash": 0.35
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 101,
+  "buildDays": 5,
+  "unlockMonth": 4,
+  "hp": 110,
+  "armor": 0.1,
+  "damage": 41.6,
+  "fireRate": 0.315,
+  "range": 5.2,
+  "minRange": 1.4,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 1.32,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "One shell, one crater.",
+  "id": "heavy_mortar",
+  "name": "Heavy Mortar",
+  "family": "mortar"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 90,
+  "buildDays": 4,
+  "unlockMonth": 7,
+  "hp": 110,
+  "armor": 0.1,
+  "damage": 14.3,
+  "fireRate": 0.9,
+  "range": 5.2,
+  "minRange": 1.4,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 0.88,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Small shells, many of them.",
+  "id": "scatter_mortar",
+  "name": "Scatter Mortar",
+  "family": "mortar"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 101,
+  "buildDays": 4,
+  "unlockMonth": 10,
+  "hp": 110,
+  "armor": 0.1,
+  "damage": 18.2,
+  "fireRate": 0.45,
+  "range": 5.2,
+  "minRange": 1.4,
+  "damageType": "fire",
+  "targets": "ground",
+  "splash": 1.1,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Shells full of oil. The road burns after.",
+  "id": "incendiary_mortar",
+  "name": "Incendiary Mortar",
+  "family": "mortar",
+  "burn": 9
+ },
+ {
+  "behavior": "chain",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 88,
+  "buildDays": 3,
+  "unlockMonth": 4,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 12.8,
+  "fireRate": 0.9,
+  "range": 3,
+  "damageType": "electric",
+  "targets": "both",
+  "chain": 5,
+  "chainRange": 2.2,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Lightning that leaps far and spreads thin.",
+  "id": "storm_coil",
+  "name": "Storm Coil",
+  "family": "arc"
+ },
+ {
+  "behavior": "chain",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 95,
+  "buildDays": 3,
+  "unlockMonth": 7,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 35.2,
+  "fireRate": 0.675,
+  "range": 3.45,
+  "damageType": "electric",
+  "targets": "both",
+  "chain": 1,
+  "chainRange": 1.8,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "One focused bolt. Barely jumps.",
+  "id": "lance_coil",
+  "name": "Lance Coil",
+  "family": "arc"
+ },
+ {
+  "behavior": "chain",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 91,
+  "buildDays": 3,
+  "unlockMonth": 11,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 11.2,
+  "fireRate": 0.9,
+  "range": 3,
+  "damageType": "electric",
+  "targets": "both",
+  "chain": 3,
+  "chainRange": 1.8,
+  "crit": 0.03,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Leaves its victims twitching and slow.",
+  "id": "static_net",
+  "name": "Static Net",
+  "family": "arc",
+  "slow": 0.25,
+  "slowDuration": 1
+ },
+ {
+  "behavior": "pulse",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 63,
+  "buildDays": 3,
+  "unlockMonth": 3,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 3,
+  "fireRate": 1,
+  "range": 1.92,
+  "damageType": "frost",
+  "targets": "both",
+  "slow": 0.49,
+  "slowDuration": 1.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Deeper cold over a smaller patch.",
+  "id": "cold_snap",
+  "name": "Cold Snap",
+  "family": "frost"
+ },
+ {
+  "behavior": "pulse",
+  "placement": "off",
+  "footprint": {
+   "w": 1.5,
+   "h": 1.5
+  },
+  "cost": 83,
+  "buildDays": 4,
+  "unlockMonth": 6,
+  "hp": 140,
+  "armor": 0.05,
+  "damage": 3,
+  "fireRate": 1,
+  "range": 3.36,
+  "damageType": "frost",
+  "targets": "both",
+  "slow": 0.35,
+  "slowDuration": 1.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A great humming block of rime.",
+  "id": "glacier_engine",
+  "name": "Glacier Engine",
+  "family": "frost"
+ },
+ {
+  "behavior": "pulse",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 72,
+  "buildDays": 3,
+  "unlockMonth": 9,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 15,
+  "fireRate": 1,
+  "range": 2.4,
+  "damageType": "frost",
+  "targets": "both",
+  "slow": 0.24,
+  "slowDuration": 1.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Cold enough to crack armor plates.",
+  "id": "shatter_emitter",
+  "name": "Shatter Emitter",
+  "family": "frost"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 0.9,
+   "h": 0.9
+  },
+  "cost": 95,
+  "buildDays": 5,
+  "unlockMonth": 6,
+  "hp": 70,
+  "armor": 0,
+  "damage": 51,
+  "fireRate": 0.512,
+  "range": 7.5,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.4,
+  "critMult": 2.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Quicker hands, lighter rounds.",
+  "id": "marksman_nest",
+  "name": "Marksman Nest",
+  "family": "sniper"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 0.9,
+   "h": 0.9
+  },
+  "cost": 152,
+  "buildDays": 6,
+  "unlockMonth": 10,
+  "hp": 70,
+  "armor": 0,
+  "damage": 170,
+  "fireRate": 0.192,
+  "range": 7.5,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.3,
+  "critMult": 2.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A slug that goes through a whole column.",
+  "id": "railgun",
+  "name": "Railgun",
+  "family": "sniper",
+  "params": {
+   "pierce": 3
+  }
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 0.9,
+   "h": 0.9
+  },
+  "cost": 105,
+  "buildDays": 5,
+  "unlockMonth": 14,
+  "hp": 70,
+  "armor": 0,
+  "damage": 42.5,
+  "fireRate": 0.32,
+  "range": 7.5,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.3,
+  "critMult": 2.5,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Marks targets so everyone else hits harder.",
+  "id": "spotter_tower",
+  "name": "Spotter Tower",
+  "family": "sniper",
+  "params": {
+   "mark": 0.2,
+   "markTime": 4
+  }
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.1,
+   "h": 1.1
+  },
+  "cost": 66,
+  "buildDays": 3,
+  "unlockMonth": 3,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 52.8,
+  "fireRate": 0.99,
+  "range": 5.52,
+  "damageType": "physical",
+  "targets": "air",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A harpoon gun for the big fliers.",
+  "id": "skyhook",
+  "name": "Skyhook",
+  "family": "antiair"
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.5,
+   "h": 1.2
+  },
+  "cost": 74,
+  "buildDays": 3,
+  "unlockMonth": 7,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 17.6,
+  "fireRate": 2.2,
+  "range": 4.6,
+  "damageType": "physical",
+  "targets": "air",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Fills the air with burning iron.",
+  "id": "flak_battery",
+  "name": "Flak Battery",
+  "family": "antiair",
+  "splash": 0.7
+ },
+ {
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.1,
+   "h": 1.1
+  },
+  "cost": 66,
+  "buildDays": 3,
+  "unlockMonth": 10,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 16.5,
+  "fireRate": 2.2,
+  "range": 4.6,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.05,
+  "critMult": 2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Looks up and down. Best at neither.",
+  "id": "dual_purpose",
+  "name": "Dual-purpose Gun",
+  "family": "antiair"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 40,
+  "buildDays": 2,
+  "unlockMonth": 3,
+  "hp": 576,
+  "armor": 0.3,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Proper masonry. Takes a week of hammering.",
+  "id": "stone_wall",
+  "name": "Stone Wall",
+  "family": "wall"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 10,
+  "buildDays": 1,
+  "unlockMonth": 0,
+  "hp": 176,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Sharpened logs. Cheap, quick, flimsy.",
+  "id": "palisade",
+  "name": "Palisade",
+  "family": "wall"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 70,
+  "buildDays": 3,
+  "unlockMonth": 12,
+  "hp": 960,
+  "armor": 0.4,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Riveted plate across the road.",
+  "id": "iron_bulwark",
+  "name": "Iron Bulwark",
+  "family": "wall"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 39,
+  "buildDays": 2,
+  "unlockMonth": 4,
+  "hp": 154,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 18,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "More spikes than wall.",
+  "id": "thornrow",
+  "name": "Thornrow",
+  "family": "spiked"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 70,
+  "buildDays": 3,
+  "unlockMonth": 9,
+  "hp": 264,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 25,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "A spinning wheel of hooks across the road.",
+  "id": "blade_wheel",
+  "name": "Blade Wheel",
+  "family": "spiked"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 35,
+  "buildDays": 2,
+  "unlockMonth": 6,
+  "hp": 176,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 6,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Those who pass it limp for a while.",
+  "id": "caltrop_fence",
+  "name": "Caltrop Fence",
+  "family": "spiked",
+  "params": {
+   "trailSlow": 0.3
+  }
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 60,
+  "buildDays": 3,
+  "unlockMonth": 5,
+  "hp": 390,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "params": {
+   "siegeSlow": 0.6
+  },
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Iron teeth that drop shut.",
+  "id": "portcullis",
+  "name": "Portcullis",
+  "family": "gate"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 52,
+  "buildDays": 2,
+  "unlockMonth": 8,
+  "hp": 234,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "params": {
+   "siegeSlow": 0.5,
+   "flood": 0.35
+  },
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Opens a flood behind the attackers when hit.",
+  "id": "sluice_gate",
+  "name": "Sluice Gate",
+  "family": "gate"
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 64,
+  "buildDays": 2,
+  "unlockMonth": 12,
+  "hp": 286,
+  "armor": 0.2,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "params": {
+   "siegeSlow": 0.5,
+   "alarm": 0.25
+  },
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Rings when struck; nearby machines answer faster.",
+  "id": "bell_gate",
+  "name": "Bell Gate",
+  "family": "gate"
+ },
+ {
+  "behavior": "decoy",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 42,
+  "buildDays": 2,
+  "unlockMonth": 3,
+  "hp": 252,
+  "armor": 0,
+  "damage": 4,
+  "fireRate": 1.5,
+  "range": 2,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "weapon",
+   "plating",
+   "core"
+  ],
+  "flavor": "A scarecrow in a dented breastplate.",
+  "id": "straw_knight",
+  "name": "Straw Knight",
+  "family": "scarecrow"
+ },
+ {
+  "behavior": "decoy",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 39,
+  "buildDays": 2,
+  "unlockMonth": 6,
+  "hp": 112,
+  "armor": 0,
+  "damage": 4,
+  "fireRate": 1.5,
+  "range": 2,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "weapon",
+   "plating",
+   "core"
+  ],
+  "flavor": "Stuffed with powder. Smash it and see.",
+  "id": "powder_dummy",
+  "name": "Powder Dummy",
+  "family": "scarecrow",
+  "params": {
+   "deathBlast": 80
+  }
+ },
+ {
+  "behavior": "decoy",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 45,
+  "buildDays": 2,
+  "unlockMonth": 9,
+  "hp": 140,
+  "armor": 0,
+  "damage": 12,
+  "fireRate": 1.5,
+  "range": 2,
+  "damageType": "physical",
+  "targets": "ground",
+  "slots": [
+   "weapon",
+   "plating",
+   "core"
+  ],
+  "flavor": "Its laugh draws enemies off the road.",
+  "id": "hanged_jester",
+  "name": "Hanged Jester",
+  "family": "scarecrow",
+  "params": {
+   "taunt": 2
+  }
+ },
+ {
+  "behavior": "tar",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1
+  },
+  "cost": 60,
+  "buildDays": 3,
+  "unlockMonth": 6,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.262,
+  "range": 3.5,
+  "damageType": "physical",
+  "targets": "ground",
+  "slow": 0.52,
+  "slowDuration": 5,
+  "splash": 1.2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Thicker tar, fewer barrels.",
+  "id": "pitch_cannon",
+  "name": "Pitch Cannon",
+  "family": "tar"
+ },
+ {
+  "behavior": "tar",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1
+  },
+  "cost": 55,
+  "buildDays": 3,
+  "unlockMonth": 9,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.35,
+  "range": 3.5,
+  "damageType": "physical",
+  "targets": "ground",
+  "slow": 0.24,
+  "slowDuration": 5,
+  "splash": 1.2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Slick oil. Burning enemies in it take far more.",
+  "id": "oil_sprayer",
+  "name": "Oil Sprayer",
+  "family": "tar",
+  "params": {
+   "oil": 0.5
+  }
+ },
+ {
+  "behavior": "tar",
+  "placement": "off",
+  "footprint": {
+   "w": 1.2,
+   "h": 1
+  },
+  "cost": 70,
+  "buildDays": 3,
+  "unlockMonth": 13,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.35,
+  "range": 5.25,
+  "damageType": "physical",
+  "targets": "ground",
+  "slow": 0.4,
+  "slowDuration": 5,
+  "splash": 1.2,
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Lobs glue a long way.",
+  "id": "glue_mortar",
+  "name": "Glue Mortar",
+  "family": "tar",
+  "minRange": 1.5
+ },
+ {
+  "behavior": "magnet",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.2
+  },
+  "cost": 94,
+  "buildDays": 4,
+  "unlockMonth": 8,
+  "hp": 140,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0.24,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "pull": 1.6
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Shorter hauls, more often.",
+  "id": "grapple_crane",
+  "name": "Grapple Crane",
+  "family": "magnet"
+ },
+ {
+  "behavior": "magnet",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.2
+  },
+  "cost": 128,
+  "buildDays": 5,
+  "unlockMonth": 13,
+  "hp": 140,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0.15,
+  "range": 3.84,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "pull": 4
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Drags a giant halfway back to its lair.",
+  "id": "lodestone_engine",
+  "name": "Lodestone Engine",
+  "family": "magnet"
+ },
+ {
+  "behavior": "magnet",
+  "placement": "off",
+  "footprint": {
+   "w": 1.6,
+   "h": 1.2
+  },
+  "cost": 119,
+  "buildDays": 4,
+  "unlockMonth": 16,
+  "hp": 140,
+  "armor": 0.15,
+  "damage": 120,
+  "fireRate": 0.15,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "pull": 1.5
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Lifts, squeezes, drops.",
+  "id": "crusher_crane",
+  "name": "Crusher Crane",
+  "family": "magnet"
+ },
+ {
+  "behavior": "bell",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 91,
+  "buildDays": 3,
+  "unlockMonth": 7,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.25,
+  "range": 3.64,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "buff": 0.25,
+   "buffTime": 2.5
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Many bells, a wider song.",
+  "id": "carillon",
+  "name": "Carillon",
+  "family": "bell"
+ },
+ {
+  "behavior": "bell",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 78,
+  "buildDays": 3,
+  "unlockMonth": 10,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.25,
+  "range": 2.6,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "buff": 0.2,
+   "buffTime": 3,
+   "dmgBuff": 0.2
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Drums that make every gunner hit harder.",
+  "id": "war_drum",
+  "name": "War Drum",
+  "family": "bell"
+ },
+ {
+  "behavior": "bell",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 85,
+  "buildDays": 3,
+  "unlockMonth": 13,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.5,
+  "range": 2.08,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "buff": 0.3,
+   "buffTime": 1.5
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A quick bright chime for close neighbors.",
+  "id": "chime_of_haste",
+  "name": "Chime of Haste",
+  "family": "bell"
+ },
+ {
+  "behavior": "mines",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 78,
+  "buildDays": 3,
+  "unlockMonth": 9,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 99,
+  "fireRate": 0.15,
+  "range": 2.5,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 0.9,
+  "params": {
+   "maxMines": 3,
+   "passable": 1
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Fewer mines, bigger bangs.",
+  "id": "claymore_layer",
+  "name": "Claymore Layer",
+  "family": "mines"
+ },
+ {
+  "behavior": "mines",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 72,
+  "buildDays": 3,
+  "unlockMonth": 12,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 27.5,
+  "fireRate": 0.25,
+  "range": 2.5,
+  "damageType": "frost",
+  "targets": "ground",
+  "splash": 0.9,
+  "params": {
+   "maxMines": 6,
+   "passable": 1
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Mines that freeze rather than burst.",
+  "id": "frost_mine_layer",
+  "name": "Frost Mine Layer",
+  "family": "mines",
+  "slow": 0.5,
+  "slowDuration": 3
+ },
+ {
+  "behavior": "mines",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 84,
+  "buildDays": 3,
+  "unlockMonth": 15,
+  "hp": 100,
+  "armor": 0.1,
+  "damage": 44,
+  "fireRate": 0.4,
+  "range": 2.5,
+  "damageType": "explosive",
+  "targets": "ground",
+  "splash": 0.9,
+  "params": {
+   "maxMines": 8,
+   "passable": 1
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A string of small charges along the road.",
+  "id": "tremor_layer",
+  "name": "Tremor Layer",
+  "family": "mines"
+ },
+ {
+  "behavior": "mirror",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 91,
+  "buildDays": 3,
+  "unlockMonth": 10,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 14,
+  "fireRate": 1,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "copyRange": 2.6,
+   "copyPower": 0.6
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Copies from farther away, but dimmer.",
+  "id": "prism_array",
+  "name": "Prism Array",
+  "family": "mirror"
+ },
+ {
+  "behavior": "mirror",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 112,
+  "buildDays": 3,
+  "unlockMonth": 14,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 14,
+  "fireRate": 1.3,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "copyRange": 1.8,
+   "copyPower": 0.9
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A near-perfect copy, at a price.",
+  "id": "twin_mirror",
+  "name": "Twin Mirror",
+  "family": "mirror"
+ },
+ {
+  "behavior": "mirror",
+  "placement": "off",
+  "footprint": {
+   "w": 1,
+   "h": 1
+  },
+  "cost": 49,
+  "buildDays": 3,
+  "unlockMonth": 8,
+  "hp": 90,
+  "armor": 0.05,
+  "damage": 14,
+  "fireRate": 1,
+  "range": 3.2,
+  "damageType": "physical",
+  "targets": "both",
+  "params": {
+   "copyRange": 1.5,
+   "copyPower": 0.45
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A cheap pane with a split down the middle.",
+  "id": "cracked_mirror",
+  "name": "Cracked Mirror",
+  "family": "mirror"
+ },
+ {
+  "behavior": "rot",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 66,
+  "buildDays": 3,
+  "unlockMonth": 8,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.561,
+  "range": 4.2,
+  "damageType": "physical",
+  "targets": "ground",
+  "splash": 0.6,
+  "params": {
+   "rotTime": 8,
+   "rotDrop": 0.6
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Smaller rot, thrown more often.",
+  "id": "carrion_sling",
+  "name": "Carrion Sling",
+  "family": "catapult"
+ },
+ {
+  "behavior": "rot",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 83,
+  "buildDays": 4,
+  "unlockMonth": 12,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.33,
+  "range": 6.3,
+  "damageType": "physical",
+  "targets": "ground",
+  "splash": 1.6,
+  "params": {
+   "rotTime": 10,
+   "rotDrop": 0.8
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "A whole cart of spoiled harvest, flung far.",
+  "id": "plague_trebuchet",
+  "name": "Plague Trebuchet",
+  "family": "catapult"
+ },
+ {
+  "behavior": "rot",
+  "placement": "off",
+  "footprint": {
+   "w": 1.4,
+   "h": 1.4
+  },
+  "cost": 88,
+  "buildDays": 3,
+  "unlockMonth": 16,
+  "hp": 100,
+  "armor": 0.05,
+  "damage": 0,
+  "fireRate": 0.33,
+  "range": 4.2,
+  "damageType": "physical",
+  "targets": "ground",
+  "splash": 1.2,
+  "params": {
+   "rotTime": 8,
+   "rotDrop": 0.6,
+   "rotGold": 3
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "Rotten fruit and fool's gold. Kills pay out.",
+  "id": "gilded_rot",
+  "name": "Gilded Rot Catapult",
+  "family": "catapult"
+ }
+]

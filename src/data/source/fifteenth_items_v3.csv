@@ -1,0 +1,501 @@
+id,name,rarity,slot,stat_1,value_1,stat_2,value_2,stat_3,value_3,special,base_value,shop_buy,shop_sell,drop_weight
+ITM-001,Rusty Flamethrower,Common,Weapon,Armor-piercing,+2%,,,,,,10,15,6,50
+ITM-002,Patched Beacon,Common,Sensor,Slow,+4%,,,,,,10,15,6,50
+ITM-003,Cheap Tracker,Common,Sensor,Range,+5%,,,,,,14,21,8,50
+ITM-004,Plain Mesh,Common,Plating,Armor,+5%,,,,,,7,10,4,50
+ITM-005,Dented Lens,Common,Sensor,Range,+5%,,,,,,14,21,8,50
+ITM-006,Patched Hook,Common,Weapon,Armor-piercing,+4%,,,,,,6,9,4,50
+ITM-007,Worn Cell,Common,Power,Splash radius,+4%,,,,,,13,20,8,50
+ITM-008,Rusty Ember,Common,Power,Burn damage,+2%,,,,,,14,21,8,50
+ITM-009,Loose Arc Emitter,Common,Weapon,Range,+3%,,,,,,13,20,8,50
+ITM-010,Patched Reactor,Common,Core,Damage,+5%,,,,,,10,15,6,50
+ITM-011,Loose Cannon,Common,Weapon,Range,+5%,,,,,,14,21,8,50
+ITM-012,Spare Coil,Common,Power,Fire rate,+3%,,,,,,13,20,8,50
+ITM-013,Rusty Crossbow,Common,Weapon,Chain targets,+1,,,,,,11,16,7,50
+ITM-014,Spare Coilgun,Common,Weapon,Armor-piercing,+2%,,,,,,12,18,7,50
+ITM-015,Cheap Scanner,Common,Sensor,Critical chance,+2%,,,,,,6,9,4,50
+ITM-016,Spare Gearbox,Common,Core,Production speed,+3%,,,,,,14,21,8,50
+ITM-017,Spare Ember,Common,Power,Splash radius,+5%,,,,,,8,12,5,50
+ITM-018,Rusty Battery,Common,Power,Fire rate,+5%,,,,,,6,9,4,50
+ITM-019,Loose Hook,Common,Weapon,Splash radius,+2%,,,,,,15,22,9,50
+ITM-020,Loose Cell,Common,Power,Machine HP,+4%,,,,,,14,21,8,50
+ITM-021,Worn Crossbow,Common,Weapon,Splash radius,+5%,,,,,,14,21,8,50
+ITM-022,Patched Hook Mk II,Common,Weapon,Fire rate,+3%,,,,,,9,14,5,50
+ITM-023,Plain Spool,Common,Power,Damage,+2%,,,,,,8,12,5,50
+ITM-024,Patched Scanner Mk II,Common,Sensor,Range,+5%,,,,,,10,15,6,50
+ITM-025,Plain Cannon,Common,Weapon,Armor-piercing,+5%,,,,,,13,20,8,50
+ITM-026,Patched Cell Mk II,Common,Power,Damage,+3%,,,,,,6,9,4,50
+ITM-027,Dented Boiler,Common,Core,Production speed,+5%,,,,,,12,18,7,50
+ITM-028,Rusty Coilgun,Common,Weapon,Burn damage,+3%,,,,,,5,8,3,50
+ITM-029,Worn Tracker,Common,Sensor,Drop chance,+4%,,,,,,10,15,6,50
+ITM-030,Cheap Boiler,Common,Core,Fire rate,+3%,,,,,,9,14,5,50
+ITM-031,Patched Bulkhead,Common,Plating,Range,+4%,,,,,,13,20,8,50
+ITM-032,Worn Beacon,Common,Sensor,Drop chance,+3%,,,,,,5,8,3,50
+ITM-033,Cheap Sling,Common,Weapon,Burn damage,+4%,,,,,,15,22,9,50
+ITM-034,Spare Plate,Common,Plating,Armor,+2%,,,,,,10,15,6,50
+ITM-035,Rusty Chronometer,Common,Core,Critical chance,+3%,,,,,,15,22,9,50
+ITM-036,Spare Cell,Common,Power,Burn damage,+3%,,,,,,7,10,4,50
+ITM-037,Rusty Ward,Common,Plating,Armor,+4%,,,,,,6,9,4,50
+ITM-038,Spare Mortar,Common,Weapon,Armor-piercing,+2%,,,,,,7,10,4,50
+ITM-039,Dented Capacitor,Common,Core,Production speed,+3%,,,,,,11,16,7,50
+ITM-040,Spare Battery,Common,Power,Burn damage,+2%,,,,,,10,15,6,50
+ITM-041,Rusty Shell,Common,Plating,Gold per kill,+4%,,,,,,7,10,4,50
+ITM-042,Dented Capacitor Mk II,Common,Core,Critical chance,+3%,,,,,,13,20,8,50
+ITM-043,Plain Coil,Common,Power,Chain targets,+1,,,,,,6,9,4,50
+ITM-044,Rusty Spool,Common,Power,Burn damage,+4%,,,,,,14,21,8,50
+ITM-045,Worn Carapace,Common,Plating,Slow,+3%,,,,,,13,20,8,50
+ITM-046,Rusty Cannon,Common,Weapon,Fire rate,+3%,,,,,,11,16,7,50
+ITM-047,Loose Cell Mk II,Common,Power,Burn damage,+5%,,,,,,10,15,6,50
+ITM-048,Plain Battery,Common,Power,Burn damage,+4%,,,,,,9,14,5,50
+ITM-049,Dented Coil,Common,Power,Splash radius,+3%,,,,,,12,18,7,50
+ITM-050,Cheap Ember,Common,Power,Chain targets,+1,,,,,,14,21,8,50
+ITM-051,Loose Ember,Common,Power,Burn damage,+3%,,,,,,13,20,8,50
+ITM-052,Cheap Capacitor,Common,Core,Machine HP,+4%,,,,,,9,14,5,50
+ITM-053,Cheap Plate,Common,Plating,Range,+5%,,,,,,12,18,7,50
+ITM-054,Spare Spool,Common,Power,Machine HP,+5%,,,,,,13,20,8,50
+ITM-055,Dented Reactor,Common,Core,Range,+4%,,,,,,5,8,3,50
+ITM-056,Loose Shell,Common,Plating,Gold per kill,+5%,,,,,,15,22,9,50
+ITM-057,Patched Crossbow,Common,Weapon,Splash radius,+3%,,,,,,8,12,5,50
+ITM-058,Dented Scanner,Common,Sensor,Slow,+4%,,,,,,14,21,8,50
+ITM-059,Cheap Ember Mk II,Common,Power,Burn damage,+5%,,,,,,6,9,4,50
+ITM-060,Loose Spool,Common,Power,Machine HP,+3%,,,,,,12,18,7,50
+ITM-061,Rusty Chronometer Mk II,Common,Core,Production speed,+3%,,,,,,9,14,5,50
+ITM-062,Patched Battery,Common,Power,Machine HP,+4%,,,,,,15,22,9,50
+ITM-063,Dented Mortar,Common,Weapon,Burn damage,+3%,,,,,,6,9,4,50
+ITM-064,Rusty Sling,Common,Weapon,Armor-piercing,+2%,,,,,,5,8,3,50
+ITM-065,Loose Carapace,Common,Plating,Machine HP,+5%,,,,,,13,20,8,50
+ITM-066,Loose Shell Mk II,Common,Plating,Slow,+4%,,,,,,9,14,5,50
+ITM-067,Spare Coilgun Mk II,Common,Weapon,Damage,+4%,,,,,,14,21,8,50
+ITM-068,Dented Prism,Common,Sensor,Range,+2%,,,,,,9,14,5,50
+ITM-069,Dented Battery Pack,Common,Power,Fire rate,+5%,,,,,,7,10,4,50
+ITM-070,Plain Arc Emitter,Common,Weapon,Range,+4%,,,,,,14,21,8,50
+ITM-071,Dented Boiler Mk II,Common,Core,Production speed,+3%,,,,,,15,22,9,50
+ITM-072,Worn Flamethrower,Common,Weapon,Burn damage,+4%,,,,,,14,21,8,50
+ITM-073,Dented Sling,Common,Weapon,Critical chance,+4%,,,,,,6,9,4,50
+ITM-074,Cheap Coil,Common,Power,Chain targets,+1,,,,,,7,10,4,50
+ITM-075,Plain Mesh Mk II,Common,Plating,Armor,+3%,,,,,,15,22,9,50
+ITM-076,Spare Gearbox Mk II,Common,Core,Machine HP,+2%,,,,,,12,18,7,50
+ITM-077,Patched Shell,Common,Plating,Machine HP,+5%,,,,,,13,20,8,50
+ITM-078,Rusty Plate,Common,Plating,Range,+2%,,,,,,12,18,7,50
+ITM-079,Plain Lens,Common,Sensor,Range,+3%,,,,,,12,18,7,50
+ITM-080,Loose Crossbow,Common,Weapon,Splash radius,+2%,,,,,,12,18,7,50
+ITM-081,Plain Spool Mk II,Common,Power,Damage,+4%,,,,,,8,12,5,50
+ITM-082,Patched Reactor Mk II,Common,Core,Fire rate,+3%,,,,,,11,16,7,50
+ITM-083,Worn Battery,Common,Power,Machine HP,+5%,,,,,,13,20,8,50
+ITM-084,Plain Capacitor,Common,Core,Damage,+3%,,,,,,14,21,8,50
+ITM-085,Loose Antenna,Common,Sensor,Range,+2%,,,,,,11,16,7,50
+ITM-086,Rusty Cell,Common,Power,Fire rate,+3%,,,,,,13,20,8,50
+ITM-087,Dented Coilgun,Common,Weapon,Splash radius,+3%,,,,,,11,16,7,50
+ITM-088,Cheap Cannon,Common,Weapon,Chain targets,+1,,,,,,14,21,8,50
+ITM-089,Plain Battery Mk II,Common,Power,Chain targets,+1,,,,,,6,9,4,50
+ITM-090,Plain Battery Mk III,Common,Power,Chain targets,+1,,,,,,8,12,5,50
+ITM-091,Cheap Scanner Mk II,Common,Sensor,Drop chance,+2%,,,,,,12,18,7,50
+ITM-092,Loose Chronometer,Common,Core,Critical chance,+3%,,,,,,11,16,7,50
+ITM-093,Patched Arc Emitter,Common,Weapon,Chain targets,+1,,,,,,5,8,3,50
+ITM-094,Patched Engine,Common,Core,Machine HP,+5%,,,,,,11,16,7,50
+ITM-095,Dented Carapace,Common,Plating,Machine HP,+2%,,,,,,9,14,5,50
+ITM-096,Spare Battery Pack,Common,Power,Splash radius,+3%,,,,,,8,12,5,50
+ITM-097,Spare Cell Mk II,Common,Power,Chain targets,+1,,,,,,14,21,8,50
+ITM-098,Dented Prism Mk II,Common,Sensor,Drop chance,+2%,,,,,,7,10,4,50
+ITM-099,Plain Gearbox,Common,Core,Machine HP,+2%,,,,,,10,15,6,50
+ITM-100,Spare Scanner,Common,Sensor,Gold per kill,+3%,,,,,,12,18,7,50
+ITM-101,Spare Lens,Common,Sensor,Slow,+3%,,,,,,6,9,4,50
+ITM-102,Spare Gearbox Mk III,Common,Core,Range,+2%,,,,,,15,22,9,50
+ITM-103,Spare Prism,Common,Sensor,Critical chance,+4%,,,,,,8,12,5,50
+ITM-104,Plain Battery Pack,Common,Power,Machine HP,+2%,,,,,,9,14,5,50
+ITM-105,Spare Ward,Common,Plating,Gold per kill,+4%,,,,,,14,21,8,50
+ITM-106,Patched Boiler,Common,Core,Fire rate,+4%,,,,,,8,12,5,50
+ITM-107,Rusty Hook,Common,Weapon,Fire rate,+2%,,,,,,13,20,8,50
+ITM-108,Cheap Shell,Common,Plating,Slow,+3%,,,,,,7,10,4,50
+ITM-109,Rusty Bulkhead,Common,Plating,Armor,+2%,,,,,,10,15,6,50
+ITM-110,Worn Capacitor,Common,Core,Critical chance,+4%,,,,,,6,9,4,50
+ITM-111,Loose Spool Mk II,Common,Power,Chain targets,+1,,,,,,5,8,3,50
+ITM-112,Worn Bulkhead,Common,Plating,Slow,+3%,,,,,,13,20,8,50
+ITM-113,Loose Ember Mk II,Common,Power,Splash radius,+5%,,,,,,14,21,8,50
+ITM-114,Cheap Hook,Common,Weapon,Fire rate,+3%,,,,,,12,18,7,50
+ITM-115,Worn Crossbow Mk II,Common,Weapon,Armor-piercing,+2%,,,,,,6,9,4,50
+ITM-116,Patched Chronometer Mk II,Common,Core,Machine HP,+4%,,,,,,14,21,8,50
+ITM-117,Plain Coil Mk II,Common,Power,Damage,+3%,,,,,,9,14,5,50
+ITM-118,Worn Reactor,Common,Core,Production speed,+3%,,,,,,6,9,4,50
+ITM-119,Loose Tracker,Common,Sensor,Production speed,+2%,,,,,,10,15,6,50
+ITM-120,Worn Cannon,Common,Weapon,Critical chance,+3%,,,,,,13,20,8,50
+ITM-121,Cheap Plate Mk II,Common,Plating,Slow,+5%,,,,,,12,18,7,50
+ITM-122,Worn Tracker Mk II,Common,Sensor,Slow,+4%,,,,,,5,8,3,50
+ITM-123,Cheap Lens,Common,Sensor,Critical chance,+4%,,,,,,5,8,3,50
+ITM-124,Loose Ember Mk III,Common,Power,Damage,+5%,,,,,,6,9,4,50
+ITM-125,Dented Lens Mk II,Common,Sensor,Critical chance,+2%,,,,,,9,14,5,50
+ITM-126,Dented Coil Mk II,Common,Power,Splash radius,+2%,,,,,,14,21,8,50
+ITM-127,Patched Sling,Common,Weapon,Range,+4%,,,,,,5,8,3,50
+ITM-128,Loose Reactor,Common,Core,Machine HP,+5%,,,,,,9,14,5,50
+ITM-129,Loose Arc Emitter Mk II,Common,Weapon,Fire rate,+5%,,,,,,13,20,8,50
+ITM-130,Plain Coilgun,Common,Weapon,Range,+5%,,,,,,13,20,8,50
+ITM-131,Rusty Bulkhead Mk II,Common,Plating,Slow,+5%,,,,,,14,21,8,50
+ITM-132,Patched Flamethrower,Common,Weapon,Burn damage,+4%,,,,,,12,18,7,50
+ITM-133,Plain Reactor,Common,Core,Range,+4%,,,,,,5,8,3,50
+ITM-134,Plain Beacon,Common,Sensor,Slow,+3%,,,,,,9,14,5,50
+ITM-135,Dented Boiler Mk III,Common,Core,Damage,+4%,,,,,,9,14,5,50
+ITM-136,Spare Capacitor,Common,Core,Machine HP,+2%,,,,,,14,21,8,50
+ITM-137,Worn Antenna,Common,Sensor,Production speed,+4%,,,,,,8,12,5,50
+ITM-138,Spare Carapace,Common,Plating,Gold per kill,+5%,,,,,,13,20,8,50
+ITM-139,Worn Capacitor Mk II,Common,Core,Fire rate,+5%,,,,,,14,21,8,50
+ITM-140,Plain Coil Mk III,Common,Power,Chain targets,+1,,,,,,10,15,6,50
+ITM-141,Loose Scanner,Common,Sensor,Critical chance,+2%,,,,,,6,9,4,50
+ITM-142,Rusty Prism,Common,Sensor,Slow,+4%,,,,,,8,12,5,50
+ITM-143,Patched Antenna,Common,Sensor,Critical chance,+4%,,,,,,10,15,6,50
+ITM-144,Rusty Engine,Common,Core,Fire rate,+3%,,,,,,9,14,5,50
+ITM-145,Plain Prism,Common,Sensor,Drop chance,+2%,,,,,,12,18,7,50
+ITM-146,Cheap Mesh,Common,Plating,Range,+2%,,,,,,5,8,3,50
+ITM-147,Worn Cell Mk II,Common,Power,Damage,+2%,,,,,,11,16,7,50
+ITM-148,Loose Chronometer Mk II,Common,Core,Machine HP,+2%,,,,,,14,21,8,50
+ITM-149,Loose Bulkhead,Common,Plating,Machine HP,+5%,,,,,,6,9,4,50
+ITM-150,Loose Flamethrower,Common,Weapon,Splash radius,+3%,,,,,,14,21,8,50
+ITM-151,Cheap Spool,Common,Power,Damage,+3%,,,,,,6,9,4,50
+ITM-152,Worn Bulkhead Mk II,Common,Plating,Gold per kill,+3%,,,,,,9,14,5,50
+ITM-153,Patched Flamethrower Mk II,Common,Weapon,Armor-piercing,+2%,,,,,,15,22,9,50
+ITM-154,Cheap Lens Mk II,Common,Sensor,Range,+4%,,,,,,9,14,5,50
+ITM-155,Rusty Reactor,Common,Core,Machine HP,+2%,,,,,,5,8,3,50
+ITM-156,Spare Reactor,Common,Core,Damage,+5%,,,,,,14,21,8,50
+ITM-157,Loose Coil,Common,Power,Damage,+5%,,,,,,9,14,5,50
+ITM-158,Spare Coilgun Mk III,Common,Weapon,Splash radius,+3%,,,,,,6,9,4,50
+ITM-159,Patched Mortar,Common,Weapon,Damage,+5%,,,,,,6,9,4,50
+ITM-160,Plain Hook,Common,Weapon,Damage,+2%,,,,,,7,10,4,50
+ITM-161,Patched Mesh,Common,Plating,Machine HP,+4%,,,,,,15,22,9,50
+ITM-162,Rusty Mortar,Common,Weapon,Burn damage,+4%,,,,,,10,15,6,50
+ITM-163,Cheap Gearbox,Common,Core,Fire rate,+5%,,,,,,5,8,3,50
+ITM-164,Worn Ember,Common,Power,Chain targets,+1,,,,,,14,21,8,50
+ITM-165,Loose Antenna Mk II,Common,Sensor,Drop chance,+2%,,,,,,15,22,9,50
+ITM-166,Cheap Cell,Common,Power,Machine HP,+2%,,,,,,11,16,7,50
+ITM-167,Patched Coil,Common,Power,Fire rate,+2%,,,,,,6,9,4,50
+ITM-168,Dented Tracker,Common,Sensor,Critical chance,+4%,,,,,,5,8,3,50
+ITM-169,Rusty Coil,Common,Power,Burn damage,+3%,,,,,,6,9,4,50
+ITM-170,Patched Scanner Mk III,Common,Sensor,Critical chance,+4%,,,,,,8,12,5,50
+ITM-171,Dented Sling Mk II,Common,Weapon,Critical chance,+5%,,,,,,5,8,3,50
+ITM-172,Spare Ember Mk II,Common,Power,Chain targets,+1,,,,,,6,9,4,50
+ITM-173,Plain Gearbox Mk II,Common,Core,Fire rate,+2%,,,,,,13,20,8,50
+ITM-174,Rusty Shell Mk II,Common,Plating,Armor,+4%,,,,,,12,18,7,50
+ITM-175,Worn Gearbox,Common,Core,Machine HP,+3%,,,,,,11,16,7,50
+ITM-176,Loose Tracker Mk II,Common,Sensor,Production speed,+5%,,,,,,11,16,7,50
+ITM-177,Worn Mesh,Common,Plating,Machine HP,+5%,,,,,,11,16,7,50
+ITM-178,Loose Engine,Common,Core,Production speed,+4%,,,,,,10,15,6,50
+ITM-179,Loose Tracker Mk III,Common,Sensor,Range,+3%,,,,,,6,9,4,50
+ITM-180,Plain Beacon Mk II,Common,Sensor,Gold per kill,+2%,,,,,,9,14,5,50
+ITM-181,Plain Beacon Mk III,Common,Sensor,Slow,+3%,,,,,,12,18,7,50
+ITM-182,Rusty Capacitor,Common,Core,Damage,+5%,,,,,,13,20,8,50
+ITM-183,Plain Engine,Common,Core,Production speed,+3%,,,,,,14,21,8,50
+ITM-184,Worn Mortar,Common,Weapon,Armor-piercing,+5%,,,,,,6,9,4,50
+ITM-185,Worn Ember Mk II,Common,Power,Chain targets,+1,,,,,,12,18,7,50
+ITM-186,Spare Lens Mk II,Common,Sensor,Gold per kill,+5%,,,,,,11,16,7,50
+ITM-187,Worn Bulkhead Mk III,Common,Plating,Slow,+5%,,,,,,13,20,8,50
+ITM-188,Loose Capacitor,Common,Core,Damage,+4%,,,,,,12,18,7,50
+ITM-189,Worn Prism,Common,Sensor,Drop chance,+5%,,,,,,7,10,4,50
+ITM-190,Rusty Chronometer Mk III,Common,Core,Critical chance,+2%,,,,,,13,20,8,50
+ITM-191,Plain Boiler,Common,Core,Production speed,+2%,,,,,,11,16,7,50
+ITM-192,Worn Boiler,Common,Core,Fire rate,+4%,,,,,,8,12,5,50
+ITM-193,Loose Shell Mk III,Common,Plating,Machine HP,+3%,,,,,,15,22,9,50
+ITM-194,Worn Plate,Common,Plating,Machine HP,+4%,,,,,,7,10,4,50
+ITM-195,Worn Tracker Mk III,Common,Sensor,Range,+3%,,,,,,5,8,3,50
+ITM-196,Loose Mesh,Common,Plating,Range,+5%,,,,,,6,9,4,50
+ITM-197,Dented Sling Mk III,Common,Weapon,Splash radius,+3%,,,,,,15,22,9,50
+ITM-198,Worn Ward,Common,Plating,Range,+2%,,,,,,15,22,9,50
+ITM-199,Patched Cell Mk III,Common,Power,Machine HP,+5%,,,,,,14,21,8,50
+ITM-200,Plain Spool Mk III,Common,Power,Splash radius,+5%,,,,,,13,20,8,50
+ITM-201,Loose Bulkhead Mk II,Common,Plating,Machine HP,+4%,,,,,,11,16,7,50
+ITM-202,Patched Ember,Common,Power,Splash radius,+5%,,,,,,14,21,8,50
+ITM-203,Plain Flamethrower,Common,Weapon,Armor-piercing,+2%,,,,,,11,16,7,50
+ITM-204,Spare Battery Pack Mk II,Common,Power,Machine HP,+5%,,,,,,15,22,9,50
+ITM-205,Cheap Antenna,Common,Sensor,Range,+2%,,,,,,9,14,5,50
+ITM-206,Loose Antenna Mk III,Common,Sensor,Gold per kill,+2%,,,,,,10,15,6,50
+ITM-207,Plain Chronometer,Common,Core,Fire rate,+2%,,,,,,12,18,7,50
+ITM-208,Loose Bulkhead Mk III,Common,Plating,Slow,+5%,,,,,,9,14,5,50
+ITM-209,Worn Ember Mk III,Common,Power,Machine HP,+2%,,,,,,7,10,4,50
+ITM-210,Dented Lens Mk III,Common,Sensor,Drop chance,+4%,,,,,,8,12,5,50
+ITM-211,Worn Ember Mk IV,Common,Power,Fire rate,+4%,,,,,,15,22,9,50
+ITM-212,Rusty Chronometer Mk IV,Common,Core,Machine HP,+3%,,,,,,14,21,8,50
+ITM-213,Cheap Coil Mk II,Common,Power,Damage,+2%,,,,,,9,14,5,50
+ITM-214,Plain Chronometer Mk II,Common,Core,Critical chance,+2%,,,,,,13,20,8,50
+ITM-215,Loose Plate,Common,Plating,Armor,+3%,,,,,,6,9,4,50
+ITM-216,Patched Coil Mk II,Common,Power,Machine HP,+4%,,,,,,14,21,8,50
+ITM-217,Spare Cell Mk III,Common,Power,Fire rate,+2%,,,,,,12,18,7,50
+ITM-218,Loose Scanner Mk II,Common,Sensor,Range,+3%,,,,,,15,22,9,50
+ITM-219,Loose Tracker Mk IV,Common,Sensor,Critical chance,+2%,,,,,,7,10,4,50
+ITM-220,Cheap Arc Emitter,Common,Weapon,Critical chance,+5%,,,,,,14,21,8,50
+ITM-221,Rusty Plate Mk II,Common,Plating,Gold per kill,+4%,,,,,,6,9,4,50
+ITM-222,Worn Tracker Mk IV,Common,Sensor,Range,+2%,,,,,,7,10,4,50
+ITM-223,Patched Carapace Mk II,Common,Plating,Machine HP,+5%,,,,,,12,18,7,50
+ITM-224,Spare Reactor Mk II,Common,Core,Production speed,+4%,,,,,,7,10,4,50
+ITM-225,Cheap Reactor,Common,Core,Production speed,+3%,,,,,,15,22,9,50
+ITM-226,Worn Antenna Mk II,Common,Sensor,Range,+2%,,,,,,15,22,9,50
+ITM-227,Cheap Carapace,Common,Plating,Slow,+2%,,,,,,5,8,3,50
+ITM-228,Worn Plate Mk II,Common,Plating,Range,+3%,,,,,,11,16,7,50
+ITM-229,Plain Hook Mk II,Common,Weapon,Chain targets,+1,,,,,,6,9,4,50
+ITM-230,Spare Mesh,Common,Plating,Machine HP,+2%,,,,,,15,22,9,50
+ITM-231,Loose Chronometer Mk III,Common,Core,Production speed,+3%,,,,,,7,10,4,50
+ITM-232,Patched Tracker,Common,Sensor,Production speed,+5%,,,,,,7,10,4,50
+ITM-233,Spare Carapace Mk II,Common,Plating,Gold per kill,+3%,,,,,,9,14,5,50
+ITM-234,Patched Coilgun,Common,Weapon,Armor-piercing,+2%,,,,,,8,12,5,50
+ITM-235,Plain Ward,Common,Plating,Armor,+2%,,,,,,14,21,8,50
+ITM-236,Cheap Scanner Mk III,Common,Sensor,Production speed,+4%,,,,,,11,16,7,50
+ITM-237,Worn Lens,Common,Sensor,Drop chance,+3%,,,,,,8,12,5,50
+ITM-238,Spare Engine,Common,Core,Damage,+5%,,,,,,14,21,8,50
+ITM-239,Spare Sling,Common,Weapon,Armor-piercing,+3%,,,,,,10,15,6,50
+ITM-240,Rusty Shell Mk III,Common,Plating,Slow,+3%,,,,,,8,12,5,50
+ITM-241,Sharpened Boiler,Uncommon,Core,Critical chance,+8%,Machine HP,+9%,,,,60,90,36,28
+ITM-242,Reinforced Beacon,Uncommon,Sensor,Drop chance,+5%,Range,+8%,,,,39,58,23,28
+ITM-243,Balanced Flamethrower,Uncommon,Weapon,Damage,+8%,Burn damage,+7%,,,,58,87,35,28
+ITM-244,Reinforced Lens Mk II,Uncommon,Sensor,Range,+6%,,,,,,58,87,35,28
+ITM-245,Tuned Gearbox,Uncommon,Core,Machine HP,+9%,,,,,,48,72,29,28
+ITM-246,Tuned Coil Mk II,Uncommon,Power,Chain targets,+1,,,,,,55,82,33,28
+ITM-247,Tuned Boiler,Uncommon,Core,Critical chance,+9%,Range,+7%,,,,52,78,31,28
+ITM-248,Balanced Mesh,Uncommon,Plating,Slow,+5%,,,,,,36,54,22,28
+ITM-249,Reinforced Arc Emitter,Uncommon,Weapon,Fire rate,+6%,,,,,,46,69,28,28
+ITM-250,Braced Battery,Uncommon,Power,Machine HP,+6%,,,,,,39,58,23,28
+ITM-251,Polished Engine,Uncommon,Core,Range,+8%,,,,,,58,87,35,28
+ITM-252,Tuned Ember,Uncommon,Power,Burn damage,+8%,Damage,+6%,,,,36,54,22,28
+ITM-253,Reinforced Chronometer,Uncommon,Core,Machine HP,+10%,Damage,+6%,,,,34,51,20,28
+ITM-254,Balanced Tracker,Uncommon,Sensor,Gold per kill,+9%,,,,,,40,60,24,28
+ITM-255,Tuned Antenna,Uncommon,Sensor,Range,+9%,Slow,+10%,,,,59,88,35,28
+ITM-256,Sharpened Gearbox,Uncommon,Core,Range,+6%,,,,,,34,51,20,28
+ITM-257,Braced Reactor,Uncommon,Core,Range,+9%,,,,,,54,81,32,28
+ITM-258,Polished Arc Emitter,Uncommon,Weapon,Range,+10%,,,,,,46,69,28,28
+ITM-259,Sharpened Mortar,Uncommon,Weapon,Fire rate,+8%,Burn damage,+5%,,,,44,66,26,28
+ITM-260,Tuned Lens Mk II,Uncommon,Sensor,Drop chance,+10%,,,,,,47,70,28,28
+ITM-261,Braced Plate,Uncommon,Plating,Range,+8%,,,,,,34,51,20,28
+ITM-262,Balanced Beacon Mk II,Uncommon,Sensor,Drop chance,+9%,,,,,,39,58,23,28
+ITM-263,Balanced Plate,Uncommon,Plating,Machine HP,+6%,,,,,,57,86,34,28
+ITM-264,Sharpened Carapace,Uncommon,Plating,Range,+9%,,,,,,50,75,30,28
+ITM-265,Tuned Coilgun,Uncommon,Weapon,Splash radius,+7%,,,,,,53,80,32,28
+ITM-266,Sharpened Spool,Uncommon,Power,Damage,+7%,,,,,,43,64,26,28
+ITM-267,Balanced Shell,Uncommon,Plating,Slow,+9%,Range,+5%,,,,38,57,23,28
+ITM-268,Sharpened Carapace Mk II,Uncommon,Plating,Gold per kill,+6%,Slow,+5%,,,,54,81,32,28
+ITM-269,Balanced Cell,Uncommon,Power,Splash radius,+8%,,,,,,43,64,26,28
+ITM-270,Braced Shell,Uncommon,Plating,Gold per kill,+5%,,,,,,53,80,32,28
+ITM-271,Polished Shell,Uncommon,Plating,Armor,+8%,,,,,,30,45,18,28
+ITM-272,Sharpened Ward,Uncommon,Plating,Gold per kill,+7%,,,,,,56,84,34,28
+ITM-273,Sharpened Carapace Mk III,Uncommon,Plating,Slow,+7%,Armor,+5%,,,,60,90,36,28
+ITM-274,Reinforced Ember,Uncommon,Power,Chain targets,+1,Fire rate,+9%,,,,41,62,25,28
+ITM-275,Reinforced Cannon,Uncommon,Weapon,Critical chance,+10%,,,,,,58,87,35,28
+ITM-276,Tuned Hook,Uncommon,Weapon,Damage,+6%,Splash radius,+10%,,,,44,66,26,28
+ITM-277,Balanced Battery,Uncommon,Power,Machine HP,+5%,,,,,,31,46,19,28
+ITM-278,Braced Mesh Mk II,Uncommon,Plating,Range,+10%,Slow,+5%,,,,60,90,36,28
+ITM-279,Balanced Ember,Uncommon,Power,Damage,+6%,,,,,,45,68,27,28
+ITM-280,Braced Coil,Uncommon,Power,Fire rate,+8%,,,,,,53,80,32,28
+ITM-281,Sharpened Mortar Mk II,Uncommon,Weapon,Splash radius,+6%,Fire rate,+9%,,,,59,88,35,28
+ITM-282,Braced Tracker,Uncommon,Sensor,Range,+8%,Slow,+6%,,,,38,57,23,28
+ITM-283,Sharpened Arc Emitter,Uncommon,Weapon,Chain targets,+1,Fire rate,+6%,,,,46,69,28,28
+ITM-284,Braced Battery Mk II,Uncommon,Power,Chain targets,+1,,,,,,47,70,28,28
+ITM-285,Sharpened Flamethrower,Uncommon,Weapon,Critical chance,+7%,Damage,+9%,,,,31,46,19,28
+ITM-286,Braced Lens,Uncommon,Sensor,Drop chance,+6%,Production speed,+7%,,,,44,66,26,28
+ITM-287,Polished Antenna,Uncommon,Sensor,Slow,+9%,Drop chance,+6%,,,,38,57,23,28
+ITM-288,Reinforced Tracker,Uncommon,Sensor,Production speed,+6%,Slow,+8%,,,,57,86,34,28
+ITM-289,Tuned Capacitor,Uncommon,Core,Fire rate,+6%,,,,,,55,82,33,28
+ITM-290,Reinforced Capacitor Mk II,Uncommon,Core,Production speed,+8%,,,,,,34,51,20,28
+ITM-291,Polished Flamethrower,Uncommon,Weapon,Range,+9%,,,,,,40,60,24,28
+ITM-292,Reinforced Battery Pack,Uncommon,Power,Machine HP,+6%,Damage,+10%,,,,58,87,35,28
+ITM-293,Reinforced Hook,Uncommon,Weapon,Critical chance,+6%,,,,,,58,87,35,28
+ITM-294,Polished Mortar,Uncommon,Weapon,Armor-piercing,+7%,,,,,,33,50,20,28
+ITM-295,Reinforced Engine,Uncommon,Core,Critical chance,+6%,Machine HP,+8%,,,,52,78,31,28
+ITM-296,Braced Coilgun,Uncommon,Weapon,Critical chance,+7%,,,,,,39,58,23,28
+ITM-297,Polished Engine Mk II,Uncommon,Core,Range,+9%,Critical chance,+6%,,,,30,45,18,28
+ITM-298,Reinforced Cannon Mk II,Uncommon,Weapon,Fire rate,+5%,,,,,,55,82,33,28
+ITM-299,Tuned Shell,Uncommon,Plating,Armor,+6%,Slow,+6%,,,,46,69,28,28
+ITM-300,Polished Carapace,Uncommon,Plating,Slow,+9%,Armor,+6%,,,,50,75,30,28
+ITM-301,Balanced Antenna,Uncommon,Sensor,Drop chance,+5%,Critical chance,+6%,,,,32,48,19,28
+ITM-302,Braced Coil Mk II,Uncommon,Power,Splash radius,+6%,Fire rate,+10%,,,,43,64,26,28
+ITM-303,Sharpened Flamethrower Mk II,Uncommon,Weapon,Burn damage,+7%,Armor-piercing,+7%,,,,56,84,34,28
+ITM-304,Braced Tracker Mk II,Uncommon,Sensor,Gold per kill,+5%,,,,,,43,64,26,28
+ITM-305,Braced Boiler,Uncommon,Core,Production speed,+5%,,,,,,57,86,34,28
+ITM-306,Sharpened Ember,Uncommon,Power,Chain targets,+1,Splash radius,+5%,,,,55,82,33,28
+ITM-307,Polished Bulkhead,Uncommon,Plating,Gold per kill,+5%,Range,+5%,,,,36,54,22,28
+ITM-308,Sharpened Ward Mk II,Uncommon,Plating,Slow,+10%,Range,+6%,,,,42,63,25,28
+ITM-309,Sharpened Tracker Mk II,Uncommon,Sensor,Critical chance,+6%,,,,,,59,88,35,28
+ITM-310,Tuned Ward,Uncommon,Plating,Machine HP,+7%,,,,,,58,87,35,28
+ITM-311,Balanced Shell Mk II,Uncommon,Plating,Slow,+6%,Armor,+10%,,,,56,84,34,28
+ITM-312,Sharpened Reactor,Uncommon,Core,Production speed,+9%,,,,,,44,66,26,28
+ITM-313,Tuned Carapace,Uncommon,Plating,Range,+5%,,,,,,31,46,19,28
+ITM-314,Reinforced Ward,Uncommon,Plating,Range,+8%,Gold per kill,+9%,,,,33,50,20,28
+ITM-315,Reinforced Reactor,Uncommon,Core,Machine HP,+8%,Range,+8%,,,,60,90,36,28
+ITM-316,Tuned Cell,Uncommon,Power,Chain targets,+1,Fire rate,+5%,,,,60,90,36,28
+ITM-317,Tuned Battery Pack,Uncommon,Power,Fire rate,+7%,,,,,,35,52,21,28
+ITM-318,Reinforced Prism,Uncommon,Sensor,Drop chance,+9%,Production speed,+9%,,,,44,66,26,28
+ITM-319,Braced Prism,Uncommon,Sensor,Slow,+8%,Drop chance,+6%,,,,60,90,36,28
+ITM-320,Braced Boiler Mk II,Uncommon,Core,Range,+10%,Critical chance,+6%,,,,50,75,30,28
+ITM-321,Braced Coil Mk III,Uncommon,Power,Damage,+7%,Burn damage,+7%,,,,36,54,22,28
+ITM-322,Balanced Scanner,Uncommon,Sensor,Gold per kill,+10%,,,,,,30,45,18,28
+ITM-323,Reinforced Shell,Uncommon,Plating,Armor,+8%,,,,,,60,90,36,28
+ITM-324,Polished Boiler,Uncommon,Core,Damage,+10%,,,,,,35,52,21,28
+ITM-325,Reinforced Scanner,Uncommon,Sensor,Slow,+10%,,,,,,46,69,28,28
+ITM-326,Reinforced Tracker Mk II,Uncommon,Sensor,Range,+9%,Production speed,+8%,,,,30,45,18,28
+ITM-327,Tuned Crossbow,Uncommon,Weapon,Splash radius,+7%,,,,,,59,88,35,28
+ITM-328,Balanced Flamethrower Mk II,Uncommon,Weapon,Critical chance,+5%,,,,,,40,60,24,28
+ITM-329,Reinforced Mesh,Uncommon,Plating,Machine HP,+8%,,,,,,54,81,32,28
+ITM-330,Braced Battery Mk III,Uncommon,Power,Splash radius,+9%,Burn damage,+6%,,,,45,68,27,28
+ITM-331,Polished Sling,Uncommon,Weapon,Armor-piercing,+7%,Burn damage,+7%,,,,33,50,20,28
+ITM-332,Tuned Capacitor Mk II,Uncommon,Core,Range,+10%,,,,,,52,78,31,28
+ITM-333,Sharpened Lens,Uncommon,Sensor,Gold per kill,+5%,,,,,,42,63,25,28
+ITM-334,Balanced Antenna Mk II,Uncommon,Sensor,Production speed,+7%,Drop chance,+8%,,,,53,80,32,28
+ITM-335,Balanced Chronometer,Uncommon,Core,Range,+9%,,,,,,39,58,23,28
+ITM-336,Sharpened Cell,Uncommon,Power,Machine HP,+10%,,,,,,36,54,22,28
+ITM-337,Sharpened Battery,Uncommon,Power,Damage,+8%,,,,,,57,86,34,28
+ITM-338,Polished Engine Mk III,Uncommon,Core,Critical chance,+5%,,,,,,31,46,19,28
+ITM-339,Balanced Beacon Mk III,Uncommon,Sensor,Critical chance,+10%,,,,,,40,60,24,28
+ITM-340,Reinforced Flamethrower,Uncommon,Weapon,Range,+8%,,,,,,53,80,32,28
+ITM-341,Sharpened Boiler Mk II,Uncommon,Core,Range,+10%,,,,,,56,84,34,28
+ITM-342,Tuned Crossbow Mk II,Uncommon,Weapon,Range,+7%,,,,,,37,56,22,28
+ITM-343,Reinforced Scanner Mk II,Uncommon,Sensor,Gold per kill,+8%,Production speed,+6%,,,,42,63,25,28
+ITM-344,Balanced Flamethrower Mk III,Uncommon,Weapon,Armor-piercing,+9%,Splash radius,+7%,,,,33,50,20,28
+ITM-345,Reinforced Ward Mk II,Uncommon,Plating,Slow,+9%,,,,,,30,45,18,28
+ITM-346,Reinforced Carapace,Uncommon,Plating,Machine HP,+6%,,,,,,54,81,32,28
+ITM-347,Sharpened Cell Mk II,Uncommon,Power,Chain targets,+1,,,,,,49,74,29,28
+ITM-348,Tuned Shell Mk II,Uncommon,Plating,Range,+8%,,,,,,42,63,25,28
+ITM-349,Reinforced Prism Mk II,Uncommon,Sensor,Production speed,+5%,Critical chance,+8%,,,,48,72,29,28
+ITM-350,Balanced Shell Mk III,Uncommon,Plating,Range,+8%,,,,,,41,62,25,28
+ITM-351,Reinforced Ward Mk III,Uncommon,Plating,Machine HP,+5%,,,,,,55,82,33,28
+ITM-352,Tuned Beacon,Uncommon,Sensor,Slow,+10%,Drop chance,+10%,,,,59,88,35,28
+ITM-353,Balanced Prism,Uncommon,Sensor,Drop chance,+9%,Gold per kill,+5%,,,,36,54,22,28
+ITM-354,Reinforced Mortar,Uncommon,Weapon,Damage,+8%,,,,,,57,86,34,28
+ITM-355,Sharpened Prism,Uncommon,Sensor,Slow,+6%,Gold per kill,+8%,,,,60,90,36,28
+ITM-356,Sharpened Shell Mk II,Uncommon,Plating,Machine HP,+6%,,,,,,34,51,20,28
+ITM-357,Tuned Prism,Uncommon,Sensor,Slow,+10%,Production speed,+8%,,,,37,56,22,28
+ITM-358,Reinforced Tracker Mk III,Uncommon,Sensor,Range,+6%,,,,,,49,74,29,28
+ITM-359,Tuned Reactor,Uncommon,Core,Range,+9%,,,,,,42,63,25,28
+ITM-360,Reinforced Carapace Mk II,Uncommon,Plating,Gold per kill,+6%,Range,+10%,,,,60,90,36,28
+ITM-361,Reinforced Tracker Mk IV,Uncommon,Sensor,Production speed,+10%,Slow,+7%,,,,40,60,24,28
+ITM-362,Balanced Carapace,Uncommon,Plating,Machine HP,+7%,Armor,+9%,,,,40,60,24,28
+ITM-363,Polished Engine Mk IV,Uncommon,Core,Critical chance,+8%,Machine HP,+5%,,,,31,46,19,28
+ITM-364,Balanced Ward Mk II,Uncommon,Plating,Gold per kill,+8%,,,,,,35,52,21,28
+ITM-365,Tuned Mesh,Uncommon,Plating,Range,+6%,Gold per kill,+5%,,,,32,48,19,28
+ITM-366,Polished Capacitor,Uncommon,Core,Damage,+5%,,,,,,60,90,36,28
+ITM-367,Tuned Capacitor Mk III,Uncommon,Core,Machine HP,+7%,,,,,,55,82,33,28
+ITM-368,Reinforced Bulkhead Mk II,Uncommon,Plating,Range,+8%,,,,,,56,84,34,28
+ITM-369,Tuned Chronometer,Uncommon,Core,Critical chance,+8%,,,,,,49,74,29,28
+ITM-370,Tuned Carapace Mk II,Uncommon,Plating,Gold per kill,+7%,,,,,,43,64,26,28
+ITM-371,Tuned Capacitor Mk IV,Uncommon,Core,Fire rate,+9%,,,,,,55,82,33,28
+ITM-372,Sharpened Ward Mk III,Uncommon,Plating,Machine HP,+8%,,,,,,51,76,31,28
+ITM-373,Braced Coil Mk IV,Uncommon,Power,Damage,+5%,Fire rate,+8%,,,,49,74,29,28
+ITM-374,Reinforced Lens Mk III,Uncommon,Sensor,Production speed,+8%,Critical chance,+10%,,,,43,64,26,28
+ITM-375,Balanced Carapace Mk II,Uncommon,Plating,Range,+6%,Machine HP,+8%,,,,49,74,29,28
+ITM-376,Braced Coilgun Mk II,Uncommon,Weapon,Splash radius,+9%,Armor-piercing,+9%,,,,48,72,29,28
+ITM-377,Reinforced Battery Pack Mk II,Uncommon,Power,Chain targets,+1,Splash radius,+10%,,,,53,80,32,28
+ITM-378,Tuned Mesh Mk II,Uncommon,Plating,Armor,+10%,,,,,,39,58,23,28
+ITM-379,Tuned Cell Mk II,Uncommon,Power,Fire rate,+8%,Splash radius,+10%,,,,50,75,30,28
+ITM-380,Tuned Gearbox Mk II,Uncommon,Core,Production speed,+9%,Critical chance,+10%,,,,39,58,23,28
+ITM-381,Tuned Spool,Uncommon,Power,Fire rate,+6%,Chain targets,+1,,,,44,66,26,28
+ITM-382,Tuned Flamethrower,Uncommon,Weapon,Burn damage,+5%,,,,,,30,45,18,28
+ITM-383,Braced Hook,Uncommon,Weapon,Chain targets,+1,,,,,,38,57,23,28
+ITM-384,Reinforced Reactor Mk II,Uncommon,Core,Production speed,+7%,,,,,,59,88,35,28
+ITM-385,Sharpened Reactor Mk II,Uncommon,Core,Machine HP,+6%,Range,+7%,,,,38,57,23,28
+ITM-386,Polished Coilgun,Uncommon,Weapon,Burn damage,+6%,,,,,,31,46,19,28
+ITM-387,Tuned Ember Mk II,Uncommon,Power,Machine HP,+5%,,,,,,42,63,25,28
+ITM-388,Polished Beacon,Uncommon,Sensor,Production speed,+7%,Slow,+8%,,,,42,63,25,28
+ITM-389,Braced Arc Emitter,Uncommon,Weapon,Damage,+6%,,,,,,31,46,19,28
+ITM-390,Braced Chronometer,Uncommon,Core,Machine HP,+6%,Range,+7%,,,,60,90,36,28
+ITM-391,Hookjaw Ballista,Epic,Weapon,Damage,+22%,Range,+18%,,,Pulls the first enemy in range 1 tile toward the machine,300,450,180,6
+ITM-392,Wyrmscale Flamer,Epic,Weapon,Burn damage,+25%,Fire rate,+15%,,,Burning enemies spread burn to one neighbour,307,460,184,6
+ITM-393,Starforged Coilgun,Epic,Weapon,Armor-piercing,+25%,Damage,+20%,,,Shots on armored targets ignore 10% armor,314,471,188,6
+ITM-394,Moonlit Crossbow,Epic,Weapon,Critical chance,+18%,Range,+20%,,,Crits mark the target; next hit deals +20%,321,482,193,6
+ITM-395,Obsidian Mortar,Epic,Weapon,Splash radius,+25%,Damage,+18%,,,Every 4th shot splashes in a 1-tile area,328,492,197,6
+ITM-396,Runed Arc Emitter,Epic,Weapon,Chain targets,+2,Damage,+15%,,,Each chain jump loses 10% damage,335,502,201,6
+ITM-397,Ancient Sling,Epic,Weapon,Fire rate,+20%,Damage,+15%,,,Hits on escort units refund 5 gold,342,513,205,6
+ITM-398,Tuned Cannon of the Last Bell,Epic,Weapon,Damage,+24%,Critical chance,+12%,,,A kill resets the machine's cooldown by 1 second,349,524,209,6
+ITM-399,Ember Reactor,Epic,Core,Fire rate,+20%,Machine HP,+15%,,,"Overheats after 15 seconds, cools for 3",356,534,214,6
+ITM-400,Stormfed Boiler,Epic,Core,Fire rate,+18%,Production speed,+15%,,,"Every 10 kills, the next shot deals double damage",363,544,218,6
+ITM-401,Deep-forged Gearbox,Epic,Core,Production speed,+25%,Machine HP,+10%,,,Orders of 3 or more machines get 5% off,370,555,222,6
+ITM-402,Quickened Chronometer,Epic,Core,Fire rate,+25%,Range,+10%,,,"After 30 idle seconds, the next wave gets +10% damage",377,566,226,6
+ITM-403,Runed Capacitor,Epic,Core,Damage,+15%,Critical chance,+10%,,,Stores charge; releases after 8 seconds without firing,384,576,230,6
+ITM-404,Wyrmfed Engine,Epic,Core,Machine HP,+20%,Fire rate,+12%,,,Restarts itself once when the machine is destroyed,391,586,235,6
+ITM-405,Carapace of the Hollow Choir,Epic,Plating,Machine HP,+25%,Armor,+10%,,,Heals 15 HP per second with no enemy in range,398,597,239,6
+ITM-406,Mesh of Woven Ash,Epic,Plating,Machine HP,+18%,Slow,+15%,,,Enemies that hit it are slowed 10% for 2 seconds,405,608,243,6
+ITM-407,Bulkhead of Silvered Iron,Epic,Plating,Armor,+20%,Machine HP,+12%,,,Ignores the first hit each wave,412,618,247,6
+ITM-408,Glasshorn Ward,Epic,Plating,Armor,+15%,Range,+12%,,,"Reflects one damage type, changing at each season",419,628,251,6
+ITM-409,Shell of the Sunken Lantern,Epic,Plating,Machine HP,+22%,Gold per kill,+8%,,,"On death, grants one extra drop roll",426,639,256,6
+ITM-410,Plate of the Frostbound,Epic,Plating,Machine HP,+18%,Slow,+18%,,,Frost damages adjacent enemies,433,650,260,6
+ITM-411,Prism of Seven Tides,Epic,Sensor,Range,+20%,Critical chance,+14%,,,Each crit adds 1 tile of range for 2 seconds,440,660,264,6
+ITM-412,Lens of the Ticking Gull,Epic,Sensor,Range,+15%,Production speed,+12%,,,Flying enemies take +20% damage,447,670,268,6
+ITM-413,Beacon of the Sleepless,Epic,Sensor,Drop chance,+15%,Gold per kill,+12%,,,Marked enemies grant one extra drop roll,454,681,272,6
+ITM-414,Antenna of the Orrery,Epic,Sensor,Range,+18%,Drop chance,+10%,,,Reveals enemies behind walls,461,692,277,6
+ITM-415,Scanner of the Gasmoth,Epic,Sensor,Slow,+20%,Range,+15%,,,Charmed targets take +10% damage,468,702,281,6
+ITM-416,Tracker of the Rust-Tongue,Epic,Sensor,Armor-piercing,+18%,Critical chance,+10%,,,Hitting a leech removes one of its armor stacks,475,712,285,6
+ITM-417,Spool of Hollow Bells,Epic,Power,Fire rate,+18%,Chain targets,+1,,,"Each shot adds 1% fire rate for 5 seconds, up to 5 stacks",482,723,289,6
+ITM-418,Battery of the Stagbeast,Epic,Power,Machine HP,+15%,Splash radius,+15%,,,"Moss grows on the machine, healing 2 HP per second",489,734,293,6
+ITM-419,Cell of Quiet Thunder,Epic,Power,Damage,+16%,Chain targets,+1,,,Chain hits stun for 0.3 seconds,496,744,298,6
+ITM-420,Coil of the Octopus-Bear,Epic,Power,Damage,+18%,Armor-piercing,+12%,Production speed,+10%,"Every 10 seconds, pulls a random enemy 1 tile toward the machine",503,754,302,6
+ITM-421,Mothwing Ledger,Legendary,Sensor,Gold per kill,+25%,Drop chance,+15%,Production speed,+10%,The first kill of each wave refunds 30 gold,800,1200,480,2
+ITM-422,Orrery of the Calendar Wheel,Legendary,Core,Production speed,+40%,Machine HP,+20%,Range,+10%,"Once per year, an order that would arrive after a wave arrives on the wave's day instead",870,1305,522,2
+ITM-423,Thornbrand Cannon Core,Legendary,Weapon,Damage,+35%,Armor-piercing,+30%,Fire rate,+15%,Every 5th shot pierces up to 3 targets,940,1410,564,2
+ITM-424,Frostbell Lens,Legendary,Sensor,Range,+30%,Slow,+25%,Critical chance,+10%,Frozen targets take +15% damage,1010,1515,606,2
+ITM-425,Sunmaw Tooth,Legendary,Weapon,Burn damage,+50%,Damage,+20%,Splash radius,+25%,Burning enemies explode for 20 damage on death,1080,1620,648,2
+ITM-426,Tidewright Shell,Legendary,Plating,Machine HP,+50%,Armor,+15%,Gold per kill,+10%,Reflects 20% of incoming damage back to attackers,1150,1725,690,2
+ITM-427,Ember Heart of the Wisps,Legendary,Power,Fire rate,+40%,Burn damage,+30%,Splash radius,+15%,"Overheats after 10 seconds of firing, then cools for 2 seconds",1220,1830,732,2
+ITM-428,Stagbeast Antler Coil,Legendary,Power,Machine HP,+30%,Slow,+20%,Chain targets,+2,Leaves a moss trail that slows enemies 20%,1290,1935,774,2
+ITM-429,Gull Chronometer,Legendary,Core,Fire rate,+25%,Range,+15%,Production speed,+20%,Each kill resets one enemy's escape timer,1360,2040,816,2
+ITM-430,Oktal's Stolen Arm,Legendary,Weapon,Damage,+60%,Armor-piercing,+20%,Chain targets,+2,Each chain hit deals 50% damage,1430,2145,858,2
+ITM-431,Hardened Cannon,Rare,Weapon,Damage,+12%,Range,+10%,,,A kill speeds the next shot by 5%,120,180,72,14
+ITM-432,Storm-fed Crossbow,Rare,Weapon,Fire rate,+14%,Critical chance,+10%,,,Every 6th bolt crits,125,188,75,14
+ITM-433,Silvered Flamer,Rare,Weapon,Burn damage,+16%,Range,+8%,,,Burn ticks leave a short ash patch,130,195,78,14
+ITM-434,Deep-forged Mortar,Rare,Weapon,Splash radius,+14%,Damage,+10%,,,Splash centers on the first enemy hit,135,202,81,14
+ITM-435,Quickened Sling,Rare,Weapon,Fire rate,+15%,Range,+9%,,,Stones bounce once off walls,140,210,84,14
+ITM-436,Hooked Arc Emitter,Rare,Weapon,Chain targets,+1,Damage,+9%,,,The first chain hit is never reduced,145,218,87,14
+ITM-437,Fluted Coilgun,Rare,Weapon,Armor-piercing,+13%,Damage,+10%,,,Shots on armored targets ignore 5% more armor,150,225,90,14
+ITM-438,Sharpened Hook,Rare,Weapon,Armor-piercing,+12%,Critical chance,+8%,,,Hooked enemies slow 2% per hit,155,232,93,14
+ITM-439,Balanced Cannon,Rare,Weapon,Damage,+11%,Splash radius,+8%,,,Every third shot is aimed at the largest enemy,160,240,96,14
+ITM-440,Reinforced Crossbow,Rare,Weapon,Critical chance,+12%,Armor-piercing,+8%,,,Crits cannot be blocked by shields,165,248,99,14
+ITM-441,Polished Flamer,Rare,Weapon,Burn damage,+14%,Fire rate,+8%,,,Flames shine brighter the longer they burn,170,255,102,14
+ITM-442,Braced Sling,Rare,Weapon,Range,+14%,Damage,+8%,,,Stones land in a straight line,175,262,105,14
+ITM-443,Storm-fed Arc Emitter,Rare,Weapon,Chain targets,+1,Fire rate,+10%,,,Sparks jump once more during storms,180,270,108,14
+ITM-444,Quickened Coilgun,Rare,Weapon,Fire rate,+12%,Range,+10%,,,Its rails hum louder as they heat,185,278,111,14
+ITM-445,Hardened Engine,Rare,Core,Machine HP,+12%,Fire rate,+8%,,,Restarts after a 1-second stall,190,285,114,14
+ITM-446,Fluted Reactor,Rare,Core,Damage,+11%,Machine HP,+9%,,,"Gains 1% damage per idle second, up to 10%",195,292,117,14
+ITM-447,Storm-fed Gearbox,Rare,Core,Production speed,+14%,Fire rate,+6%,,,Orders of 2 or more get 3% off,200,300,120,14
+ITM-448,Deep-forged Boiler,Rare,Core,Fire rate,+12%,Range,+6%,,,Cools 1% faster each wave,120,180,72,14
+ITM-449,Silvered Capacitor,Rare,Core,Critical chance,+10%,Damage,+8%,,,Each crit stores charge for the next shot,125,188,75,14
+ITM-450,Quickened Chronograph,Rare,Core,Fire rate,+13%,Production speed,+6%,,,The next order arrives 1 day sooner,130,195,78,14
+ITM-451,Sharpened Engine,Rare,Core,Range,+10%,Critical chance,+8%,,,Range grows by 1% on each kill,135,202,81,14
+ITM-452,Polished Reactor,Rare,Core,Machine HP,+14%,Damage,+6%,,,Repairs 1 HP every 5 seconds,140,210,84,14
+ITM-453,Braced Gearbox,Rare,Core,Machine HP,+12%,Production speed,+7%,,,Immune to the first slow each wave,145,218,87,14
+ITM-454,Balanced Boiler,Rare,Core,Fire rate,+10%,Damage,+7%,,,Every fourth shot alternates targets,150,225,90,14
+ITM-455,Reinforced Capacitor,Rare,Core,Damage,+12%,Machine HP,+6%,,,Charge lasts 2 seconds longer,155,232,93,14
+ITM-456,Patched Chronometer,Rare,Core,Production speed,+12%,Range,+8%,,,Shows the days left until the next wave,160,240,96,14
+ITM-457,Tuned Engine,Rare,Core,Fire rate,+12%,Critical chance,+8%,,,Fires faster for 2 seconds after a crit,165,248,99,14
+ITM-458,Balanced Reactor,Rare,Core,Damage,+10%,Range,+8%,,,Spills energy onto nearby machines,170,255,102,14
+ITM-459,Hardened Plate,Rare,Plating,Machine HP,+14%,Armor,+8%,,,"Armor rises 1% per wave survived, up to 5%",175,262,105,14
+ITM-460,Fluted Shell,Rare,Plating,Armor,+10%,Machine HP,+10%,,,Hits from the front deal 5% less,180,270,108,14
+ITM-461,Silvered Mesh,Rare,Plating,Slow,+12%,Machine HP,+8%,,,Slowed enemies leave a faint shimmer,185,278,111,14
+ITM-462,Deep-forged Bulkhead,Rare,Plating,Machine HP,+15%,Range,+5%,,,Seals itself after the first breach,190,285,114,14
+ITM-463,Storm-fed Carapace,Rare,Plating,Armor,+12%,Gold per kill,+6%,,,Shell glints on each kill,195,292,117,14
+ITM-464,Quickened Ward,Rare,Plating,Range,+12%,Armor,+7%,,,Blocks one projectile every 10 seconds,200,300,120,14
+ITM-465,Sharpened Shell,Rare,Plating,Gold per kill,+10%,Machine HP,+9%,,,Drops 1 gold on each hit taken,120,180,72,14
+ITM-466,Polished Plate,Rare,Plating,Machine HP,+12%,Slow,+8%,,,Its shine dazzles the nearest enemy,125,188,75,14
+ITM-467,Braced Mesh,Rare,Plating,Armor,+9%,Range,+8%,,,Netting slows fast enemies,130,195,78,14
+ITM-468,Reinforced Bulkhead,Rare,Plating,Machine HP,+14%,Armor,+6%,,,Doors seal after the first wave,135,202,81,14
+ITM-469,Balanced Ward,Rare,Plating,Range,+10%,Slow,+7%,,,Pulses slow enemies within 1 tile,140,210,84,14
+ITM-470,Patched Carapace,Rare,Plating,Machine HP,+10%,Gold per kill,+8%,,,Sings when hit,145,218,87,14
+ITM-471,Hardened Shell,Rare,Plating,Armor,+11%,Slow,+6%,,,Grows heavier while still,150,225,90,14
+ITM-472,Fluted Plate,Rare,Plating,Machine HP,+11%,Range,+7%,,,Ridges focus nearby shots,155,232,93,14
+ITM-473,Storm-fed Lens,Rare,Sensor,Range,+13%,Critical chance,+7%,,,Flashes on each crit,160,240,96,14
+ITM-474,Deep-forged Scanner,Rare,Sensor,Range,+11%,Drop chance,+8%,,,Scanned enemies drop more often,165,248,99,14
+ITM-475,Silvered Beacon,Rare,Sensor,Drop chance,+12%,Gold per kill,+7%,,,Pings marked enemies,170,255,102,14
+ITM-476,Sharpened Tracker,Rare,Sensor,Critical chance,+12%,Range,+6%,,,Tracks the most damaged target,175,262,105,14
+ITM-477,Quickened Antenna,Rare,Sensor,Production speed,+10%,Range,+8%,,,Shaves 1 day off the shortest order once a year,180,270,108,14
+ITM-478,Polished Prism,Rare,Sensor,Range,+10%,Gold per kill,+8%,,,Refracts gold from kills,185,278,111,14
+ITM-479,Reinforced Lens,Rare,Sensor,Critical chance,+10%,Slow,+7%,,,Slows the target on a crit,190,285,114,14
+ITM-480,Balanced Beacon,Rare,Sensor,Drop chance,+10%,Production speed,+6%,,,One extra drop roll on boss kills,195,292,117,14
+ITM-481,Patched Scanner,Rare,Sensor,Gold per kill,+11%,Range,+7%,,,Picks out coins in range,200,300,120,14
+ITM-482,Braced Antenna,Rare,Sensor,Range,+12%,Slow,+6%,,,Locks onto one enemy at a time,120,180,72,14
+ITM-483,Hardened Tracker,Rare,Sensor,Critical chance,+10%,Drop chance,+7%,,,Crits mark drops,125,188,75,14
+ITM-484,Fluted Prism,Rare,Sensor,Production speed,+9%,Gold per kill,+8%,,,Splits light into gold,130,195,78,14
+ITM-485,Tuned Lens,Rare,Sensor,Range,+9%,Critical chance,+9%,,,Focus tightens the longer it tracks,135,202,81,14
+ITM-486,Storm-fed Antenna,Rare,Sensor,Slow,+11%,Production speed,+7%,,,Hums louder during storms,140,210,84,14
+ITM-487,Hardened Cell,Rare,Power,Damage,+12%,Machine HP,+8%,,,Holds full power for 3 extra seconds,145,218,87,14
+ITM-488,Fluted Battery,Rare,Power,Fire rate,+12%,Damage,+8%,,,Discharges in quick bursts,150,225,90,14
+ITM-489,Storm-fed Coil,Rare,Power,Chain targets,+1,Damage,+8%,,,Chains spark once more after 3 kills,155,232,93,14
+ITM-490,Deep-forged Ember,Rare,Power,Burn damage,+14%,Fire rate,+6%,,,Burns hotter on boss waves,160,240,96,14
+ITM-491,Silvered Spool,Rare,Power,Splash radius,+12%,Damage,+7%,,,Leaves a silver ring on each blast,165,248,99,14
+ITM-492,Quickened Cell,Rare,Power,Fire rate,+14%,Machine HP,+5%,,,Recharges during pauses,170,255,102,14
+ITM-493,Sharpened Coil,Rare,Power,Damage,+11%,Burn damage,+7%,,,Sparks set targets burning,175,262,105,14
+ITM-494,Polished Battery Pack,Rare,Power,Machine HP,+12%,Fire rate,+6%,,,Shields the machine for 2 seconds at each wave start,180,270,108,14
+ITM-495,Braced Ember,Rare,Power,Burn damage,+12%,Machine HP,+6%,,,Cinder armour absorbs one spark,185,278,111,14
+ITM-496,Reinforced Spool,Rare,Power,Splash radius,+10%,Fire rate,+8%,,,Spins up over 5 seconds,190,285,114,14
+ITM-497,Balanced Battery Pack,Rare,Power,Machine HP,+11%,Chain targets,+1,,,Links two nearby machines,195,292,117,14
+ITM-498,Patched Cell,Rare,Power,Damage,+10%,Splash radius,+8%,,,Buzzes when enemies are near,200,300,120,14
+ITM-499,Hardened Ember,Rare,Power,Burn damage,+11%,Splash radius,+6%,,,Burns through armor,120,180,72,14
+ITM-500,Tuned Coil,Rare,Power,Fire rate,+10%,Chain targets,+1,,,Chain strength grows with each wave,125,188,75,14

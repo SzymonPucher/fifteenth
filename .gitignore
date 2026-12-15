@@ -1,0 +1,6 @@
+node_modules
+dist
+playtest-out
+test-results
+playwright-report
+*.log
