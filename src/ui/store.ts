@@ -1,0 +1,113 @@
+// UI store: holds the current run and view state, routes player actions to core, notifies views.
+import { dispatch, newGame, ownedFacilities, type Action, type Game } from '../core/game';
+import { score } from '../core/game';
+
+export interface ViewState {
+  facility: string;
+  selected: number | null; // machine uid
+  placing: number | null; // machine uid being placed
+  speed: number; // battle speed multiplier, 0 = paused
+  tab: 'build' | 'depot' | 'items' | 'market' | 'contracts' | 'log';
+  toast: { text: string; tone: 'good' | 'bad' | 'info'; at: number } | null;
+  showReport: boolean;
+  hover: { kind: 'enemy' | 'machine'; id: number } | null;
+}
+
+type Listener = () => void;
+
+const HS_KEY = 'fifteenth.highscore';
+
+export interface HighScore {
+  months: number;
+  waves: number;
+  facility: string;
+  date: string;
+}
+
+export class Store {
+  game: Game | null = null;
+  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, hover: null };
+  private listeners: Listener[] = [];
+  private pending = false;
+  version = 0;
+
+  start(seed: number, facility: string): void {
+    this.game = newGame(seed, facility, { recordFx: true });
+    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false };
+    this.changed();
+  }
+
+  act(a: Action, quiet = false): boolean {
+    if (!this.game) return false;
+    const phaseBefore = this.game.phase;
+    const r = dispatch(this.game, a);
+    if (!r.ok && !quiet) this.toast(r.error ?? 'Not possible', 'bad');
+    if (this.game.phase !== phaseBefore && phaseBefore === 'battle') {
+      this.view.showReport = true;
+      this.view.speed = Math.max(1, this.view.speed);
+      if (this.game.phase === 'gameover') this.saveHighScore();
+    }
+    // Keep the view on a living facility
+    if (this.game.facilities[this.view.facility] && !this.game.facilities[this.view.facility].alive) {
+      const alive = ownedFacilities(this.game);
+      if (alive.length) this.view.facility = alive[0].id;
+    }
+    if (a.type !== 'tick') this.changed();
+    else this.changedSoon();
+    return r.ok;
+  }
+
+  toast(text: string, tone: 'good' | 'bad' | 'info' = 'info'): void {
+    this.view.toast = { text, tone, at: performance.now() };
+    this.changed();
+  }
+
+  set(v: Partial<ViewState>): void {
+    Object.assign(this.view, v);
+    this.changed();
+  }
+
+  subscribe(l: Listener): () => void {
+    this.listeners.push(l);
+    return () => (this.listeners = this.listeners.filter((x) => x !== l));
+  }
+
+  changed(): void {
+    this.version++;
+    for (const l of this.listeners) l();
+  }
+
+  /** Coalesce frequent updates (battle ticks) into one per frame. */
+  changedSoon(): void {
+    if (this.pending) return;
+    this.pending = true;
+    requestAnimationFrame(() => {
+      this.pending = false;
+      this.changed();
+    });
+  }
+
+  highScore(): HighScore | null {
+    try {
+      const raw = localStorage.getItem(HS_KEY);
+      return raw ? (JSON.parse(raw) as HighScore) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  saveHighScore(): void {
+    if (!this.game) return;
+    const s = score(this.game);
+    const prev = this.highScore();
+    if (!prev || s.months > prev.months || (s.months === prev.months && s.waves > prev.waves)) {
+      try {
+        localStorage.setItem(HS_KEY, JSON.stringify({ months: s.months, waves: s.waves, facility: this.game.startFacility, date: new Date().toISOString().slice(0, 10) }));
+      } catch {
+        /* storage unavailable */
+      }
+    }
+  }
+}
+
+export const store = new Store();

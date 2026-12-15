@@ -57,7 +57,7 @@
   "seasonItemBonus": 0.15,
 
   "season": {
-    "winter": { "machineFireRate": -0.12, "frostEnemyHp": 0.2, "januaryExtra": 0.5 },
+    "winter": { "machineFireRate": -0.08, "frostEnemyHp": 0.12, "januaryExtra": 0.25 },
     "spring": { "buildTime": 0.25, "enemySpeed": -0.12 },
     "summer": { "productionSpeed": 0.2, "fireEnemyPower": 0.25 },
     "autumn": { "dropChance": 0.2 }
