@@ -15,14 +15,14 @@ function chromiumPath(): string | undefined {
 }
 const executablePath = chromiumPath();
 
-// Browser smoke tests: `npm run smoke`. Starts its own Vite server on 5174.
+// Browser smoke tests: `npm run smoke`. Starts its own Vite server on 5187.
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 120_000,
   retries: 0,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:5174', trace: 'off', launchOptions: executablePath ? { executablePath } : {} },
-  webServer: { command: 'npx vite --port 5174 --strictPort', url: 'http://localhost:5174', reuseExistingServer: true, timeout: 60_000 },
+  use: { baseURL: 'http://localhost:5187', trace: 'off', launchOptions: executablePath ? { executablePath } : {} },
+  webServer: { command: 'npx vite --port 5187 --strictPort', url: 'http://localhost:5187', reuseExistingServer: false, timeout: 60_000 },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'phone-portrait', use: { ...devices['Pixel 7'] } },

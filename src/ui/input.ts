@@ -1,0 +1,123 @@
+// Mouse and keyboard input for the DOM UI.
+import { facilityDef, itemDef, machineDef } from '../core/content';
+import { ownedFacilities } from '../core/game';
+import { type Machine, type Slot } from '../core/types';
+import { store } from './store';
+import { $, sel } from './html';
+
+export function onClick(ev: MouseEvent): void {
+  const t = (ev.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
+  if (!t) return;
+  const act = t.dataset.act!;
+  const id = t.dataset.id;
+  const g = store.game;
+  const fid = store.view.facility;
+  switch (act) {
+    case 'start': {
+      const seed = Number((document.getElementById('seed') as HTMLInputElement)?.value) || Date.now() % 1e6;
+      store.start(seed, id!);
+      return;
+    }
+    case 'newrun':
+      store.game = null;
+      $('modal').classList.remove('on');
+      $('modal').innerHTML = '';
+      store.changed();
+      return;
+    case 'menu':
+      if (confirm('Abandon this run and return to the title screen?')) { store.saveHighScore(); store.game = null; store.changed(); }
+      return;
+  }
+  if (!g) return;
+  switch (act) {
+    case 'speed': store.set({ speed: Number(t.dataset.v) }); break;
+    case 'skip': store.act({ type: 'finishBattle' }); break;
+    case 'day': store.act({ type: 'advance', days: 1 }); break;
+    case 'delivery': store.act({ type: 'advanceToDelivery' }); break;
+    case 'towave': toWave(); break;
+    case 'fac': store.set({ facility: id!, selected: null, placing: null }); break;
+    case 'tab': store.set({ tab: t.dataset.v as never }); break;
+    case 'order': {
+      const ok = store.act({ type: 'order', shop: Number(t.dataset.shop), machine: id!, facility: fid });
+      if (ok) store.toast(`Ordered ${machineDef(id!).name}.`, 'good');
+      break;
+    }
+    case 'cancel': store.act({ type: 'cancelOrder', shop: Number(t.dataset.shop), order: Number(id) }); break;
+    case 'buyshop': store.act({ type: 'buyShop' }); break;
+    case 'place': store.set({ placing: Number(id), selected: null }); break;
+    case 'placenext': placeNext(); break;
+    case 'cancelplace': store.set({ placing: null }); break;
+    case 'select': store.set({ selected: Number(id) }); break;
+    case 'deselect': store.set({ selected: null }); break;
+    case 'move': store.act({ type: 'unplace', facility: fid, machine: Number(id) }) && store.set({ placing: Number(id), selected: null }); break;
+    case 'sellmachine': store.act({ type: 'sellMachine', facility: fid, machine: Number(id) }) && store.set({ selected: null }); break;
+    case 'transfer': {
+      const to = (document.getElementById('xferTo') as HTMLSelectElement).value;
+      if (store.act({ type: 'transfer', from: fid, machine: Number(id), to })) { store.toast(`On its way to ${facilityDef(to).name}.`, 'good'); store.set({ selected: null }); }
+      break;
+    }
+    case 'selitem': sel.item = sel.item === Number(id) ? null : Number(id); store.changed(); break;
+    case 'equip': {
+      const uid = Number(id);
+      if (store.view.selected && store.act({ type: 'equip', facility: fid, machine: store.view.selected, item: uid })) sel.item = null;
+      store.changed();
+      break;
+    }
+    case 'unequip': if (store.view.selected) store.act({ type: 'unequip', facility: fid, machine: store.view.selected, slot: t.dataset.slot as Slot }); break;
+    case 'sellitem': store.act({ type: 'sellItem', item: Number(id) }); sel.item = null; store.changed(); break;
+    case 'sellcommons':
+      for (const i of g.inventory.filter((x) => itemDef(x.defId).rarity === 'common')) store.act({ type: 'sellItem', item: i.uid }, true);
+      break;
+    case 'selmarket': sel.market = Number(t.dataset.i); store.changed(); break;
+    case 'buyitem': if (store.act({ type: 'buyItem', index: Number(t.dataset.i) })) { sel.market = null; store.toast('Bought. It waits in your items.', 'good'); } break;
+    case 'site': sel.site = id!; store.changed(); break;
+    case 'contract': if (store.act({ type: 'buyContract', facility: id! })) store.set({ facility: id!, tab: 'build' }); break;
+    case 'event': store.act({ type: 'chooseEvent', option: Number(t.dataset.i) }); break;
+    case 'closereport': store.set({ showReport: false }); break;
+  }
+}
+
+function toWave(): void {
+  const g = store.game!;
+  const unplaced = ownedFacilities(g).reduce((a, f) => a + f.machines.filter((m) => !m.pos).length, 0);
+  if (unplaced && !confirm(`${unplaced} machine(s) are still waiting in a depot. Skip to the 15th anyway?`)) return;
+  store.act({ type: 'advanceToWave' });
+}
+
+function placeNext(): void {
+  const g = store.game!;
+  const fs = g.facilities[store.view.facility];
+  const m = fs?.machines.find((x) => !x.pos);
+  if (m) store.set({ placing: m.uid, selected: null });
+  else store.toast('Nothing waiting to be placed here.', 'info');
+}
+
+export function onKey(ev: KeyboardEvent): void {
+  const g = store.game;
+  if (!g || (ev.target as HTMLElement).tagName === 'INPUT') return;
+  if (g.pendingEvent && /^[1-3]$/.test(ev.key) && g.phase === 'planning') { store.act({ type: 'chooseEvent', option: Number(ev.key) - 1 }); return; }
+  const battle = g.phase === 'battle';
+  switch (ev.key) {
+    case ' ':
+      ev.preventDefault();
+      if (battle) store.set({ speed: store.view.speed === 0 ? 1 : 0 });
+      else if (store.view.showReport) store.set({ showReport: false });
+      else store.act({ type: 'advanceToDelivery' });
+      break;
+    case 'Enter': if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
+    case 'n': case 'N': if (!battle) store.act({ type: 'advance', days: 1 }); break;
+    case 'p': case 'P': placeNext(); break;
+    case 'Escape': store.set({ placing: null, selected: null }); break;
+    case 'Delete': if (store.view.selected && !battle) store.act({ type: 'sellMachine', facility: store.view.facility, machine: store.view.selected }) && store.set({ selected: null }); break;
+    case '0': case '1': case '2': case '3': case '4': if (battle) store.set({ speed: [0, 1, 2, 4, 8][Number(ev.key)] }); break;
+    case 'q': case 'Q': case 'e': case 'E': {
+      const list = ownedFacilities(g).map((f) => f.id);
+      const i = list.indexOf(store.view.facility);
+      const ni = (i + (ev.key.toLowerCase() === 'e' ? 1 : list.length - 1)) % list.length;
+      store.set({ facility: list[ni], selected: null, placing: null });
+      break;
+    }
+  }
+}
+
+export type { Machine };
