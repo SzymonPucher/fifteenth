@@ -2,7 +2,7 @@
 // It reads state and sends player actions through the store; it never mutates the game directly.
 import Phaser from 'phaser';
 import { balance, biomeDef, enemyDef, facilityDef, machineDef } from '../core/content';
-import { pathOf, pointInPoly } from '../core/path';
+import { distToPath, pathOf, pointInPoly } from '../core/path';
 import { checkPlacement } from '../core/placement';
 import { machineStats } from '../core/stats';
 import type { Battle, Fx } from '../core/battle';
@@ -234,8 +234,34 @@ export class MapScene extends Phaser.Scene {
     }
     // Terrain features
     for (const f of fac.map.features) this.drawFeature(g, f, rnd);
-    // Road: quads per segment plus joints
+    // Ground scatter: grass tufts, pebbles and the odd shrub, kept off the road
     const path = pathOf(fac.map);
+    for (let i = 0; i < 170; i++) {
+      const x = rnd.realInRange(0.4, W - 0.4);
+      const y = rnd.realInRange(0.4, H - 0.4);
+      if (distToPath(path, x, y) < balance().pathWidth * 0.75) continue;
+      if (fac.map.features.some((f) => pointInPoly(x, y, f.poly))) continue;
+      const q = iso(x, y);
+      const kind = rnd.between(0, 9);
+      if (kind < 6) {
+        g.lineStyle(1.4, hex(shade(biome.colors.ground2, 0.75)), 0.8);
+        for (let k = -1; k <= 1; k++) g.lineBetween(q.x + k * 2, q.y, q.x + k * 3.2, q.y - 5 - (k === 0 ? 2 : 0));
+      } else if (kind < 9) {
+        g.fillStyle(hex(P.ink), 0.25);
+        g.fillEllipse(q.x + 1, q.y + 1, 6, 3);
+        g.fillStyle(hex(shade(biome.colors.ground2, 1.25)), 0.9);
+        g.fillEllipse(q.x, q.y, 5, 2.6);
+      } else {
+        g.fillStyle(hex(P.ink), 0.2);
+        g.fillEllipse(q.x, q.y + 2, 12, 5);
+        g.fillStyle(hex(shade(biome.colors.accent, 0.7)), 0.85);
+        g.fillCircle(q.x - 2, q.y - 3, 4);
+        g.fillCircle(q.x + 3, q.y - 2, 3.5);
+        g.fillStyle(hex(biome.colors.accent), 0.7);
+        g.fillCircle(q.x, q.y - 5, 3);
+      }
+    }
+    // Road: quads per segment plus joints
     const half = balance().pathWidth / 2;
     for (const pass of [{ w: half + 0.12, col: P.ink, a: 0.5 }, { w: half, col: biome.colors.path, a: 1 }]) {
       g.fillStyle(hex(pass.col), pass.a);

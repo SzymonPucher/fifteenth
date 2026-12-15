@@ -19,12 +19,13 @@
   "groupSpacing": 2.6,
   "maxBattleSeconds": 360,
 
-  "waveBudgetBase": 60,
-  "waveBudgetPerMonth": 34,
-  "waveBudgetGrowth": 1.075,
-  "bossEscortBudget": 0.55,
+  "waveBudgetBase": 100,
+  "waveBudgetPerMonth": 38,
+  "waveBudgetGrowth": 1.5,
+  "bossEscortBudget": 0.5,
+  "bossBudgetShare": 0.5,
   "eliteMonthBudget": 1.3,
-  "yearHpMult": [1, 1.5, 2.5, 3.6, 5, 7],
+  "yearHpMult": [1, 1.6, 2.8, 4.4, 6.5, 9],
   "hpPerWave": 0.03,
   "speedPerYear": 0.05,
   "armorCap": 0.6,
@@ -37,6 +38,7 @@
     "4": { "common": 0, "uncommon": 10, "rare": 45, "epic": 35, "legendary": 10 }
   },
   "scrapGold": 3,
+  "dropChanceMult": 1.8,
   "bossExtraDrops": 2,
 
   "critMultDefault": 2,

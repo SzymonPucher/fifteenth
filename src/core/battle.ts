@@ -210,9 +210,10 @@ function spawnEnemy(bt: Battle, rng: RngState, defId: string, s: number, escort:
   const def = enemyDef(defId);
   const plan = bt.plan;
   const se = seasonEffects(bt.facilityId, bt.day);
-  let hpMult = plan.hpMult * (1 + se.frostEnemyHp);
+  // Bosses are already sized to the wave; the winter HP bonus applies to the rank and file only.
+  let hpMult = plan.hpMult * (def.boss ? 1 : 1 + se.frostEnemyHp);
   if (isFireEnemy(defId)) hpMult *= 1 + se.fireEnemyPower;
-  const hp = Math.round(def.hp * hpMult);
+  const hp = Math.round((def.boss && plan.bossHp ? plan.bossHp : def.hp) * hpMult);
   const g = pathOf(facilityDef(bt.facilityId).map);
   const p = pointAt(g, s);
   const e: BEnemy = {
@@ -934,7 +935,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   if (e.rotUntil > t && e.timers.rotGold) bt.gold += e.timers.rotGold;
 
   // Drops
-  let p = def.dropChance * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
+  let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
   let tier = def.dropTier;
   const rotten = e.rotUntil > t;
   if (rotten) { p *= 1 + e.rotDrop; tier = Math.min(4, tier + 1); }

@@ -17,6 +17,8 @@ export interface WavePlan {
   month: number; // month index
   groups: WaveGroup[];
   boss?: string;
+  /** Boss HP before the wave HP multiplier; scales with the facility's wave budget. */
+  bossHp?: number;
   elite?: boolean;
   hpMult: number;
   speedMult: number;
@@ -96,10 +98,15 @@ export function planWave(rng: RngState, facilityId: string, day: number): WavePl
     const boss = fac.bosses.find((id) => enemyDef(id).season === season);
     if (boss) {
       plan.boss = boss;
+      const bd = enemyDef(boss);
+      // The boss is worth a share of the wave budget, so an April boss is beatable and a year-3 one is not a pushover.
+      const share = (b.bossBudgetShare ?? 0.8) * budget;
+      plan.bossHp = Math.round(Math.max(bd.hp * 0.25, Math.min(bd.hp * 4, (bd.hp * share) / enemyCost(bd))));
       budget *= b.bossEscortBudget;
     } else {
       plan.elite = true;
-      budget *= b.eliteMonthBudget;
+      // Year-one elite waves are a warning shot; later ones are the real thing.
+      budget *= year === 1 ? 1 + (b.eliteMonthBudget - 1) * 0.5 : b.eliteMonthBudget;
     }
   }
 
@@ -109,7 +116,7 @@ export function planWave(rng: RngState, facilityId: string, day: number): WavePl
   if (date.month === 11 && year >= 3) {
     types = pool.slice(); // the year-end full mix
   } else {
-    const n = Math.min(pool.length, year === 1 ? randInt(rng, 1, 2) : year === 2 ? randInt(rng, 2, 3) : randInt(rng, 3, 4));
+    const n = Math.min(pool.length, year === 1 ? (month === 0 ? 1 : 2) : year === 2 ? randInt(rng, 2, 3) : randInt(rng, 3, 4));
     const rest = shuffle(rng, pool.filter((e) => e !== newest));
     types = newest ? [newest, ...rest.slice(0, n - 1)] : rest.slice(0, n);
     if (types.length === 0) types = [pool[0]];
@@ -117,6 +124,8 @@ export function planWave(rng: RngState, facilityId: string, day: number): WavePl
 
   // Split the budget across the chosen types; the newest gets a fair share so it is noticed.
   const shares = types.map(() => 0.6 + rand(rng));
+  // A brand-new enemy type never makes up more than half of a wave.
+  if (newest && types.length > 1) shares[0] = Math.min(shares[0], shares.slice(1).reduce((a, c) => a + c, 0));
   const total = shares.reduce((a, c) => a + c, 0);
   types.forEach((id, i) => {
     const def = enemyDef(id);

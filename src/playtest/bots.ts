@@ -21,14 +21,15 @@ export interface BotConfig {
   randomness: number; // 0..1 chance of random choices
   shops: boolean;
   safety: number; // power/threat ratio wanted before expanding
+  comfort: number; // stop buying machines once every facility is this safe
 }
 
 export const BOTS: Record<string, BotConfig> = {
-  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.6 },
-  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, safety: 1.0 },
-  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, safety: 99 },
-  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, safety: 1.8 },
-  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, safety: 1.2 },
+  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.6 },
+  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 1.0 },
+  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, comfort: 99, safety: 99 },
+  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.8 },
+  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.2 },
 };
 
 const STAT_W: Record<StatKey, number> = {
@@ -107,8 +108,32 @@ export function facilityThreat(g: Game, fid: string): number {
   return t * plan.hpMult;
 }
 
-function needsAir(g: Game, fid: string): boolean {
-  return !!g.nextWaves[fid]?.groups.some((x) => enemyDef(x.defId).flying);
+
+/** Expected effectiveness of a machine type against the scouted wave, per gold. */
+export function machineValue(g: Game, fid: string, id: string): number {
+  const d = machineDef(id);
+  const plan = g.nextWaves[fid];
+  if (!plan || d.damage <= 0) return 0;
+  let tot = 0;
+  let w = 0;
+  for (const grp of plan.groups) {
+    const e = enemyDef(grp.defId);
+    const weight = grp.count * e.hp * (e.boss ? 0.7 : 1);
+    w += weight;
+    const canHit = d.targets === 'both' || (d.targets === 'air') === !!e.flying;
+    if (!canHit) continue;
+    const typeArmor = d.damageType === 'fire' || d.damageType === 'frost' ? 0.5 : d.damageType === 'electric' ? 0.75 : 1;
+    const perHit = d.damage * (1 - (e.armor + plan.armorAdd) * typeArmor) + (d.burn ?? 0) * 3;
+    let mult = 1 + (d.crit ?? 0) * ((d.critMult ?? 2) - 1);
+    const pack = Math.min(e.group, 8);
+    if (d.splash && pack >= 3) mult *= 1 + Math.min(pack - 1, d.splash * 3) * 0.45;
+    if (d.chain && pack >= 2) mult *= 1 + Math.min(pack - 1, d.chain) * 0.55;
+    if (d.params?.pierce) mult *= 1.6;
+    tot += weight * Math.max(0, perHit) * d.fireRate * mult;
+  }
+  if (w <= 0) return 0;
+  const range = Math.sqrt(d.range / 3.5);
+  return (tot / w) * range / d.cost;
 }
 
 function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold: number): string | null {
@@ -116,42 +141,37 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   if (!unlocked.length) return null;
   if (cfg.randomness > 0 && rand(rng) < cfg.randomness) return unlocked[Math.floor(rand(rng) * unlocked.length)].id;
   const fs = g.facilities[fid];
-  const count = (pred: (id: string) => boolean) => fs.machines.filter((m) => pred(m.defId)).length;
   const fam = (id: string) => machineDef(id).family;
-  const air = needsAir(g, fid);
-  const airCount = count((id) => machineDef(id).targets !== 'ground' && machineDef(id).damage > 0 && machineDef(id).behavior !== 'pulse');
-  const barCount = count((id) => machineDef(id).behavior === 'barricade');
-  const total = fs.machines.length;
-  const want: { id: string; w: number }[] = [];
-  for (const m of unlocked) {
-    let w = 1;
-    const d = m;
-    const dps = d.damage * d.fireRate;
-    if (d.behavior === 'barricade') w = barCount < Math.max(1, total * cfg.barricades) ? 3 : 0.2;
-    else if (d.behavior === 'decoy') w = 0.6;
-    else if (d.targets === 'air') w = air ? (airCount < 2 + total / 6 ? 4 : 0.8) : 0.1;
-    else if (d.behavior === 'pulse') w = count((id) => fam(id) === 'frost') < 1 + total / 8 ? 2.5 : 0.4;
-    else if (d.behavior === 'bell') w = total > 6 && count((id) => fam(id) === 'bell') < 2 ? 1.6 : 0.2;
-    else if (d.behavior === 'tar' || d.behavior === 'magnet') w = total > 5 && count((id) => fam(id) === d.family) < 2 ? 1.2 : 0.2;
-    else if (d.behavior === 'rot') w = total > 8 && count((id) => fam(id) === 'catapult') < 1 ? 1 : 0.1;
-    else if (d.behavior === 'mirror') w = total > 6 && count((id) => fam(id) === 'mirror') < 2 ? 1 : 0.2;
-    else if (d.behavior === 'mines') w = count((id) => fam(id) === 'mines') < 2 ? 1.2 : 0.3;
-    else w = 1.5 + (dps * (1 + (d.splash ?? 0) + (d.chain ?? 0) * 0.3)) / d.cost / 0.4;
-    if (air && d.targets !== 'ground' && dps > 0) w *= 1.4;
-    // Prefer newer, stronger variants a little.
-    w *= 1 + d.unlockMonth * 0.02;
-    want.push({ id: m.id, w });
+  const owned = [...fs.machines.map((m) => m.defId), ...g.shops.flatMap((sh) => sh.queue.filter((o) => o.facilityId === fid).map((o) => o.defId))];
+  const count = (pred: (id: string) => boolean) => owned.filter((id) => pred(id)).length;
+  const total = owned.length;
+  const attackers = count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade');
+  const barCount = count((id) => machineDef(id).behavior === 'barricade' || machineDef(id).behavior === 'decoy');
+  // Support quotas
+  const quota: [string, (id: string) => boolean, number][] = [
+    ['barricade', (id) => machineDef(id).behavior === 'barricade', Math.max(1, Math.round(total * cfg.barricades))],
+    ['frost', (id) => fam(id) === 'frost', Math.floor(attackers / 6)],
+    ['bell', (id) => fam(id) === 'bell', Math.floor(attackers / 10)],
+    ['tar', (id) => fam(id) === 'tar', Math.floor(attackers / 12)],
+    ['magnet', (id) => fam(id) === 'magnet', Math.floor(attackers / 14)],
+    ['catapult', (id) => fam(id) === 'catapult', Math.floor(attackers / 16)],
+  ];
+  for (const [, pred, n] of quota) {
+    const have = count(pred);
+    if (have < n) {
+      const opts = unlocked.filter((m) => pred(m.id));
+      if (opts.length) return opts.sort((a, b) => b.unlockMonth - a.unlockMonth)[Math.floor(rand(rng) * Math.min(2, opts.length))].id;
+    }
   }
-  want.sort((a, b) => b.w - a.w);
-  // Weighted among the top few for variety
-  const top = want.slice(0, 4);
-  let tot = top.reduce((a, b) => a + b.w, 0);
-  let x = rand(rng) * tot;
-  for (const t of top) {
-    x -= t.w;
-    if (x <= 0) return t.id;
-  }
-  return top[0].id;
+  void barCount;
+  // Mixed damage types beat reflectors and armour; a sensible player spreads out.
+  const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade' && machineDef(id).damageType === t) / attackers : 0);
+  const famShare = (f: string) => (attackers ? count((id) => fam(id) === f) / attackers : 0);
+  const scored = unlocked
+    .filter((m) => m.damage > 0 && m.behavior !== 'barricade')
+    .map((m) => ({ id: m.id, v: machineValue(g, fid, m.id) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.85 + rand(rng) * 0.3) }));
+  scored.sort((a, b) => b.v - a.v);
+  return scored[0]?.id ?? unlocked[0].id;
 }
 
 function waveDayIndex(g: Game): number {
@@ -244,6 +264,7 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
     });
     const spare = g.gold - reserve;
     if (spare <= 0) return;
+    if (facs[0].ratio >= cfg.comfort) return;
     const id = chooseMachine(g, target.id, cfg, rng, spare);
     if (!id) return;
     const d = machineDef(id);
@@ -320,7 +341,7 @@ export interface RunResult {
   lostOrder: string[];
 }
 
-export function playRun(seed: number, start: string, cfgName: string, maxMonths = 48): RunResult {
+export function playRun(seed: number, start: string, cfgName: string, maxMonths = 48, hooks: { beforeWave?: (g: Game) => void; afterWave?: (g: Game) => void } = {}): RunResult {
   const cfg = BOTS[cfgName];
   const rng = makeRng(seed ^ 0x5bd1e995);
   const g = newGame(seed, start);
@@ -331,7 +352,9 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
     if (g.pendingEvent) { answerEvent(g, rng, cfg); continue; }
     if (g.phase === 'battle') {
       const before = ownedFacilities(g).map((f) => f.id);
+      hooks.beforeWave?.(g);
       dispatch(g, { type: 'finishBattle' });
+      hooks.afterWave?.(g);
       for (const id of before) if (!g.facilities[id].alive) lostOrder.push(id);
       continue;
     }
