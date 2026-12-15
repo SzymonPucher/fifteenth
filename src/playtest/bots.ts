@@ -299,7 +299,7 @@ function considerExpansion(g: Game, cfg: BotConfig): void {
   if (!candidates.length) return;
   const c = candidates[0];
   const price = contractPrice(g, c.id);
-  const mult = cfg.expand === 'greedy' ? 1.0 : cfg.expand === 'early' ? 1.1 : 1.2;
+  const mult = 1.0;
   if (g.gold >= price * mult && minRatio >= cfg.safety && monthIndex(dateOf(g.day)) >= (cfg.expand === 'greedy' ? 1 : 3)) {
     dispatch(g, { type: 'buyContract', facility: c.id });
   }
@@ -315,7 +315,10 @@ function expansionReserve(g: Game, cfg: BotConfig): number {
   const minRatio = Math.min(...alive.map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
   if (minRatio < cfg.safety) return 0;
   const c = content.facilities.filter((f) => !g.facilities[f.id].owned).sort((a, b) => contractPrice(g, a.id) - contractPrice(g, b.id))[0];
-  return c ? contractPrice(g, c.id) : 0;
+  if (!c) return 0;
+  const price = contractPrice(g, c.id);
+  // Only start saving once the contract is within reach, so savings are not dead gold for months.
+  return g.gold >= price * 0.5 ? price : 0;
 }
 
 function considerShop(g: Game, cfg: BotConfig): void {
