@@ -187,10 +187,15 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
   const ws = hasEffect(st, 'waveStartShield');
   if (ws && t < Number(ws.time)) return;
   const sh = hasEffect(st, 'shieldHits');
-  if (sh && !siege && t - m.lastShield >= Number(sh.every) && amount > 2) {
-    m.lastShield = t;
-    if (Number(sh.every) >= 999 && m.shieldHits > 0) { /* once per wave used */ }
-    else { m.shieldHits++; return; }
+  if (sh && !siege && amount > 2) {
+    // every >= 999 means once per wave; otherwise one hit absorbed every `every` seconds.
+    const oncePerWave = Number(sh.every) >= 999;
+    const ready = oncePerWave ? m.shieldHits === 0 : t - m.lastShield >= Number(sh.every);
+    if (ready) {
+      m.lastShield = t;
+      m.shieldHits++;
+      return;
+    }
   }
   let dmg = amount * (1 - st.armor);
   for (const ef of st.effects) if (ef.kind === 'damageReduction') dmg *= 1 - Number(ef.value);

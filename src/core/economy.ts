@@ -1,0 +1,134 @@
+// Prices, unlocks and shop production: everything that turns gold and days into machines.
+import { dateOf, monthIndex } from './calendar';
+import { balance, facilityDef, itemDef, machineDef } from './content';
+import { seasonEffects } from './season';
+import { log, uid, type Game } from './state';
+import { sumItemStats } from './stats';
+import type { Machine } from './types';
+
+export function itemBuyPrice(g: Game, defId: string): number {
+  const it = itemDef(defId);
+  return Math.max(1, Math.round(it.baseValue * balance().itemBuyMult * (1 - g.itemShopDiscount)));
+}
+
+export function itemSellPrice(defId: string): number {
+  return Math.max(1, Math.round(itemDef(defId).baseValue * balance().itemSellMult));
+}
+
+export function contractPrice(g: Game, facility: string): number {
+  const b = balance();
+  const owned = Object.values(g.facilities).filter((f) => f.owned).length;
+  return Math.round(facilityDef(facility).contractCost * (1 + b.contractCostGrowth * (owned - 1)) * (1 - g.contractDiscount));
+}
+
+export function shopPrice(g: Game): number | null {
+  const costs = balance().shopCosts;
+  return g.shops.length < costs.length ? costs[g.shops.length] : null;
+}
+
+export function orderPrice(g: Game, machine: string, facility: string): number {
+  const d = machineDef(machine);
+  let price = d.cost;
+  // Order discounts from items equipped at the destination
+  const fs = g.facilities[facility];
+  const queued = g.shops.reduce((a, s) => a + s.queue.filter((o) => o.facilityId === facility).length, 0) + 1;
+  let disc = 0;
+  for (const m of fs?.machines ?? []) {
+    for (const ef of sumItemStats(m, facility, g.day).effects) {
+      if (ef.kind === 'orderDiscount' && queued >= Number(ef.min)) disc = Math.max(disc, Number(ef.value));
+    }
+  }
+  for (const mod of g.modifiers) if (mod.kind === 'machineDiscount' && mod.untilDay >= g.day) disc += mod.value;
+  return Math.max(1, Math.round(price * (1 - Math.min(0.5, disc))));
+}
+
+export function transferCost(machine: Machine): number {
+  const b = balance();
+  const d = machineDef(machine.defId);
+  return Math.round(b.transferGoldPerMachine + d.footprint.w * d.footprint.h * b.transferGoldPerFootprint);
+}
+
+export function machineUnlocked(g: Game, machine: string): boolean {
+  const d = machineDef(machine);
+  const m = monthIndex(dateOf(g.day));
+  if (d.unlockMonth <= m) return true;
+  return g.flags.includes(`unlock:${machine}`);
+}
+
+// ---------- Production ----------
+
+export function productionRate(g: Game, facility: string): number {
+  const se = seasonEffects(facility, g.day);
+  let prod = 0;
+  for (const m of g.facilities[facility]?.machines ?? []) prod += sumItemStats(m, facility, g.day).stats.productionSpeed ?? 0;
+  for (const mod of g.modifiers) if (mod.kind === 'production' && mod.untilDay >= g.day) prod += mod.value;
+  return Math.max(0.2, (1 + Math.min(1.5, prod) + se.productionSpeed) / (1 + se.buildTime));
+}
+
+/** Predicted day each queued order completes, given current rates. */
+export function orderETAs(g: Game, shopIdx: number): { uid: number; day: number }[] {
+  const shop = g.shops[shopIdx];
+  const out: { uid: number; day: number }[] = [];
+  let day = g.day;
+  let progress = shop.progress;
+  let i = 0;
+  let guard = 0;
+  while (i < shop.queue.length && guard++ < 500) {
+    if (day >= shop.closedUntil) progress += productionRate(g, shop.queue[i].facilityId);
+    while (i < shop.queue.length && progress >= machineDef(shop.queue[i].defId).buildDays - 1e-9) {
+      progress -= machineDef(shop.queue[i].defId).buildDays;
+      out.push({ uid: shop.queue[i].uid, day });
+      i++;
+    }
+    day++;
+  }
+  return out;
+}
+
+export function runProduction(g: Game): void {
+  for (const shop of g.shops) {
+    if (shop.queue.length === 0) { shop.progress = 0; continue; }
+    if (g.day < shop.closedUntil) continue;
+    shop.progress += productionRate(g, shop.queue[0].facilityId);
+    while (shop.queue.length) {
+      const head = shop.queue[0];
+      const need = machineDef(head.defId).buildDays;
+      if (shop.progress < need - 1e-9) break;
+      shop.progress -= need;
+      shop.queue.shift();
+      deliver(g, head.defId, head.facilityId);
+      const next = shop.queue[0];
+      if (next) applySpeedup(g, shop, next.facilityId);
+    }
+    if (shop.queue.length === 0) shop.progress = 0;
+  }
+}
+
+export function applySpeedup(g: Game, shop: { progress: number }, facility: string): void {
+  const mi = monthIndex(dateOf(g.day));
+  if (g.speedupMonth[facility] === mi) return;
+  for (const m of g.facilities[facility]?.machines ?? []) {
+    for (const ef of sumItemStats(m, facility, g.day).effects) {
+      if (ef.kind === 'orderSpeedup') {
+        shop.progress += Number(ef.value);
+        g.speedupMonth[facility] = mi;
+        return;
+      }
+    }
+  }
+}
+
+export function deliver(g: Game, defId: string, facilityId: string): Machine | null {
+  const fs = g.facilities[facilityId];
+  const d = machineDef(defId);
+  if (!fs || !fs.alive || !fs.owned) {
+    // The facility fell while the order was in production: refund half.
+    g.gold += Math.round(d.cost * 0.5);
+    log(g, `${d.name} was finished, but its facility is gone. Half refunded.`, 'bad');
+    return null;
+  }
+  const m: Machine = { uid: uid(g), defId, items: {}, hp: d.hp, pos: null, kills: 0, wavesFought: 0 };
+  fs.machines.push(m);
+  log(g, `${d.name} delivered to ${facilityDef(facilityId).name}.`, 'good');
+  return m;
+}

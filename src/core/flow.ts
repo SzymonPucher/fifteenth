@@ -1,0 +1,219 @@
+// The calendar loop: months, days, events, the waves on the 15th and what a wave leaves behind.
+import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } from './calendar';
+import { balance, content, facilityDef, itemDef, machineDef } from './content';
+import { createBattle, stepBattle } from './battle';
+import { deliver, runProduction } from './economy';
+import { rollEvent } from './events';
+import { rand, weightedPick } from './rng';
+import { isBlocker, log, ownedFacilities, uid, type Game } from './state';
+import { machineStats, sumItemStats } from './stats';
+import type { Rarity, WaveReport } from './types';
+import { planWave } from './waves';
+
+/** How often each rarity shows up in the monthly item market. */
+const MARKET_RARITY_WEIGHTS: Record<Rarity, number> = { common: 38, uncommon: 34, rare: 19, epic: 7, legendary: 2 };
+
+function rollItemShop(g: Game): void {
+  const b = balance();
+  const mi = monthIndex(dateOf(g.day));
+  if (g.itemShop.month === mi) return;
+  const weights = MARKET_RARITY_WEIGHTS;
+  const offer: string[] = [];
+  const used = new Set<string>();
+  let guard = 0;
+  while (offer.length < b.itemShopSize && guard++ < 500) {
+    const r = weightedPick(g.rng, Object.keys(weights) as Rarity[], (k) => weights[k]);
+    const pool = content.items.filter((i) => i.rarity === r);
+    const it = pool[Math.floor(rand(g.rng) * pool.length)];
+    if (used.has(it.id)) continue;
+    used.add(it.id);
+    offer.push(it.id);
+  }
+  // Show the offer cheapest first, grouped by rarity.
+  offer.sort((a, c) => itemDef(a).baseValue - itemDef(c).baseValue);
+  g.itemShop = { month: mi, offer };
+  g.itemShopDiscount = 0;
+}
+
+export function startMonth(g: Game): void {
+  rollItemShop(g);
+  const date = dateOf(g.day);
+  const waveDay = dayIndexOf({ ...date, day: WAVE_DAY });
+  for (const fs of ownedFacilities(g)) {
+    if (!g.nextWaves[fs.id] || g.nextWaves[fs.id].month !== monthIndex(date)) {
+      g.nextWaves[fs.id] = planWave(g.rng, fs.id, waveDay);
+    }
+  }
+}
+
+/** Process the current day. Returns true if a wave started. */
+export function processDay(g: Game): boolean {
+  runProduction(g);
+  // Transits
+  for (const tr of g.transits.slice()) {
+    if (tr.arriveDay <= g.day) {
+      g.transits.splice(g.transits.indexOf(tr), 1);
+      const fs = g.facilities[tr.to];
+      if (fs && fs.owned && fs.alive) {
+        tr.machine.pos = null;
+        fs.machines.push(tr.machine);
+        log(g, `${machineDef(tr.machine.defId).name} arrived at ${facilityDef(tr.to).name}.`, 'good');
+      } else {
+        for (const it of Object.values(tr.machine.items)) if (it) g.inventory.push(it);
+        log(g, `A transfer had nowhere to go. Its items were returned.`, 'bad');
+      }
+    }
+  }
+  const date = dateOf(g.day);
+  if (date.day === WAVE_DAY) {
+    calendarWheel(g);
+    startWaves(g);
+    return true;
+  }
+  g.day++;
+  if (dateOf(g.day).day === 1) startMonth(g);
+  // Scheduled chain events
+  const due = g.scheduled.find((s) => s.day <= g.day);
+  if (due && !g.pendingEvent) {
+    g.scheduled.splice(g.scheduled.indexOf(due), 1);
+    g.pendingEvent = { defId: due.eventId };
+    g.stats.eventsSeen++;
+    g.stats.eventCounts[due.eventId] = (g.stats.eventCounts[due.eventId] ?? 0) + 1;
+  } else if (!g.pendingEvent && g.day - g.lastEventDay >= balance().eventEveryDays && dateOf(g.day).day !== WAVE_DAY) {
+    g.lastEventDay = g.day;
+    if (rand(g.rng) < balance().eventChance) rollEvent(g, 'periodic');
+  }
+  return false;
+}
+
+function calendarWheel(g: Game): void {
+  const year = dateOf(g.day).year;
+  for (const fs of ownedFacilities(g)) {
+    if (g.wheelYear[fs.id] === year) continue;
+    const has = fs.machines.some((m) => sumItemStats(m, fs.id, g.day).effects.some((e) => e.kind === 'calendarWheel'));
+    if (!has) continue;
+    for (const shop of g.shops) {
+      const o = shop.queue.find((x) => x.facilityId === fs.id);
+      if (o) {
+        shop.queue.splice(shop.queue.indexOf(o), 1);
+        deliver(g, o.defId, o.facilityId);
+        g.wheelYear[fs.id] = year;
+        log(g, `The Orrery of the Calendar Wheel turned: an order arrived just in time.`, 'good');
+        break;
+      }
+    }
+  }
+}
+
+function startWaves(g: Game): void {
+  g.phase = 'battle';
+  g.battles = {};
+  for (const fs of ownedFacilities(g)) {
+    let plan = g.nextWaves[fs.id];
+    if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day);
+    if (g.enemyHpNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext };
+    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext });
+    for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
+  }
+  g.dropMultNext = 1;
+  g.enemyHpNext = 1;
+  log(g, `The 15th: ${Object.keys(g.battles).length} wave${Object.keys(g.battles).length === 1 ? '' : 's'} incoming.`, 'bad');
+}
+
+export function stepBattles(g: Game, n: number): void {
+  for (let i = 0; i < n && g.phase === 'battle'; i++) {
+    let allDone = true;
+    for (const id of Object.keys(g.battles)) {
+      const bt = g.battles[id];
+      if (!bt.done) stepBattle(bt, g.rng);
+      if (!bt.done) allDone = false;
+    }
+    if (allDone) resolveWaves(g);
+  }
+}
+
+function resolveWaves(g: Game): void {
+  const reports: WaveReport[] = [];
+  for (const id of Object.keys(g.battles)) {
+    const bt = g.battles[id];
+    const fs = g.facilities[id];
+    const rep: WaveReport = {
+      day: g.day, facilityId: id, enemies: bt.total, kills: bt.kills, leaked: bt.leaked, fell: bt.fell,
+      drops: bt.fell ? [] : bt.drops.slice(), gold: bt.fell ? 0 : Math.round(bt.gold), bossKilled: bt.bossKilled,
+    };
+    g.stats.kills += bt.kills;
+    g.stats.leaks += bt.leaked;
+    for (const e of bt.enemies) if (!e.alive && e.hp <= 0) g.stats.enemyKills[e.defId] = (g.stats.enemyKills[e.defId] ?? 0) + 1;
+    for (const [k, v] of Object.entries(bt.leakedBy)) g.stats.enemyLeaks[k] = (g.stats.enemyLeaks[k] ?? 0) + v;
+    if (bt.fell) {
+      loseFacility(g, id);
+    } else {
+      fs.wavesSurvived++;
+      g.stats.wavesSurvived++;
+      for (const d of rep.drops) g.inventory.push({ uid: uid(g), defId: d });
+      g.stats.itemsDropped += rep.drops.length;
+      g.gold += rep.gold;
+      g.stats.goldEarned += rep.gold;
+      if (bt.bossKilled) { g.stats.bossesKilled++; g.flags.push(`boss:${bt.bossKilled}`); }
+      // Machine upkeep: barricade damage persists; other machines are patched up.
+      for (const bm of bt.machines) {
+        const m = fs.machines.find((x) => x.uid === bm.uid);
+        if (!m) continue;
+        m.kills += bm.kills;
+        m.wavesFought++;
+        g.stats.machineUse[m.defId] = (g.stats.machineUse[m.defId] ?? 0) + 1;
+        const d = machineDef(m.defId);
+        if (isBlocker(d)) {
+          m.hp = Math.max(0, bm.hp);
+          if (m.hp <= 0) {
+            fs.machines.splice(fs.machines.indexOf(m), 1);
+            for (const it of Object.values(m.items)) if (it) g.inventory.push(it);
+            log(g, `${d.name} at ${facilityDef(id).name} was smashed.`, 'bad');
+          }
+        } else {
+          m.hp = machineStats(m, id, g.day).hp;
+        }
+      }
+      log(g, `${facilityDef(id).name} held: ${bt.kills} kills, ${rep.drops.length} items, ${rep.gold} gold.`, 'good');
+    }
+    fs.lastWave = rep;
+    reports.push(rep);
+  }
+  g.lastReports = reports;
+  g.battles = {};
+  g.stats.goldTimeline.push(g.gold);
+  if (ownedFacilities(g).length === 0) {
+    g.phase = 'gameover';
+    g.endDay = g.day;
+    log(g, `The last facility fell on ${formatDate(dateOf(g.day))}. Run over.`, 'bad');
+    return;
+  }
+  g.phase = 'planning';
+  g.day++;
+  if (dateOf(g.day).day === 1) startMonth(g);
+  // Plan next month's waves now so the player can scout them.
+  const nd = nextWaveDay(g.day);
+  for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd);
+}
+
+function loseFacility(g: Game, id: string): void {
+  const fs = g.facilities[id];
+  fs.alive = false;
+  fs.lostDay = g.day;
+  const n = fs.machines.length;
+  fs.machines = [];
+  for (const shop of g.shops) {
+    const lost = shop.queue.filter((o) => o.facilityId === id);
+    for (const o of lost) g.gold += Math.round(o.paid * 0.5);
+    shop.queue = shop.queue.filter((o) => o.facilityId !== id);
+  }
+  delete g.nextWaves[id];
+  log(g, `${facilityDef(id).name} has fallen. ${n} machines and their items are lost.`, 'bad');
+}
+
+// ---------- Scoring ----------
+
+export function score(g: Game): { months: number; waves: number } {
+  const end = g.endDay ?? g.day;
+  return { months: monthIndex(dateOf(end)) + 1, waves: g.stats.wavesSurvived };
+}

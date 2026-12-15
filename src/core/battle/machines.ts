@@ -88,7 +88,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
   const oh = hasEffect(st, 'overheat');
   if (oh && m.coolUntil > t) return;
 
-  const rate = st.fireRate * fireRateMult(bt, m) * (1 + m.killHaste);
+  const rate = st.fireRate * fireRateMult(bt, m);
   if (rate <= 0) return;
   m.cooldown -= dt * rate;
   if (m.cooldown > 0) {

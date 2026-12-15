@@ -419,7 +419,7 @@ function inspector(g: Game): string {
     ${g.phase === 'planning' ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">
       <button class="btn small" data-act="move" data-id="${m.uid}">Move</button>
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">Sell</button>
-      ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)}</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer (${transferCost(g, m)}g, 4 days)</button>` : ''}
+      ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)}</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer (${transferCost(m)}g, 4 days)</button>` : ''}
     </div>` : ''}</div>`;
 }
 

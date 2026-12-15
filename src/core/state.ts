@@ -1,0 +1,57 @@
+// Game state shape and the small helpers every part of the reducer shares.
+import type { FacilityState, GameState, Machine, MachineDef, RunStats } from './types';
+import type { WavePlan } from './waves';
+import type { Action } from './actions';
+
+export interface Result {
+  ok: boolean;
+  error?: string;
+}
+
+export const OK: Result = { ok: true };
+export const fail = (error: string): Result => ({ ok: false, error });
+
+export interface GameExtras {
+  nextWaves: Record<string, WavePlan>;
+  scheduled: { day: number; eventId: string }[];
+  speedupMonth: Record<string, number>;
+  wheelYear: Record<string, number>;
+  recordFx: boolean;
+  actions: Action[];
+  dropMultNext: number;
+  enemyHpNext: number;
+  contractDiscount: number;
+  itemShopDiscount: number;
+}
+
+export type Game = GameState & GameExtras;
+
+export function emptyStats(): RunStats {
+  return {
+    goldEarned: 0, goldFromSales: 0, itemsDropped: 0, itemsSold: 0, itemsBought: 0, machinesOrdered: 0, machinesPlaced: 0,
+    kills: 0, leaks: 0, eventsSeen: 0, wavesSurvived: 0, bossesKilled: 0, goldTimeline: [], machineUse: {}, enemyLeaks: {},
+    enemyKills: {}, enemySeen: {}, eventCounts: {},
+  };
+}
+
+export function log(g: Game, text: string, tone: 'good' | 'bad' | 'info' = 'info'): void {
+  g.log.push({ day: g.day, text, tone });
+  if (g.log.length > 300) g.log.splice(0, g.log.length - 300);
+}
+
+export function uid(g: Game): number {
+  return g.nextUid++;
+}
+
+export function ownedFacilities(g: Game): FacilityState[] {
+  return Object.values(g.facilities).filter((f) => f.owned && f.alive);
+}
+
+export function findMachine(g: Game, facility: string, machineUid: number): Machine | undefined {
+  return g.facilities[facility]?.machines.find((m) => m.uid === machineUid);
+}
+
+/** Barricades and decoys stand on the road, keep their damage between waves and are smashed at 0 HP. */
+export function isBlocker(d: MachineDef): boolean {
+  return d.behavior === 'barricade' || d.behavior === 'decoy';
+}
