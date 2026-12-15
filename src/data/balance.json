@@ -21,7 +21,7 @@
 
   "waveBudgetBase": 100,
   "waveBudgetPerMonth": 38,
-  "waveBudgetGrowth": 1.5,
+  "waveBudgetGrowth": 1.6,
   "bossEscortBudget": 0.5,
   "bossBudgetShare": 0.5,
   "eliteMonthBudget": 1.3,

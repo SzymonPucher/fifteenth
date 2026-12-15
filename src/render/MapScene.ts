@@ -357,7 +357,7 @@ export class MapScene extends Phaser.Scene {
       const d = machineDef(m.defId);
       if (!s) {
         s = this.add.image(0, 0, `machine_${m.defId}`).setOrigin(0.5, 0.82);
-        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.05;
+        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.25;
         s.setDisplaySize(w, w);
         this.world.add(s);
         this.machineSprites.set(m.uid, s);
@@ -384,7 +384,7 @@ export class MapScene extends Phaser.Scene {
         this.ghost?.destroy();
         const d = machineDef(placing.defId);
         this.ghost = this.add.image(0, 0, `machine_${placing.defId}`).setOrigin(0.5, 0.82).setAlpha(0.65);
-        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.05;
+        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.25;
         this.ghost.setDisplaySize(w, w);
         this.world.add(this.ghost);
       }
@@ -409,7 +409,7 @@ export class MapScene extends Phaser.Scene {
         const def = enemyDef(e.defId);
         if (!s) {
           s = this.add.image(0, 0, `enemy_${e.defId}`).setOrigin(0.5, 0.9);
-          const w = def.size * 2 * TW * (def.boss ? 1.5 : 1.15);
+          const w = def.size * 2 * TW * (def.boss ? 1.6 : 1.4);
           s.setDisplaySize(w, w);
           this.world.add(s);
           this.enemySprites.set(e.id, s);

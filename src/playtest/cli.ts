@@ -1,8 +1,11 @@
 // Playtest sweep CLI: runs bots over many seeds, prints metrics and flags, writes a report.
 // Usage: npm run playtest -- [--seeds 8] [--months 48] [--bots balanced,turtle] [--starts all] [--label name] [--set key=value]
+import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
 import { content, setBalance, type Balance } from '../core/content';
-import { computeFlags, runSweep } from './sweep';
+import type { RunResult } from './bots';
+import { computeFlags, computeMetrics } from './sweep';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => {
@@ -27,8 +30,24 @@ const cfg = {
   maxMonths: Number(opt('months', '48')),
   seedOffset: Number(opt('offset', '0')),
 };
+const workers = Math.max(1, Number(opt('workers', String(Math.max(1, cpus().length - 1)))));
+
+function runWorker(jobs: { start: string; bot: string; seed: number }[]): Promise<RunResult[]> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--import', 'tsx', 'src/playtest/worker.ts', JSON.stringify({ jobs, maxMonths: cfg.maxMonths, overrides })], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let buf = '';
+    child.stdout.on('data', (d) => (buf += d));
+    child.on('close', (code) => (code === 0 ? resolve(JSON.parse(buf) as RunResult[]) : reject(new Error(`worker exited ${code}`))));
+  });
+}
+
 const t0 = Date.now();
-const { metrics, results } = runSweep(cfg);
+const jobs = cfg.starts.flatMap((start) => cfg.bots.flatMap((bot) => Array.from({ length: cfg.seeds }, (_, i) => ({ start, bot, seed: i + 1 + cfg.seedOffset }))));
+// Long runs first spread best; round-robin keeps each worker's mix similar.
+const chunks: (typeof jobs)[] = Array.from({ length: Math.min(workers, jobs.length) }, () => []);
+jobs.forEach((j, i) => chunks[i % chunks.length].push(j));
+const results = (await Promise.all(chunks.map(runWorker))).flat();
+const metrics = computeMetrics(results, cfg);
 const flags = computeFlags(metrics, cfg);
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 

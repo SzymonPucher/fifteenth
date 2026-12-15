@@ -25,11 +25,11 @@ export interface BotConfig {
 }
 
 export const BOTS: Record<string, BotConfig> = {
-  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.6 },
-  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 1.0 },
+  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25 },
+  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 0.95 },
   turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, comfort: 99, safety: 99 },
-  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.8 },
-  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.2 },
+  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.35 },
+  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.1 },
 };
 
 const STAT_W: Record<StatKey, number> = {
@@ -104,7 +104,10 @@ export function facilityThreat(g: Game, fid: string): number {
   const plan = g.nextWaves[fid];
   if (!plan) return waveBudget(fid, monthIndex(dateOf(g.day)));
   let t = 0;
-  for (const grp of plan.groups) t += enemyCost(enemyDef(grp.defId)) * grp.count * (enemyDef(grp.defId).boss ? 0.6 : 1);
+  for (const grp of plan.groups) {
+    const d = enemyDef(grp.defId);
+    t += enemyCost(d) * grp.count * (d.boss ? 0.8 * (plan.bossHp ?? d.hp) / d.hp : 1);
+  }
   return t * plan.hpMult;
 }
 
@@ -296,11 +299,23 @@ function considerExpansion(g: Game, cfg: BotConfig): void {
   if (!candidates.length) return;
   const c = candidates[0];
   const price = contractPrice(g, c.id);
-  const mult = cfg.expand === 'greedy' ? 1.1 : cfg.expand === 'early' ? 1.4 : 2.2;
+  const mult = cfg.expand === 'greedy' ? 1.0 : cfg.expand === 'early' ? 1.1 : 1.2;
   if (g.gold >= price * mult && minRatio >= cfg.safety && monthIndex(dateOf(g.day)) >= (cfg.expand === 'greedy' ? 1 : 3)) {
     dispatch(g, { type: 'buyContract', facility: c.id });
   }
   void owned;
+}
+
+/** Gold to hold back for the next contract once every site is safe enough. */
+function expansionReserve(g: Game, cfg: BotConfig): number {
+  if (cfg.expand === 'never') return 0;
+  const alive = ownedFacilities(g);
+  if (alive.length >= cfg.maxFacilities) return 0;
+  if (monthIndex(dateOf(g.day)) < (cfg.expand === 'greedy' ? 1 : 3)) return 0;
+  const minRatio = Math.min(...alive.map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
+  if (minRatio < cfg.safety) return 0;
+  const c = content.facilities.filter((f) => !g.facilities[f.id].owned).sort((a, b) => contractPrice(g, a.id) - contractPrice(g, b.id))[0];
+  return c ? contractPrice(g, c.id) : 0;
 }
 
 function considerShop(g: Game, cfg: BotConfig): void {
@@ -361,7 +376,7 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
     manageItems(g, cfg);
     considerExpansion(g, cfg);
     considerShop(g, cfg);
-    const reserve = 0;
+    const reserve = expansionReserve(g, cfg);
     spendOnMachines(g, rng, cfg, reserve);
     buyFromItemShop(g, cfg, 60);
     placeDepot(g, rng, cfg);

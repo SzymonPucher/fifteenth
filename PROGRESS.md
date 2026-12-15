@@ -11,3 +11,12 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - M4 systems: barricades with permanent damage, 7 strange machines, 35 random events with chains and flags, scoring by months survived.
 - M6 tooling: 5 bots (balanced, expansion, turtle, hoarder, random), sweeps, metrics, flags, markdown reports in playtest-out/.
 - M7 first pass: Phaser isometric map scene, DOM panels (build, machines, items, market, region map, log), inspector, events, wave reports, title screen, keyboard shortcuts, phone portrait/landscape layouts, 104 SVG placeholders.
+- M5: `npm run validate` checks ids, names, references, stat ranges, slots, maps, bosses and event chains (0 errors). 99 of 110 item specials have mechanics; the other 11 are flavor.
+- Browser smoke tests (`npm run smoke`): a full wave through the UI plus a no-sideways-scroll layout check, on desktop, phone portrait and phone landscape.
+- Sweeps run in parallel worker processes (`--workers`, default cores-1).
+
+## Balance notes
+- Power accumulates (machines never die of old age), so waves grow on a compounding curve (+50%/year on top of the monthly ramp and the yearly HP step). Without that, any run that survived year one snowballed to 200+ machines and never ended.
+- Boss HP is a share of the wave budget, so a spring boss in April and a winter boss in January Y2 are both fair fights. The winter HP bonus no longer stacks on bosses.
+- Crab-Hermit reflection used to send 30% of each hit back, which shredded cheap gatlings and let gulls through; it now bounces back a third of the reflected share.
+- Year-one elite months (no-boss facilities) are half as strong as later ones.

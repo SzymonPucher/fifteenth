@@ -46,7 +46,21 @@ export function itemMultiplier(item: ItemDef, facilityId: string, day: number): 
   return m;
 }
 
-export function sumItemStats(m: Machine, facilityId: string, day: number): { stats: Partial<Record<StatKey, number>>; effects: ItemEffect[] } {
+type ItemSum = { stats: Partial<Record<StatKey, number>>; effects: ItemEffect[] };
+const sumCache = new WeakMap<Machine, { key: string; val: ItemSum }>();
+
+/** Summed item stats on a machine; cached per machine until its items, site or day change. Treat the result as read-only. */
+export function sumItemStats(m: Machine, facilityId: string, day: number): ItemSum {
+  let key = facilityId + '|' + day;
+  for (const inst of Object.values(m.items)) if (inst) key += '|' + inst.defId;
+  const hit = sumCache.get(m);
+  if (hit && hit.key === key) return hit.val;
+  const val = computeItemStats(m, facilityId, day);
+  sumCache.set(m, { key, val });
+  return val;
+}
+
+function computeItemStats(m: Machine, facilityId: string, day: number): ItemSum {
   const stats: Partial<Record<StatKey, number>> = {};
   const effects: ItemEffect[] = [];
   for (const inst of Object.values(m.items)) {

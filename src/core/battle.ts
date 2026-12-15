@@ -77,6 +77,8 @@ export interface BMachine {
   apStrips: number[]; // expiry times
   mines: number[]; // path positions
   lockTarget: number;
+  /** Neighbours whose fire-rate aura reaches this machine (positions are fixed during a wave). */
+  auraSrc: BMachine[];
   lockStacks: number;
   killCharge: number;
   critBoostUntil: number;
@@ -161,8 +163,13 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
       stunUntil: 0, blindUntil: 0, machineSlow: 0, buff: 0, buffUntil: 0, dmgBuff: 0, dmgBuffUntil: 0,
       kills: 0, shots: 0, firing: 0, coolUntil: 0, idle: 0, charged: false, revived: false, shieldHits: 0, lastShield: -99,
       apStrips: [], mines: [], lockTarget: -1, lockStacks: 0, killCharge: 0, critBoostUntil: 0, critRangeUntil: 0,
-      killHaste: 0, killRange: 0, shotStacks: [], firstKillDone: false, lastPull: 0, mirrorOf: -1,
+      killHaste: 0, killRange: 0, shotStacks: [], firstKillDone: false, lastPull: 0, mirrorOf: -1, auraSrc: [],
     });
+  }
+  for (const o of bms) {
+    const af = hasEffect(o.st, 'auraFireRate');
+    if (!af) continue;
+    for (const m of bms) if (m !== o && Math.hypot(o.x - m.x, o.y - m.y) <= Number(af.radius)) m.auraSrc.push(o);
   }
   // Mirrors copy their nearest attacking neighbour.
   for (const mm of bms) {
@@ -496,11 +503,7 @@ function fireRateMult(bt: Battle, m: BMachine): number {
   const vet = hasEffect(m.st, 'veteran');
   if (vet) mult += 0; // applied at wave level through wavesFought
   // Neighbour auras
-  for (const o of bt.machines) {
-    if (o === m || o.dead) continue;
-    const af = hasEffect(o.st, 'auraFireRate');
-    if (af && Math.hypot(o.x - m.x, o.y - m.y) <= Number(af.radius)) mult += Number(af.value);
-  }
+  for (const o of m.auraSrc) if (!o.dead) mult += Number(hasEffect(o.st, 'auraFireRate')?.value ?? 0);
   return Math.max(0.15, mult);
 }
 
@@ -864,7 +867,8 @@ export function applyDamage(
     if (ph.reflect && ph.reflect === type) reflectFrac = 0.75;
   }
   if (reflectFrac > 0 && src) {
-    damageMachine(bt, rng, src, amount * Math.min(0.3, reflectFrac), e);
+    // The reflected share bounces back at a third of its strength: a warning, not a machine shredder.
+    damageMachine(bt, rng, src, amount * reflectFrac * 0.35, e);
     amount *= 1 - reflectFrac;
   }
   // Armor
