@@ -1,0 +1,220 @@
+// Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
+import { balance, content, enemyDef, machineDef } from '../content';
+import { chance, rand, weightedPick, type RngState } from '../rng';
+import { hasEffect } from '../stats';
+import type { DamageType, ItemDef, Rarity } from '../types';
+import { fx, type BEnemy, type BMachine, type Battle } from './model';
+import { spawnEnemy } from './setup';
+
+export function applyDamage(
+  bt: Battle, rng: RngState, e: BEnemy, amount: number, type: DamageType, src: BMachine | null,
+  opts: { direct: boolean; crit?: boolean; isBurn?: boolean },
+): boolean {
+  if (!e.alive || amount <= 0) return false;
+  const t = bt.t;
+  const def = enemyDef(e.defId);
+  const st = src ? (src.copied ?? src.st) : null;
+  if (e.burrowUntil > t && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn) return false;
+  if (opts.direct && def.abilities.includes('dodge') && chance(rng, def.params?.dodge ?? 0.2)) {
+    fx(bt, { k: 'text', x: e.x, y: e.y, text: 'dodge', tone: 'info' });
+    return false;
+  }
+  if (src && opts.direct && def.abilities.includes('shieldFirstHit') && !e.shieldHit.includes(src.uid)) {
+    if (!(opts.crit && st && hasEffect(st, 'critPierceShield'))) {
+      e.shieldHit.push(src.uid);
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: 'block', tone: 'info' });
+      return false;
+    }
+  }
+  // Reflection (crab-hermit cycles; Glasshorn reflects one type per phase)
+  let reflectFrac = 0;
+  if (def.abilities.includes('reflect') && !opts.isBurn) {
+    if (!e.reflectType || e.reflectUntil <= t) { e.reflectType = type; e.reflectUntil = t + (def.params?.cycle ?? 2); }
+    if (e.reflectType === type) reflectFrac = def.params?.reflect ?? 0.3;
+  }
+  if (def.phases) {
+    const ph = def.phases[e.phase];
+    if (ph.reflect && ph.reflect === type) reflectFrac = 0.75;
+  }
+  if (reflectFrac > 0 && src) {
+    // The reflected share bounces back at a third of its strength: a warning, not a machine shredder.
+    damageMachine(bt, rng, src, amount * reflectFrac * 0.35, e);
+    amount *= 1 - reflectFrac;
+  }
+  // Armor
+  if (!opts.isBurn) {
+    let ap = st ? st.armorPiercing : 0;
+    if (src) ap -= src.apStrips.filter((x) => x > t).length * 0.05;
+    for (const ef of st?.effects ?? []) if (ef.kind === 'ignoreArmor') ap += Number(ef.value);
+    if (st && hasEffect(st, 'leechStrip') && e.defId === 'rust_leech') ap += 0.15;
+    const armor = Math.max(0, e.armor * (1 - Math.max(0, Math.min(1, ap))));
+    const typeArmor = type === 'fire' || type === 'frost' ? 0.5 : type === 'electric' ? 0.75 : 1;
+    amount *= 1 - armor * typeArmor;
+  }
+  if (e.markUntil > t) amount *= 1 + e.mark;
+  if (st) {
+    const sb = hasEffect(st, 'slowedBonus');
+    if (sb && e.slowUntil > t) amount *= 1 + Number(sb.value);
+    const fb = hasEffect(st, 'flyingBonus');
+    if (fb && e.flying) amount *= 1 + Number(fb.value);
+  }
+  if (e.bellHp > 0) {
+    const share = def.params?.bellShare ?? 0.3;
+    e.bellHp -= amount * share;
+    if (e.bellHp <= 0) fx(bt, { k: 'text', x: e.x, y: e.y, text: 'Bell broken!', tone: 'crit' });
+  }
+  e.hp -= amount;
+  e.lastHitBy = src?.uid ?? e.lastHitBy;
+  if (def.phases) {
+    const frac = e.hp / e.maxHp;
+    const np = frac > 0.66 ? 0 : frac > 0.33 ? 1 : 2;
+    if (np !== e.phase) {
+      e.phase = np;
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: `Phase ${np + 1}`, tone: 'crit' });
+    }
+  }
+  if (e.hp <= 0) killEnemy(bt, rng, e, src);
+  return true;
+}
+
+function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): void {
+  const b = balance();
+  const def = enemyDef(e.defId);
+  const t = bt.t;
+  e.alive = false;
+  bt.kills++;
+  fx(bt, { k: 'death', x: e.x, y: e.y, defId: e.defId });
+  const st = src ? (src.copied ?? src.st) : null;
+  if (src) {
+    src.kills++;
+    src.killCharge++;
+    const kc = st && hasEffect(st, 'killCooldown');
+    if (kc) src.cooldown = Math.max(0, src.cooldown - Number(kc.value) * (src.st.fireRate || 1));
+    const kh = st && hasEffect(st, 'killHaste');
+    if (kh) src.killHaste = Math.min(0.25, src.killHaste + Number(kh.value));
+    const kr = st && hasEffect(st, 'killRange');
+    if (kr) src.killRange = Math.min(Number(kr.max), src.killRange + Number(kr.value));
+    const kp = st && hasEffect(st, 'killPushback');
+    if (kp) {
+      const o = bt.enemies.filter((x) => x.alive && !x.boss).sort((a, c) => c.s - a.s)[0];
+      if (o) o.s = Math.max(0, o.s - Number(kp.value));
+    }
+    const fk = st && hasEffect(st, 'firstKillGold');
+    if (fk && !src.firstKillDone) { src.firstKillDone = true; bt.gold += Number(fk.value); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}g`, tone: 'gold' }); }
+    const eg = st && hasEffect(st, 'escortKillGold');
+    if (eg && e.escort) bt.gold += Number(eg.value);
+  }
+  // Gold per kill
+  if (st && st.goldPerKill > 0) bt.gold += def.bounty * st.goldPerKill;
+  if (e.rotUntil > t && e.timers.rotGold) bt.gold += e.timers.rotGold;
+
+  // Drops
+  let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
+  let tier = def.dropTier;
+  const rotten = e.rotUntil > t;
+  if (rotten) { p *= 1 + e.rotDrop; tier = Math.min(4, tier + 1); }
+  if (st) {
+    const cdb = hasEffect(st, 'critDropBoost');
+    if (cdb) p += Number(cdb.value);
+  }
+  let rolls = 1;
+  if (st && hasEffect(st, 'extraDropRoll') && chance(rng, Number(hasEffect(st, 'extraDropRoll')!.value))) rolls++;
+  if (def.boss) rolls += b.bossExtraDrops + (st && hasEffect(st, 'bossExtraDrop') ? 1 : 0);
+  for (let r = 0; r < rolls; r++) {
+    if (!def.boss && !chance(rng, Math.min(0.98, p))) continue;
+    dropLoot(bt, rng, tier, e.x, e.y);
+  }
+  if (def.boss) {
+    bt.bossKilled = e.defId;
+  }
+
+  // Death abilities
+  const P = def.params ?? {};
+  if (def.abilities.includes('deathBlast')) {
+    for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.blastRange ?? 1.2)) damageMachine(bt, rng, m, P.blast ?? 15, null);
+    fx(bt, { k: 'boom', x: e.x, y: e.y, r: P.blastRange ?? 1.2, type: 'fire' });
+  }
+  if (def.abilities.includes('blindOnDeath')) {
+    for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.blindRange ?? 1.2)) m.blindUntil = t + (P.blindTime ?? 2);
+  }
+  if (def.abilities.includes('timerReset')) {
+    for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.resetRange ?? 2)) m.cooldown += (P.resetTime ?? 2) * (m.st.fireRate || 1);
+  }
+  if (def.abilities.includes('spillCorpses')) {
+    for (let i = 0; i < (P.corpses ?? 4); i++) spawnEnemy(bt, rng, 'corpse', Math.max(0, e.s - i * 0.25), e.escort);
+  }
+  // Burning enemies explode (Sunmaw Tooth)
+  if (e.burnUntil > t) {
+    const burner = bt.machines.find((m) => m.uid === e.burnSrc);
+    const be = burner && hasEffect(burner.st, 'burnExplode');
+    if (be) for (const o of bt.enemies) if (o.alive && Math.hypot(o.x - e.x, o.y - e.y) <= 1) applyDamage(bt, rng, o, Number(be.value), 'fire', burner!, { direct: false });
+  }
+}
+
+function dropLoot(bt: Battle, rng: RngState, tier: number, x: number, y: number): void {
+  const b = balance();
+  if (tier <= 0) {
+    bt.gold += b.scrapGold;
+    fx(bt, { k: 'drop', x, y, rarity: 'scrap' });
+    return;
+  }
+  const weights = (b.dropTierWeights as Record<string, Record<Rarity, number>>)[String(Math.min(4, tier))];
+  const rarity = weightedPick(rng, ['common', 'uncommon', 'rare', 'epic', 'legendary'] as Rarity[], (r) => weights[r]);
+  const pool = itemsByRarity(rarity);
+  const item = pool[Math.floor(rand(rng) * pool.length)];
+  bt.drops.push(item.id);
+  fx(bt, { k: 'drop', x, y, rarity });
+}
+
+let rarityCache: Map<Rarity, ItemDef[]> | null = null;
+let rarityCacheSrc: ItemDef[] | null = null;
+export function itemsByRarity(r: Rarity): ItemDef[] {
+  if (!rarityCache || rarityCacheSrc !== content.items) {
+    rarityCache = new Map();
+    rarityCacheSrc = content.items;
+    for (const it of content.items) {
+      if (!rarityCache.has(it.rarity)) rarityCache.set(it.rarity, []);
+      rarityCache.get(it.rarity)!.push(it);
+    }
+  }
+  return rarityCache.get(r) ?? [];
+}
+
+export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: number, from: BEnemy | null, siege = false): void {
+  if (m.dead || amount <= 0) return;
+  const t = bt.t;
+  const st = m.st;
+  const ws = hasEffect(st, 'waveStartShield');
+  if (ws && t < Number(ws.time)) return;
+  const sh = hasEffect(st, 'shieldHits');
+  if (sh && !siege && t - m.lastShield >= Number(sh.every) && amount > 2) {
+    m.lastShield = t;
+    if (Number(sh.every) >= 999 && m.shieldHits > 0) { /* once per wave used */ }
+    else { m.shieldHits++; return; }
+  }
+  let dmg = amount * (1 - st.armor);
+  for (const ef of st.effects) if (ef.kind === 'damageReduction') dmg *= 1 - Number(ef.value);
+  m.hp -= dmg;
+  const rd = hasEffect(st, 'reflectDamage');
+  if (rd && from && from.alive) applyDamage(bt, rng, from, dmg * Number(rd.value), 'physical', m, { direct: false });
+  const gh = hasEffect(st, 'goldOnHitTaken');
+  if (gh && !siege) bt.gold += Number(gh.value) * 0.2;
+  if (!siege) fx(bt, { k: 'hitMachine', uid: m.uid });
+  if (m.hp <= 0) {
+    if (hasEffect(st, 'reviveOnce') && !m.revived) {
+      m.revived = true;
+      m.hp = m.maxHp * 0.5;
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Restart!', tone: 'heal' });
+      return;
+    }
+    m.hp = 0;
+    m.dead = true;
+    fx(bt, { k: 'boom', x: m.x, y: m.y, r: 0.8, type: 'explosive' });
+    const blast = machineDef(m.defId).params?.deathBlast;
+    if (blast) {
+      for (const e of bt.enemies) if (e.alive && Math.hypot(e.x - m.x, e.y - m.y) <= 1.3) applyDamage(bt, rng, e, blast, 'explosive', m, { direct: false });
+      fx(bt, { k: 'boom', x: m.x, y: m.y, r: 1.3, type: 'fire' });
+    }
+    if (hasEffect(st, 'deathDropRoll')) dropLoot(bt, rng, 2, m.x, m.y);
+  }
+}
