@@ -20,3 +20,13 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - Boss HP is a share of the wave budget, so a spring boss in April and a winter boss in January Y2 are both fair fights. The winter HP bonus no longer stacks on bosses.
 - Crab-Hermit reflection used to send 30% of each hit back, which shredded cheap gatlings and let gulls through; it now bounces back a third of the reflected share.
 - Year-one elite months (no-boss facilities) are half as strong as later ones.
+
+## Final sweep (60 runs: 5 bots x 3 starts x 4 seeds, cap 40 months)
+- Median months: balanced 28, expansion 28 (holds 2.1 sites on average), turtle 29, hoarder 16 (never sells items), random 20. No strategy wins more than a third of seeds.
+- By start: Drowned Harbor 28, Frostbound Mine 22 (the boss start, the hardest), Clockwork Foundry 30.
+- Every machine variant gets fielded. Remaining flag: the Rust-Tongue Leech never causes a fall itself; it bites machines and strips armour-piercing so others get through.
+
+## Code review pass
+- Battle sim split into core/battle/{model,setup,enemies,machines,damage}; game reducer into state, economy, flow and actions (a table of handlers with shared guards); UI into title, hud, panels, dialogs, input and html helpers; map scene into terrain and effects modules.
+- `scripts/golden.ts` fingerprints four bot runs; every refactor kept it byte-identical.
+- Bugs found and fixed: kill haste was applied twice; the "ignores the first hit each wave" shield never fired.
