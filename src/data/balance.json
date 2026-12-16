@@ -17,7 +17,9 @@
   "pathWidth": 1.1,
   "spawnSpacing": 0.7,
   "groupSpacing": 2.6,
-  "maxBattleSeconds": 360,
+  "maxBattleSeconds": 900,
+  "enemySpeedMult": 1.35,
+  "maxSpawnWindow": 90,
 
   "waveBudgetBase": 100,
   "waveBudgetPerMonth": 38,

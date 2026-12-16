@@ -61,10 +61,8 @@ export class MapScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
-      this.userZoom = Phaser.Math.Clamp(this.userZoom * (dy > 0 ? 0.9 : 1.1), 0.6, 2.5);
-      this.layout();
-    });
+    this.input.addPointer(1);
+    this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => this.zoomAt(p.x, p.y, dy > 0 ? 0.88 : 1.14));
     this.scale.on('resize', () => this.layout());
     this.input.keyboard?.on('keydown-ESC', () => store.set({ placing: null, selected: null }));
     this.input.keyboard?.on('keydown-ZERO', () => { this.userZoom = 1; this.pan = { x: 0, y: 0 }; this.layout(); });
@@ -85,6 +83,19 @@ export class MapScene extends Phaser.Scene {
     this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10);
   }
 
+  /** Zoom by `k` keeping the world point under (sx, sy) on screen still. */
+  private zoomAt(sx: number, sy: number, k: number): void {
+    const z0 = this.world.scaleX;
+    const wx = (sx - this.world.x) / z0;
+    const wy = (sy - this.world.y) / z0;
+    this.userZoom = Phaser.Math.Clamp(this.userZoom * k, 0.8, 4);
+    this.layout();
+    const z1 = this.world.scaleX;
+    this.pan.x += sx - wx * z1 - this.world.x;
+    this.pan.y += sy - wy * z1 - this.world.y;
+    this.layout();
+  }
+
   private tileAt(p: Phaser.Input.Pointer): { x: number; y: number } {
     const z = this.world.scaleX;
     const sx = (p.x - this.world.x) / z;
@@ -93,6 +104,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
+    if (this.pinch()) return;
     this.pointerTile = this.tileAt(p);
     if (this.dragStart && p.isDown && !store.view.placing) {
       const dx = p.x - this.dragStart.x;
@@ -105,6 +117,23 @@ export class MapScene extends Phaser.Scene {
       }
     }
     this.updateHover();
+  }
+
+  private pinchDist = 0;
+
+  /** Two-finger pinch zoom on touch screens. Returns true while pinching. */
+  private pinch(): boolean {
+    const a = this.input.pointer1;
+    const b = this.input.pointer2;
+    if (!a?.isDown || !b?.isDown) {
+      this.pinchDist = 0;
+      return false;
+    }
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (this.pinchDist > 0 && d > 0) this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / this.pinchDist);
+    this.pinchDist = d;
+    if (this.dragStart) this.dragStart.moved = true;
+    return true;
   }
 
   private onDown(p: Phaser.Input.Pointer): void {

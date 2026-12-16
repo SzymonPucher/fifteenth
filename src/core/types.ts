@@ -113,7 +113,9 @@ export interface EnemyDef {
 }
 
 export interface MapFeature {
-  kind: 'highground' | 'rock' | 'water' | 'ridge' | 'canyon' | 'dune' | 'trees' | 'ice' | 'lava' | 'gears' | 'ruins' | 'crystal';
+  kind:
+    | 'highground' | 'rock' | 'water' | 'ridge' | 'canyon' | 'dune' | 'trees' | 'ice' | 'lava' | 'gears' | 'ruins' | 'crystal'
+    | 'reeds' | 'snow' | 'scrap' | 'bones' | 'mushrooms' | 'fog';
   /** Polygon in tile coordinates. */
   poly: [number, number][];
   buildable: boolean;

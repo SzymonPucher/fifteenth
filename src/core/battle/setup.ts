@@ -62,6 +62,9 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
     }
     t += b.groupSpacing;
   }
+  // Big late waves arrive faster rather than trickling in for minutes: squeeze spawns into the window.
+  const window = b.maxSpawnWindow;
+  if (t > window) for (const sp of spawns) sp.at = 1 + ((sp.at - 1) * (window - 1)) / (t - 1);
   const se = seasonEffects(facilityId, day);
   return {
     facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], fx: [], recordFx: opts.recordFx,

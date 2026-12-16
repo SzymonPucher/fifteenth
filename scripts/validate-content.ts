@@ -1,7 +1,7 @@
 // Content validation: checks every data file for broken references, duplicate ids/names,
 // out-of-range numbers and maps that cannot be played. Run with `npm run validate`.
 import { content } from '../src/core/content';
-import { pathOf, pointInPoly } from '../src/core/path';
+import { pathOf, pointAt, pointInPoly } from '../src/core/path';
 import { RARITIES, SLOTS } from '../src/core/types';
 import { enemyCost } from '../src/core/waves';
 
@@ -96,6 +96,14 @@ for (const f of content.facilities) {
   for (const [x, y] of path) if (x < -1 || y < -1 || x > width + 1 || y > height + 1) err(`facility ${f.id}: path point ${x},${y} is off the map`);
   const g = pathOf(f.map);
   if (g.length < 20) warn(`facility ${f.id}: path is short (${g.length.toFixed(1)} tiles)`);
+  // The road may only pass through water, lava or ice (on bridges), never through rocks, trees and the like.
+  for (let s = 0; s < g.length; s += 0.5) {
+    const p = pointAt(g, s);
+    const hit = features.find((ft) => !ft.buildable && !['water', 'lava', 'ice'].includes(ft.kind) && pointInPoly(p.x, p.y, ft.poly));
+    if (hit) { err(`facility ${f.id}: the road runs through ${hit.kind} at ${p.x.toFixed(1)},${p.y.toFixed(1)}`); break; }
+  }
+  const [bx, by] = path[path.length - 1];
+  if (bx < 1 || by < 1 || bx > width - 1 || by > height - 1) err(`facility ${f.id}: the base sits on the map edge`);
   // Count free buildable tiles near the road.
   let free = 0;
   for (let x = 0.5; x < width; x++)

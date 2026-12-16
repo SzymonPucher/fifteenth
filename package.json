@@ -14,6 +14,7 @@
     "items": "tsx scripts/import-items.ts",
     "placeholders": "tsx scripts/gen-placeholders.ts",
     "validate": "tsx scripts/validate-content.ts",
+    "maps": "tsx scripts/gen-maps.ts",
     "smoke": "playwright test"
   },
   "overrides": {

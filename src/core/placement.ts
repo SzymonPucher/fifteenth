@@ -90,8 +90,11 @@ export function candidateSpots(fs: FacilityState, machine: Machine, day: number,
     return out;
   }
   const st0 = machineStats({ ...machine, pos: null }, fs.id, day);
+  // Cheap pre-filter: terrain can stretch range a little, never by half.
+  const reach = st0.range * 1.5 + 1;
   for (let x = 0.5; x < fac.map.width; x += step) {
     for (let y = 0.5; y < fac.map.height; y += step) {
+      if (nearestOnPath(g, x, y).dist > reach) continue;
       const c = checkPlacement(fs, machine, x, y, day);
       if (!c.ok) continue;
       const st = machineStats({ ...machine, pos: { x, y } }, fs.id, day);
@@ -102,14 +105,34 @@ export function candidateSpots(fs: FacilityState, machine: Machine, day: number,
   return out;
 }
 
-/** Length of road within range of a point. */
+/** Road length within range of a point, weighted towards the base end (later road matters more). */
 export function pathCoverage(facilityId: string, x: number, y: number, range: number, minRange = 0): number {
   const g = pathOf(facilityDef(facilityId).map);
+  // Weighted length of the stretch [t1, t2] of segment i, where s = cum[i] + t.
+  const weighted = (s0: number, t1: number, t2: number) => 0.6 * (t2 - t1) + (0.4 / g.length) * (s0 * (t2 - t1) + (t2 * t2 - t1 * t1) / 2);
   let n = 0;
-  for (let s = 0; s < g.length; s += 0.25) {
-    const p = pointAt(g, s);
-    const d = Math.hypot(p.x - x, p.y - y);
-    if (d <= range && d >= minRange) n += 0.25 * (0.6 + 0.4 * (s / g.length));
+  for (let i = 1; i < g.pts.length; i++) {
+    const [ax, ay] = g.pts[i - 1];
+    const [bx, by] = g.pts[i];
+    const len = g.cum[i] - g.cum[i - 1];
+    if (len <= 0) continue;
+    const ux = (bx - ax) / len;
+    const uy = (by - ay) / len;
+    const tc = (x - ax) * ux + (y - ay) * uy; // closest point along the segment
+    const h2 = (x - ax - tc * ux) ** 2 + (y - ay - tc * uy) ** 2;
+    if (h2 > range * range) continue;
+    const span = (r: number) => Math.sqrt(Math.max(0, r * r - h2));
+    const outer = span(range);
+    const t1 = Math.max(0, tc - outer);
+    const t2 = Math.min(len, tc + outer);
+    if (t2 <= t1) continue;
+    n += weighted(g.cum[i - 1], t1, t2);
+    if (minRange > 0 && h2 < minRange * minRange) {
+      const inner = span(minRange);
+      const u1 = Math.max(0, tc - inner);
+      const u2 = Math.min(len, tc + inner);
+      if (u2 > u1) n -= weighted(g.cum[i - 1], u1, u2);
+    }
   }
   return n;
 }

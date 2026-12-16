@@ -88,7 +88,7 @@ export function planWave(rng: RngState, facilityId: string, day: number): WavePl
   const year = date.year;
   const hpYear = b.yearHpMult[Math.min(year - 1, b.yearHpMult.length - 1)] * (year > b.yearHpMult.length ? Math.pow(1.4, year - b.yearHpMult.length) : 1);
   const hpMult = hpYear * (1 + b.hpPerWave * date.month);
-  const speedMult = (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
+  const speedMult = b.enemySpeedMult * (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
   const armorAdd = 0.03 * (year - 1);
 
   let budget = waveBudget(facilityId, month);

@@ -81,7 +81,21 @@ export function distToPath(g: PathGeom, x: number, y: number): number {
   return nearestOnPath(g, x, y).dist;
 }
 
+const boxes = new WeakMap<[number, number][], [number, number, number, number]>();
+
+function boxOf(poly: [number, number][]): [number, number, number, number] {
+  let b = boxes.get(poly);
+  if (!b) {
+    b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of poly) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+    boxes.set(poly, b);
+  }
+  return b;
+}
+
 export function pointInPoly(x: number, y: number, poly: [number, number][]): boolean {
+  const [x0, y0, x1, y1] = boxOf(poly);
+  if (x < x0 || y < y0 || x > x1 || y > y1) return false;
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i];
