@@ -149,7 +149,6 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   const count = (pred: (id: string) => boolean) => owned.filter((id) => pred(id)).length;
   const total = owned.length;
   const attackers = count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade');
-  const barCount = count((id) => machineDef(id).behavior === 'barricade' || machineDef(id).behavior === 'decoy');
   // Support quotas
   const quota: [string, (id: string) => boolean, number][] = [
     ['barricade', (id) => machineDef(id).behavior === 'barricade', Math.max(1, Math.round(total * cfg.barricades))],
@@ -166,7 +165,6 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
       if (opts.length) return opts.sort((a, b) => b.unlockMonth - a.unlockMonth)[Math.floor(rand(rng) * Math.min(2, opts.length))].id;
     }
   }
-  void barCount;
   // Mixed damage types beat reflectors and armour; a sensible player spreads out.
   const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade' && machineDef(id).damageType === t) / attackers : 0);
   const famShare = (f: string) => (attackers ? count((id) => fam(id) === f) / attackers : 0);
@@ -220,14 +218,12 @@ function scoreRoadSpot(g: Game, fs: FacilityState, spot: { x: number; y: number;
 function manageItems(g: Game, cfg: BotConfig): void {
   for (const inst of g.inventory.slice()) {
     const home = bestHome(g, inst);
-    const it = itemDef(inst.defId);
     const keepThreshold = cfg.sellItems === 'most' ? 25 : cfg.sellItems === 'weak' ? 4 : -1;
     if (home && home.gain > keepThreshold) {
       dispatch(g, { type: 'equip', facility: home.fac, machine: home.m.uid, item: inst.uid });
     } else if (cfg.sellItems !== 'never') {
       dispatch(g, { type: 'sellItem', item: inst.uid });
     }
-    void it;
   }
   if (cfg.sellItems !== 'never') {
     // Sell displaced leftovers
@@ -286,39 +282,38 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
   }
 }
 
+/** Weakest power-to-threat ratio across the sites the bot still holds. */
+function weakestRatio(g: Game): number {
+  return Math.min(...ownedFacilities(g).map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
+}
+
+function cheapestOpenContract(g: Game): { id: string; price: number } | null {
+  const open = content.facilities.filter((f) => !g.facilities[f.id].owned).map((f) => ({ id: f.id, price: contractPrice(g, f.id) }));
+  open.sort((a, b) => a.price - b.price);
+  return open[0] ?? null;
+}
+
+/** True when the bot's strategy allows another contract right now (ignoring gold). */
+function wantsExpansion(g: Game, cfg: BotConfig): boolean {
+  if (cfg.expand === 'never') return false;
+  if (ownedFacilities(g).length >= cfg.maxFacilities) return false;
+  if (monthIndex(dateOf(g.day)) < (cfg.expand === 'greedy' ? 1 : 3)) return false;
+  return weakestRatio(g) >= cfg.safety;
+}
+
 function considerExpansion(g: Game, cfg: BotConfig): void {
-  if (cfg.expand === 'never') return;
-  const owned = Object.values(g.facilities).filter((f) => f.owned).length;
-  const alive = ownedFacilities(g);
-  if (alive.length >= cfg.maxFacilities) return;
-  const day = dateOf(g.day).day;
-  if (day > 6) return; // only expand early in the month so the new site can be built up
-  const ratios = alive.map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id)));
-  const minRatio = Math.min(...ratios);
-  const candidates = content.facilities.filter((f) => !g.facilities[f.id].owned).sort((a, b) => contractPrice(g, a.id) - contractPrice(g, b.id));
-  if (!candidates.length) return;
-  const c = candidates[0];
-  const price = contractPrice(g, c.id);
-  const mult = 1.0;
-  if (g.gold >= price * mult && minRatio >= cfg.safety && monthIndex(dateOf(g.day)) >= (cfg.expand === 'greedy' ? 1 : 3)) {
-    dispatch(g, { type: 'buyContract', facility: c.id });
-  }
-  void owned;
+  // Only expand early in the month so the new site can be built up before its first wave.
+  if (dateOf(g.day).day > 6 || !wantsExpansion(g, cfg)) return;
+  const c = cheapestOpenContract(g);
+  if (c && g.gold >= c.price) dispatch(g, { type: 'buyContract', facility: c.id });
 }
 
 /** Gold to hold back for the next contract once every site is safe enough. */
 function expansionReserve(g: Game, cfg: BotConfig): number {
-  if (cfg.expand === 'never') return 0;
-  const alive = ownedFacilities(g);
-  if (alive.length >= cfg.maxFacilities) return 0;
-  if (monthIndex(dateOf(g.day)) < (cfg.expand === 'greedy' ? 1 : 3)) return 0;
-  const minRatio = Math.min(...alive.map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
-  if (minRatio < cfg.safety) return 0;
-  const c = content.facilities.filter((f) => !g.facilities[f.id].owned).sort((a, b) => contractPrice(g, a.id) - contractPrice(g, b.id))[0];
-  if (!c) return 0;
-  const price = contractPrice(g, c.id);
+  if (!wantsExpansion(g, cfg)) return 0;
+  const c = cheapestOpenContract(g);
   // Only start saving once the contract is within reach, so savings are not dead gold for months.
-  return g.gold >= price * 0.5 ? price : 0;
+  return c && g.gold >= c.price * 0.5 ? c.price : 0;
 }
 
 function considerShop(g: Game, cfg: BotConfig): void {

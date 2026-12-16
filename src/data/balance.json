@@ -68,7 +68,5 @@
 
   "eventEveryDays": 6,
   "eventChance": 0.55,
-  "expansionEventChance": 0.8,
-
-  "unlockedFamiliesAtStart": ["cannon", "gatling", "frost", "antiair", "wall", "scarecrow"]
+  "expansionEventChance": 0.8
 }
