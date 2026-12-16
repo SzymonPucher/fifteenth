@@ -5,6 +5,9 @@ import { type Machine, type Slot } from '../core/types';
 import { store } from './store';
 import { $, sel } from './html';
 
+let menuArmedAt = 0;
+let waveArmedAt = 0;
+
 export function onClick(ev: MouseEvent): void {
   const t = (ev.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
   if (!t) return;
@@ -25,7 +28,9 @@ export function onClick(ev: MouseEvent): void {
       store.changed();
       return;
     case 'menu':
-      if (confirm('Abandon this run and return to the title screen?')) { store.saveHighScore(); store.game = null; store.changed(); }
+      // Two clicks instead of confirm(), which embedded pages may not show.
+      if (Date.now() - menuArmedAt < 4000) { store.saveHighScore(); store.game = null; store.changed(); }
+      else { menuArmedAt = Date.now(); store.toast('Click the menu again to abandon this run', 'bad'); }
       return;
   }
   if (!g) return;
@@ -80,7 +85,12 @@ export function onClick(ev: MouseEvent): void {
 function toWave(): void {
   const g = store.game!;
   const unplaced = ownedFacilities(g).reduce((a, f) => a + f.machines.filter((m) => !m.pos).length, 0);
-  if (unplaced && !confirm(`${unplaced} machine(s) are still waiting in a depot. Skip to the 15th anyway?`)) return;
+  // Warn once instead of confirm(): a second press within a few seconds goes ahead.
+  if (unplaced && Date.now() - waveArmedAt > 4000) {
+    waveArmedAt = Date.now();
+    store.toast(`${unplaced} machine(s) still wait in a depot. Press again to skip to the 15th anyway.`, 'bad');
+    return;
+  }
   store.act({ type: 'advanceToWave' });
 }
 
