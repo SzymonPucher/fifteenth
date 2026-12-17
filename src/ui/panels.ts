@@ -23,7 +23,7 @@ export function renderPanel(g: Game): void {
     case 'log': body = `<div class="loglist">${g.log.slice().reverse().slice(0, 120).map((l) => `<div class="${l.tone === 'good' ? 'good' : l.tone === 'bad' ? 'bad' : ''}"><span class="muted">${formatDate(dateOf(l.day))}</span> ${esc(l.text)}</div>`).join('')}</div>`; break;
   }
   const scroll = document.querySelector('#panel .pbody')?.scrollTop ?? 0;
-  $('panel').innerHTML = `<div class="tabs">${tab('build', 'Build')}${tab('depot', 'Machines', waiting)}${tab('items', 'Items', g.inventory.length)}${tab('market', 'Market')}${tab('contracts', 'Map')}${tab('log', 'Log')}</div>
+  $('panel').innerHTML = `<div class="tabs">${tab('build', 'Build')}${tab('depot', 'Machines', waiting)}${tab('items', 'Items', g.inventory.length)}${tab('market', 'Market')}${tab('contracts', 'Map')}${tab('log', 'Log')}<button class="fullbtn" data-act="panelfull" title="${v.panelFull ? 'Back to the map' : 'Full screen'}" aria-label="${v.panelFull ? 'Back to the map' : 'Full screen'}">${v.panelFull ? '✕' : '⤢'}</button></div>
     <div class="pbody">${body}</div>${inspector(g)}`;
   const pb = document.querySelector('#panel .pbody');
   if (pb) pb.scrollTop = scroll;

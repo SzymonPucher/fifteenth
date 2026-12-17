@@ -11,6 +11,8 @@ export interface ViewState {
   toast: { text: string; tone: 'good' | 'bad' | 'info'; at: number } | null;
   showReport: boolean;
   hover: { kind: 'enemy' | 'machine'; id: number } | null;
+  /** The side panel covers the whole screen (handy on phones). */
+  panelFull: boolean;
 }
 
 type Listener = () => void;
@@ -26,7 +28,7 @@ export interface HighScore {
 
 export class Store {
   game: Game | null = null;
-  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, hover: null };
+  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, hover: null, panelFull: false };
   private listeners: Listener[] = [];
   private pending = false;
   version = 0;
@@ -63,6 +65,8 @@ export class Store {
   }
 
   set(v: Partial<ViewState>): void {
+    // Placing a machine happens on the map, so a full-screen panel steps aside.
+    if (v.placing != null) v = { ...v, panelFull: false };
     Object.assign(this.view, v);
     this.changed();
   }

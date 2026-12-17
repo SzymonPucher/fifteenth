@@ -42,6 +42,7 @@ export function onClick(ev: MouseEvent): void {
     case 'towave': toWave(); break;
     case 'fac': store.set({ facility: id!, selected: null, placing: null }); break;
     case 'tab': store.set({ tab: t.dataset.v as never }); break;
+    case 'panelfull': store.set({ panelFull: !store.view.panelFull }); break;
     case 'order': {
       const ok = store.act({ type: 'order', shop: Number(t.dataset.shop), machine: id!, facility: fid });
       if (ok) store.toast(`Ordered ${machineDef(id!).name}.`, 'good');
@@ -91,6 +92,7 @@ function toWave(): void {
     store.toast(`${unplaced} machine(s) still wait in a depot. Press again to skip to the 15th anyway.`, 'bad');
     return;
   }
+  store.set({ panelFull: false });
   store.act({ type: 'advanceToWave' });
 }
 
@@ -117,7 +119,7 @@ export function onKey(ev: KeyboardEvent): void {
     case 'Enter': if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
     case 'n': case 'N': if (!battle) store.act({ type: 'advance', days: 1 }); break;
     case 'p': case 'P': placeNext(); break;
-    case 'Escape': store.set({ placing: null, selected: null }); break;
+    case 'Escape': store.set({ placing: null, selected: null, panelFull: false }); break;
     case 'Delete': if (store.view.selected && !battle) store.act({ type: 'sellMachine', facility: store.view.facility, machine: store.view.selected }) && store.set({ selected: null }); break;
     case '0': case '1': case '2': case '3': case '4': if (battle) store.set({ speed: [0, 1, 2, 4, 8][Number(ev.key)] }); break;
     case 'q': case 'Q': case 'e': case 'E': {

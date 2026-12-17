@@ -43,4 +43,13 @@ function renderAll(): void {
   }
   renderModal(g);
   renderToast();
+  fitFullPanel();
+}
+
+/** A full-screen panel still leaves the top bar (date, gold, wave buttons) visible. */
+function fitFullPanel(): void {
+  const full = store.view.panelFull;
+  document.getElementById('app')?.classList.toggle('panel-full', full);
+  const panel = document.getElementById('panel');
+  if (panel) panel.style.top = full ? `${document.getElementById('hud')?.getBoundingClientRect().bottom ?? 0}px` : '';
 }
