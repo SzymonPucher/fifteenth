@@ -11,7 +11,13 @@ export const pct = (v: number): string => `${v >= 0 ? '+' : ''}${Math.round(v * 
 export const img = (key: string, cls = ''): string => `<img class="${cls}" src="${assetUrl(key)}" alt="" draggable="false"/>`;
 
 /** Selection state that lives only in the UI (not part of the game state). */
-export const sel: { item: number | null; market: number | null; site: string | null } = { item: null, market: null, site: null };
+export const sel: {
+  item: number | null;
+  market: number | null;
+  site: string | null;
+  /** Items picked in multi-select mode (null when the mode is off). */
+  many: Set<number> | null;
+} = { item: null, market: null, site: null, many: null };
 
 export const STAT_NAMES: Record<StatKey, string> = {
   damage: 'Damage', fireRate: 'Fire rate', range: 'Range', armorPiercing: 'Armor-piercing', critChance: 'Critical chance', splashRadius: 'Splash radius',

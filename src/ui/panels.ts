@@ -4,7 +4,7 @@ import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '.
 import { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, ownedFacilities, productionRate, shopPrice, transferCost, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { machineStats } from '../core/stats';
-import { SLOTS, type MachineDef, type Slot, type StatKey } from '../core/types';
+import { SLOTS, type ItemInstance, type MachineDef, type Slot, type StatKey } from '../core/types';
 import { store } from './store';
 import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, machineLine, pct, sel, STAT_NAMES } from './html';
 
@@ -117,7 +117,9 @@ function itemsTab(g: Game): string {
   const inv = g.inventory.slice().sort((a, b) => itemDef(b.defId).baseValue - itemDef(a.defId).baseValue);
   let html = `<h3>Inventory (${inv.length})</h3><div class="muted">Equip items on a selected machine for their bonus, or sell them for gold. Items are shared across all facilities. The colored dot marks a biome affinity: glowing = stronger here.</div>`;
   if (sel.item !== null && !inv.some((i) => i.uid === sel.item)) sel.item = null;
-  if (sel.item !== null) {
+  if (sel.many) for (const uid of sel.many) if (!inv.some((i) => i.uid === uid)) sel.many.delete(uid);
+  html += sellBar(inv);
+  if (sel.item !== null && !sel.many) {
     const inst = inv.find((i) => i.uid === sel.item)!;
     const target = store.view.selected ? g.facilities[fid]?.machines.find((m) => m.uid === store.view.selected) : null;
     const it = itemDef(inst.defId);
@@ -127,12 +129,28 @@ function itemsTab(g: Game): string {
       <button class="btn small danger" data-act="sellitem" data-id="${inst.uid}">Sell ${itemSellPrice(inst.defId)}g</button></div></div>`;
   }
   if (!inv.length) html += `<div class="muted" style="margin-top:8px">No items yet. Enemies drop them; stronger enemies drop more often.</div>`;
-  html += `<div class="items-grid">${inv.map((i) => itemCell(i, i.uid === sel.item, 'selitem', fid, g.day)).join('')}</div>`;
+  const picked = (uid: number) => (sel.many ? sel.many.has(uid) : uid === sel.item);
+  html += `<div class="items-grid ${sel.many ? 'picking' : ''}">${inv.map((i) => itemCell(i, picked(i.uid), 'selitem', fid, g.day)).join('')}</div>`;
   if (inv.length) {
     const commons = inv.filter((i) => itemDef(i.defId).rarity === 'common');
     if (commons.length > 1) html += `<button class="btn small" style="margin-top:8px" data-act="sellcommons">Sell all ${commons.length} commons (${commons.reduce((a, i) => a + itemSellPrice(i.defId), 0)}g)</button>`;
   }
   return html;
+}
+
+/** Multi-select and bulk selling. Everything in the inventory is unassigned: fitted items live on their machines. */
+function sellBar(inv: ItemInstance[]): string {
+  if (!inv.length) return '';
+  const value = (list: ItemInstance[]) => list.reduce((a, i) => a + itemSellPrice(i.defId), 0);
+  if (sel.many) {
+    const chosen = inv.filter((i) => sel.many!.has(i.uid));
+    return `<div class="sellbar"><span class="grow">Tap items to pick them · ${chosen.length} picked</span>
+      <button class="btn small" data-act="pickall">${chosen.length === inv.length ? 'None' : 'All'}</button>
+      <button class="btn small danger" data-act="sellpicked" ${chosen.length ? '' : 'disabled'}>Sell ${chosen.length} (${value(chosen)}g)</button>
+      <button class="btn small" data-act="pickmode">Done</button></div>`;
+  }
+  return `<div class="sellbar"><button class="btn small" data-act="pickmode">Select several</button>
+    <button class="btn small danger" data-act="sellall">Sell all ${inv.length} unassigned (${value(inv)}g)</button></div>`;
 }
 
 function marketTab(g: Game): string {

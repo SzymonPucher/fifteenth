@@ -101,6 +101,9 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .item img.frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
 .item.sel { outline: 3px solid var(--ochre-l); }
+.picking .item.sel::after { content: '✓'; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ochre-l); color: var(--ink); font: bold 13px/20px sans-serif; text-align: center; }
+.sellbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.sellbar .btn { min-height: 40px; }
 .item .aff { position: absolute; right: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; }
 .slotrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .slotbox { width: 56px; text-align: center; font-size: 10px; color: var(--paper-dim); }

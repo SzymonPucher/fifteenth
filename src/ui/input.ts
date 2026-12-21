@@ -7,6 +7,20 @@ import { $, sel } from './html';
 
 let menuArmedAt = 0;
 let waveArmedAt = 0;
+let sellAllArmedAt = 0;
+
+function sellItems(uids: number[]): void {
+  const g = store.game!;
+  const gold = g.gold;
+  const count = g.inventory.length;
+  for (const uid of uids) store.act({ type: 'sellItem', item: uid }, true);
+  sellAllArmedAt = 0;
+  sel.item = null;
+  const sold = count - g.inventory.length;
+  if (sold) store.toast(`Sold ${sold} item${sold === 1 ? '' : 's'} for ${g.gold - gold}g`, 'good');
+  else store.toast('Nothing could be sold right now', 'bad');
+  store.changed();
+}
 
 export function onClick(ev: MouseEvent): void {
   const t = (ev.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
@@ -62,7 +76,25 @@ export function onClick(ev: MouseEvent): void {
       if (store.act({ type: 'transfer', from: fid, machine: Number(id), to })) { store.toast(`On its way to ${facilityDef(to).name}.`, 'good'); store.set({ selected: null }); }
       break;
     }
-    case 'selitem': sel.item = sel.item === Number(id) ? null : Number(id); store.changed(); break;
+    case 'selitem': {
+      const uid = Number(id);
+      if (sel.many) {
+        if (!sel.many.delete(uid)) sel.many.add(uid);
+      } else sel.item = sel.item === uid ? null : uid;
+      store.changed();
+      break;
+    }
+    case 'pickmode': sel.many = sel.many ? null : new Set(sel.item !== null ? [sel.item] : []); sel.item = null; store.changed(); break;
+    case 'pickall':
+      if (sel.many) sel.many = new Set(sel.many.size === g.inventory.length ? [] : g.inventory.map((i) => i.uid));
+      store.changed();
+      break;
+    case 'sellpicked': if (sel.many) sellItems([...sel.many]); sel.many = null; break;
+    case 'sellall':
+      // Selling everything is hard to undo, so it takes a second press.
+      if (Date.now() - sellAllArmedAt < 4000) sellItems(g.inventory.map((i) => i.uid));
+      else { sellAllArmedAt = Date.now(); store.toast(`Press again to sell all ${g.inventory.length} items`, 'bad'); }
+      break;
     case 'equip': {
       const uid = Number(id);
       if (store.view.selected && store.act({ type: 'equip', facility: fid, machine: store.view.selected, item: uid })) sel.item = null;
