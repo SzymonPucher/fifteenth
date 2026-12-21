@@ -1,6 +1,6 @@
 // Wave generation: each facility gets its own wave on the 15th of every month, built from
-// its enemy mix, the month, the year and its seasonal boss.
-import { dateOf, isBossMonth, monthIndex, seasonOf } from './calendar';
+// its enemy mix, its own wave count (waves since its contract), the season and its seasonal boss.
+import { dateOf, isBossMonth, monthIndex, nextWaveDay, seasonOf } from './calendar';
 import { balance, enemyDef, facilityDef } from './content';
 import { pick, rand, randInt, shuffle, type RngState } from './rng';
 import { isFireEnemy, seasonEffects } from './season';
@@ -14,7 +14,9 @@ export interface WaveGroup {
 
 export interface WavePlan {
   facilityId: string;
-  month: number; // month index
+  month: number; // calendar month index the wave falls in
+  /** The town's own wave number, 1 for the first wave after its contract. */
+  wave: number;
   groups: WaveGroup[];
   boss?: string;
   /** Boss HP before the wave HP multiplier; scales with the facility's wave budget. */
@@ -78,21 +80,31 @@ export function waveBudget(facilityId: string, month: number): number {
   return (b.waveBudgetBase + b.waveBudgetPerMonth * month) * Math.pow(b.waveBudgetGrowth, month / 12) * fac.difficulty;
 }
 
-export function planWave(rng: RngState, facilityId: string, day: number): WavePlan {
+/**
+ * A town's own progress counter: 0 for the first wave after its contract is signed.
+ * Every town starts from the easy early waves however late in the run it is bought.
+ */
+export function townWave(day: number, contractDay = 1): number {
+  return Math.max(0, monthIndex(dateOf(day)) - monthIndex(dateOf(nextWaveDay(contractDay))));
+}
+
+export function planWave(rng: RngState, facilityId: string, day: number, contractDay = 1): WavePlan {
   const b = balance();
   const date = dateOf(day);
-  const month = monthIndex(date);
   const fac = facilityDef(facilityId);
   const season = seasonOf(date.month);
   const se = seasonEffects(facilityId, day);
-  const year = date.year;
+  // Difficulty follows the town's own wave count; seasons and boss months follow the calendar.
+  const month = townWave(day, contractDay);
+  const year = Math.floor(month / 12) + 1;
+  const monthOfYear = month % 12;
   const hpYear = b.yearHpMult[Math.min(year - 1, b.yearHpMult.length - 1)] * (year > b.yearHpMult.length ? Math.pow(1.4, year - b.yearHpMult.length) : 1);
-  const hpMult = hpYear * (1 + b.hpPerWave * date.month);
+  const hpMult = hpYear * (1 + b.hpPerWave * monthOfYear);
   const speedMult = b.enemySpeedMult * (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
   const armorAdd = 0.03 * (year - 1);
 
   let budget = waveBudget(facilityId, month);
-  const plan: WavePlan = { facilityId, month, groups: [], hpMult, speedMult, armorAdd, label: '' };
+  const plan: WavePlan = { facilityId, month: monthIndex(date), wave: month + 1, groups: [], hpMult, speedMult, armorAdd, label: '' };
 
   if (isBossMonth(date.month) && month > 0) {
     const boss = fac.bosses.find((id) => enemyDef(id).season === season);
@@ -113,7 +125,7 @@ export function planWave(rng: RngState, facilityId: string, day: number): WavePl
   const pool = introducedTypes(facilityId, month);
   const newest = newestType(facilityId, month);
   let types: string[];
-  if (date.month === 11 && year >= 3) {
+  if (monthOfYear === 11 && year >= 3) {
     types = pool.slice(); // the year-end full mix
   } else {
     const n = Math.min(pool.length, year === 1 ? (month === 0 ? 1 : 2) : year === 2 ? randInt(rng, 2, 3) : randInt(rng, 3, 4));

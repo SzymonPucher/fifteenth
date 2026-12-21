@@ -256,8 +256,8 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     fs.contractDay = g.day;
     g.contractDiscount = 0;
     const firstWave = nextWaveDay(g.day);
-    g.nextWaves[fs.id] = planWave(g.rng, fs.id, firstWave);
-    log(g, `Contract signed: ${facilityDef(a.facility).name}. Its first wave comes on ${MONTH_NAMES[dateOf(firstWave).month]} 15th.`, 'good');
+    g.nextWaves[fs.id] = planWave(g.rng, fs.id, firstWave, fs.contractDay);
+    log(g, `Contract signed: ${facilityDef(a.facility).name}. Its first wave, an easy wave 1, comes on ${MONTH_NAMES[dateOf(firstWave).month]} 15th.`, 'good');
     if (rand(g.rng) < balance().expansionEventChance) rollEvent(g, 'expansion', a.facility);
     return OK;
   },

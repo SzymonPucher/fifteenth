@@ -3,7 +3,8 @@ import { createBattle, damageMachine, stepBattle } from '../src/core/battle';
 import { dispatch, newGame } from '../src/core/game';
 import { content } from '../src/core/content';
 import { makeRng } from '../src/core/rng';
-import { planWave } from '../src/core/waves';
+import { planWave, townWave } from '../src/core/waves';
+import { dayIndexOf } from '../src/core/calendar';
 import type { Machine } from '../src/core/types';
 
 const START = 'drowned_harbor';
@@ -65,5 +66,23 @@ describe('battle', () => {
     expect(bm.hp).toBe(hp);
     damageMachine(bt, rng, bm, 20, null);
     expect(bm.hp).toBeLessThan(hp);
+  });
+});
+
+describe('town wave count', () => {
+  it('a town bought late starts from wave 1 while older towns keep counting', () => {
+    const contract = dayIndexOf({ year: 1, month: 7, day: 20 }); // after August's wave
+    const sept = dayIndexOf({ year: 1, month: 8, day: 15 });
+    const feb = dayIndexOf({ year: 2, month: 1, day: 15 });
+    expect(townWave(sept, 1)).toBe(8); // the starting town's 9th wave
+    expect(townWave(sept, contract)).toBe(0); // the new town's 1st wave
+    expect(townWave(feb, 1)).toBe(13); // five waves later: 14th
+    expect(townWave(feb, contract)).toBe(5); // and 6th
+    const young = planWave(makeRng(2), 'frostbound_mine', sept, contract);
+    const old = planWave(makeRng(2), 'frostbound_mine', sept, 1);
+    expect(young.wave).toBe(1);
+    expect(old.wave).toBe(9);
+    const size = (p: typeof young) => p.groups.reduce((a, x) => a + x.count, 0);
+    expect(size(young)).toBeLessThan(size(old));
   });
 });

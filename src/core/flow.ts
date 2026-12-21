@@ -41,7 +41,7 @@ export function startMonth(g: Game): void {
   const waveDay = dayIndexOf({ ...date, day: WAVE_DAY });
   for (const fs of ownedFacilities(g)) {
     if (!g.nextWaves[fs.id] || g.nextWaves[fs.id].month !== monthIndex(date)) {
-      g.nextWaves[fs.id] = planWave(g.rng, fs.id, waveDay);
+      g.nextWaves[fs.id] = planWave(g.rng, fs.id, waveDay, fs.contractDay);
     }
   }
 }
@@ -110,7 +110,7 @@ function startWaves(g: Game): void {
   g.battles = {};
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
-    if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day);
+    if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);
     if (g.enemyHpNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext };
     g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext });
     for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
@@ -193,7 +193,7 @@ function resolveWaves(g: Game): void {
   if (dateOf(g.day).day === 1) startMonth(g);
   // Plan next month's waves now so the player can scout them.
   const nd = nextWaveDay(g.day);
-  for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd);
+  for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd, fs.contractDay);
 }
 
 function loseFacility(g: Game, id: string): void {

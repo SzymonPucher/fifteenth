@@ -9,7 +9,7 @@ import { makeRng, rand, type RngState } from '../core/rng';
 import { itemMultiplier, machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
 import type { FacilityState, ItemInstance, Machine, StatKey } from '../core/types';
-import { enemyCost, waveBudget } from '../core/waves';
+import { enemyCost, townWave, waveBudget } from '../core/waves';
 
 export interface BotConfig {
   name: string;
@@ -102,7 +102,7 @@ export function facilityPower(g: Game, fs: FacilityState): number {
 
 export function facilityThreat(g: Game, fid: string): number {
   const plan = g.nextWaves[fid];
-  if (!plan) return waveBudget(fid, monthIndex(dateOf(g.day)));
+  if (!plan) return waveBudget(fid, townWave(g.day, g.facilities[fid].contractDay));
   let t = 0;
   for (const grp of plan.groups) {
     const d = enemyDef(grp.defId);
