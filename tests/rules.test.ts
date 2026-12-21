@@ -86,3 +86,12 @@ describe('town wave count', () => {
     expect(size(young)).toBeLessThan(size(old));
   });
 });
+
+describe('first waves', () => {
+  it('every town can plan its first wave', () => {
+    for (const f of content.facilities) {
+      const p = planWave(makeRng(1), f.id, 15, 1);
+      expect(p.groups.length, f.id).toBeGreaterThan(0);
+    }
+  });
+});

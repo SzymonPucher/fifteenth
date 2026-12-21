@@ -60,6 +60,8 @@ export function introducedTypes(facilityId: string, month: number): string[] {
   }
   // Avoid two new types in the same month during year 1.
   intro.sort((a, b) => a[1] - b[1]);
+  // A town's first wave always has someone to send, even when its own list starts with a generic enemy.
+  if (intro.length && intro[0][1] > 0) intro[0][1] = 0;
   let last = -1;
   for (const it of intro) {
     if (it[1] < 12 && it[1] <= last) it[1] = last + 1;
