@@ -89,7 +89,8 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     const from = m.roadS;
     if (!bt.enemies.some((e) => targetable(bt, st, e) && e.s < from + 0.3 && from - e.s < P.roll * 0.8)) return false;
     bt.rollers.push({ from: m.uid, defId: d.id, s: from, left: P.roll * (1 + st.itemRange), speed: P.speed, hits: [] });
-    fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: m.x, y2: m.y, type: st.damageType, behavior: 'roller', to: -1, toDef: '' });
+    const p = pointAt(g, from);
+    fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: p.x, y2: p.y, type: st.damageType, behavior: 'roller', to: -1, toDef: '' });
     return true;
   },
 

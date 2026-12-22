@@ -6,12 +6,14 @@ import { pathOf, pointAt } from '../core/path';
 import { checkPlacement } from '../core/placement';
 import { machineStats } from '../core/stats';
 import type { Battle, Fx } from '../core/battle';
+import type { Patch } from '../core/battle/model';
 import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { allMapOverlays, assetUrl, mapBackground, mapOverlayDef } from './assets';
 import { EnemySprites } from './enemies';
+import { Movers } from './movers';
 import { MachineSprites } from './machines';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
@@ -21,9 +23,11 @@ export class MapScene extends Phaser.Scene {
   private terrain!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
   private bars!: Phaser.GameObjects.Graphics;
+  private fog!: Phaser.GameObjects.Graphics;
   private world!: Phaser.GameObjects.Container;
   private machines!: MachineSprites;
   private enemies!: EnemySprites;
+  private movers!: Movers;
   private drawnFacility = '';
   private fx: LiveFx[] = [];
   private tickAcc = 0;
@@ -59,11 +63,13 @@ export class MapScene extends Phaser.Scene {
     this.world = this.add.container(0, 0);
     this.machines = new MachineSprites(this, this.world);
     this.enemies = new EnemySprites(this, this.world);
+    this.movers = new Movers(this, this.world);
     this.terrain = this.add.graphics().setDepth(-10000);
     this.world.add(this.terrain);
     this.overlay = this.add.graphics().setDepth(-9000);
     this.bars = this.add.graphics().setDepth(6000);
-    this.world.add([this.overlay, this.bars]);
+    this.fog = this.add.graphics().setDepth(3900);
+    this.world.add([this.overlay, this.fog, this.bars]);
     this.input.mouse?.disableContextMenu();
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
@@ -228,6 +234,7 @@ export class MapScene extends Phaser.Scene {
     } else this.tickAcc = 0;
     this.syncMachines((Math.min(deltaMs, 100) / 1000) * (g.phase === 'battle' ? store.view.speed : 1));
     this.enemies.sync(g.battles[store.view.facility], store.view.facility);
+    this.movers.sync(g.battles[store.view.facility], store.view.facility);
     this.consumeFx();
     this.drawOverlay();
     const now = this.time.now;
@@ -243,6 +250,7 @@ export class MapScene extends Phaser.Scene {
     const fid = store.view.facility;
     this.drawnFacility = fid;
     this.machines.enterFacility(fid, store.game?.facilities[fid]?.machines.map((m) => m.defId) ?? []);
+    this.movers.want(store.game?.facilities[fid]?.machines.map((m) => m.defId) ?? []);
     const plan = store.game?.battles[fid]?.plan ?? store.game?.nextWaves[fid];
     this.enemies.enterFacility(fid, plan?.groups.map((x) => x.defId) ?? []);
     for (const f of this.fx) f.g.destroy();
@@ -341,21 +349,30 @@ export class MapScene extends Phaser.Scene {
       // Avoid flooding at high speeds
       const max = 120;
       let last: { f: Extract<Fx, { k: 'shot' }>; flight: Flight } | null = null;
+      const salvo = new Map<number, number>();
       for (const f of list.slice(-max)) {
-        if (f.k === 'shot') last = { f, flight: this.flight(f, bt) };
+        if (f.k === 'shot') {
+          last = { f, flight: this.flight(f, bt) };
+          if (f.behavior === 'salvo') {
+            const n = salvo.get(f.from) ?? 0;
+            last.flight.wait = (n * 70) / Math.sqrt(Math.max(1, store.view.speed));
+            salvo.set(f.from, n + 1);
+          }
+        }
         // A blast right after a shot, at the same place, is that shot landing
         const lands = f.k === 'shot' || (f.k === 'boom' && last?.f.x2 === f.x && last.f.y2 === f.y);
-        this.spawnFx(f, lands ? last!.flight : null);
+        this.spawnFx(f, f.k === 'beam' ? this.flight(f, bt) : lands ? last!.flight : null);
       }
     }
   }
 
-  private flight(f: Extract<Fx, { k: 'shot' }>, bt: Battle): Flight {
+  private flight(f: Extract<Fx, { k: 'shot' | 'beam' }>, bt: Battle): Flight {
     return {
       x: f.x2,
       y: f.y2,
-      rise: this.enemies.height(f.toDef) * (enemyDef(f.toDef).flying ? 0.7 : 0.45),
-      ms: flightTime(f.behavior) / Math.sqrt(Math.max(1, store.view.speed)),
+      rise: f.toDef ? this.enemies.height(f.toDef) * (enemyDef(f.toDef).flying ? 0.7 : 0.45) : 0,
+      wait: 0,
+      ms: flightTime(f.k === 'shot' ? f.behavior : 'beam') / Math.sqrt(Math.max(1, store.view.speed)),
       target: () => {
         const e = bt.enemies.find((o) => o.id === f.to && o.alive);
         return e && { x: e.x, y: e.y };
@@ -367,8 +384,23 @@ export class MapScene extends Phaser.Scene {
     if (f.k === 'hitMachine') this.machines.hit(f.uid);
     else if (f.k === 'leak') this.cameras.main.shake(300, 0.01);
     else {
-      const from = (f.k === 'shot' || f.k === 'chain') && f.from !== undefined ? this.machines.muzzle(f.from) : null;
+      const from = 'from' in f && f.from !== undefined ? this.machines.muzzle(f.from) : null;
       spawnFx(this, this.world, f, this.time.now, this.fx, { from, flight });
+    }
+  }
+
+  /** A cloud lying on the road: slow puffs drifting round its middle, thinning out at the end. */
+  private gas(p: Patch, t: number): void {
+    const thin = Math.min(1, (p.until - t) / 1.2);
+    if (thin <= 0) return;
+    const [low, high] = p.slow > 0 ? ['#8f86b8', '#b9b0dc'] : p.mark ? ['#7d7a5c', '#a9a37c'] : ['#7f9a3e', '#b4cc6a'];
+    this.overlay.fillStyle(hex(low), 0.3 * thin);
+    this.overlay.fillPoints(isoCircle(p.x, p.y, p.r, 24).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4 + t * (i % 2 ? 0.35 : -0.25);
+      const q = iso(p.x + Math.cos(a) * p.r * 0.72 * Math.sqrt((i + 0.5) / 9), p.y + Math.sin(a) * p.r * 0.72 * Math.sqrt((i + 0.5) / 9));
+      this.fog.fillStyle(hex(i % 3 ? low : high), 0.26 * thin);
+      this.fog.fillCircle(q.x, q.y - 8 - 5 * Math.sin(t * 1.3 + i), p.r * (11 + (i % 3) * 3));
     }
   }
 
@@ -389,6 +421,7 @@ export class MapScene extends Phaser.Scene {
     const bars = this.bars;
     o.clear();
     bars.clear();
+    this.fog.clear();
     const fs = g.facilities[store.view.facility];
     const bt = g.battles[store.view.facility];
     // Selected machine range
@@ -426,9 +459,10 @@ export class MapScene extends Phaser.Scene {
     } else if (sel?.pos) {
       showRange(sel, sel.pos.x, sel.pos.y, true);
     }
-    // Tar patches and mines
+    // Tar patches, gas and mines
     if (bt) {
       for (const p of bt.patches) {
+        if (p.gas) { this.gas(p, bt.t); continue; }
         o.fillStyle(hex(p.oil > 0 ? P.umber500 : P.ink), 0.45);
         o.fillPoints(isoCircle(p.x, p.y, p.r, 20).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
       }

@@ -119,7 +119,8 @@ export class EnemySprites {
   private frame(bt: Battle, e: BEnemy, sh: NonNullable<ReturnType<typeof enemySheet>>, fid: string): number {
     const def = enemyDef(e.defId);
     const d = dirAt(pathOf(facilityDef(fid).map), e.s);
-    const turn = Math.round((Math.atan2(d.y, d.x) / (Math.PI * 2)) * sh.dirs);
+    const back = e.fearUntil > bt.t ? sh.dirs / 2 : 0; // runs the other way
+    const turn = Math.round((Math.atan2(d.y, d.x) / (Math.PI * 2)) * sh.dirs + back);
     const row = ((turn % sh.dirs) + sh.dirs) % sh.dirs;
     const own = e.id * 0.37; // so a crowd doesn't march in lockstep
     const loop = (phase: number, n: number): number => Math.floor((phase - Math.floor(phase)) * n) % n;

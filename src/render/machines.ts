@@ -177,6 +177,10 @@ export class MachineSprites {
       const path = pathOf(facilityDef(this.fid).map);
       const d = dirAt(path, nearestOnPath(path, x, y).s);
       s.rest = s.angle = Math.atan2(d.y, d.x);
+    } else if (machineDef(s.id).behavior === 'roller') { // towards the spot where it lets go
+      const path = pathOf(facilityDef(this.fid).map);
+      const p = pointAt(path, nearestOnPath(path, x, y).s);
+      s.rest = Math.atan2(p.y - y, p.x - x);
     } else s.rest = restAngle(this.fid, s.id, x, y);
     s.aim = s.rest;
   }
@@ -185,8 +189,10 @@ export class MachineSprites {
   sync(machines: Machine[], bt: Battle | undefined, dt: number, selected: number | null): void {
     // A gun points exactly where it shoots
     for (const f of bt?.fx ?? []) {
-      const s = f.k === 'shot' ? this.sprites.get(f.from) : undefined;
-      if (s && f.k === 'shot') s.angle = s.aim = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
+      if (f.k !== 'shot' && f.k !== 'beam' && f.k !== 'cone' && f.k !== 'bite') continue;
+      const s = this.sprites.get(f.from);
+      if (!s || (machineSheet(s.id)?.base.length ?? 0) > 6) continue; // a road machine stands as it stands
+      s.angle = s.aim = f.k === 'cone' ? f.a : f.k === 'bite' ? Math.atan2(f.pts[0][1] - s.y, f.pts[0][0] - s.x) : Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
     }
     const seen = new Set<number>();
     for (const m of machines) {
@@ -244,6 +250,7 @@ export class MachineSprites {
     if (!sh || sh.dirs < 2 || sh.base.length > 6) return;
     if (bt && bm) {
       if (bm.dead || bm.stunUntil > bt.t || bm.blindUntil > bt.t) return;
+      if (bm.behavior === 'roller') { s.angle = turnToward(s.angle, s.rest, 5, dt); return; } // stands ready at the road
       s.look -= dt;
       let e = s.look > 0 ? bt.enemies.find((o) => o.id === s.target && o.alive) : undefined;
       if (!e && dt > 0) {
