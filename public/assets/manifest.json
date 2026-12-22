@@ -126,7 +126,23 @@
   "machine_field_mint": "machine_field_mint.webp",
   "machine_repair_crane": "machine_repair_crane.webp",
   "machine_field_forge": "machine_field_forge.webp",
-  "machine_mender_shrine": "machine_mender_shrine.webp"
+  "machine_mender_shrine": "machine_mender_shrine.webp",
+  "machine_boulder_chute": "machine_boulder_chute.webp",
+  "machine_barrel_rack": "machine_barrel_rack.webp",
+  "machine_clockwork_ram": "machine_clockwork_ram.webp",
+  "machine_road_saw": "machine_road_saw.webp",
+  "machine_fog_horn": "machine_fog_horn.webp",
+  "machine_wailing_siren": "machine_wailing_siren.webp",
+  "machine_pipe_organ": "machine_pipe_organ.webp",
+  "machine_spore_house": "machine_spore_house.webp",
+  "machine_choking_stack": "machine_choking_stack.webp",
+  "machine_miasma_still": "machine_miasma_still.webp",
+  "machine_firework_cart": "machine_firework_cart.webp",
+  "machine_rocket_rack": "machine_rocket_rack.webp",
+  "machine_star_battery": "machine_star_battery.webp",
+  "machine_wasp_hive": "machine_wasp_hive.webp",
+  "machine_bomb_dovecote": "machine_bomb_dovecote.webp",
+  "machine_clockwork_kennel": "machine_clockwork_kennel.webp"
  },
  "sheets": {
   "orc_raider": {
