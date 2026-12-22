@@ -1,6 +1,7 @@
-"""The sixty-eight machines by id, each with the function that builds it."""
+"""The machines by id, each with the function that builds it."""
 import engines
 import guns
+import hearth
 import road
 import strange
 import turrets
@@ -23,6 +24,10 @@ _FAMILIES = {
     road.gate: ('gate', 'portcullis', 'sluice_gate', 'bell_gate'),
     road.scarecrow: ('scarecrow', 'straw_knight', 'powder_dummy', 'hanged_jester'),
     road.mines: ('mines', 'claymore_layer', 'frost_mine_layer', 'tremor_layer'),
+    # Built from plans
+    hearth.flame: ('dragon_furnace', 'naphtha_hose', 'phoenix_brazier'),
+    hearth.beam: ('sun_lens', 'rime_lance', 'ghost_lantern'),
+    hearth.gust: ('great_bellows', 'storm_fan', 'whirlwind_jar'),
 }
 MACHINES = {i: f for f, ids in _FAMILIES.items() for i in ids}
 
