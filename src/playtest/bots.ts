@@ -9,7 +9,7 @@ import { makeRng, rand, type RngState } from '../core/rng';
 import { itemScore as scoreItem } from '../core/itemscore';
 import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
-import type { FacilityState, ItemInstance, Machine, MachineDef, TownBonus } from '../core/types';
+import type { FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
 
 export interface BotConfig {
@@ -55,26 +55,18 @@ function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain:
   return best;
 }
 
-/** What the buildings that need plans add besides damage, on the scale of facilityPower. */
-const HELP: Record<string, number> = { gust: 16, fear: 18, mender: 10, toll: 0, execute: 14, swarm: 4 };
-
-/** Damage per second of a building from plans against a crowd: most of them hit more than one enemy at a time. */
-function crowdDps(d: MachineDef, damage: number, rate: number): number {
-  const p = d.params ?? {};
-  const dps = damage * rate;
-  switch (d.behavior) {
-    case 'flame': return (dps + (d.burn ?? 0) * 0.8) * (p.arc > 5 ? 3.2 : p.arc < 0.5 ? 1.8 : 2.3);
-    case 'beam': return dps * (1 + p.rampMax * 0.5);
-    case 'gust': return dps * 2.2;
-    case 'roller': return dps * (p.burst ? 2.8 : 3.5);
-    case 'saw': return dps * 2.2;
-    case 'execute': return dps * 1.5;
-    case 'cloud': return dps * p.gasTime * 1.9;
-    case 'salvo': return dps * p.salvo * 1.3;
-    case 'swarm': return dps * (p.sting ? p.sting * 0.8 : p.bomb ? 1.8 : 1);
-    default: return dps;
-  }
-}
+/**
+ * How much stronger 100 gold of each building from plans makes a mixed town, in percent, measured with
+ * `npm run lab` (a gatling: 16, a cannon: 10). Their tricks are too different for one formula.
+ */
+const MEASURED: Record<string, number> = {
+  dragon_furnace: 14, naphtha_hose: 14, phoenix_brazier: 21, sun_lens: 17, rime_lance: 15, ghost_lantern: 16,
+  great_bellows: 9, storm_fan: 13, whirlwind_jar: 15, boulder_chute: 13, barrel_rack: 13, clockwork_ram: 18,
+  road_saw: 14, trip_hammer: 14, thresher: 17, road_guillotine: 16, headsman: 18, reaper_clock: 18,
+  toll_house: 0, salvage_yard: 0, field_mint: 0, repair_crane: 8, field_forge: 6, mender_shrine: 7,
+  fog_horn: 8, wailing_siren: 9, pipe_organ: 15, spore_house: 13, choking_stack: 14, miasma_still: 16,
+  firework_cart: 17, rocket_rack: 16, star_battery: 18, wasp_hive: 14, bomb_dovecote: 16, clockwork_kennel: 14,
+};
 
 /** Rough defensive power of a facility: damage per second weighted by road coverage. */
 export function facilityPower(g: Game, fs: FacilityState): number {
@@ -87,7 +79,7 @@ export function facilityPower(g: Game, fs: FacilityState): number {
     else if (d.behavior === 'pulse') p += st.slow * 60 + st.damage * 3;
     else if (d.behavior === 'bell' || d.behavior === 'tar' || d.behavior === 'magnet') p += 18;
     else if (d.behavior === 'rot') p += 6;
-    else if (d.plan) p += crowdDps(d, st.damage, st.fireRate) * (1 + st.crit * (st.critMult - 1)) * Math.min(1.6, st.range / 3.5) + (HELP[d.behavior] ?? 0);
+    else if (d.plan) p += MEASURED[d.id] * (d.cost / 100) * 3.6 * (d.damage ? (st.damage / d.damage) * (st.fireRate / d.fireRate) * (1 + st.crit * (st.critMult - 1)) : 1);
     else p += st.damage * st.fireRate * (1 + st.crit * (st.critMult - 1)) * (1 + (st.splash > 0 ? 1.2 : 0) + st.chain * 0.4) * Math.min(1.6, st.range / 3.5);
   }
   return p;
@@ -123,7 +115,7 @@ export function machineValue(g: Game, fid: string, id: string): number {
     let mult = 1 + (d.crit ?? 0) * ((d.critMult ?? 2) - 1);
     if (d.plan) {
       const armor = d.params?.pierceArmor ? 0 : (e.armor + plan.armorAdd) * typeArmor;
-      tot += weight * (crowdDps(d, d.damage, d.fireRate) * (1 - armor) + (HELP[d.behavior] ?? 0)) * (e.group < 3 && !['beam', 'salvo', 'execute'].includes(d.behavior) ? 0.6 : 1);
+      tot += weight * MEASURED[d.id] * 0.033 * d.cost * (1 - armor) / 0.85;
       continue;
     }
     const pack = Math.min(e.group, 8);
@@ -133,7 +125,7 @@ export function machineValue(g: Game, fid: string, id: string): number {
     tot += weight * Math.max(0, perHit) * d.fireRate * mult;
   }
   if (w <= 0) return 0;
-  const range = Math.sqrt(d.range / 3.5);
+  const range = d.plan ? 1 : Math.sqrt(d.range / 3.5);
   return (tot / w) * range / d.cost;
 }
 
@@ -157,7 +149,7 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
     ['catapult', (id) => fam(id) === 'catapult', Math.floor(attackers / 16)],
     ['fear', (id) => machineDef(id).behavior === 'fear', Math.floor(attackers / 9)],
     ['mender', (id) => machineDef(id).behavior === 'mender', Math.floor(attackers / 12)],
-    ['toll', (id) => machineDef(id).behavior === 'toll', Math.floor(attackers / 9)],
+    ...['toll_house', 'field_mint', 'salvage_yard'].map((t): [string, (id: string) => boolean, number] => [t, (id) => id === t, attackers >= 6 ? 1 : 0]),
   ];
   for (const [, pred, n] of quota) {
     const have = count(pred);

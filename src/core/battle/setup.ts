@@ -138,7 +138,7 @@ export function spawnEnemy(bt: Battle, rng: RngState, defId: string, s: number, 
     burrowUntil: 0, nextBurrow: def.abilities.includes('burrow') ? 1 + rand(rng) * (def.params?.burrowEvery ?? 7) : Infinity,
     reflectType: null, reflectUntil: 0, phase: 0, timers: {}, bellHp: def.params?.bellHp ? def.params.bellHp * plan.hpMult : 0,
     blocked: false, haste: 0, lastHitBy: -1,
-    fearUntil: 0, held: 0, sting: 0, stingUntil: 0, stingSrc: -1, tolled: false, dropBonus: 0,
+    fearUntil: 0, held: 0, stuck: 0, sting: 0, stingUntil: 0, stingSrc: -1, tolled: false, dropBonus: 0,
   };
   bt.enemies.push(e);
   if (def.boss) bt.bossId = e.id;

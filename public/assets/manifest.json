@@ -106,7 +106,27 @@
   "machine_scarecrow": "machine_scarecrow.webp",
   "machine_straw_knight": "machine_straw_knight.webp",
   "machine_powder_dummy": "machine_powder_dummy.webp",
-  "machine_hanged_jester": "machine_hanged_jester.webp"
+  "machine_hanged_jester": "machine_hanged_jester.webp",
+  "machine_dragon_furnace": "machine_dragon_furnace.webp",
+  "machine_naphtha_hose": "machine_naphtha_hose.webp",
+  "machine_phoenix_brazier": "machine_phoenix_brazier.webp",
+  "machine_sun_lens": "machine_sun_lens.webp",
+  "machine_rime_lance": "machine_rime_lance.webp",
+  "machine_ghost_lantern": "machine_ghost_lantern.webp",
+  "machine_great_bellows": "machine_great_bellows.webp",
+  "machine_storm_fan": "machine_storm_fan.webp",
+  "machine_whirlwind_jar": "machine_whirlwind_jar.webp",
+  "machine_trip_hammer": "machine_trip_hammer.webp",
+  "machine_thresher": "machine_thresher.webp",
+  "machine_road_guillotine": "machine_road_guillotine.webp",
+  "machine_headsman": "machine_headsman.webp",
+  "machine_reaper_clock": "machine_reaper_clock.webp",
+  "machine_toll_house": "machine_toll_house.webp",
+  "machine_salvage_yard": "machine_salvage_yard.webp",
+  "machine_field_mint": "machine_field_mint.webp",
+  "machine_repair_crane": "machine_repair_crane.webp",
+  "machine_field_forge": "machine_field_forge.webp",
+  "machine_mender_shrine": "machine_mender_shrine.webp"
  },
  "sheets": {
   "orc_raider": {

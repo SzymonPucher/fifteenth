@@ -29,6 +29,13 @@ npm run playtest -- --seeds 4 --months 40 --label mysweep   # bot sweep, report 
 npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 ```
 
+## Items, relics and plans
+
+- 1,062 items: the first 500 come from the design CSV (`scripts/import-items.ts`), the rest from the lists in `scripts/item-lists.ts` (`scripts/gen-items.ts`); `npm run items` writes them all. Each has a picture of its own, rendered in Blender.
+- 52 of them are **relics** (slot `town`): very rare, they go into one of a settlement's two relic places and work for the whole settlement. `src/core/town.ts` adds up what they do.
+- 36 of the 104 buildings need a **plan**, which tougher enemies and bosses sometimes drop. They are listed in `scripts/plan-buildings.ts`; how they fight is in `src/core/battle/plans.ts`, and which plan turns up when in `src/core/plans.ts`. The chances are in `src/data/balance.json`.
+- `npm run lab -- plans` measures how much stronger each of these buildings makes a town for its price, to keep them in line.
+
 ## Layout
 
 - `src/core` game rules, pure TypeScript and deterministic (seed + action log replays a run)
@@ -38,6 +45,7 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - `src/playtest` bot strategies, sweeps, metrics and flags
 - `art/enemies` Blender models and animation of the enemies, written in Python; see below
 - `art/machines` the same for the machines
+- `art/items` the same for the item icons
 - `public/assets` SVG placeholders, one per asset id; to replace one, put the PNG or WebP in `public/assets` and map the id to its file name under `final` in `manifest.json` (for example `"machine_cannon": "machine_cannon.webp"`)
 
 ## Enemy sprites
@@ -51,11 +59,23 @@ blender -b --factory-startup -P art/enemies/pack.py -- --src art/out --assets pu
 
 Add `--preview` to the first command for a quick look at a few frames. The second writes the WebP files and their entries in `public/assets/manifest.json`; an enemy without a sheet falls back to its SVG placeholder.
 
+## Item icons
+
+`icons.py` builds every icon from what the item is (a part such as a barrel, a lens or a gear), its name (paint, metal, dents, frost, thorns and so on) and its rarity; `relics.py` has one model for each relic. `finish.py` holds the finishes and `nouns.py` the parts. To make them again after a change:
+
+```
+blender -b --factory-startup -P art/items/icons.py -- --out art/out/items --only ITM-501,ITM-502
+blender -b --factory-startup -P art/items/pack.py -- --src art/out/items --assets public/assets
+```
+
+The first keeps pictures that are already there, so delete the ones to redo. The second writes one WebP atlas per slot and `src/data/item-icons.json`, and names the pairs that look most alike. All 1,062 take a few hours on a laptop.
+
 ## Machine sprites
 
 Machines are drawn in two layers: a base that stands still and a top that turns toward the target and plays its firing frames. Guns have 32 facings (24 or 16 for the slow, heavy ones), machines that stand on the road one picture per road heading, and machines that act all around, such as bells and frost emitters, a single one. They are modelled by script in Blender (5.3 or later):
 
 - `guns.py`, `turrets.py`, `strange.py`, `engines.py` and `road.py` hold the models with their firing poses, and `models.py` the list of them
+- `hearth.py`, `works.py` and `wonders.py` the same for the buildings that need a plan, and `movers.py` what those send down the road: boulders, barrels, rams, wasps, pigeons and hounds
 - `kit.py` has the parts they share, on top of the enemies' `rig.py`
 - `paint.py` has the painted materials: worn iron, brass, grained wood, stained stone
 - `studio.py` has the camera, the light and the ink lines

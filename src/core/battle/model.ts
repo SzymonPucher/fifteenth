@@ -43,6 +43,8 @@ export interface BEnemy {
   fearUntil: number;
   /** How often it was shoved, scared or held: each time works less well. */
   held: number;
+  /** Seconds it has stood at a barricade: after a while it swings harder, so that no wall holds for ever. */
+  stuck: number;
   /** A swarm on it: damage per second, until when, and whose. */
   sting: number;
   stingUntil: number;

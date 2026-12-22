@@ -130,10 +130,11 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
           ns = Math.min(ns, m.s - 0.35);
           if (ns < e.s) ns = e.s;
           e.blocked = true;
+          e.stuck += dt;
           // Attack the blocker
           const siegeSlow = machineDef(m.defId).params?.siegeSlow ?? 0;
           const flood = machineDef(m.defId).params?.flood ?? 0;
-          damageMachine(bt, rng, m, def.siege * bt.plan.hpMult ** 0.5 * (1 - siegeSlow - flood * 0.5) * dt, e, true);
+          damageMachine(bt, rng, m, def.siege * bt.plan.hpMult ** 0.5 * (1 + Math.max(0, e.stuck - 20) / 20) * (1 - siegeSlow - flood * 0.5) * dt, e, true);
           const ts = hasEffect(m.st, 'thornSlow');
           if (ts) { e.slow = Math.max(e.slow, Number(ts.value)); e.slowUntil = t + Number(ts.time); }
           const thorns = (machineDef(m.defId).thorns ?? 0) + (bt.town.thorns ?? 0);

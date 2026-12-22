@@ -2170,7 +2170,7 @@
   "cost": 95,
   "buildDays": 4,
   "hp": 140,
-  "damage": 4,
+  "damage": 5,
   "fireRate": 4,
   "range": 2.5,
   "burn": 7,
@@ -2278,12 +2278,12 @@
   "cost": 115,
   "buildDays": 4,
   "hp": 90,
-  "damage": 5,
+  "damage": 10,
   "fireRate": 4,
   "range": 4.2,
   "params": {
    "ramp": 0.25,
-   "rampMax": 1.5
+   "rampMax": 2
   },
   "flavor": "A spyglass for the sun. Hold still, please."
  },
@@ -2314,14 +2314,14 @@
   "cost": 110,
   "buildDays": 4,
   "hp": 100,
-  "damage": 3.5,
+  "damage": 7.5,
   "fireRate": 4,
   "range": 3.8,
   "slow": 0.45,
   "slowDuration": 1,
   "params": {
    "ramp": 0.2,
-   "rampMax": 1.2
+   "rampMax": 1.6
   },
   "flavor": "A white line on the air, and at its end somebody very cold."
  },
@@ -2352,7 +2352,7 @@
   "cost": 170,
   "buildDays": 5,
   "hp": 90,
-  "damage": 7,
+  "damage": 13,
   "fireRate": 4,
   "range": 4.6,
   "params": {
@@ -2389,12 +2389,12 @@
   "cost": 90,
   "buildDays": 4,
   "hp": 120,
-  "damage": 5,
+  "damage": 55,
   "fireRate": 0.3,
   "range": 3,
   "params": {
    "arc": 1.1,
-   "push": 0.8
+   "push": 1.4
   },
   "flavor": "Leather lungs the size of a barn door. It only breathes out."
  },
@@ -2425,12 +2425,12 @@
   "cost": 115,
   "buildDays": 4,
   "hp": 130,
-  "damage": 3,
+  "damage": 21,
   "fireRate": 0.9,
   "range": 4.4,
   "params": {
    "arc": 0.6,
-   "push": 0.3
+   "push": 0.4
   },
   "flavor": "Four brass blades and a grudge against moths."
  },
@@ -2461,12 +2461,12 @@
   "cost": 150,
   "buildDays": 5,
   "hp": 100,
-  "damage": 22,
+  "damage": 65,
   "fireRate": 0.35,
   "range": 2.8,
   "params": {
    "arc": 6.3,
-   "push": 0.6
+   "push": 0.8
   },
   "flavor": "Someone bottled a storm. Someone else drew the cork."
  },
@@ -2533,7 +2533,7 @@
   "cost": 110,
   "buildDays": 4,
   "hp": 90,
-  "damage": 85,
+  "damage": 260,
   "fireRate": 0.18,
   "range": 2.6,
   "splash": 1.3,
@@ -2571,7 +2571,7 @@
   "cost": 230,
   "buildDays": 6,
   "hp": 200,
-  "damage": 110,
+  "damage": 150,
   "fireRate": 0.12,
   "range": 2.8,
   "params": {
@@ -2608,9 +2608,9 @@
   "cost": 85,
   "buildDays": 3,
   "hp": 160,
-  "damage": 5,
+  "damage": 11.5,
   "fireRate": 5,
-  "range": 1.5,
+  "range": 1.7,
   "params": {},
   "flavor": "It was made for oak. Orcs are softer."
  },
@@ -2641,9 +2641,9 @@
   "cost": 105,
   "buildDays": 4,
   "hp": 180,
-  "damage": 48,
+  "damage": 86,
   "fireRate": 0.55,
-  "range": 1.7,
+  "range": 1.8,
   "params": {
    "stun": 0.35
   },
@@ -2676,7 +2676,7 @@
   "cost": 150,
   "buildDays": 5,
   "hp": 180,
-  "damage": 7,
+  "damage": 10.5,
   "fireRate": 5,
   "range": 1.8,
   "params": {
@@ -2711,11 +2711,11 @@
   "cost": 110,
   "buildDays": 4,
   "hp": 160,
-  "damage": 60,
-  "fireRate": 0.5,
-  "range": 1.1,
+  "damage": 120,
+  "fireRate": 0.8,
+  "range": 1.3,
   "params": {
-   "threshold": 0.35
+   "threshold": 0.45
   },
   "flavor": "Mind the step. Mind the blade."
  },
@@ -2746,11 +2746,11 @@
   "cost": 150,
   "buildDays": 5,
   "hp": 170,
-  "damage": 90,
-  "fireRate": 0.5,
-  "range": 2,
+  "damage": 130,
+  "fireRate": 0.75,
+  "range": 2.4,
   "params": {
-   "threshold": 0.3
+   "threshold": 0.4
   },
   "flavor": "He bows first. He was built polite."
  },
@@ -2781,11 +2781,11 @@
   "cost": 240,
   "buildDays": 6,
   "hp": 130,
-  "damage": 45,
-  "fireRate": 0.2,
+  "damage": 120,
+  "fireRate": 0.25,
   "range": 4.5,
   "params": {
-   "threshold": 0.22,
+   "threshold": 0.33,
    "all": 1,
    "dropBonus": 0.5
   },
@@ -2929,7 +2929,8 @@
   "params": {
    "heal": 24,
    "healShare": 0.03,
-   "one": 1
+   "one": 1,
+   "over": 0.5
   },
   "flavor": "Lifts a new plate into place while the old one is still falling off."
  },
@@ -2962,11 +2963,11 @@
   "hp": 150,
   "damage": 0,
   "fireRate": 0.33,
-  "range": 2.6,
+  "range": 3.2,
   "params": {
    "heal": 6,
    "healShare": 0.01,
-   "dmgBuff": 0.12,
+   "dmgBuff": 0.4,
    "buffTime": 3.5
   },
   "flavor": "Sharpens, straightens and swears, all at once."
@@ -3005,7 +3006,9 @@
    "heal": 5,
    "healShare": 0.02,
    "wake": 1,
-   "revive": 1
+   "revive": 1,
+   "dmgBuff": 0.22,
+   "buffTime": 3.5
   },
   "flavor": "Leave a cog in the bowl. Something will come and fit it."
  },
@@ -3037,10 +3040,10 @@
   "buildDays": 4,
   "hp": 110,
   "damage": 0,
-  "fireRate": 0.16,
-  "range": 3,
+  "fireRate": 0.2,
+  "range": 3.4,
   "params": {
-   "fear": 0.9
+   "fear": 2.8
   },
   "flavor": "Built to keep ships off the rocks. Works on boots as well."
  },
@@ -3072,12 +3075,12 @@
   "buildDays": 4,
   "hp": 100,
   "damage": 0,
-  "fireRate": 0.3,
+  "fireRate": 0.4,
   "range": 3.8,
   "params": {
-   "fear": 1.6,
+   "fear": 2.2,
    "one": 1,
-   "mark": 0.2,
+   "mark": 0.35,
    "markTime": 5
   },
   "flavor": "It calls the biggest one by name. He would rather it did not."
@@ -3109,11 +3112,11 @@
   "cost": 190,
   "buildDays": 6,
   "hp": 160,
-  "damage": 40,
+  "damage": 150,
   "fireRate": 0.16,
   "range": 3.6,
   "params": {
-   "fear": 1.1
+   "fear": 1.5
   },
   "flavor": "The low notes loosen teeth. The high ones loosen resolve."
  },
@@ -3144,7 +3147,7 @@
   "cost": 105,
   "buildDays": 4,
   "hp": 100,
-  "damage": 9,
+  "damage": 38,
   "fireRate": 0.22,
   "range": 3.5,
   "splash": 1.2,
@@ -3180,7 +3183,7 @@
   "cost": 125,
   "buildDays": 5,
   "hp": 150,
-  "damage": 7,
+  "damage": 22,
   "fireRate": 0.18,
   "range": 5.5,
   "splash": 1.8,
@@ -3216,7 +3219,7 @@
   "cost": 155,
   "buildDays": 5,
   "hp": 100,
-  "damage": 10,
+  "damage": 35,
   "fireRate": 0.22,
   "range": 3.8,
   "splash": 1.3,
@@ -3329,7 +3332,7 @@
   "cost": 250,
   "buildDays": 6,
   "hp": 150,
-  "damage": 130,
+  "damage": 165,
   "fireRate": 0.15,
   "range": 7,
   "minRange": 1.5,
@@ -3367,7 +3370,7 @@
   "cost": 100,
   "buildDays": 4,
   "hp": 90,
-  "damage": 14,
+  "damage": 19,
   "fireRate": 0.35,
   "range": 3.6,
   "params": {
@@ -3402,7 +3405,7 @@
   "cost": 150,
   "buildDays": 5,
   "hp": 90,
-  "damage": 34,
+  "damage": 68,
   "fireRate": 0.45,
   "range": 11,
   "splash": 0.8,
@@ -3438,11 +3441,11 @@
   "cost": 160,
   "buildDays": 5,
   "hp": 140,
-  "damage": 45,
+  "damage": 140,
   "fireRate": 0.4,
   "range": 3.4,
   "params": {
-   "hold": 1.4
+   "hold": 1.8
   },
   "flavor": "Good dogs. Wind them every morning."
  }

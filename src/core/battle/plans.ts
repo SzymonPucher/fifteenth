@@ -120,7 +120,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
         fx(bt, { k: 'text', x: e.x, y: e.y, text: '†', tone: 'crit' });
         applyDamage(bt, rng, e, e.hp + 1, st.damageType, m, { direct: false, pure: true, crit: true });
       }
-    } else if (!P.all && !near.some((e) => e.boss || e.hp <= e.maxHp * (P.threshold + 0.3))) return false; // waits for someone worth the blade
+    }
     const { dmg, crit } = swing(bt, rng, m, st);
     if (P.all) for (const e of near) { if (e.alive) hit(bt, rng, m, st, e, dmg, { crit }); }
     else if (!doomed.length) {
@@ -145,10 +145,11 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
         fx(bt, { k: 'text', x: o.x, y: o.y, text: 'Rebuilt!', tone: 'heal' });
       }
     }
-    let hurt = near.filter((o) => !o.dead && o.hp < o.maxHp);
+    const full = 1 + (P.over ?? 0); // a crane bolts spare plates on top of a sound wall
+    let hurt = near.filter((o) => !o.dead && o.hp < o.maxHp * (o.onPath ? full : 1));
     if (P.one) hurt = hurt.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 1);
     for (const o of hurt) {
-      o.hp = Math.min(o.maxHp, o.hp + P.heal + P.healShare * o.maxHp);
+      o.hp = Math.min(o.maxHp * (o.onPath ? full : 1), o.hp + P.heal + P.healShare * o.maxHp);
       did = true;
       fx(bt, { k: 'text', x: o.x, y: o.y, text: '+', tone: 'heal' });
     }
