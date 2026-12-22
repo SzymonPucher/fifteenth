@@ -109,7 +109,7 @@ function depotTab(g: Game): string {
   if (!waiting.length) html += `<div class="muted">Nothing waiting. Ordered machines appear here when they arrive.</div>`;
   for (const m of waiting) {
     const d = machineDef(m.defId);
-    html += `<div class="card click" data-act="place" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div><button class="btn small primary">Place</button></div>`;
+    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div><button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button></div>`;
   }
   const transit = g.transits.filter((t) => t.to === fid);
   if (transit.length) html += `<div class="muted">${transit.length} machine(s) in transit, arriving ${transit.map((t) => formatDate(dateOf(t.arriveDay))).join(', ')}.</div>`;
@@ -291,7 +291,7 @@ function inspector(g: Game): string {
     }).join('')}</div>
     <div class="muted flavor">${g.phase === 'planning' ? 'Tap a fitted item to take it off, or an empty slot to see what fits.' : 'Items can be changed between waves.'}</div>
     ${g.phase === 'planning' ? `<div class="row orders" style="flex-wrap:wrap;margin-top:6px">
-      <button class="btn small" data-act="move" data-id="${m.uid}">Move</button>
+      ${m.pos ? `<button class="btn small" data-act="move" data-id="${m.uid}">Move</button>` : `<button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button>`}
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">Sell</button>
       ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)} (${transferCost(m, g.facilities[fid], f)}g, ${transferDays(g.facilities[fid], f)} day${transferDays(g.facilities[fid], f) === 1 ? '' : 's'})</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer</button>` : ''}
     </div>` : ''}</div>`;
