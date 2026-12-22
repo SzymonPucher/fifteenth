@@ -37,6 +37,10 @@ export interface MachineSheet {
   loop: boolean;
   /** Where shots leave from, in tiles: ahead, to the side, up. */
   muzzles: [number, number, number][];
+  /** The burst of light there: its kind, its length in tiles, and how steeply the barrel points up, in radians. */
+  flash?: [string, number, number];
+  /** How a shot jolts what turns: back and down, in tiles, and for how many seconds. */
+  kick?: [number, number, number];
   /** The still portrait: its pixels per tile and ground point. */
   portrait: [number, number, number];
 }

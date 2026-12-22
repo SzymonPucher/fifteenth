@@ -1,6 +1,7 @@
 """Render the machines to sprite sheets.
 
   blender -b --factory-startup -P art/machines/render.py -- --out art/out/machines [--only a,b] [--samples 6]
+  ... --facts    only the timing and muzzle numbers again, keeping the pictures
 
 Each machine gives <id>.png, one sheet with what stands still (one picture per road heading) and what turns (every
 facing and firing frame), <id>_portrait.png for the interface, and <id>.json with where everything is. pack.py turns
@@ -198,6 +199,16 @@ def pictures(posed, full, rho, show, holdout=None, shade=None):
     return out
 
 
+def facts(m, P):
+    """What the game needs to know besides the pictures: timing, and where shots leave from."""
+    P.pose(0, ('fire', 0.0) if m.fire else ('idle', 0.0))
+    ends = [m.bones[bone].matrix_world @ Vector(loc) for bone, loc in m.muzzles]
+    ahead = [m.bones[bone].matrix_world.to_3x3() @ Vector((1, 0, 0)) for bone, _ in m.muzzles]
+    tilt = math.asin(max(-1, min(1, ahead[0].normalized().z))) if ahead else 0
+    return {'idle': m.idle, 'idleTime': m.idle_time, 'fire': list(m.fire), 'end': m.end, 'loop': m.loop,
+            'muzzles': [[round(w.x, 3), round(-w.y, 3), round(w.z, 3)] for w in ends], 'flash': [*m.flash, round(tilt, 3)], 'kick': list(m.kick)}
+
+
 def render_machine(mid, out, samples):
     t0 = time.time()
     studio.studio(samples)
@@ -248,9 +259,7 @@ def render_machine(mid, out, samples):
         sheet[y:y + h, x:x + w][solid] = p[solid]
         rects += [x, y, w, h, int(gx), int(gy)]
     studio.save(sheet, os.path.join(out, f'{mid}.png'))
-    # Where shots leave from, and the still portrait
-    P.pose(0, ('fire', 0.0) if m.fire else ('idle', 0.0))
-    ends = [m.bones[bone].matrix_world @ Vector(loc) for bone, loc in m.muzzles]
+    # The still portrait
     q = P.pose(m.facing, m.portrait, m.facing if road else 0.0)
     b = bounds(q, lambda top: True)
     big = PORTRAIT / (max(b[1] - b[0], b[2] - b[3]) * 1.04)
@@ -262,9 +271,8 @@ def render_machine(mid, out, samples):
     n = len(base) * 6
     frames = [v for i in which for v in rects[n + i * 6:n + i * 6 + 6]]
     k = 128 / PORTRAIT  # the game counts the portrait as 128 wide, whatever its size
-    meta = {'base': rects[:n], 'frames': frames, 'baseDensity': rho, 'density': rho, 'dirs': dirs, 'idle': m.idle, 'idleTime': m.idle_time,
-            'fire': list(m.fire), 'end': m.end, 'loop': m.loop, 'muzzles': [[round(w.x, 3), round(-w.y, 3), round(w.z, 3)] for w in ends],
-            'flash': list(m.flash), 'kick': list(m.kick), 'portrait': [round(big * k, 3), round(gx * k, 2), round(gy * k, 2)]}
+    meta = {'base': rects[:n], 'frames': frames, 'baseDensity': rho, 'density': rho, 'dirs': dirs,
+            'portrait': [round(big * k, 3), round(gx * k, 2), round(gy * k, 2)], **facts(m, P)}
     with open(os.path.join(out, f'{mid}.json'), 'w') as f:
         json.dump(meta, f)
     print(f'[machine] {mid}: {len(tops)} frames, {W}x{H} at {rho}, {sum(w * h for w, h in sizes) / W / H:.0%} full, {time.time() - t0:.0f}s', flush=True)
@@ -275,10 +283,20 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--only', default='')
     ap.add_argument('--samples', type=int, default=6)
+    ap.add_argument('--facts', action='store_true')
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
     os.makedirs(a.out, exist_ok=True)
     for mid in [i for i in a.only.split(',') if i] or list(MACHINES):
-        render_machine(mid, os.path.abspath(a.out), a.samples)
+        if not a.facts:
+            render_machine(mid, os.path.abspath(a.out), a.samples)
+            continue
+        path = os.path.join(a.out, f'{mid}.json')
+        with open(path) as f:
+            meta = json.load(f)
+        studio.studio()
+        m = build(mid)
+        with open(path, 'w') as f:
+            json.dump({**meta, **facts(m, Parts(m))}, f)
 
 
 if __name__ == '__main__':

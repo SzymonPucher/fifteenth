@@ -31,6 +31,11 @@ export function sheetColumn(sh: Pick<MachineSheet, 'idle' | 'idleTime' | 'fire' 
   return sh.idle > 1 ? Math.floor(((clock / sh.idleTime) % 1) * sh.idle) : 0;
 }
 
+/** How much of a shot's jolt is left after `since` seconds: all of it at once, then easing back. */
+export function recoil(since: number, seconds: number): number {
+  return since < seconds ? (1 - since / seconds) ** 2 : 0;
+}
+
 /** Where a machine looks while it waits: down the road, at the first stretch the attackers cross within its reach. */
 export function restAngle(fid: string, id: string, x: number, y: number): number {
   const path = pathOf(facilityDef(fid).map);

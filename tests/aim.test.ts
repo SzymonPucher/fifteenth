@@ -9,8 +9,9 @@ import { dirAt, distToPath, pathOf, pointAt } from '../src/core/path';
 import { makeRng } from '../src/core/rng';
 import type { Machine } from '../src/core/types';
 import { planWave } from '../src/core/waves';
-import { facing, restAngle, sheetColumn, turnToward } from '../src/render/aim';
+import { facing, recoil, restAngle, sheetColumn, turnToward } from '../src/render/aim';
 import type { MachineSheet } from '../src/render/assets';
+import { canvasSize, density } from '../src/render/density';
 
 const START = 'drowned_harbor';
 const TAU = Math.PI * 2;
@@ -154,5 +155,34 @@ describe('machine art', () => {
       if (d.behavior !== 'barricade') expect(s.fire.length, d.id).toBeGreaterThan(0);
       if (d.damage > 0 && d.placement === 'off' && d.behavior !== 'pulse' && d.behavior !== 'bell') expect(s.dirs, d.id).toBeGreaterThanOrEqual(16);
     }
+  });
+});
+
+describe('recoil', () => {
+  it('jolts at once and eases back to rest', () => {
+    expect(recoil(0, 0.3)).toBe(1);
+    let last = 1;
+    for (let t = 0.02; t < 0.3; t += 0.02) {
+      expect(recoil(t, 0.3)).toBeLessThan(last);
+      last = recoil(t, 0.3);
+    }
+    expect(recoil(0.3, 0.3)).toBe(0);
+    expect(recoil(99, 0.3)).toBe(0);
+    expect(recoil(0, 0)).toBe(0);
+  });
+});
+
+describe('canvas size', () => {
+  it('draws one canvas pixel for each pixel of the screen', () => {
+    expect(canvasSize(800, 600, 1)).toEqual({ width: 800, height: 600, zoom: 1 });
+    expect(canvasSize(400, 380, 2)).toEqual({ width: 800, height: 760, zoom: 0.5 });
+  });
+
+  it('stays within what phones and large screens draw quickly', () => {
+    expect(density(412, 385, 3.5)).toBe(2.5);
+    const big = canvasSize(3840, 2160, 2);
+    expect(big.width).toBe(3840);
+    expect(density(1920, 1080, 2)).toBeLessThan(1.6);
+    expect(density(1000, 700, 0.8)).toBe(1);
   });
 });

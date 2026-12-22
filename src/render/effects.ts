@@ -209,7 +209,7 @@ export function spawnFx(scene: Phaser.Scene, world: Phaser.GameObjects.Container
     case 'text': {
       const c = iso(f.x, f.y);
       const col = f.tone === 'crit' ? P.ochreLight : f.tone === 'heal' ? P.good : f.tone === 'gold' ? P.gold : P.paper;
-      const tx = scene.add.text(c.x, c.y - 40, f.text, { fontFamily: 'Georgia, serif', fontSize: f.tone === 'crit' ? '18px' : '14px', color: col, stroke: P.ink, strokeThickness: 4 }).setOrigin(0.5).setDepth(7000);
+      const tx = scene.add.text(c.x, c.y - 40, f.text, { fontFamily: 'Georgia, serif', fontSize: f.tone === 'crit' ? '18px' : '14px', color: col, stroke: P.ink, strokeThickness: 4, resolution: 2 }).setOrigin(0.5).setDepth(7000);
       world.add(tx);
       out.push({ g: tx, until: now + 700, update: (t) => { const k = 1 - (now + 700 - t) / 700; tx.setY(c.y - 40 - k * 24).setAlpha(1 - k); } });
       break;

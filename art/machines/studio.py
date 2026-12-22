@@ -4,7 +4,6 @@ Copies of the posed models stand in front of one camera, are rendered at twice t
 and are then shrunk, so that a whole sprite sheet comes from one render."""
 import math
 import os
-import tempfile
 
 import bpy
 import numpy as np
@@ -212,13 +211,20 @@ class Stage:
         self.col.objects.link(o)
 
     def _render(self, name):
-        sc = bpy.context.scene
-        path = os.path.join(tempfile.gettempdir(), f'stage_{os.getpid()}_{name}.png')
-        sc.render.filepath = path
-        bpy.ops.render.render(write_still=True)
-        px = load(path)
-        os.remove(path)
-        return px
+        path = os.path.join(bpy.app.tempdir, f'{name}.png')
+        bpy.context.scene.render.filepath = path
+        for left in (2, 1, 0):
+            # Windows clears its Temp folder when the disk runs low, and Blender's working folder goes with it
+            os.makedirs(bpy.app.tempdir, exist_ok=True)
+            try:
+                bpy.ops.render.render(write_still=True)
+                px = load(path)
+                os.remove(path)
+                return px
+            except (RuntimeError, OSError) as e:
+                if not left:
+                    raise
+                print(f'[machine] {name} again after: {str(e).splitlines()[0]}', flush=True)
 
     def alpha(self, samples=4):
         """Quick look at what covers the picture and how much, at SS times its size."""

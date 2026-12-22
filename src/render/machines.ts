@@ -7,8 +7,9 @@ import type { Battle, BMachine } from '../core/battle/model';
 import { facilityDef, machineDef } from '../core/content';
 import { dirAt, nearestOnPath, pathOf } from '../core/path';
 import type { Machine } from '../core/types';
-import { facing, restAngle, sheetColumn, TAU, turnToward } from './aim';
+import { facing, recoil, restAngle, sheetColumn, TAU, turnToward } from './aim';
 import { machineSheet, machineSheetUrl, type MachineSheet } from './assets';
+import { FLASH_ORIGIN, FLASH_UNIT, flashTexture } from './flash';
 import { iso, TW } from './iso';
 
 /** Map pixels per tile unit across the screen, and per unit of height. */
@@ -18,6 +19,8 @@ const RISE = UNIT * Math.sqrt(0.75);
 export const AIR = 4000;
 /** Sheet pixels kept in memory: when a town needs more, the ones used longest ago that it doesn't need are dropped. */
 const BUDGET = 14e6;
+/** Milliseconds a muzzle flash lasts. */
+const FLASH = 80;
 /** Seconds before a sheet that failed to load is asked for again. */
 const RETRY = 6;
 
@@ -27,6 +30,7 @@ interface Sprite {
   id: string;
   base: Phaser.GameObjects.Image;
   top: Phaser.GameObjects.Image;
+  flash?: Phaser.GameObjects.Image;
   x: number;
   y: number;
   rest: number;
@@ -41,6 +45,9 @@ interface Sprite {
   clock: number;
   /** Scene time until which it glows from a blow. */
   hurt: number;
+  /** Scene time of the muzzle flash's end, and a random number that makes each one a little different. */
+  lit: number;
+  wild: number;
 }
 
 export interface Muzzle {
@@ -51,6 +58,9 @@ export interface Muzzle {
   /** Draw what leaves it at this depth: behind the machine when it flies up the screen, else over everything. */
   depth: number;
 }
+
+/** The angle of the picture shown, which is the nearest one drawn. */
+const shownAngle = (s: Sprite, sh: MachineSheet): number => (sh.dirs > 1 ? (facing(s.angle, sh.dirs) / sh.dirs) * TAU : 0);
 
 export class MachineSprites {
   private sprites = new Map<number, Sprite>();
@@ -85,6 +95,7 @@ export class MachineSprites {
   private drop(s: Sprite): void {
     s.base.destroy();
     s.top.destroy();
+    s.flash?.destroy();
   }
 
   /** The machine's sheet once its picture is loaded; asks for it otherwise. */
@@ -146,7 +157,7 @@ export class MachineSprites {
     const base = this.scene.add.image(0, 0, `machine_${id}`);
     const top = this.scene.add.image(0, 0, `machine_${id}`).setVisible(false);
     this.world.add([base, top]);
-    const s: Sprite = { id, base, top, x: NaN, y: NaN, rest: 0, angle: 0, aim: 0, look: 0, target: -1, shots: -1, since: 99, clock: Math.random() * 10, hurt: 0 };
+    const s: Sprite = { id, base, top, x: NaN, y: NaN, rest: 0, angle: 0, aim: 0, look: 0, target: -1, shots: -1, since: 99, clock: Math.random() * 10, hurt: 0, lit: 0, wild: 0 };
     this.move(s, x, y);
     s.angle = s.rest;
     return s;
@@ -196,7 +207,11 @@ export class MachineSprites {
     s.since += dt;
     if (!bm) s.shots = -1;
     else {
-      if (s.shots >= 0 && bm.shots > s.shots) s.since = 0;
+      if (s.shots >= 0 && bm.shots > s.shots) {
+        s.since = 0;
+        s.lit = this.scene.time.now + FLASH;
+        s.wild = Math.random();
+      }
       s.shots = bm.shots;
     }
     const sh = machineSheet(s.id);
@@ -240,6 +255,35 @@ export class MachineSprites {
       if (tint === null) o.clearTint();
       else o.setTint(tint);
     }
+    const [back, down, seconds] = sh?.kick ?? [0, 0, 0];
+    const k = recoil(s.since, seconds);
+    if (k) {
+      const a = shownAngle(s, sh!);
+      const d = iso(Math.cos(a) * back * k, Math.sin(a) * back * k);
+      top.setPosition(p.x - d.x, p.y - d.y + down * k * RISE);
+    }
+    this.drawFlash(s, sh);
+  }
+
+  /** The burst of light at the muzzle just after a shot. */
+  private drawFlash(s: Sprite, sh: MachineSheet | null): void {
+    const left = (s.lit - this.scene.time.now) / FLASH;
+    const [kind, size, tilt] = sh?.flash ?? ['', 0, 0];
+    const key = left > 0 ? flashTexture(this.scene, kind) : undefined;
+    if (!key) {
+      s.flash?.setVisible(false);
+      return;
+    }
+    if (!s.flash) this.world.add((s.flash = this.scene.add.image(0, 0, key).setOrigin(FLASH_ORIGIN, 0.5)));
+    const m = this.muzzleOf(s);
+    const d = iso(Math.cos(m.angle) * Math.cos(tilt), Math.sin(m.angle) * Math.cos(tilt));
+    const y = d.y - Math.sin(tilt) * RISE;
+    const long = Math.hypot(d.x, y) / UNIT; // shorter when it points at the viewer or away
+    const scale = ((size * UNIT) / FLASH_UNIT) * (0.85 + 0.35 * s.wild) * (0.65 + 0.35 * left);
+    s.flash.setTexture(key).setVisible(true).setPosition(m.x, m.y).setDepth(m.depth)
+      .setRotation(Math.atan2(y, d.x) + (s.wild - 0.5) * 0.2)
+      .setScale(scale * (0.6 + 0.4 * long), scale * (s.wild > 0.5 ? 1 : -1))
+      .setAlpha(Math.min(1, left * 2));
   }
 
   /** The machine being placed, under the pointer; null removes it. */
@@ -267,12 +311,15 @@ export class MachineSprites {
   /** Where a machine's shots leave from, in map pixels. */
   muzzle(uid: number): Muzzle | null {
     const s = this.sprites.get(uid);
-    if (!s) return null;
+    return s ? this.muzzleOf(s) : null;
+  }
+
+  private muzzleOf(s: Sprite): Muzzle {
     const p = iso(s.x, s.y);
     const sh = machineSheet(s.id);
     if (!sh?.muzzles.length) return { x: p.x, y: p.y - 22, angle: s.angle, id: s.id, depth: AIR };
     const [f, q, h] = sh.muzzles[Math.max(0, s.shots) % sh.muzzles.length];
-    const a = sh.dirs > 1 ? (facing(s.angle, sh.dirs) / sh.dirs) * TAU : 0;
+    const a = shownAngle(s, sh);
     const m = iso(s.x + f * Math.cos(a) - q * Math.sin(a), s.y + f * Math.sin(a) + q * Math.cos(a));
     return { x: m.x, y: m.y - h * RISE, angle: a, id: s.id, depth: Math.sin(a) + Math.cos(a) < 0 ? p.y + 1.005 : AIR };
   }

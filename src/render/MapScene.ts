@@ -73,6 +73,11 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ZERO', () => { this.userZoom = 1; this.pan = { x: 0, y: 0 }; this.layout(); });
   }
 
+  /** Canvas pixels per layout pixel. */
+  private get px(): number {
+    return this.scale.displayScale.x || 1;
+  }
+
   private layout(): void {
     const fac = store.view.facility ? facilityDef(store.view.facility) : null;
     if (!fac) return;
@@ -85,7 +90,7 @@ export class MapScene extends Phaser.Scene {
     this.world.setScale(z);
     const cx = ((fac.map.width - fac.map.height) * (TW / 2)) / 2;
     const cy = ((fac.map.width + fac.map.height) * (TW / 4)) / 2;
-    this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10);
+    this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10 * this.px);
   }
 
   /** Zoom by `k` keeping the world point under (sx, sy) on screen still. */
@@ -114,7 +119,7 @@ export class MapScene extends Phaser.Scene {
     if (this.dragStart && p.isDown && !store.view.placing) {
       const dx = p.x - this.dragStart.x;
       const dy = p.y - this.dragStart.y;
-      if (Math.hypot(dx, dy) > 8) {
+      if (Math.hypot(dx, dy) > 8 * this.px) {
         this.dragStart.moved = true;
         this.pan.x = this.dragStart.sx + dx;
         this.pan.y = this.dragStart.sy + dy;
