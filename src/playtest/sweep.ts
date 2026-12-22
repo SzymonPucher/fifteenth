@@ -25,6 +25,10 @@ export interface Metrics {
   deathMonths: Record<number, number>;
   medianMonths: number;
   itemsPerRun: number;
+  relicsPerRun: number;
+  plansPerRun: number;
+  /** Median month of the first, second, ... plan, over the runs that found that many. */
+  planPace: number[];
 }
 
 export interface Flag {
@@ -126,6 +130,9 @@ export function computeMetrics(results: RunResult[], cfg: SweepConfig): Metrics 
     runs: results.length, byBot, byStart, winShare, machineUse: famUse, machineVariantUse: varUse, enemyLeakRate, enemyKillShare,
     enemySeen: seen, eventFreq, goldCurve, deathMonths, medianMonths: med(results.map((r) => r.months)),
     itemsPerRun: results.reduce((a, r) => a + r.stats.itemsDropped, 0) / Math.max(1, results.length),
+    relicsPerRun: results.reduce((a, r) => a + r.stats.relicsFound.length, 0) / Math.max(1, results.length),
+    plansPerRun: results.reduce((a, r) => a + r.stats.plansFound.length, 0) / Math.max(1, results.length),
+    planPace: Array.from({ length: 12 }, (_, i) => results.map((r) => r.planMonths[i]).filter((x) => x !== undefined)).filter((xs) => xs.length >= results.length / 4).map(med),
   };
 }
 

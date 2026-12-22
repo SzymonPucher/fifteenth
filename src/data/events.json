@@ -67,7 +67,7 @@
     "options": [ { "label": "Fund an expedition (90 gold)", "requiresGold": 90, "effects": [ { "type": "gold", "amount": -90 }, { "type": "schedule", "event": "relic_found", "days": 14 } ] }, { "label": "Sell the map", "effects": [ { "type": "gold", "amount": 45 } ] } ] },
   { "id": "relic_found", "title": "The vault opens", "kind": "positive", "trigger": "chain", "weight": 0,
     "text": "The expedition returns, muddy and grinning, from the vault.",
-    "options": [ { "label": "Open the chest", "effects": [ { "type": "item", "rarity": "epic" } ] }, { "label": "Sell it unopened", "effects": [ { "type": "gold", "amount": 260 } ] } ] },
+    "options": [ { "label": "Open the chest", "effects": [ { "type": "relic" } ] }, { "label": "Sell it unopened", "effects": [ { "type": "gold", "amount": 260 } ] } ] },
   { "id": "bell_tolls", "title": "A bell tolls in the night", "kind": "choice", "trigger": "periodic", "weight": 2, "minMonth": 5, "once": true,
     "text": "A bell rings out from the hollows. The old ones say it calls the Choir.",
     "options": [ { "label": "Fill your ears with wax", "effects": [ { "type": "flag", "flag": "bell_deaf" } ] }, { "label": "Follow the sound", "effects": [ { "type": "schedule", "event": "bell_shrine", "days": 8 } ] } ] },
@@ -103,5 +103,14 @@
     "options": [ { "label": "Hire (70 gold)", "requiresGold": 70, "effects": [ { "type": "gold", "amount": -70 }, { "type": "modifier", "kind": "production", "value": 0.3, "days": 30 } ] }, { "label": "Decline", "effects": [] } ] },
   { "id": "ferry_omen", "title": "The ferryman's lantern", "kind": "choice", "trigger": "periodic", "weight": 2, "minMonth": 8, "once": true,
     "text": "A pale lantern drifts on the water. Touch it, and the dead walk lighter but richer.",
-    "options": [ { "label": "Touch it", "effects": [ { "type": "nextWaveHp", "mult": 1.2 }, { "type": "nextWaveDrops", "mult": 1.8 } ] }, { "label": "Look away", "effects": [] } ] }
+    "options": [ { "label": "Touch it", "effects": [ { "type": "nextWaveHp", "mult": 1.2 }, { "type": "nextWaveDrops", "mult": 1.8 } ] }, { "label": "Look away", "effects": [] } ] },
+  { "id": "draftsman", "title": "A draftsman without a workshop", "kind": "choice", "trigger": "periodic", "weight": 4, "minMonth": 1,
+    "text": "A draftsman unrolls sheet after sheet on the mess table at {facility}. 'Nobody has built this one yet. It works. I am nearly sure.'",
+    "options": [ { "label": "Buy a building plan (120 gold)", "requiresGold": 120, "effects": [ { "type": "gold", "amount": -120 }, { "type": "plan" } ] }, { "label": "Pay for a meal, ask for sketches (15 gold)", "requiresGold": 15, "effects": [ { "type": "gold", "amount": -15 }, { "type": "item", "rarity": "uncommon" } ] }, { "label": "Wish them luck", "effects": [] } ] },
+  { "id": "burnt_workshop", "title": "The burnt workshop", "kind": "choice", "trigger": "periodic", "weight": 3, "minMonth": 2, "once": true,
+    "text": "Scouts from {facility} find a workshop burnt to the beams. There is a drawing chest in the cellar, and something is moving down there.",
+    "options": [ { "label": "Fetch the plans. Wake whatever it is", "effects": [ { "type": "plan" }, { "type": "nextWaveHp", "mult": 1.15 } ] }, { "label": "Carry off the scrap", "effects": [ { "type": "goldRange", "min": 45, "max": 85 } ] } ] },
+  { "id": "pilgrims", "title": "Pilgrims with a heavy crate", "kind": "choice", "trigger": "periodic", "weight": 2, "minMonth": 5,
+    "text": "A line of pilgrims rests at {facility}. They have carried a relic of the old towns for a year and cannot carry it further.",
+    "options": [ { "label": "Give it a home (340 gold for the road)", "requiresGold": 340, "effects": [ { "type": "gold", "amount": -340 }, { "type": "relic" } ] }, { "label": "Lend them a cart", "effects": [ { "type": "nextWaveDrops", "mult": 1.15 } ] } ] }
 ]

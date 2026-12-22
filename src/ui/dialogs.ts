@@ -59,7 +59,9 @@ export function renderToast(): void {
 export function onTipMove(ev: MouseEvent): void {
   const tip = $('tip');
   const t = (ev.target as HTMLElement).closest('[data-tip]') as HTMLElement | null;
-  if (!t || !store.game) { tip.style.display = 'none'; return; }
+  // A tap makes a mouse move too: there, only what does nothing else on a tap explains itself
+  const tapped = !matchMedia('(hover: hover)').matches && !!t?.dataset.act && t.dataset.act !== 'none';
+  if (!t || !store.game || tapped) { tip.style.display = 'none'; return; }
   const [kind, id] = t.dataset.tip!.split(':');
   let html = '';
   if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);

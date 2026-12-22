@@ -117,6 +117,7 @@ export function onClick(ev: MouseEvent): void {
       if (store.view.selected && sel.slot !== 'town' && sel.slot !== 'all') sel.sort = 'fit';
       if (sel.item !== null && sel.slot !== 'all' && !shownItems(g).some((i) => i.uid === sel.item)) sel.item = null;
       store.set({ tab: 'items' });
+      setTimeout(() => document.querySelector('#panel .chips')?.scrollIntoView({ block: 'start' }), 60);
       break;
     case 'sortitems': sel.sort = t.dataset.v as typeof sel.sort; sel.shown = PAGE; store.changed(); break;
     case 'moreitems': sel.shown += PAGE; store.changed(); break;

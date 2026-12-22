@@ -127,12 +127,13 @@ function depotTab(g: Game): string {
 
 /** The two places a settlement has for relics. */
 function relicPlaces(g: Game, fs: FacilityState): string {
+  if (!fs.relics.some((r) => r) && !g.inventory.some((i) => itemDef(i.defId).slot === 'town')) return ''; // none seen yet
   const picked = sel.item !== null ? g.inventory.find((i) => i.uid === sel.item) : undefined;
   const ready = picked && itemDef(picked.defId).slot === 'town' && g.phase === 'planning';
   const spare = g.inventory.filter((i) => itemDef(i.defId).slot === 'town').length;
   return `<h3>Relics of ${esc(facilityDef(fs.id).name)}</h3><div class="relics">${fs.relics.map((r, i) => r
     ? `<div class="row">${itemCell(r, false, 'takerelic', fs, g.day, 1, `data-place="${i}"`)}<div class="grow stats"><b class="r-${itemDef(r.defId).rarity}">${esc(itemDef(r.defId).name)}</b><br>${esc([itemStats(r.defId), itemDef(r.defId).special].filter(Boolean).join('. '))}</div></div>`
-    : `<div class="row"><div class="item empty relic ${ready ? 'ready' : ''}" data-act="${ready ? 'setrelic' : 'showslot'}" data-v="town" data-place="${i}">${ready ? '+' : ''}</div><div class="grow stats">${ready ? 'Tap to set it up here' : spare ? `Empty: ${spare} relic${spare === 1 ? '' : 's'} in your items` : 'Empty. Relics are rare: bosses and the strongest enemies carry them.'}</div></div>`).join('')}</div>`;
+    : `<div class="row"><div class="item empty relic ${ready ? 'ready' : ''}" data-act="${ready ? 'setrelic' : 'showslot'}" data-v="town" data-place="${i}">${ready ? '+' : ''}</div><div class="grow stats">${ready ? 'Tap to set it up here' : spare ? `Empty: ${spare} relic${spare === 1 ? '' : 's'} in your items` : 'Empty'}</div></div>`).join('')}</div>`;
 }
 
 /** The inventory as the filter and sorting have it, equal items together. */
@@ -172,16 +173,18 @@ function itemsTab(g: Game): string {
   if (!inv.length) return `${html}<div class="muted">No items yet. Enemies drop them; stronger enemies drop more often. Fit them to machines or sell them.</div>`;
   const counts = new Map<string, number>();
   for (const i of inv) counts.set(itemDef(i.defId).slot, (counts.get(itemDef(i.defId).slot) ?? 0) + 1);
-  const chip = (id: ItemSlot | 'all', label: string, n: number) => `<button class="chip ${sel.slot === id ? 'on' : ''}" data-act="showslot" data-v="${id}">${id === 'all' ? '' : id === 'town' ? '✦ ' : img(`slot_${id}`)}${label} <span class="muted">${n}</span></button>`;
+  const chip = (id: ItemSlot | 'all', label: string, n: number) => `<button class="chip ${sel.slot === id ? 'on' : ''}" data-act="showslot" data-v="${id}">${id === 'all' ? label : `${id === 'town' ? '✦' : img(`slot_${id}`)}<span class="lbl">${label}</span>`} <span class="muted">${n}</span></button>`;
   html += `<div class="chips">${chip('all', 'All', inv.length)}${[...SLOTS, 'town' as const].map((s) => chip(s, s === 'town' ? 'Relics' : s[0].toUpperCase() + s.slice(1), counts.get(s) ?? 0)).join('')}</div>`;
   const order = (id: typeof sel.sort, label: string) => `<button class="chip ${sel.sort === id ? 'on' : ''}" data-act="sortitems" data-v="${id}">${label}</button>`;
-  html += `<div class="chips"><span class="muted">First:</span>${order('value', 'most valuable')}${order('new', 'newest')}${target ? order('fit', `best for ${esc(machineDef(target.defId).name)}`) : ''}</div>`;
+  html += `<div class="chips">${order('value', 'Valuable first')}${order('new', 'Newest')}${target ? order('fit', `Best for ${esc(machineDef(target.defId).name)}`) : ''}${sel.many ? '' : '<button class="chip" data-act="pickmode">☑ Select</button>'}</div>`;
   const list = listed(g, fs, target);
-  html += sellBar(sel.slot === 'all' ? inv : inv.filter((i) => itemDef(i.defId).slot === sel.slot));
+  const shown = sel.slot === 'all' ? inv : inv.filter((i) => itemDef(i.defId).slot === sel.slot);
+  if (sel.many) html += pickBar(shown);
   if (sel.item !== null && !sel.many) html += itemActions(g, fs, inv.find((i) => i.uid === sel.item)!, target);
   const picked = (uid: number) => (sel.many ? sel.many.has(uid) : uid === sel.item);
   html += `<div class="items-grid ${sel.many ? 'picking' : ''}">${list.slice(0, sel.shown).map(({ i, n }) => itemCell(i, picked(i.uid), 'selitem', fs, g.day, n)).join('')}</div>`;
   if (list.length > sel.shown) html += `<button class="btn more" data-act="moreitems">Show ${Math.min(PAGE, list.length - sel.shown)} more of ${list.length - sel.shown}</button>`;
+  if (shown.length && !sel.many) html += `<button class="btn small danger" style="margin-top:8px" data-act="sellall">Sell all ${shown.length}${sel.slot === 'all' ? '' : ` ${sel.slot === 'town' ? 'relics' : `${sel.slot} items`}`} (${shown.reduce((a, i) => a + itemSellPrice(i.defId), 0)}g)</button>`;
   html += `<div class="muted" style="margin-top:8px">Items are shared by all your facilities. A coloured dot marks a biome affinity: glowing means stronger here, faded means weaker.</div>`;
   return html;
 }
@@ -206,21 +209,15 @@ function itemActions(g: Game, fs: FacilityState, inst: ItemInstance, target: Mac
     <button class="btn small danger" data-act="sellitem" data-id="${inst.uid}">Sell ${itemSellPrice(inst.defId)}g</button></div></div>`;
 }
 
-/** Multi-select and bulk selling. Everything in the inventory is unassigned: fitted items live on their machines. */
-function sellBar(inv: ItemInstance[]): string {
-  if (!inv.length) return '';
-  const value = (list: ItemInstance[]) => list.reduce((a, i) => a + itemSellPrice(i.defId), 0);
-  if (sel.many) {
-    const chosen = inv.filter((i) => sel.many!.has(i.uid));
-    const commons = inv.filter((i) => itemDef(i.defId).rarity === 'common').length;
-    return `<div class="sellbar"><span class="grow">Tap items to pick them · ${chosen.length} picked</span>
-      ${commons ? `<button class="btn small" data-act="pickrarity" data-v="common">Commons</button>` : ''}<button class="btn small" data-act="pickrarity" data-v="uncommon">+ Uncommons</button>
-      <button class="btn small" data-act="pickall">${chosen.length === inv.length ? 'None' : 'All'}</button>
-      <button class="btn small danger" data-act="sellpicked" ${chosen.length ? '' : 'disabled'}>Sell ${chosen.length} (${value(chosen)}g)</button>
-      <button class="btn small" data-act="pickmode">Done</button></div>`;
-  }
-  return `<div class="sellbar"><button class="btn small" data-act="pickmode">Select several</button>
-    <button class="btn small danger" data-act="sellall">Sell all ${inv.length}${sel.slot === 'all' ? '' : ` ${sel.slot === 'town' ? 'relics' : `${sel.slot} items`}`} (${value(inv)}g)</button></div>`;
+/** What is picked and what to do with it, while picking several. Everything here is unassigned: fitted items live on their machines. */
+function pickBar(inv: ItemInstance[]): string {
+  const chosen = inv.filter((i) => sel.many!.has(i.uid));
+  const gold = chosen.reduce((a, i) => a + itemSellPrice(i.defId), 0);
+  const pick = (r: string, label: string) => (inv.some((i) => itemDef(i.defId).rarity === r) ? `<button class="btn small" data-act="pickrarity" data-v="${r}">${label}</button>` : '');
+  return `<div class="sellbar"><span class="grow">Tap items to pick them · ${chosen.length} picked</span>${pick('common', 'Commons')}${pick('uncommon', '+ Uncommons')}
+    <button class="btn small" data-act="pickall">${chosen.length === inv.length ? 'None' : 'All'}</button>
+    <button class="btn small danger" data-act="sellpicked" ${chosen.length ? '' : 'disabled'}>Sell ${chosen.length} (${gold}g)</button>
+    <button class="btn small" data-act="pickmode">Done</button></div>`;
 }
 
 function marketTab(g: Game): string {
@@ -286,15 +283,14 @@ function inspector(g: Game): string {
   const fits = g.phase === 'planning' ? bestFits(m, g.facilities[fid], g.day, g.inventory).length : 0;
   const others = ownedFacilities(g).filter((f) => f.id !== fid);
   const selInv = sel.item !== null ? g.inventory.find((i) => i.uid === sel.item) : null;
-  return `<div class="inspector"><div class="row">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="muted">${esc(d.flavor)}</div></div><button class="btn small" data-act="deselect">✕</button></div>
+  return `<div class="inspector ${store.view.tab === 'items' ? 'brief' : ''}"><div class="row">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="muted flavor">${esc(d.flavor)}</div></div>${fits ? `<button class="btn small primary" data-act="fitbest" data-id="${m.uid}">Fit best items (${fits})</button>` : ''}<button class="btn small" data-act="deselect">✕</button></div>
     <div class="stats" style="font-size:12px">HP ${hp}/${st.hp} · armor ${Math.round(st.armor * 100)}% · ${m.kills} kills · ${m.wavesFought} waves<br>${lines.join(' · ')}</div>
     <div class="slotrow">${d.slots.map((s: Slot) => {
       const it = m.items[s];
       return `<div class="slotbox">${it ? itemCell(it, false, 'unequip', g.facilities[fid], g.day, 1, `data-slot="${s}"`) : `<div class="item empty" ${selInv && itemDef(selInv.defId).slot === s ? 'style="outline:2px dashed var(--ochre)" data-act="equip" data-id="' + selInv.uid + '"' : `data-act="showslot" data-v="${s}"`}>${img(`slot_${s}`, 'slot')}</div>`}${s}</div>`;
     }).join('')}</div>
-    <div class="muted">${g.phase === 'planning' ? 'Tap a fitted item to take it off, or an empty slot to see what fits.' : 'Items can be changed between waves.'}</div>
-    ${g.phase === 'planning' ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">
-      ${fits ? `<button class="btn small primary" data-act="fitbest" data-id="${m.uid}">Fit best items (${fits})</button>` : ''}
+    <div class="muted flavor">${g.phase === 'planning' ? 'Tap a fitted item to take it off, or an empty slot to see what fits.' : 'Items can be changed between waves.'}</div>
+    ${g.phase === 'planning' ? `<div class="row orders" style="flex-wrap:wrap;margin-top:6px">
       <button class="btn small" data-act="move" data-id="${m.uid}">Move</button>
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">Sell</button>
       ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)} (${transferCost(m, g.facilities[fid], f)}g, ${transferDays(g.facilities[fid], f)} day${transferDays(g.facilities[fid], f) === 1 ? '' : 's'})</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer</button>` : ''}

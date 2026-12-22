@@ -9,7 +9,7 @@ import { makeRng, rand, type RngState } from '../core/rng';
 import { itemScore as scoreItem } from '../core/itemscore';
 import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
-import type { FacilityState, ItemInstance, Machine } from '../core/types';
+import type { FacilityState, ItemInstance, Machine, MachineDef, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
 
 export interface BotConfig {
@@ -55,6 +55,27 @@ function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain:
   return best;
 }
 
+/** What the buildings that need plans add besides damage, on the scale of facilityPower. */
+const HELP: Record<string, number> = { gust: 16, fear: 18, mender: 10, toll: 0, execute: 14, swarm: 4 };
+
+/** Damage per second of a building from plans against a crowd: most of them hit more than one enemy at a time. */
+function crowdDps(d: MachineDef, damage: number, rate: number): number {
+  const p = d.params ?? {};
+  const dps = damage * rate;
+  switch (d.behavior) {
+    case 'flame': return (dps + (d.burn ?? 0) * 0.8) * (p.arc > 5 ? 3.2 : p.arc < 0.5 ? 1.8 : 2.3);
+    case 'beam': return dps * (1 + p.rampMax * 0.5);
+    case 'gust': return dps * 2.2;
+    case 'roller': return dps * (p.burst ? 2.8 : 3.5);
+    case 'saw': return dps * 2.2;
+    case 'execute': return dps * 1.5;
+    case 'cloud': return dps * p.gasTime * 1.9;
+    case 'salvo': return dps * p.salvo * 1.3;
+    case 'swarm': return dps * (p.sting ? p.sting * 0.8 : p.bomb ? 1.8 : 1);
+    default: return dps;
+  }
+}
+
 /** Rough defensive power of a facility: damage per second weighted by road coverage. */
 export function facilityPower(g: Game, fs: FacilityState): number {
   let p = 0;
@@ -66,6 +87,7 @@ export function facilityPower(g: Game, fs: FacilityState): number {
     else if (d.behavior === 'pulse') p += st.slow * 60 + st.damage * 3;
     else if (d.behavior === 'bell' || d.behavior === 'tar' || d.behavior === 'magnet') p += 18;
     else if (d.behavior === 'rot') p += 6;
+    else if (d.plan) p += crowdDps(d, st.damage, st.fireRate) * (1 + st.crit * (st.critMult - 1)) * Math.min(1.6, st.range / 3.5) + (HELP[d.behavior] ?? 0);
     else p += st.damage * st.fireRate * (1 + st.crit * (st.critMult - 1)) * (1 + (st.splash > 0 ? 1.2 : 0) + st.chain * 0.4) * Math.min(1.6, st.range / 3.5);
   }
   return p;
@@ -99,6 +121,11 @@ export function machineValue(g: Game, fid: string, id: string): number {
     const typeArmor = d.damageType === 'fire' || d.damageType === 'frost' ? 0.5 : d.damageType === 'electric' ? 0.75 : 1;
     const perHit = d.damage * (1 - (e.armor + plan.armorAdd) * typeArmor) + (d.burn ?? 0) * 3;
     let mult = 1 + (d.crit ?? 0) * ((d.critMult ?? 2) - 1);
+    if (d.plan) {
+      const armor = d.params?.pierceArmor ? 0 : (e.armor + plan.armorAdd) * typeArmor;
+      tot += weight * (crowdDps(d, d.damage, d.fireRate) * (1 - armor) + (HELP[d.behavior] ?? 0)) * (e.group < 3 && !['beam', 'salvo', 'execute'].includes(d.behavior) ? 0.6 : 1);
+      continue;
+    }
     const pack = Math.min(e.group, 8);
     if (d.splash && pack >= 3) mult *= 1 + Math.min(pack - 1, d.splash * 3) * 0.45;
     if (d.chain && pack >= 2) mult *= 1 + Math.min(pack - 1, d.chain) * 0.55;
@@ -128,6 +155,9 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
     ['tar', (id) => fam(id) === 'tar', Math.floor(attackers / 12)],
     ['magnet', (id) => fam(id) === 'magnet', Math.floor(attackers / 14)],
     ['catapult', (id) => fam(id) === 'catapult', Math.floor(attackers / 16)],
+    ['fear', (id) => machineDef(id).behavior === 'fear', Math.floor(attackers / 9)],
+    ['mender', (id) => machineDef(id).behavior === 'mender', Math.floor(attackers / 12)],
+    ['toll', (id) => machineDef(id).behavior === 'toll', Math.floor(attackers / 9)],
   ];
   for (const [, pred, n] of quota) {
     const have = count(pred);
@@ -193,7 +223,39 @@ function scoreRoadSpot(guns: { x: number; y: number; r: number; w: number }[], s
   return v + spot.cover * 2;
 }
 
+/** What a relic is worth to a settlement: how much stronger it makes the machines there, plus what it pays. */
+export function relicScore(g: Game, defId: string, fs: FacilityState): number {
+  const it = itemDef(defId);
+  const power = facilityPower(g, fs);
+  let v = 0;
+  for (const [k, x] of Object.entries(it.stats)) v += (RELIC_STAT[k] ?? 0.2) * x * power;
+  for (const [k, x] of Object.entries(it.town ?? {}) as [keyof TownBonus, number][]) v += (RELIC_FLAT[k] ?? 0) + (RELIC_SHARE[k] ?? 0) * x * power;
+  return v + (it.rarity === 'legendary' ? 6 : 3);
+}
+const RELIC_STAT: Record<string, number> = { damage: 1, fireRate: 1, range: 0.7, critChance: 0.8, armorPiercing: 0.3, splashRadius: 0.3, burnDamage: 0.1, machineHp: 0.15, armor: 0.2, slow: 0.4, dropChance: 0.4, goldPerKill: 0.4 };
+/** Bonuses that scale with what already stands there, and those that are worth much the same everywhere. */
+const RELIC_SHARE: Partial<Record<keyof TownBonus, number>> = { opening: 0.4, physical: 0.35, explosive: 0.25, electric: 0.2, fire: 0.15, frost: 0.1, air: 0.2, boss: 0.3, enemySlow: 0.9, armorStrip: 0.6, veteran: 5, blockerHp: 0.15, bounty: 0.5, highGround: 0.2 };
+const RELIC_FLAT: Partial<Record<keyof TownBonus, number>> = { income: 10, interest: 10, incomePerWave: 12, discount: 14, repair: 6, regen: 6, plans: 12, tierUp: 12, secondChance: 25, revive: 12, storm: 20, stomp: 15, blockerRevive: 10, noSeason: 10, noBlind: 6, reveal: 8, affinity: 10, toll: 8 };
+
+/** Set up the best relics in the settlements where they do most, strongest settlements first. */
+function manageRelics(g: Game): void {
+  for (const inst of g.inventory.filter((i) => itemDef(i.defId).slot === 'town')) {
+    let best: { fac: string; place: number; gain: number } | null = null;
+    for (const fs of ownedFacilities(g)) {
+      if (fs.relics.some((r) => r?.defId === inst.defId)) continue;
+      const v = relicScore(g, inst.defId, fs);
+      fs.relics.forEach((r, place) => {
+        const gain = v - (r ? relicScore(g, r.defId, fs) : 0);
+        if (gain > 0 && (!best || gain > best.gain)) best = { fac: fs.id, place, gain };
+      });
+    }
+    const b = best as { fac: string; place: number; gain: number } | null;
+    if (b) dispatch(g, { type: 'setRelic', facility: b.fac, place: b.place, item: inst.uid });
+  }
+}
+
 function manageItems(g: Game, cfg: BotConfig): void {
+  manageRelics(g);
   for (const inst of g.inventory.slice()) {
     const home = bestHome(g, inst);
     const keepThreshold = cfg.sellItems === 'most' ? 25 : cfg.sellItems === 'weak' ? 4 : -1;
@@ -331,6 +393,8 @@ export interface RunResult {
   machinesAtEnd: number;
   shops: number;
   lostOrder: string[];
+  /** The months in which building plans were found. */
+  planMonths: number[];
 }
 
 export function playRun(seed: number, start: string, cfgName: string, maxMonths = 48, hooks: { beforeWave?: (g: Game) => void; afterWave?: (g: Game) => void } = {}): RunResult {
@@ -339,8 +403,10 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
   const g = newGame(seed, start);
   let facMax = 1;
   const lostOrder: string[] = [];
+  const planMonths: number[] = [];
   let guard = 0;
   while (g.phase !== 'gameover' && monthIndex(dateOf(g.day)) < maxMonths && guard++ < 20000) {
+    while (planMonths.length < g.stats.plansFound.length) planMonths.push(monthIndex(dateOf(g.day)) + 1);
     if (g.pendingEvent) { answerEvent(g, rng, cfg); continue; }
     if (g.phase === 'battle') {
       const before = ownedFacilities(g).map((f) => f.id);
@@ -366,7 +432,7 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
   return {
     seed, bot: cfgName, start, months: g.phase === 'gameover' ? sc.months : maxMonths + 1, waves: sc.waves, facilitiesMax: facMax,
     goldTimeline: g.stats.goldTimeline, stats: g.stats, placed: g.stats.machinesPlaced, endGold: g.gold,
-    machinesAtEnd: ownedFacilities(g).reduce((a, f) => a + f.machines.length, 0), shops: g.shops.length, lostOrder,
+    machinesAtEnd: ownedFacilities(g).reduce((a, f) => a + f.machines.length, 0), shops: g.shops.length, lostOrder, planMonths,
   };
 }
 

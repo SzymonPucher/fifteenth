@@ -196,8 +196,17 @@ img.thumb { width: 44px; height: 44px; flex: none; }
     grid-template-rows: auto var(--tabs-h) 46dvh 1fr;
     grid-template-areas: 'hud' 'tabs' 'stage' 'panel';
   }
+  #app.browsing { grid-template-rows: auto var(--tabs-h) 30dvh 1fr; }
   #hud { flex-wrap: wrap; padding: 6px; gap: 6px; white-space: normal; }
   #panel { border-left: none; border-top: 2px solid var(--ink); }
   .title h1 { font-size: 40px; }
+  .chip .lbl { display: none; }
+  /* Beside the item list the machine keeps to its slots, so that the list has room */
+  .inspector.brief .flavor, .inspector.brief .stats, .inspector.brief .orders { display: none; }
+  .inspector.brief img.thumb { width: 36px; height: 36px; }
+  .inspector.brief { padding: 5px 8px; }
+  .inspector.brief .slotrow { margin: 3px 0 0; }
+  .chip { padding-inline: 8px; min-height: 36px; }
   .inspector { max-height: 55%; }
 }
+.items-grid .item { width: auto; height: auto; aspect-ratio: 1; }

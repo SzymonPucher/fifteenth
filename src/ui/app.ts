@@ -46,10 +46,11 @@ function renderAll(): void {
   fitFullPanel();
 }
 
-/** A full-screen panel still leaves the top bar (date, gold, wave buttons) visible. */
+/** A full-screen panel still leaves the top bar (date, gold, wave buttons) visible; long item lists get more of a small screen. */
 function fitFullPanel(): void {
   const full = store.view.panelFull;
   document.getElementById('app')?.classList.toggle('panel-full', full);
+  document.getElementById('app')?.classList.toggle('browsing', store.view.tab === 'items' || store.view.tab === 'market');
   const panel = document.getElementById('panel');
   if (panel) panel.style.top = full ? `${document.getElementById('hud')?.getBoundingClientRect().bottom ?? 0}px` : '';
 }

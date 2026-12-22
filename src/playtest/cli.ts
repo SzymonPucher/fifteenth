@@ -66,7 +66,8 @@ const unusedVariants = Object.entries(metrics.machineVariantUse).filter(([, v]) 
 lines.push('', `Variants never fielded: ${unusedVariants.join(', ') || 'none'}`);
 lines.push('', '## Enemy leak share (which enemies cause falls)', Object.entries(metrics.enemyLeakRate).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(', '));
 lines.push('', `Median gold at each wave: ${metrics.goldCurve.join(', ')}`);
-lines.push(`Items dropped per run: ${metrics.itemsPerRun.toFixed(0)}`);
+lines.push(`Items dropped per run: ${metrics.itemsPerRun.toFixed(0)}, relics ${metrics.relicsPerRun.toFixed(1)}, building plans ${metrics.plansPerRun.toFixed(1)}`);
+lines.push(`Median month of the 1st, 2nd, ... plan: ${metrics.planPace.join(', ')}`);
 lines.push('', '## Events per run', Object.entries(metrics.eventFreq).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', '));
 lines.push('', '## Flags', ...(flags.length ? flags.map((f) => `- ${f.text}`) : ['- none']));
 
