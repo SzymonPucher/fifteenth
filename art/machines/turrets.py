@@ -4,8 +4,6 @@ import math
 from kit import *  # noqa: F401,F403
 from guns import seed
 
-TURN = 360
-
 
 def prism(m, bone, pts, x0, x1, look, **k):
     """Shape given in the YZ plane, drawn out along X."""
