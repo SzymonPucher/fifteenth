@@ -16,23 +16,56 @@ export interface EnemySheet {
   top: number;
 }
 
+/** A machine's sprite sheet. Pictures are packed; each is six numbers: x, y, width, height, and its ground point. */
+export interface MachineSheet {
+  file: string;
+  /** What stands still: one picture, or one per road heading for machines that stand on the road. */
+  base: number[];
+  /** What turns, facing by facing: the idle loop, then one picture for each time in `fire`. */
+  frames: number[];
+  /** Sheet pixels per tile, for `base` and `frames`. */
+  baseDensity: number;
+  density: number;
+  dirs: number;
+  idle: number;
+  /** Seconds one idle loop takes. */
+  idleTime: number;
+  /** Seconds after a shot at which each firing picture starts, and when the last one ends. */
+  fire: number[];
+  end: number;
+  /** Keep cycling the firing pictures while it shoots. */
+  loop: boolean;
+  /** Where shots leave from, in tiles: ahead, to the side, up. */
+  muzzles: [number, number, number][];
+  /** The still portrait: its pixels per tile and ground point. */
+  portrait: [number, number, number];
+}
+
 let finalArt: Record<string, string> = {};
 let sheets: Record<string, EnemySheet> = {};
+let machineSheets: Record<string, MachineSheet> = {};
 
-export async function loadManifest(): Promise<void> {
+async function readJson<T>(url: string): Promise<T | null> {
   try {
-    const r = await fetch('assets/manifest.json');
-    if (!r.ok) return;
-    const m = (await r.json()) as { final?: Record<string, string>; sheets?: Record<string, EnemySheet> };
-    finalArt = m.final ?? {};
-    sheets = m.sheets ?? {};
+    const r = await fetch(url);
+    return r.ok ? ((await r.json()) as T) : null;
   } catch {
-    finalArt = {};
-    sheets = {};
+    return null;
   }
 }
 
+export async function loadManifest(): Promise<void> {
+  const [m, ms] = await Promise.all([
+    readJson<{ final?: Record<string, string>; sheets?: Record<string, EnemySheet> }>('assets/manifest.json'),
+    readJson<Record<string, MachineSheet>>('assets/machines.json'),
+  ]);
+  finalArt = m?.final ?? {};
+  sheets = m?.sheets ?? {};
+  machineSheets = ms ?? {};
+}
+
 export const enemySheet = (id: string): EnemySheet | undefined => sheets[id];
+export const machineSheet = (id: string): MachineSheet | undefined => machineSheets[id];
 
 export function assetUrl(key: string): string {
   return finalArt[key] ? `assets/${finalArt[key]}` : `assets/${key}.svg`;
@@ -49,3 +82,4 @@ export function allAssetKeys(): string[] {
 }
 
 export const enemySheetUrl = (s: EnemySheet): string => `assets/${s.file}`;
+export const machineSheetUrl = (s: MachineSheet): string => `assets/${s.file}`;

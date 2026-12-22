@@ -98,9 +98,9 @@ export interface Patch {
 }
 
 export type Fx =
-  | { k: 'shot'; from: number; x1: number; y1: number; x2: number; y2: number; type: DamageType; behavior: string }
+  | { k: 'shot'; from: number; x1: number; y1: number; x2: number; y2: number; type: DamageType; behavior: string; to: number; toDef: string }
   | { k: 'boom'; x: number; y: number; r: number; type: DamageType }
-  | { k: 'chain'; pts: [number, number][] }
+  | { k: 'chain'; pts: [number, number][]; from?: number }
   | { k: 'death'; x: number; y: number; defId: string }
   | { k: 'drop'; x: number; y: number; rarity: Rarity | 'scrap' }
   | { k: 'text'; x: number; y: number; text: string; tone: 'dmg' | 'crit' | 'heal' | 'gold' | 'info' }

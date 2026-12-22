@@ -37,6 +37,7 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - `src/ui` DOM panels, HUD, dialogs and input
 - `src/playtest` bot strategies, sweeps, metrics and flags
 - `art/enemies` Blender models and animation of the enemies, written in Python; see below
+- `art/machines` the same for the machines
 - `public/assets` SVG placeholders, one per asset id; to replace one, put the PNG or WebP in `public/assets` and map the id to its file name under `final` in `manifest.json` (for example `"machine_cannon": "machine_cannon.webp"`)
 
 ## Enemy sprites
@@ -49,3 +50,14 @@ blender -b --factory-startup -P art/enemies/pack.py -- --src art/out --assets pu
 ```
 
 Add `--preview` to the first command for a quick look at a few frames. The second writes the WebP files and their entries in `public/assets/manifest.json`; an enemy without a sheet falls back to its SVG placeholder.
+
+## Machine sprites
+
+Machines are drawn in two layers: a base that stands still and a top that turns toward the target and plays its firing frames. Guns have 32 facings (24 or 16 for the slow, heavy ones), machines that stand on the road one picture per road heading, and machines that act all around, such as bells and frost emitters, a single one. `guns.py`, `strange.py`, `strange2.py` and `road.py` hold the models with their firing poses, `kit.py` the parts they share, on top of the enemies' `rig.py`. To change one, edit it, then:
+
+```
+blender -b --factory-startup -P art/machines/render.py -- --out art/out/machines --only cannon
+blender -b --factory-startup -P art/machines/pack.py -- --src art/out/machines --assets public/assets
+```
+
+`--preview cannon.png` in the first command draws a contact sheet instead. `pack.py` packs every machine found in `--src`, so render them all (about an hour) before packing on a fresh checkout, or pass `--only` to it as well to update just some. It writes one WebP sheet and one portrait per machine, plus `public/assets/machines.json` with the frame rectangles, frame times and muzzle positions. In the game, `src/render/machines.ts` draws them and `src/render/aim.ts` holds the turning and timing.

@@ -5,16 +5,17 @@ import { balance, enemyDef, facilityDef, machineDef } from '../core/content';
 import { pathOf, pointAt } from '../core/path';
 import { checkPlacement } from '../core/placement';
 import { machineStats } from '../core/stats';
-import type { Fx } from '../core/battle';
+import type { Battle, Fx } from '../core/battle';
 import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { assetUrl } from './assets';
 import { EnemySprites } from './enemies';
+import { MachineSprites } from './machines';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
-import { spawnFx, type LiveFx } from './effects';
+import { flightTime, spawnFx, type Flight, type LiveFx } from './effects';
 
 
 export class MapScene extends Phaser.Scene {
@@ -22,9 +23,8 @@ export class MapScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Graphics;
   private bars!: Phaser.GameObjects.Graphics;
   private world!: Phaser.GameObjects.Container;
-  private machineSprites = new Map<number, Phaser.GameObjects.Image>();
+  private machines!: MachineSprites;
   private enemies!: EnemySprites;
-  private ghost: Phaser.GameObjects.Image | null = null;
   private drawnFacility = '';
   private fx: LiveFx[] = [];
   private tickAcc = 0;
@@ -32,7 +32,6 @@ export class MapScene extends Phaser.Scene {
   private dragStart: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
   private userZoom = 1;
   private pan = { x: 0, y: 0 };
-  private flash = new Map<number, number>();
   private baseImg: Phaser.GameObjects.Image | null = null;
 
   constructor() {
@@ -49,14 +48,15 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(P.slate900);
+    // Everything on the map lives in `world`, sorted by depth every frame: the ground and its markings, then machines
+    // and enemies from the back of the map to the front, then what flies, effects and health bars.
     this.world = this.add.container(0, 0);
+    this.machines = new MachineSprites(this, this.world);
     this.enemies = new EnemySprites(this, this.world);
-    this.terrain = this.add.graphics();
+    this.terrain = this.add.graphics().setDepth(-10000);
     this.world.add(this.terrain);
-    this.overlay = this.add.graphics();
-    this.bars = this.add.graphics();
-    this.overlay.setDepth(5000);
-    this.bars.setDepth(6000);
+    this.overlay = this.add.graphics().setDepth(-9000);
+    this.bars = this.add.graphics().setDepth(6000);
     this.world.add([this.overlay, this.bars]);
     this.input.mouse?.disableContextMenu();
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -209,7 +209,7 @@ export class MapScene extends Phaser.Scene {
         store.act({ type: 'tick', n: Math.min(n, 40) }, true);
       }
     } else this.tickAcc = 0;
-    this.syncMachines();
+    this.syncMachines((Math.min(deltaMs, 100) / 1000) * (g.phase === 'battle' ? store.view.speed : 1));
     this.enemies.sync(g.battles[store.view.facility], store.view.facility);
     this.consumeFx();
     this.drawOverlay();
@@ -219,13 +219,13 @@ export class MapScene extends Phaser.Scene {
       f.update?.(now);
       return true;
     });
+    this.world.sort('depth');
   }
 
   private drawTerrain(): void {
     const fid = store.view.facility;
     this.drawnFacility = fid;
-    for (const s of this.machineSprites.values()) s.destroy();
-    this.machineSprites.clear();
+    this.machines.enterFacility(fid, store.game?.facilities[fid]?.machines.map((m) => m.defId) ?? []);
     const plan = store.game?.battles[fid]?.plan ?? store.game?.nextWaves[fid];
     this.enemies.enterFacility(fid, plan?.groups.map((x) => x.defId) ?? []);
     for (const f of this.fx) f.g.destroy();
@@ -242,56 +242,15 @@ export class MapScene extends Phaser.Scene {
   }
 
 
-  private syncMachines(): void {
+  private syncMachines(dt: number): void {
     const g = store.game!;
     const fs = g.facilities[store.view.facility];
-    const bt = g.battles[store.view.facility];
-    const seen = new Set<number>();
-    for (const m of fs?.machines ?? []) {
-      if (!m.pos) continue;
-      seen.add(m.uid);
-      let s = this.machineSprites.get(m.uid);
-      const d = machineDef(m.defId);
-      if (!s) {
-        s = this.add.image(0, 0, `machine_${m.defId}`).setOrigin(0.5, 0.82);
-        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.25;
-        s.setDisplaySize(w, w);
-        this.world.add(s);
-        this.machineSprites.set(m.uid, s);
-      }
-      const p = iso(m.pos.x, m.pos.y);
-      s.setPosition(p.x, p.y + (d.placement === 'on' ? 0 : 6));
-      s.setDepth(p.y + 1);
-      const bm = bt?.machines.find((x) => x.uid === m.uid);
-      const dead = bm?.dead ?? false;
-      const fl = this.flash.get(m.uid) ?? 0;
-      if (dead) s.setTint(0x333333).setAlpha(0.6);
-      else if (fl > this.time.now) s.setTint(0xff8866).setAlpha(1);
-      else if (bm && (bm.stunUntil > bt!.t || bm.blindUntil > bt!.t)) s.setTint(0x8899aa).setAlpha(1);
-      else if (store.view.selected === m.uid) s.setTint(0xfff0c0).setAlpha(1);
-      else s.clearTint().setAlpha(1);
-    }
-    for (const [uid, s] of this.machineSprites) {
-      if (!seen.has(uid)) { s.destroy(); this.machineSprites.delete(uid); }
-    }
-    // Placement ghost
+    this.machines.sync(fs?.machines ?? [], g.battles[store.view.facility], dt, store.view.selected);
     const placing = store.view.placing ? fs?.machines.find((m) => m.uid === store.view.placing) : null;
     if (placing && this.pointerTile) {
-      if (!this.ghost || this.ghost.texture.key !== `machine_${placing.defId}`) {
-        this.ghost?.destroy();
-        const d = machineDef(placing.defId);
-        this.ghost = this.add.image(0, 0, `machine_${placing.defId}`).setOrigin(0.5, 0.82).setAlpha(0.65);
-        const w = d.placement === 'on' ? 1.6 * (TW / 2) * 1.3 : Math.max(d.footprint.w, d.footprint.h) * TW * 1.25;
-        this.ghost.setDisplaySize(w, w);
-        this.world.add(this.ghost);
-      }
       const c = checkPlacement(fs, placing, round(this.pointerTile.x), round(this.pointerTile.y), g.day);
-      const p = iso(c.x, c.y);
-      this.ghost.setPosition(p.x, p.y).setDepth(p.y + 2).setTint(c.ok ? 0xc8ffd0 : 0xff7766);
-    } else if (this.ghost) {
-      this.ghost.destroy();
-      this.ghost = null;
-    }
+      this.machines.setGhost(placing.defId, c.x, c.y, c.ok);
+    } else this.machines.setGhost(null, 0, 0, true);
   }
 
   private consumeFx(): void {
@@ -301,15 +260,47 @@ export class MapScene extends Phaser.Scene {
       const list = bt.fx.splice(0, bt.fx.length);
       // Avoid flooding at high speeds
       const max = 120;
-      for (const f of list.slice(-max)) this.spawnFx(f);
+      let last: { f: Extract<Fx, { k: 'shot' }>; flight: Flight } | null = null;
+      for (const f of list.slice(-max)) {
+        if (f.k === 'shot') last = { f, flight: this.flight(f, bt) };
+        // A blast right after a shot, at the same place, is that shot landing
+        const lands = f.k === 'shot' || (f.k === 'boom' && last?.f.x2 === f.x && last.f.y2 === f.y);
+        this.spawnFx(f, lands ? last!.flight : null);
+      }
     }
   }
 
-  private spawnFx(f: Fx): void {
-    const now = this.time.now;
-    if (f.k === 'hitMachine') this.flash.set(f.uid, now + 120);
+  private flight(f: Extract<Fx, { k: 'shot' }>, bt: Battle): Flight {
+    return {
+      x: f.x2,
+      y: f.y2,
+      rise: this.enemies.height(f.toDef) * (enemyDef(f.toDef).flying ? 0.7 : 0.45),
+      ms: flightTime(f.behavior) / Math.sqrt(Math.max(1, store.view.speed)),
+      target: () => {
+        const e = bt.enemies.find((o) => o.id === f.to && o.alive);
+        return e && { x: e.x, y: e.y };
+      },
+    };
+  }
+
+  private spawnFx(f: Fx, flight: Flight | null): void {
+    if (f.k === 'hitMachine') this.machines.hit(f.uid);
     else if (f.k === 'leak') this.cameras.main.shake(300, 0.01);
-    else spawnFx(this, this.world, f, now, this.fx);
+    else {
+      const from = (f.k === 'shot' || f.k === 'chain') && f.from !== undefined ? this.machines.muzzle(f.from) : null;
+      spawnFx(this, this.world, f, this.time.now, this.fx, { from, flight });
+    }
+  }
+
+  /** A machine's health, just below the front corner of its platform. */
+  private machineBar(id: string, x: number, y: number, share: number, color: string): void {
+    const q = iso(x, y);
+    const f = machineDef(id).footprint;
+    const top = q.y + (f.w + f.h) * (TW / 8) + 3;
+    this.bars.fillStyle(hex(P.ink), 0.8);
+    this.bars.fillRect(q.x - 16, top, 32, 5);
+    this.bars.fillStyle(hex(color), 1);
+    this.bars.fillRect(q.x - 15, top + 1, 30 * Math.max(0, share), 3);
   }
 
   private drawOverlay(): void {
@@ -366,8 +357,12 @@ export class MapScene extends Phaser.Scene {
         for (const ms of m.mines) {
           const p = pointAt(path, ms);
           const q = iso(p.x, p.y);
-          o.fillStyle(hex(P.rust), 0.5);
-          o.fillCircle(q.x, q.y, 4);
+          o.fillStyle(hex(P.ink), 0.7);
+          o.fillEllipse(q.x, q.y, 15, 9);
+          o.fillStyle(hex(P.rust), 1);
+          o.fillEllipse(q.x, q.y - 1.5, 10, 6.5);
+          o.fillStyle(hex(P.ochreLight), 1);
+          o.fillCircle(q.x, q.y - 3, 1.6);
         }
       }
       // HP bars
@@ -388,11 +383,7 @@ export class MapScene extends Phaser.Scene {
       }
       for (const m of bt.machines) {
         if (m.dead || m.hp >= m.maxHp) continue;
-        const q = iso(m.x, m.y);
-        bars.fillStyle(hex(P.ink), 0.8);
-        bars.fillRect(q.x - 16, q.y + 8, 32, 5);
-        bars.fillStyle(hex(P.good), 1);
-        bars.fillRect(q.x - 15, q.y + 9, 30 * Math.max(0, m.hp / m.maxHp), 3);
+        this.machineBar(m.defId, m.x, m.y, m.hp / m.maxHp, P.good);
       }
     } else {
       // Barricade wear between waves
@@ -402,11 +393,7 @@ export class MapScene extends Phaser.Scene {
         if (d.behavior !== 'barricade' && d.behavior !== 'decoy') continue;
         const max = machineStats(m, fs.id, g.day).hp;
         if (m.hp >= max) continue;
-        const q = iso(m.pos.x, m.pos.y);
-        bars.fillStyle(hex(P.ink), 0.8);
-        bars.fillRect(q.x - 16, q.y + 8, 32, 5);
-        bars.fillStyle(hex(P.ochre), 1);
-        bars.fillRect(q.x - 15, q.y + 9, 30 * Math.max(0, m.hp / max), 3);
+        this.machineBar(m.defId, m.pos.x, m.pos.y, m.hp / max, P.ochre);
       }
     }
   }

@@ -73,6 +73,20 @@ function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
   return best;
 }
 
+/** The enemy a machine would shoot next, or else the nearest one it could ever hit. Changes nothing: it is for drawing. */
+export function aimTarget(bt: Battle, m: BMachine): BEnemy | null {
+  const st = m.copied ?? m.st;
+  let best = pickTarget(bt, m, st);
+  if (best) return best;
+  let bd = Infinity;
+  for (const e of bt.enemies) {
+    if (!targetable(st, e, bt.t)) continue;
+    const d = Math.hypot(e.x - m.x, e.y - m.y);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+
 export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, g: PathGeom): void {
   const t = bt.t;
   const st = m.copied ?? m.st;
@@ -127,7 +141,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
         fired = true;
         const d = machineDef(m.defId);
         bt.patches.push({ x: target.x, y: target.y, r: st.splash || 1.2, slow: st.slow || 0.4, until: t + (d.slowDuration ?? 5), oil: d.params?.oil ?? 0 });
-        fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'tar' });
+        fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'tar', to: target.id, toDef: target.defId });
       }
       break;
     }
@@ -138,7 +152,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
         const pull = (machineDef(m.defId).params?.pull ?? 2.5) * (target.boss ? 0.4 : 1);
         target.s = Math.max(0, target.s - pull);
         const p = pointAt(g, target.s);
-        fx(bt, { k: 'chain', pts: [[m.x, m.y], [target.x, target.y], [p.x, p.y]] });
+        fx(bt, { k: 'chain', from: m.uid, pts: [[m.x, m.y], [target.x, target.y], [p.x, p.y]] });
         target.x = p.x; target.y = p.y;
         if (st.damage > 0) applyDamage(bt, rng, target, st.damage * damageMult(bt, m), 'physical', m, { direct: true });
       }
@@ -194,7 +208,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
             if (d.params?.rotGold) e.timers.rotGold = d.params.rotGold;
           }
         }
-        fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'rot' });
+        fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'rot', to: target.id, toDef: target.defId });
         fx(bt, { k: 'boom', x: target.x, y: target.y, r, type: 'frost' });
       }
       break;
@@ -245,7 +259,7 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
     dmg *= 1 + Math.min(Number(lock.max), Number(lock.value) * m.lockStacks);
   }
   const behavior = m.behavior;
-  fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: st.damageType, behavior: isChain ? 'chain' : machineDef(m.defId).family });
+  fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: st.damageType, behavior: isChain ? 'chain' : machineDef(m.defId).family, to: target.id, toDef: target.defId });
   if (crit) fx(bt, { k: 'text', x: target.x, y: target.y, text: 'CRIT', tone: 'crit' });
 
   const hit = applyDamage(bt, rng, target, dmg, st.damageType, m, { direct: true, crit });
@@ -316,7 +330,7 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
       pts.push([next.x, next.y]);
       cur = next;
     }
-    if (pts.length > 1 || isChain) fx(bt, { k: 'chain', pts: [[m.x, m.y], ...pts] });
+    if (pts.length > 1 || isChain) fx(bt, { k: 'chain', from: m.uid, pts: [[m.x, m.y], ...pts] });
   }
   // Periodic pulls from items
   const pb = hasEffect(st, 'pullBack');
