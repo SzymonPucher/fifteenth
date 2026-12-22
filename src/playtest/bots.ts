@@ -191,7 +191,8 @@ function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
       let pick = spots[0];
       if (d.placement === 'on') {
         // Barricades: spread along the road, preferring the last third, near existing gun coverage
-        const sorted = spots.slice().sort((a, b) => scoreRoadSpot(g, fs, b) - scoreRoadSpot(g, fs, a));
+        const guns = gunCover(g, fs);
+        const sorted = spots.map((sp) => ({ sp, v: scoreRoadSpot(guns, sp) })).sort((a, b) => b.v - a.v).map((x) => x.sp);
         pick = sorted[Math.min(sorted.length - 1, Math.floor(rand(rng) * Math.min(3, sorted.length)))];
       } else {
         // Diversity: avoid stacking the exact best spot every time
@@ -203,16 +204,22 @@ function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
   }
 }
 
-function scoreRoadSpot(g: Game, fs: FacilityState, spot: { x: number; y: number; pathS?: number; cover: number }): number {
-  let guns = 0;
+/** Where the facility's guns reach, worked out once per placement instead of once per comparison. */
+function gunCover(g: Game, fs: FacilityState): { x: number; y: number; r: number; w: number }[] {
+  const out: { x: number; y: number; r: number; w: number }[] = [];
   for (const m of fs.machines) {
     if (!m.pos) continue;
     const d = machineDef(m.defId);
     if (d.placement === 'on') continue;
-    const st = machineStats(m, fs.id, g.day);
-    if (Math.hypot(m.pos.x - spot.x, m.pos.y - spot.y) <= st.range) guns += d.splash ? 2 : 1;
+    out.push({ x: m.pos.x, y: m.pos.y, r: machineStats(m, fs.id, g.day).range, w: d.splash ? 2 : 1 });
   }
-  return guns + spot.cover * 2;
+  return out;
+}
+
+function scoreRoadSpot(guns: { x: number; y: number; r: number; w: number }[], spot: { x: number; y: number; cover: number }): number {
+  let v = 0;
+  for (const gn of guns) if (Math.hypot(gn.x - spot.x, gn.y - spot.y) <= gn.r) v += gn.w;
+  return v + spot.cover * 2;
 }
 
 function manageItems(g: Game, cfg: BotConfig): void {

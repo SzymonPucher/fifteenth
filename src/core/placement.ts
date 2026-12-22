@@ -24,7 +24,6 @@ export function checkPlacement(fs: FacilityState, machine: Machine, x: number, y
   const map = fac.map;
   const g = pathOf(map);
   const d = machineDef(machine.defId);
-  const b = balance();
 
   if (d.placement === 'on') {
     const near = nearestOnPath(g, x, y);
@@ -42,26 +41,43 @@ export function checkPlacement(fs: FacilityState, machine: Machine, x: number, y
     return { ok: true, x: p.x, y: p.y, pathS: s };
   }
 
-  const w = d.footprint.w;
-  const h = d.footprint.h;
+  const blocked = staticBlock(fs.id, d.footprint.w, d.footprint.h, x, y);
+  if (blocked) return { ok: false, reason: blocked, x, y };
+  return checkAgainstMachines(fs, machine, x, y, day);
+}
+
+/** Why a footprint can never go here on this map (edges, road, base, terrain), or null. Depends only on the map. */
+function staticBlock(facilityId: string, w: number, h: number, x: number, y: number): string | null {
+  const map = facilityDef(facilityId).map;
+  const g = pathOf(map);
+  const b = balance();
   if (x - w / 2 < 0 || y - h / 2 < 0 || x + w / 2 > map.width || y + h / 2 > map.height) {
-    return { ok: false, reason: 'Off the map', x, y };
+    return 'Off the map';
   }
   // Sample the footprint: corners, edge midpoints and center.
   const samples: [number, number][] = [];
   for (const fx of [-0.5, 0, 0.5]) for (const fy of [-0.5, 0, 0.5]) samples.push([x + fx * w, y + fy * h]);
   const half = b.pathWidth / 2;
   for (const [sx, sy] of samples) {
-    if (nearestOnPath(g, sx, sy).dist < half) return { ok: false, reason: 'Blocks the road (attack machines go beside it)', x, y };
+    if (nearestOnPath(g, sx, sy).dist < half) return 'Blocks the road (attack machines go beside it)';
   }
   const end = g.pts[g.pts.length - 1];
-  if (Math.hypot(x - end[0], y - end[1]) < 1.6) return { ok: false, reason: 'Too close to the base', x, y };
+  if (Math.hypot(x - end[0], y - end[1]) < 1.6) return 'Too close to the base';
   for (const f of map.features) {
     if (f.buildable) continue;
     for (const [sx, sy] of samples) {
-      if (pointInPoly(sx, sy, f.poly)) return { ok: false, reason: `Can't build on ${f.kind}`, x, y };
+      if (pointInPoly(sx, sy, f.poly)) return `Can't build on ${f.kind}`;
     }
   }
+  return null;
+}
+
+/** The parts of a placement check that depend on other machines and on the machine's own range. */
+function checkAgainstMachines(fs: FacilityState, machine: Machine, x: number, y: number, day: number): PlaceCheck {
+  const g = pathOf(facilityDef(fs.id).map);
+  const d = machineDef(machine.defId);
+  const w = d.footprint.w;
+  const h = d.footprint.h;
   const me = { x, y, w, h };
   for (const o of fs.machines) {
     if (o.uid === machine.uid || !o.pos) continue;
@@ -92,17 +108,34 @@ export function candidateSpots(fs: FacilityState, machine: Machine, day: number,
   const st0 = machineStats({ ...machine, pos: null }, fs.id, day);
   // Cheap pre-filter: terrain can stretch range a little, never by half.
   const reach = st0.range * 1.5 + 1;
-  for (let x = 0.5; x < fac.map.width; x += step) {
-    for (let y = 0.5; y < fac.map.height; y += step) {
-      if (nearestOnPath(g, x, y).dist > reach) continue;
-      const c = checkPlacement(fs, machine, x, y, day);
-      if (!c.ok) continue;
-      const st = machineStats({ ...machine, pos: { x, y } }, fs.id, day);
-      out.push({ x, y, cover: pathCoverage(fs.id, x, y, st.range, st0.minRange ?? 0) });
-    }
+  for (const [x, y, dist] of freeGrid(fs.id, d.footprint.w, d.footprint.h, step)) {
+    if (dist > reach) continue;
+    const c = checkAgainstMachines(fs, machine, x, y, day);
+    if (!c.ok) continue;
+    const st = machineStats({ ...machine, pos: { x, y } }, fs.id, day);
+    out.push({ x, y, cover: pathCoverage(fs.id, x, y, st.range, st0.minRange ?? 0) });
   }
   out.sort((a, b) => b.cover - a.cover);
   return out;
+}
+
+const gridCache = new Map<string, [number, number, number][]>();
+
+/** Grid points where a footprint fits on the map itself, with each one's distance to the road. Cached per map and size. */
+function freeGrid(facilityId: string, w: number, h: number, step: number): [number, number, number][] {
+  const key = `${facilityId}|${w}|${h}|${step}`;
+  let pts = gridCache.get(key);
+  if (pts) return pts;
+  const map = facilityDef(facilityId).map;
+  const g = pathOf(map);
+  pts = [];
+  for (let x = 0.5; x < map.width; x += step) {
+    for (let y = 0.5; y < map.height; y += step) {
+      if (!staticBlock(facilityId, w, h, x, y)) pts.push([x, y, nearestOnPath(g, x, y).dist]);
+    }
+  }
+  gridCache.set(key, pts);
+  return pts;
 }
 
 /** Road length within range of a point, weighted towards the base end (later road matters more). */
