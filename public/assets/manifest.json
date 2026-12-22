@@ -11,6 +11,15 @@
   "sunken_reliquary": "maps/sunken_reliquary.png",
   "obsidian_spire": "maps/obsidian_spire.png"
  },
+ "mapOverlays": {
+  "drowned_harbor": {
+   "file": "maps/drowned_harbor_water.webp",
+   "frameW": 960,
+   "frameH": 540,
+   "frames": 16,
+   "fps": 10
+  }
+ },
  "final": {
   "enemy_orc_raider": "enemy_orc_raider.webp",
   "enemy_orc_shield": "enemy_orc_shield.webp",

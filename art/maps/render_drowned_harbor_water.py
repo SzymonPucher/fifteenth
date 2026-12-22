@@ -474,108 +474,119 @@ def setup_blender_water_scene(out_w, out_h, samples, base_rgb, mask_rgba, wf_top
     COL_FOAM_BRIGHT = lin('#d6e8e8')
 
     # =====================================================================
-    # 1. TIDAL CANAL SHADER (crisp painterly current lines flowing NW->SE)
+    # 1. TIDAL CANAL SHADER (organic broken painterly current strokes flowing NW->SE)
     # =====================================================================
     canal_s = math_node('SUBTRACT', math_node('MULTIPLY', u_sock, 0.26), math_node('MULTIPLY', v_sock, 0.96))
     canal_c = math_node('ADD', math_node('MULTIPLY', u_sock, 0.96), math_node('MULTIPLY', v_sock, 0.26))
 
-    # Elongated flowing wave bands along the canal + subtle organic distortion
-    canal_band = seamless_wave_bands(canal_s, canal_c, flow_u=0.075, flow_v=0.0, scale_u=2.6, scale_v=8.5, wave_scale=3.8, distortion=4.2, detail=2.6, bands_dir='Y')
-    canal_swell = seamless_noise(canal_s, canal_c, flow_u=0.09, flow_v=0.0, scale_u=20.0, scale_v=60.0, detail=3.5, roughness=0.55)
+    # Higher distortion + organic breakup noise so strokes read as delicate hand-painted currents (never zebra stripes!)
+    canal_band = seamless_wave_bands(canal_s, canal_c, flow_u=0.075, flow_v=0.0, scale_u=1.6, scale_v=4.6, wave_scale=3.2, distortion=9.5, detail=3.2, bands_dir='Y')
+    canal_swell = seamless_noise(canal_s, canal_c, flow_u=0.085, flow_v=0.0, scale_u=18.0, scale_v=48.0, detail=3.5, roughness=0.58)
+    canal_break = seamless_noise(canal_s, canal_c, flow_u=0.060, flow_v=0.0, scale_u=14.0, scale_v=32.0, detail=2.8, roughness=0.55)
 
-    # Dark moody watercolor base modulation (stays faithfully dark like original drowned_harbor.png!)
-    canal_col = mix_col(math_node('MULTIPLY', math_node('SUBTRACT', 1.0, canal_swell), 0.36), tex_base.outputs['Color'], COL_DEEP)
-    canal_col = mix_col(math_node('MULTIPLY', math_node('GREATER_THAN', canal_swell, 0.56), 0.20), canal_col, COL_SWELL)
+    # Rich moody watercolor base modulation matching original drowned_harbor.png
+    canal_col = mix_col(math_node('MULTIPLY', math_node('SUBTRACT', 1.0, canal_swell), 0.34), tex_base.outputs['Color'], COL_DEEP)
+    canal_col = mix_col(math_node('MULTIPLY', math_node('SUBTRACT', canal_swell, 0.48, clamp=True), 0.55, clamp=True), canal_col, COL_SWELL)
 
-    # Crisp hand-inked dark current contour strokes
+    # Patchy organic gate (breaks continuous bands into sparse hand-inked brush strokes!)
+    c_patch = math_node('MULTIPLY', math_node('SUBTRACT', canal_break, 0.44, clamp=True), 3.6, clamp=True)
+
+    # Subtle hand-inked dark current creases
     cr_c_ink = N('ShaderNodeValToRGB')
-    cr_c_ink.color_ramp.elements[0].position = 0.08
-    cr_c_ink.color_ramp.elements[0].color = (0.85, 0.85, 0.85, 1.0)
-    cr_c_ink.color_ramp.elements[1].position = 0.20
+    cr_c_ink.color_ramp.elements[0].position = 0.06
+    cr_c_ink.color_ramp.elements[0].color = (0.75, 0.75, 0.75, 1.0)
+    cr_c_ink.color_ramp.elements[1].position = 0.18
     cr_c_ink.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     nt.links.new(canal_band, cr_c_ink.inputs['Fac'])
-    canal_col = mix_col(math_node('MULTIPLY', cr_c_ink.outputs['Color'], 0.52), canal_col, COL_INK)
+    canal_col = mix_col(math_node('MULTIPLY', math_node('MULTIPLY', cr_c_ink.outputs['Color'], c_patch), 0.52), canal_col, COL_INK)
 
-    # Fine flowing pale mist-cyan current streaks
+    # Delicate sparse pale mist-cyan current wisps (broken up organically)
     cr_c_foam = N('ShaderNodeValToRGB')
-    cr_c_foam.color_ramp.elements[0].position = 0.83
+    cr_c_foam.color_ramp.elements[0].position = 0.85
     cr_c_foam.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    cr_c_foam.color_ramp.elements[1].position = 0.94
+    cr_c_foam.color_ramp.elements[1].position = 0.96
     cr_c_foam.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(canal_band, cr_c_foam.inputs['Fac'])
+    c_wisps = math_node('MULTIPLY', cr_c_foam.outputs['Color'], math_node('MULTIPLY', c_patch, 0.52))
 
     # Subtle foam hugging ONLY true stone canal banks (shore_d near 0)
-    bank_near = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 4.2, clamp=True), clamp=True)
-    bank_foam = math_node('MULTIPLY', bank_near, math_node('GREATER_THAN', math_node('ADD', canal_swell, math_node('MULTIPLY', bank_near, 0.28)), 0.62))
-    canal_foam = math_node('MAXIMUM', math_node('MULTIPLY', cr_c_foam.outputs['Color'], 0.48), math_node('MULTIPLY', bank_foam, 0.58), clamp=True)
+    bank_near = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 4.8, clamp=True), clamp=True)
+    bank_foam = math_node('MULTIPLY', bank_near, math_node('MULTIPLY', math_node('SUBTRACT', canal_swell, 0.38, clamp=True), 2.4, clamp=True), clamp=True)
+    canal_foam = math_node('MAXIMUM', c_wisps, math_node('MULTIPLY', bank_foam, 0.55), clamp=True)
     canal_col = mix_col(canal_foam, canal_col, COL_FOAM)
 
     # =====================================================================
-    # 2. COASTAL COVES SHADER (graceful swirling painterly waves & shore surf)
+    # 2. COASTAL COVES SHADER (delicate swirling painterly sea-foam & cliff surf)
     # =====================================================================
-    # Isometric-aligned wave coordinates (2:1 foreshortening)
     cove_u = math_node('ADD', math_node('MULTIPLY', u_sock, 0.88), math_node('MULTIPLY', v_sock, 0.48))
     cove_v = math_node('SUBTRACT', math_node('MULTIPLY', v_sock, 0.88), math_node('MULTIPLY', u_sock, 0.48))
 
-    cove_bands = seamless_wave_bands(cove_u, cove_v, flow_u=0.032, flow_v=0.018, scale_u=2.8, scale_v=5.4, wave_scale=3.4, distortion=5.8, detail=3.0, bands_dir='Y')
-    cove_swell = seamless_noise(cove_u, cove_v, flow_u=0.038, flow_v=-0.015, scale_u=22.0, scale_v=42.0, detail=3.2, roughness=0.55)
+    # Strongly distorted organic wave curls + low-frequency breakup mask so curls are sparse & graceful
+    cove_bands = seamless_wave_bands(cove_u, cove_v, flow_u=0.028, flow_v=0.016, scale_u=1.8, scale_v=3.4, wave_scale=2.8, distortion=11.5, detail=3.4, bands_dir='Y')
+    cove_swell = seamless_noise(cove_u, cove_v, flow_u=0.032, flow_v=-0.014, scale_u=18.0, scale_v=34.0, detail=3.2, roughness=0.58)
+    cove_break = seamless_noise(cove_u, cove_v, flow_u=0.022, flow_v=0.012, scale_u=11.0, scale_v=20.0, detail=2.6, roughness=0.55)
 
     cove_col = mix_col(math_node('MULTIPLY', math_node('SUBTRACT', 1.0, cove_swell), 0.34), tex_base.outputs['Color'], COL_DEEP)
-    cove_col = mix_col(math_node('MULTIPLY', math_node('GREATER_THAN', cove_swell, 0.56), 0.22), cove_col, COL_SWELL)
+    cove_col = mix_col(math_node('MULTIPLY', math_node('SUBTRACT', cove_swell, 0.48, clamp=True), 0.55, clamp=True), cove_col, COL_SWELL)
 
-    # Crisp hand-drawn dark ink wave troughs
+    v_patch = math_node('MULTIPLY', math_node('SUBTRACT', cove_break, 0.46, clamp=True), 3.8, clamp=True)
+
+    # Delicate hand-drawn dark ink wave troughs
     cr_v_ink = N('ShaderNodeValToRGB')
     cr_v_ink.color_ramp.elements[0].position = 0.06
-    cr_v_ink.color_ramp.elements[0].color = (0.8, 0.8, 0.8, 1.0)
+    cr_v_ink.color_ramp.elements[0].color = (0.72, 0.72, 0.72, 1.0)
     cr_v_ink.color_ramp.elements[1].position = 0.18
     cr_v_ink.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     nt.links.new(cove_bands, cr_v_ink.inputs['Fac'])
-    cove_col = mix_col(math_node('MULTIPLY', cr_v_ink.outputs['Color'], 0.48), cove_col, COL_INK)
+    cove_col = mix_col(math_node('MULTIPLY', math_node('MULTIPLY', cr_v_ink.outputs['Color'], v_patch), 0.48), cove_col, COL_INK)
 
-    # Graceful swirling white-cyan wave crests matching the original cove brushwork
+    # Graceful discontinuous pale sea-foam curls matching original cove art
     cr_v_foam = N('ShaderNodeValToRGB')
-    cr_v_foam.color_ramp.elements[0].position = 0.84
+    cr_v_foam.color_ramp.elements[0].position = 0.85
     cr_v_foam.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    cr_v_foam.color_ramp.elements[1].position = 0.94
+    cr_v_foam.color_ramp.elements[1].position = 0.96
     cr_v_foam.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(cove_bands, cr_v_foam.inputs['Fac'])
+    v_wisps = math_node('MULTIPLY', cr_v_foam.outputs['Color'], math_node('MULTIPLY', v_patch, 0.62))
 
-    # Rhythmic sea-foam surf lapping ONLY against rocky cliffs, seawalls & lighthouse (shore_d -> 0)
-    surf_phase = math_node('ADD', math_node('ADD', math_node('MULTIPLY', shore_d, 17.0), two_pi_t), math_node('MULTIPLY', cove_swell, 3.8))
-    surf_crest = math_node('GREATER_THAN', math_node('SINE', surf_phase), 0.62)
-    near_cliff = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 2.3, clamp=True), clamp=True)
-    cliff_surf = math_node('MULTIPLY', surf_crest, near_cliff, clamp=True)
-    # Thin crisp foam collar right against rock wall
-    cliff_rim = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 7.5, clamp=True), clamp=True)
+    # Rhythmic sea-foam surf lapping gently against rocky cliffs, seawalls & lighthouse (shore_d -> 0)
+    surf_phase = math_node('ADD', math_node('ADD', math_node('MULTIPLY', shore_d, 15.0), two_pi_t), math_node('MULTIPLY', cove_swell, 4.5))
+    surf_crest = math_node('MULTIPLY', math_node('SUBTRACT', math_node('SINE', surf_phase), 0.55, clamp=True), 2.5, clamp=True)
+    near_cliff = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 2.5, clamp=True), clamp=True)
+    cliff_surf = math_node('MULTIPLY', surf_crest, math_node('MULTIPLY', near_cliff, math_node('ADD', 0.45, math_node('MULTIPLY', cove_break, 0.8)), clamp=True), clamp=True)
+    cliff_rim = math_node('MULTIPLY', math_node('SUBTRACT', 1.0, math_node('MULTIPLY', shore_d, 8.0, clamp=True), clamp=True), math_node('ADD', 0.35, cove_swell, clamp=True))
 
-    cove_foam = math_node('MAXIMUM', math_node('MULTIPLY', cr_v_foam.outputs['Color'], 0.56), math_node('MAXIMUM', math_node('MULTIPLY', cliff_surf, 0.72), math_node('MULTIPLY', cliff_rim, 0.65)), clamp=True)
+    cove_foam = math_node('MAXIMUM', v_wisps, math_node('MAXIMUM', math_node('MULTIPLY', cliff_surf, 0.72), math_node('MULTIPLY', cliff_rim, 0.68)), clamp=True)
     cove_col = mix_col(cove_foam, cove_col, COL_FOAM)
 
     # =====================================================================
-    # 3. WATERFALL & BUBBLING SPLASH SHADER (fast crisp vertical ribbons!)
+    # 3. WATERFALL & BUBBLING SPLASH SHADER (organic cascading painterly froth!)
     # =====================================================================
     wf_span = max(0.05, wf_top_v - wf_bot_v)
     wf_prog = math_node('DIVIDE', math_node('SUBTRACT', wf_top_v, v_sock), wf_span, clamp=True)
 
-    wf_ribbons = seamless_wave_bands(u_sock, v_sock, flow_u=0.0, flow_v=-0.16, scale_u=18.0, scale_v=2.2, wave_scale=3.0, distortion=3.2, detail=3.2, bands_dir='X')
-    wf_spray = seamless_noise(u_sock, v_sock, flow_u=0.0, flow_v=-0.11, scale_u=52.0, scale_v=36.0, detail=4.0, roughness=0.62)
+    # Combine stretched vertical painterly noise + distorted ribbons so waterfall has organic tumbling foam (never piano keys!)
+    wf_flow_a = seamless_noise(u_sock, v_sock, flow_u=0.0, flow_v=-0.16, scale_u=95.0, scale_v=14.0, detail=4.5, roughness=0.62)
+    wf_flow_b = seamless_noise(u_sock, v_sock, flow_u=0.0, flow_v=-0.10, scale_u=48.0, scale_v=22.0, detail=4.0, roughness=0.60)
+    wf_spray = seamless_noise(u_sock, v_sock, flow_u=0.0, flow_v=-0.08, scale_u=42.0, scale_v=34.0, detail=4.5, roughness=0.68)
 
+    wf_mix_str = math_node('ADD', math_node('MULTIPLY', wf_flow_a, 0.62), math_node('MULTIPLY', wf_flow_b, 0.38))
     cr_wf_str = N('ShaderNodeValToRGB')
-    cr_wf_str.color_ramp.elements[0].position = 0.28
+    cr_wf_str.color_ramp.elements[0].position = 0.34
     cr_wf_str.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    cr_wf_str.color_ramp.elements[1].position = 0.72
+    cr_wf_str.color_ramp.elements[1].position = 0.66
     cr_wf_str.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-    nt.links.new(wf_ribbons, cr_wf_str.inputs['Fac'])
+    nt.links.new(wf_mix_str, cr_wf_str.inputs['Fac'])
 
-    bot_zone = math_node('MULTIPLY', math_node('SUBTRACT', wf_prog, 0.52, clamp=True), 2.3, clamp=True)
-    top_lip = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', wf_prog, 6.0, clamp=True), clamp=True)
-    wf_froth = math_node('MAXIMUM', math_node('MULTIPLY', bot_zone, wf_spray), math_node('MULTIPLY', top_lip, 0.75), clamp=True)
+    bot_zone = math_node('MULTIPLY', math_node('SUBTRACT', wf_prog, 0.48, clamp=True), 2.4, clamp=True)
+    top_lip = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', wf_prog, 6.5, clamp=True), clamp=True)
+    wf_froth = math_node('MAXIMUM', math_node('MULTIPLY', bot_zone, math_node('MULTIPLY', math_node('SUBTRACT', wf_spray, 0.25, clamp=True), 1.6, clamp=True)), math_node('MULTIPLY', top_lip, 0.72), clamp=True)
 
     wf_col = mix_col(cr_wf_str.outputs['Color'], COL_DEEP, COL_FOAM)
-    wf_col = mix_col(math_node('MULTIPLY', wf_froth, 0.88, clamp=True), wf_col, COL_FOAM_BRIGHT)
+    wf_col = mix_col(math_node('MULTIPLY', wf_froth, 0.90, clamp=True), wf_col, COL_FOAM_BRIGHT)
 
-    # Organic animated wispy fade on the very bottom splash edge so waterfall spray dissolves naturally
-    bot_fade = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', math_node('SUBTRACT', wf_prog, 0.72, clamp=True), 3.2, clamp=True), clamp=True)
+    # Organic misty fade at the bottom splash plume
+    bot_fade = math_node('SUBTRACT', 1.0, math_node('MULTIPLY', math_node('SUBTRACT', wf_prog, 0.68, clamp=True), 3.0, clamp=True), clamp=True)
     wf_alpha_mod = math_node('MULTIPLY', wf_m, math_node('MAXIMUM', bot_fade, math_node('MULTIPLY', wf_spray, 0.95), clamp=True), clamp=True)
 
     # =====================================================================

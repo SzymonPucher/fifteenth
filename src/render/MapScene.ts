@@ -10,7 +10,7 @@ import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
-import { assetUrl, mapBackground } from './assets';
+import { allMapOverlays, assetUrl, mapBackground, mapOverlayDef } from './assets';
 import { EnemySprites } from './enemies';
 import { MachineSprites } from './machines';
 import { hex } from './color';
@@ -33,6 +33,7 @@ export class MapScene extends Phaser.Scene {
   private pan = { x: 0, y: 0 };
   private baseImg: Phaser.GameObjects.Image | null = null;
   private mapBgImg: Phaser.GameObjects.Image | null = null;
+  private mapOverlaySprite: Phaser.GameObjects.Sprite | null = null;
   /** Ground pictures that could not be loaded. */
   private missing = new Set<string>();
 
@@ -41,6 +42,9 @@ export class MapScene extends Phaser.Scene {
   }
 
   preload(): void {
+    for (const ov of allMapOverlays()) {
+      this.load.spritesheet(ov.key, `assets/${ov.file}`, { frameWidth: ov.frameW, frameHeight: ov.frameH });
+    }
     for (const k of (this.registry.get('assetKeys') as string[]) ?? []) {
       const url = assetUrl(k);
       if (url.endsWith('.svg')) this.load.svg(k, url, { width: 128, height: 128 });
@@ -268,6 +272,8 @@ export class MapScene extends Phaser.Scene {
     this.mapBgImg?.destroy();
     this.mapBgImg = null;
     this.terrain.clear();
+    this.mapOverlaySprite?.destroy();
+    this.mapOverlaySprite = null;
 
     const fid = this.drawnFacility;
     const fac = facilityDef(fid);
@@ -287,6 +293,24 @@ export class MapScene extends Phaser.Scene {
         .setDisplaySize(rectW, rectH)
         .setDepth(-10000);
       this.world.add(this.mapBgImg);
+      const ov = mapOverlayDef(fid);
+      if (ov && this.textures.exists(ov.key)) {
+        const animKey = `${ov.key}_loop`;
+        if (!this.anims.exists(animKey)) {
+          this.anims.create({
+            key: animKey,
+            frames: this.anims.generateFrameNumbers(ov.key, { start: 0, end: ov.frames - 1 }),
+            frameRate: ov.fps,
+            repeat: -1,
+          });
+        }
+        this.mapOverlaySprite = this.add
+          .sprite(rectX + rectW / 2, rectY + rectH / 2, ov.key, 0)
+          .setDisplaySize(rectW, rectH)
+          .setDepth(-9999)
+          .play(animKey);
+        this.world.add(this.mapOverlaySprite);
+      }
     } else if (!bg || this.missing.has(bg.key)) {
       paintTerrain(this.terrain, fid);
       const path = pathOf(fac.map);
