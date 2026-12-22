@@ -113,9 +113,15 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .r-common { color: var(--r-common); } .r-uncommon { color: var(--r-uncommon); } .r-rare { color: var(--r-rare); } .r-epic { color: var(--r-epic); } .r-legendary { color: var(--r-legendary); }
 .good { color: var(--good); } .bad { color: var(--bad); }
 
-.queue { font-size: 12px; }
-.qitem { display: flex; justify-content: space-between; gap: 6px; padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,0.2); margin: 2px 0; }
+/* The build queue always takes three rows, so the menu below it never moves; more orders scroll inside it. */
+.queue { --qrow: 32px; font-size: 12px; display: flex; flex-direction: column; gap: 3px; height: calc(var(--qrow) * 3 + 6px); overflow-y: auto; overscroll-behavior: contain; margin-top: 4px; }
+.qitem { position: relative; flex: 0 0 var(--qrow); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-radius: 6px; background: rgba(0,0,0,0.2); overflow: hidden; }
 .qitem.late { background: rgba(165,81,47,0.35); }
+.qname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qwhen { flex: none; white-space: nowrap; }
+.qitem .btn.small { min-height: 24px; padding: 1px 7px; }
+.qitem .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; }
+.qempty { flex: 0 0 var(--qrow); display: flex; align-items: center; padding: 0 6px; }
 .progress { height: 4px; background: var(--ink); border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--ochre); }
 

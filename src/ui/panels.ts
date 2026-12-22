@@ -23,10 +23,15 @@ export function renderPanel(g: Game): void {
     case 'log': body = `<div class="loglist">${g.log.slice().reverse().slice(0, 120).map((l) => `<div class="${l.tone === 'good' ? 'good' : l.tone === 'bad' ? 'bad' : ''}"><span class="muted">${formatDate(dateOf(l.day))}</span> ${esc(l.text)}</div>`).join('')}</div>`; break;
   }
   const scroll = document.querySelector('#panel .pbody')?.scrollTop ?? 0;
+  const queueScroll = [...document.querySelectorAll<HTMLElement>('#panel .queue')].map((q) => [q.dataset.shop, q.scrollTop] as const);
   $('panel').innerHTML = `<div class="tabs">${tab('build', 'Build')}${tab('depot', 'Machines', waiting)}${tab('items', 'Items', g.inventory.length)}${tab('market', 'Market')}${tab('contracts', 'Map')}${tab('log', 'Log')}<button class="fullbtn" data-act="panelfull" title="${v.panelFull ? 'Back to the map' : 'Full screen'}" aria-label="${v.panelFull ? 'Back to the map' : 'Full screen'}">${v.panelFull ? '✕' : '⤢'}</button></div>
     <div class="pbody">${body}</div>${inspector(g)}`;
   const pb = document.querySelector('#panel .pbody');
   if (pb) pb.scrollTop = scroll;
+  for (const [shop, top] of queueScroll) {
+    const q = document.querySelector<HTMLElement>(`#panel .queue[data-shop="${shop}"]`);
+    if (q) q.scrollTop = top;
+  }
 }
 
 function buildTab(g: Game): string {
@@ -39,13 +44,13 @@ function buildTab(g: Game): string {
     const etas = orderETAs(g, i);
     const closed = s.closedUntil > g.day;
     html += `<div class="card" style="display:block"><div class="row"><b class="grow">${esc(s.name)}</b>${closed ? `<span class="tag warn">shut until ${formatDate(dateOf(s.closedUntil))}</span>` : ''}<span class="muted">${s.queue.length ? `${s.queue.length} queued` : 'idle'}</span></div>
-      <div class="queue">${s.queue.map((o, k) => {
+      <div class="queue" data-shop="${i}">${s.queue.map((o, k) => {
         const eta = etas.find((e) => e.uid === o.uid)?.day ?? g.day;
         const late = eta > wd;
         const d = machineDef(o.defId);
         const prog = k === 0 ? Math.min(1, s.progress / d.buildDays) : 0;
-        return `<div class="qitem ${late ? 'late' : ''}"><span>${esc(d.name)} <span class="muted">→ ${esc(facilityDef(o.facilityId).name)}</span></span><span>${late ? '⚠ ' : ''}${formatDate(dateOf(eta)).replace(/, Y\d+/, '')} <button class="btn small" data-act="cancel" data-shop="${i}" data-id="${o.uid}">✕</button></span></div>${k === 0 ? `<div class="progress"><div style="width:${prog * 100}%"></div></div>` : ''}`;
-      }).join('')}</div></div>`;
+        return `<div class="qitem ${late ? 'late' : ''}"><span class="qname">${esc(d.name)} <span class="muted">→ ${esc(facilityDef(o.facilityId).name)}</span></span><span class="qwhen">${late ? '⚠ ' : ''}${formatDate(dateOf(eta)).replace(/, Y\d+/, '')} <button class="btn small" data-act="cancel" data-shop="${i}" data-id="${o.uid}">✕</button></span>${k === 0 ? `<div class="progress"><div style="width:${prog * 100}%"></div></div>` : ''}</div>`;
+      }).join('') || '<div class="qempty muted">Nothing queued</div>'}</div></div>`;
   });
   const sp = shopPrice(g);
   if (sp !== null) html += `<button class="btn small" data-act="buyshop" ${g.gold < sp ? 'disabled' : ''}>Open another shop (${sp} gold): builds in parallel</button>`;
