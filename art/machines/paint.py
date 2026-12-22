@@ -48,6 +48,22 @@ PAINTS = {
     'mirror': ('#7fc3c2', '#a9e0dc', '#d8f8f1', '#ffffff', 0.0, 0.10, 'glow', 0.38, '#ffffff'),
     'water': ('#2d7488', '#5aa9b8', '#bfe7ea', '#ffffff', 0.0, 0.15, 'glow', 0.22, '#ffffff'),
     'violet': ('#5b3f86', '#8d6cbd', '#c3a4ea', '#f3e6ff', 0.0, 0.18, 'glow', 0.40, '#ffffff'),
+    # Finishes of the items and of the buildings that come from plans
+    'black': ('#1e1c20', '#36333a', '#4b4750', '#8a8492', 0.5, 0.4, 'metal', 0.2, '#4a3b30'),
+    'white': ('#a59f92', '#d6cfbf', '#ece6d8', '#fffdf4', 0.15, 0.45, 'metal', 0.25, '#8d7f68'),
+    'silver': ('#7f858c', '#b4bac0', '#d6dbdf', '#ffffff', 0.75, 0.26, 'metal', 0.12, '#6f7780'),
+    'teal': ('#1f4f52', '#34807f', '#4da29c', '#a5dcd0', 0.3, 0.4, 'metal', 0.3, '#5a4a34'),
+    'sea': ('#23405e', '#386489', '#5387ab', '#a7cde2', 0.3, 0.4, 'metal', 0.3, '#4f5f4c'),
+    'green': ('#2b4a2a', '#477343', '#639058', '#b0cf92', 0.2, 0.46, 'metal', 0.35, '#6b5330'),
+    'purple': ('#40305c', '#66508c', '#8570ac', '#cdb8e6', 0.3, 0.4, 'metal', 0.25, '#3d2a35'),
+    'blued': ('#2c3848', '#465a70', '#5f7890', '#a9c2d6', 0.6, 0.34, 'metal', 0.35, '#7a5a7c'),
+    'lead': ('#474a50', '#666a70', '#7d8187', '#a4a8ac', 0.35, 0.6, 'metal', 0.4, '#8e8f88'),
+    'yellow': ('#8a6a1c', '#c99a2e', '#e2b84c', '#ffe79a', 0.15, 0.4, 'metal', 0.3, '#5a4322'),
+    'soot': ('#1a1816', '#2d2926', '#443e39', '#6d645b', 0.2, 0.7, 'metal', 0.9, '#121010'),
+    'fur': ('#3c2a1d', '#634732', '#80604a', '#a98a6c', 0.0, 0.95, 'cloth', 0.5, '#2c1d14'),
+    'bone': ('#94876c', '#c9bd9f', '#e2d9c0', '#f8f3e4', 0.0, 0.7, 'stone', 0.3, '#8a7448'),
+    'moss': ('#33471f', '#567434', '#7a9a4a', '#b3cb7b', 0.0, 0.95, 'cloth', 0.4, '#3d3a1c'),
+    'marble': ('#9a958c', '#cbc6bc', '#e6e2da', '#ffffff', 0.05, 0.4, 'stone', 0.25, '#8c8b94'),
 }
 LIFT = {'burlap': 0.16, 'patina': 0.1}  # what hangs in the shade but has to stay readable
 _cache = {}
