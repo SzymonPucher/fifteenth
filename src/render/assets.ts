@@ -47,10 +47,19 @@ export interface MachineSheet {
   portrait: [number, number, number];
 }
 
+export interface MapOverlayDef {
+  file: string;
+  frameW: number;
+  frameH: number;
+  frames: number;
+  fps: number;
+}
+
 let finalArt: Record<string, string> = {};
 let sheets: Record<string, EnemySheet> = {};
 let machineSheets: Record<string, MachineSheet> = {};
 let mapBgs: Record<string, string> = {};
+let mapOverlays: Record<string, MapOverlayDef> = {};
 
 async function readJson<T>(url: string): Promise<T | null> {
   try {
@@ -63,12 +72,18 @@ async function readJson<T>(url: string): Promise<T | null> {
 
 export async function loadManifest(): Promise<void> {
   const [m, ms] = await Promise.all([
-    readJson<{ final?: Record<string, string>; sheets?: Record<string, EnemySheet>; maps?: Record<string, string> }>('assets/manifest.json'),
+    readJson<{
+      final?: Record<string, string>;
+      sheets?: Record<string, EnemySheet>;
+      maps?: Record<string, string>;
+      mapOverlays?: Record<string, MapOverlayDef>;
+    }>('assets/manifest.json'),
     readJson<Record<string, MachineSheet>>('assets/machines.json'),
   ]);
   finalArt = m?.final ?? {};
   sheets = m?.sheets ?? {};
   mapBgs = m?.maps ?? {};
+  mapOverlays = m?.mapOverlays ?? {};
   machineSheets = ms ?? {};
 }
 
@@ -77,6 +92,10 @@ export const machineSheet = (id: string): MachineSheet | undefined => machineShe
 /** A town's painted ground, if it has one. */
 export const mapBackground = (fid: string): { key: string; url: string } | undefined =>
   mapBgs[fid] ? { key: `map_bg_${fid}`, url: `assets/${mapBgs[fid]}` } : undefined;
+export const allMapOverlays = (): (MapOverlayDef & { fid: string; key: string })[] =>
+  Object.entries(mapOverlays).map(([fid, def]) => ({ fid, key: `map_ov_${fid}`, ...def }));
+export const mapOverlayDef = (fid: string): (MapOverlayDef & { key: string }) | undefined =>
+  mapOverlays[fid] ? { key: `map_ov_${fid}`, ...mapOverlays[fid] } : undefined;
 
 export function assetUrl(key: string): string {
   return finalArt[key] ? `assets/${finalArt[key]}` : `assets/${key}.svg`;
