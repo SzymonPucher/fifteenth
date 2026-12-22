@@ -96,7 +96,7 @@ def sniper(v):
     if v == 'spotter_tower':
         return spotter()
     nest = v == 'marksman_nest'
-    m = Model(0.9, 0.9, dirs=24, fire=(0, 0.12, 0.3), end=0.6, seed=seed(v))
+    m = Model(0.9, 0.9, dirs=24, fire=(0,), end=0.16, seed=seed(v))
     z = m.platform(cut=0.27)
     if nest:
         # A crow's nest on a mast
@@ -236,7 +236,7 @@ def spotter():
 
 
 def railgun():
-    m = Model(0.9, 0.9, dirs=32, fire=(0, 0.08, 0.24), end=0.6, seed=77)
+    m = Model(0.9, 0.9, dirs=24, fire=(0, 0.14), end=0.4, seed=77)
     z = m.turntable(0.27, m.platform(cut=0.27), rim='copper')
     m.turn('top', [(0.235, z - 0.01), (0.235, z + 0.015), (0.2, z + 0.025)], 'dark', n=28)
     h = z + 0.3
@@ -350,7 +350,8 @@ def antiair(v):
     if v == 'dual_purpose':
         return dual()
     quad = v == 'flak_battery'
-    m = Model(1.5 if quad else 1.1, 1.2 if quad else 1.1, dirs=24, fire=(0, 0.06, 0.14), end=0.3, seed=seed(v))
+    m = Model(1.5 if quad else 1.1, 1.2 if quad else 1.1, dirs=24, fire=(0,), end=0.12, seed=seed(v))
+    m.kick = (0.03, 0, 0.26)
     z = m.turntable(0.42 if quad else 0.33, m.platform(), rim='copper' if quad else None)
     tail(m, z, 0.2 if quad else 0.17)
     h = z + 0.36
@@ -387,7 +388,8 @@ def antiair(v):
 
 
 def dual():
-    m = Model(1.1, 1.1, dirs=32, fire=(0, 0.1), end=0.34, seed=61)
+    m = Model(1.1, 1.1, dirs=24, fire=(0,), end=0.14, seed=61)
+    m.kick = (0.04, 0, 0.34)
     z = m.turntable(0.33, m.platform(), rim='brass')
     tail(m, z)
     h = z + 0.36
@@ -428,7 +430,7 @@ def dual():
 
 
 def skyhook():
-    m = Model(1.1, 1.1, dirs=24, fire=(0, 0.3, 0.8), end=1.15, seed=31)
+    m = Model(1.1, 1.1, dirs=24, fire=(0, 0.5), end=1.15, seed=31)
     z = m.turntable(0.33, m.platform(), rim='copper')
     m.turn('top', [(0.27, z - 0.01), (0.27, z + 0.02), (0.18, z + 0.04), (0.15, z + 0.12)], 'dark', n=26)
     h = z + 0.4

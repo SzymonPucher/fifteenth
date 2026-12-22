@@ -28,7 +28,7 @@ def magnet(v):
     if v == 'lodestone_engine':
         return lodestone()
     claw, jaws = v == 'grapple_crane', v == 'crusher_crane'
-    m = Model(1.6, 1.2, dirs=20, fire=(0, 0.12, 0.28, 0.5, 0.75), end=1.1, seed=seed(v))
+    m = Model(1.6, 1.2, dirs=16, fire=(0, 0.16, 0.4, 0.72), end=1.1, seed=seed(v))
     z = m.platform(cut=0.24)
     look, base = {'magnet': ('brass', 'iron'), 'grapple_crane': ('verdigris', 'iron'), 'crusher_crane': ('rust', 'dark')}[v]
     # Square plate, ribbed cone and the ring everything turns on
@@ -157,7 +157,7 @@ def magnet(v):
 
 
 def lodestone():
-    m = Model(1.6, 1.2, dirs=24, fire=(0, 0.12, 0.3), end=0.9, seed=9)
+    m = Model(1.6, 1.2, dirs=16, fire=(0, 0.12, 0.3), end=0.7, seed=9)
     m.portrait = ('fire', 0.12)
     z = m.turntable(0.44, m.platform(cut=0.24), rim='copper', feet=10)
     m.box('top', (-0.02, 0, z + 0.05), (0.84, 0.6, 0.09), 'dark')
@@ -463,7 +463,7 @@ def catapult(v):
     if v == 'plague_trebuchet':
         return trebuchet()
     small, gold = v == 'carrion_sling', v == 'gilded_rot'
-    m = Model(1.4, 1.4, dirs=20, fire=(0, 0.1, 0.4, 0.8), end=1.5, seed=seed(v))
+    m = Model(1.4, 1.4, dirs=16, fire=(0, 0.45, 0.95) if small else (0, 0.1, 0.45, 0.95), end=1.45, seed=seed(v))
     z = m.platform(cut=0.25)
     look, iron = ('oak', 'gold') if gold else ('wood', 'iron')
     k = 0.86 if small else 1.0
@@ -551,7 +551,7 @@ def catapult(v):
 
 
 def trebuchet():
-    m = Model(1.4, 1.4, dirs=20, fire=(0, 0.1, 0.4, 0.8), end=1.5, seed=71)
+    m = Model(1.4, 1.4, dirs=16, fire=(0, 0.1, 0.45, 0.95), end=1.45, seed=71)
     z = m.platform(cut=0.25)
     H = z + 0.86
     for s in (1, -1):

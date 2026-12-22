@@ -170,9 +170,9 @@ def spiked(v):
             c = Vector((x, y, r * 0.6))
             for i in range(3):
                 a = o + i / 3
-                m.rod('teeth', c, (x + r * cos(a), y + r * sin(a), 0.01), r * 0.17, 0.003, 'steel', 6, edge=0.006)
-            m.rod('teeth', c, (x, y, r * 1.75), r * 0.17, 0.003, 'steel', 6, edge=0.006)
-            m.ball('teeth', c, r * 0.23, 'rust', seg=(10, 7))
+                m.rod('teeth', c, (x + r * cos(a), y + r * sin(a), 0.01), r * 0.23, 0.004, 'steel', 6, edge=0.007)
+            m.rod('teeth', c, (x, y, r * 1.7), r * 0.23, 0.004, 'steel', 6, edge=0.007)
+            m.ball('teeth', c, r * 0.29, 'rust', seg=(10, 7))
     elif v == 'thornrow':
         m.beam('base', (0.05, -HALF, 0.07), (0.05, HALF, 0.07), 0.36, 0.13, 'wood')
         for y in (-0.5, 0.0, 0.5):
@@ -377,13 +377,13 @@ def pistol(m, bone, loc, k=1.0):
     m.muzzle(bone, (x + 0.29 * k, y, z + 0.045), 'powder', 0.26)
 
 
-def face(m, B, z, r=0.1, look='sack', grin=True):
+def face(m, B, z, r=0.1, look='pale', grin=True):
     """Stuffed head with button eyes and a stitched mouth."""
     m.ball(B, (0, 0, z), (r, r, r * 0.96), look, seg=(22, 14))
     for s in (1, -1):
-        m.ball(B, (r * 0.86, s * r * 0.4, z + r * 0.12), (r * 0.12, r * 0.19, r * 0.2), INK, seg=(10, 7))
+        m.ball(B, (r * 0.86, s * r * 0.42, z + r * 0.02), (r * 0.14, r * 0.21, r * 0.22), INK, seg=(10, 7))
     n = 7
-    pts = [Vector((r * 0.99 * math.cos(a) * 0.98, r * 0.99 * math.sin(a), z - r * (0.4 if not grin else 0.32 + 0.22 * math.cos(a * 1.9)))) for a in [(-0.62 + 1.24 * i / (n - 1)) for i in range(n)]]
+    pts = [Vector((r * 0.99 * math.cos(a) * 0.98, r * 0.99 * math.sin(a), z - r * (0.5 if not grin else 0.38 + 0.2 * math.cos(a * 1.9)))) for a in [(-0.62 + 1.24 * i / (n - 1)) for i in range(n)]]
     for a, b in zip(pts, pts[1:]):
         m.rod(B, a, b, 0.0055, look=INK, seg=5, edge=0)
     for p in pts:
@@ -483,7 +483,7 @@ def scarecrow(v):
         c, s = cos(i / 14), sin(i / 14)
         m.rod(B, (0.045 * c, 0.045 * s, zz + 0.045), (0.105 * c, 0.105 * s, zz - 0.0), 0.021, 0.004, 'straw', 6, edge=0)
     m.ring(B, (0, 0, zz + 0.045), 0.05, 0.012, 'rope', n=18)
-    H = zz + 0.13
+    H = zz + 0.155
     if knight:
         m.turn(B, [(0.085, -0.095), (0.1, -0.07), (0.104, 0.02), (0.096, 0.08), (0.06, 0.125), (0, 0.14)], 'steel', (0, 0, H), Z, 26)
         m.shell(B, [(0.106, -0.065), (0.125, -0.02), (0.112, 0.03)], -0.17, 0.17, 'steel', (0, 0, H), 12, 0.012)
@@ -494,21 +494,22 @@ def scarecrow(v):
         m._sweep(B, [Vector(p) for p in ((0.02, 0, H + 0.13), (-0.02, 0, H + 0.2), (-0.1, 0, H + 0.22), (-0.17, 0, H + 0.16), (-0.2, 0, H + 0.06))], lambda k: 0.016 + 0.03 * math.sin(math.pi * min(1, k * 0.95 + 0.05)), 'cloth', 9)
     elif keg:
         face(m, B, H, 0.095)
-        m.turn(B, [(0.15, 0.045), (0.155, 0.055), (0.1, 0.075), (0.085, 0.08), (0.075, 0.16), (0.03, 0.19), (0, 0.19)], 'leather', (0, 0, H), Z, 22)
-        m.hoop(B, (0, 0, H + 0.095), Z, 0.084, 0.026, 0.006, 'cloth', 22)
+        m.turn(B, [(0.128, 0.055), (0.132, 0.065), (0.092, 0.08), (0.08, 0.085), (0.07, 0.16), (0.03, 0.19), (0, 0.19)], 'leather', (-0.012, 0, H), (-0.14, 0, 1), 22)
+        m.hoop(B, (-0.026, 0, H + 0.099), (-0.14, 0, 1), 0.08, 0.026, 0.006, 'cloth', 22)
         m.tube(B, [(0.0, 0, H + 0.18), (-0.01, 0.02, H + 0.25), (0.05, 0.04, H + 0.29)], 0.008, 'rope', 0.03, 6)
         m.ball(B, (0.055, 0.042, H + 0.3), 0.022, '#ffcf6a', seg=(10, 7), glow=1.1)
         m.ball(B, (0.055, 0.042, H + 0.3), 0.036, '#ff9a35', seg=(10, 7), glow=0.8, alpha=0.45)
     else:
         face(m, B, H, 0.1)
-        m.turn(B, [(0.126, 0.02), (0.132, 0.03), (0.128, 0.055), (0.112, 0.105), (0.07, 0.145), (0.025, 0.16), (0, 0.162)], 'plate', (0, 0, H), Z, 28)
-        m.hoop(B, (0, 0, H + 0.038), Z, 0.128, 0.032, 0.008, 'iron', 28)
-        m.rivets(B, [(0.137 * cos(i / 12), 0.137 * sin(i / 12), H + 0.038) for i in range(12)], 0.009, 'steel', [(cos(i / 12), sin(i / 12), 0) for i in range(12)])
+        h = m.bone('helm', B, (-0.012, 0, H + 0.012), (0, -9, 0))
+        m.turn(h, [(0.118, 0.02), (0.124, 0.03), (0.12, 0.055), (0.105, 0.1), (0.066, 0.138), (0.025, 0.152), (0, 0.154)], 'plate', (0, 0, 0), Z, 28)
+        m.hoop(h, (0, 0, 0.038), Z, 0.12, 0.03, 0.008, 'iron', 28)
+        m.rivets(h, [(0.129 * cos(i / 12), 0.129 * sin(i / 12), 0.038) for i in range(12)], 0.009, 'steel', [(cos(i / 12), sin(i / 12), 0) for i in range(12)])
         for a in (0.0, 0.5):
-            m.shell(B, [(0.13, 0.05), (0.114, 0.105), (0.072, 0.147), (0.02, 0.163)], a - 0.022, a + 0.022, 'iron', (0, 0, H), 2, 0.008)
+            m.shell(h, [(0.122, 0.05), (0.107, 0.1), (0.068, 0.14), (0.02, 0.155)], a - 0.022, a + 0.022, 'iron', (0, 0, 0), 2, 0.008)
         for s in (1, -1):  # flaps over the ears
-            m.shell(B, [(0.13, -0.055), (0.128, 0.03)], s * 0.25 - 0.06, s * 0.25 + 0.06, 'plate', (0, 0, H), 4, 0.01)
-        m.turn(B, [(0.018, 0), (0.012, 0.012), (0, 0.055)], 'steel', (0, 0, H + 0.16), Z, 8)
+            m.shell(h, [(0.114, -0.075), (0.12, 0.03)], s * 0.27 - 0.055, s * 0.27 + 0.055, 'plate', (0, 0, 0), 4, 0.01)
+        m.turn(h, [(0.018, 0), (0.012, 0.012), (0, 0.055)], 'steel', (0, 0, 0.152), Z, 8)
 
     def pose(t):
         k = fall(t, 0.42)
@@ -556,7 +557,7 @@ def hanged(m):
         m.ball(B, (0.075 * c, 0.075 * s, z + 0.735), (0.03, 0.03, 0.018), 'skin', seg=(9, 6))
     H = z + 0.84
     face(m, B, H, 0.09, 'skin')
-    m.turn(B, [(0.093, 0.03), (0.096, 0.045), (0.08, 0.085), (0.04, 0.11)], 'sash', (0, 0, H), Z, 20)
+    m.turn(B, [(0.09, 0.035), (0.093, 0.05), (0.078, 0.088), (0.04, 0.112)], 'sash', (-0.008, 0, H), (-0.12, 0, 1), 20)
     for i, (a, c) in enumerate(((0.25, 'cloth'), (0.75, 'sash'), (0.5, 'cloth'))):  # horns of the cap
         x, y = cos(a), sin(a)
         m._sweep(B, [Vector((q * x, q * y, H + h)) for q, h in ((0.02, 0.08), (0.08, 0.14), (0.15, 0.13), (0.19, 0.06), (0.2, 0.01))], lambda k: 0.05 - 0.038 * k, c, 9)
@@ -663,7 +664,8 @@ def mines(v):
         spiky(m, 'lift', (0, 0, 0.15), 0.135, 'dark' if not ice else 'ice', 'steel' if not ice else 'frost')
     # Two spare charges wait on the plate
     if not (clay or quake):
-        spiky(m, 'base', (0.36, -0.36, 0.105), 0.075, 'dark' if not ice else 'ice', 'steel' if not ice else 'frost', 6)
+        for x, y in ((0.355, -0.42), (0.355, 0.42), (-0.355, 0.42)):
+            spiky(m, 'base', (x, y, 0.12), 0.09, 'dark' if not ice else 'ice', 'steel' if not ice else 'frost', 6)
 
     def pose(t):
         a = 0 if t is None else keys(t, (0, 35), (0.1, 112), (0.56, 112), (0.86, 0))

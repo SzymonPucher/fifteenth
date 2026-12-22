@@ -29,7 +29,7 @@ def boiler(m, z, r=0.31, h=0.2, look='copper', pipes=8, u=8):
 
 def arc(v):
     storm, lance, net = v == 'storm_coil', v == 'lance_coil', v == 'static_net'
-    m = Model(1, 1, dirs=24 if lance or net else 16, fire=(0, 0.07, 0.15), end=0.3, seed=seed(v))
+    m = Model(1, 1, dirs=24 if lance or net else 16, fire=(0, 0.09) if lance or net else (0, 0.07, 0.15), end=0.2 if lance or net else 0.26, seed=seed(v))
     m.portrait = ('fire', 0)
     z = m.platform()
     look = {'arc': 'copper', 'storm_coil': 'brass', 'lance_coil': 'copper', 'static_net': 'iron'}[v]
@@ -367,7 +367,7 @@ def splat(m, loc, s, look, parent='gun'):
 
 def tar(v):
     pitch, oil, glue = v == 'pitch_cannon', v == 'oil_sprayer', v == 'glue_mortar'
-    m = Model(1.2, 1.0, dirs=24, fire=(0, 0.1, 0.3), end=0.7, seed=seed(v))
+    m = Model(1.2, 1.0, dirs=24, fire=(0,), end=0.3, seed=seed(v))
     goo = GLUE if glue else OIL if oil else TAR
     if v == 'tar':
         z = m.iron_plate(0.075, 'pot')
@@ -567,7 +567,7 @@ def pedestal(m, z=0.0, size=0.8, look='brass'):
 
 def mirror(v):
     prism, twin, crack = v == 'prism_array', v == 'twin_mirror', v == 'cracked_mirror'
-    m = Model(1, 1, dirs=24, fire=(0, 0.1, 0.22), end=0.4, seed=seed(v))
+    m = Model(1, 1, dirs=24, fire=(0, 0.14), end=0.34, seed=seed(v))
     m.facing = 0.13
     if crack:
         z = m.platform()

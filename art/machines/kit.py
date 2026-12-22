@@ -97,8 +97,10 @@ class Model(Rig):
         self.heap = {}      # bone: its parts as arrays, joined by merge()
         self.muzzles = []
         self.flash = ('', 0.0)
+        self.kick = (0.0, 0.0, 0.0)  # how a shot jolts all that turns: back and down in tiles, and for how many seconds
         self.pad = None     # outline of what touches the ground, for the painted shadow
-        self.facing = 0.0
+        self.facing = 0.0   # turn of the still portrait
+        self.portrait = ('idle', 0.0)  # and the frame it shows
         self.pose_fn = lambda t: None
         self.idle_fn = lambda p: None
         self.bone('base')

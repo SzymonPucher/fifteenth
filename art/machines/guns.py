@@ -3,7 +3,6 @@ import math
 
 from kit import *  # noqa: F401,F403
 
-KICK = (0, 0.08)  # firing frames of a gun that jumps back: all the way, then half
 seed = lambda v: sum(map(ord, v))
 
 
@@ -42,7 +41,8 @@ def cannon(v):
     if v == 'siege_bombard':
         return siege_bombard()
     long, twin = v == 'long_cannon', v == 'twin_cannon'
-    m = Model(1.6 if twin else 1.2, 1.2, fire=KICK, end=0.3, seed=seed(v))
+    m = Model(1.6 if twin else 1.2, 1.2, seed=seed(v))
+    m.kick = (0.13, 0, 0.32)
     z = m.platform()
     wide = 0.33 if twin else 0.225 if long else 0.235
     carriage(m, z, wide, wide + 0.14, gear='copper' if twin else 'brass')
@@ -73,16 +73,12 @@ def cannon(v):
             m.beam('top', (0.28, s * 0.13, z + 0.18), (0.62, s * 0.05, z + 0.5), 0.05, 0.05, 'iron')
         m.box('top', (0.63, 0, z + 0.52), (0.07, 0.19, 0.06), 'iron')
         m.hoop('gun', (0.6, 0, 0), X, 0.111, 0.05, 0.022, 'iron')
-
-    def pose(t):
-        k = fall(t, 0.3)
-        m.pose('gun', (0, -3 * k, 0), (-0.17 * k, 0, 0))
-    m.pose_fn = pose
     return m
 
 
 def siege_bombard():
-    m = Model(1.6, 1.6, dirs=24, fire=(0, 0.1, 0.24), end=0.46, seed=5)
+    m = Model(1.6, 1.6, dirs=24, seed=5)
+    m.kick = (0.16, 0, 0.5)
     z = m.platform(h=0.12, cut=0.24)
     # Stacked shot
     for x, y, q in ((0.5, -0.56, 0), (0.36, -0.62, 0), (0.56, -0.42, 0), (0.46, -0.52, 0.1)):
@@ -109,12 +105,6 @@ def siege_bombard():
     for s in (1, -1):  # lifting rings
         m.ring('gun', (0.2, s * 0.1, 0.34), 0.055, 0.015, 'steel', Y)
     m.muzzle('gun', (0.63, 0, 0), 'powder', 0.72)
-
-    def pose(t):
-        k = fall(t, 0.46)
-        m.pose('gun', (0, -3 * k, 0), (-0.2 * k, 0, 0))
-        m.pose('top', loc=(-0.05 * k, 0, 0))
-    m.pose_fn = pose
     return m
 
 
@@ -210,7 +200,7 @@ def gatling(v):
     m.muzzle('gun', (L + 0.02, 0, ring), 'powder', 0.26 * k)
 
     def pose(t):
-        i = 0 if t is None else round(t / 0.04) + 1
+        i = 0 if t is None else round(t / 0.04)  # the first is the gun at rest
         m.pose('spin', (i * 360 / n / 3, 0, 0))
         m.pose('crank', (0, i * 120, 0))
         m.pose('gun', loc=(-0.018 * (i % 2), 0, 0))
@@ -255,7 +245,8 @@ def trestle(m, z, y, look='wood', iron='iron', h=0.62):
 
 def mortar(v):
     heavy, scatter, fire = v == 'heavy_mortar', v == 'scatter_mortar', v == 'incendiary_mortar'
-    m = Model(1.4, 1.4, dirs=24, fire=(0, 0.1), end=0.36, seed=seed(v))
+    m = Model(1.4, 1.4, dirs=24, seed=seed(v))
+    m.kick = (0.06, 0.05, 0.36)
     z = m.platform(cut=0.25)
     look, trim = {'mortar': ('brass', 'bronze'), 'heavy_mortar': ('dark', 'brass'), 'scatter_mortar': ('iron', 'brass'), 'incendiary_mortar': ('copper', 'dark')}[v]
     R1 = 0.31 if heavy else 0.245
@@ -290,10 +281,4 @@ def mortar(v):
         for y in (-0.12, 0.12):
             m.hoop('top', (-0.46, y, z + 0.3), Y, 0.13, 0.035, 0.01, 'dark', 24)
         m.pipe('top', [(-0.46, 0.14, z + 0.42), (-0.46, 0.14, z + 0.56), (-0.24, 0.2, z + 0.62), (-0.16, 0.24, z + 0.56)], 0.022, 'copper')
-
-    def pose(t):
-        k = fall(t, 0.36)
-        m.pose('gun', (0, 4 * k, 0), (-0.15 * k, 0, 0))
-        m.pose('top', scale=(1 + 0.02 * k, 1 + 0.02 * k, 1 - 0.05 * k))
-    m.pose_fn = pose
     return m

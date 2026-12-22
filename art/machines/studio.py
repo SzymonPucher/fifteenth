@@ -19,7 +19,7 @@ KEY = Vector((-0.80, -1.25, 1.55)).normalized()       # toward the main light: t
 SS = 2                                                # render this many times larger than the sheet
 
 
-def studio(samples=12):
+def studio(samples=6):
     """Empty scene with the game's 2:1 view, a warm key light from the top left and a painted surround for the metal."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     paint.forget()
@@ -37,6 +37,7 @@ def studio(samples=12):
     c.denoiser = 'OPENIMAGEDENOISE'
     c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     c.denoising_prefilter = 'FAST'
+    c.denoising_quality = 'FAST'
     sc.render.film_transparent = True
     sc.render.use_persistent_data = True
     sc.render.resolution_percentage = 100
@@ -146,6 +147,16 @@ def grade(rgb):
     return x
 
 
+FAINT = 0.09  # shadow this thin is left out, so that a picture can be trimmed without a visible edge
+
+
+def shadows(px, ids):
+    """Shadows that fall on what is under the figure: the colour of ink, thinning out to nothing."""
+    bare = ids[..., 3] < 0.5
+    px[bare, 3] = np.clip((px[bare, 3] - FAINT) / (1 - FAINT), 0, 1)
+    px[bare, :3] = INK
+
+
 def halve(px):
     """Average 2 x 2 pixels, colours weighted by how solid they are."""
     h, w = px.shape[0] // 2 * 2, px.shape[1] // 2 * 2
@@ -177,7 +188,7 @@ class Stage:
             self.levels.append([])
         self.levels[lv].append((x, y))
         off = Matrix.Translation(Vector(RIGHT) * x + Vector(UP) * y - VIEW * (lv * 30))
-        for me, top, mw, _ in parts:
+        for me, top, mw, *_ in parts:
             hold = holdout is not None and holdout(top)
             shade = cast is not None and cast(top)
             if not (hold or shade or show(top)):
@@ -189,6 +200,16 @@ class Stage:
             if hold:
                 o.is_shadow_catcher = True
                 self.under.append(o)
+        return off
+
+    def floor(self, off, x0, x1, y0, y1):
+        """A piece of ground under a copy that only shows the shadows on it. `off` is what add() gave for the copy."""
+        me = bpy.data.meshes.new('floor')
+        me.from_pydata([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], [], [(0, 1, 2, 3)])
+        o = bpy.data.objects.new('floor', me)
+        o.matrix_world = off
+        o.is_shadow_catcher = True
+        self.col.objects.link(o)
 
     def _render(self, name):
         sc = bpy.context.scene
@@ -198,6 +219,15 @@ class Stage:
         px = load(path)
         os.remove(path)
         return px
+
+    def alpha(self, samples=4):
+        """Quick look at what covers the picture and how much, at SS times its size."""
+        c = bpy.context.scene.cycles
+        keep = c.samples, c.use_denoising
+        c.samples, c.use_denoising = samples, False
+        a = self._render('alpha')[..., 3]
+        c.samples, c.use_denoising = keep
+        return a
 
     def shoot(self):
         """The finished picture: (H, W, 4), straight alpha, top row first."""
@@ -214,6 +244,7 @@ class Stage:
         c.samples, c.pixel_filter_type, c.filter_width, c.use_denoising = keep
         px = px.copy()
         px[..., :3] = grade(px[..., :3])
+        shadows(px, ids)
         px = ink(px, ids)
         for _ in range(int(math.log2(SS))):
             px = halve(px)
