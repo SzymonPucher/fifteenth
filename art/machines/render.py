@@ -3,8 +3,8 @@
   blender -b --factory-startup -P art/machines/render.py -- --out art/out/machines [--only a,b] [--samples 6]
   ... --facts    only the timing and muzzle numbers again, keeping the pictures
 
-Each machine gives <id>.png, one sheet with what stands still (one picture per road heading) and what turns (every
-facing and firing frame), <id>_portrait.png for the interface, and <id>.json with where everything is. pack.py turns
+Each machine gives <id>.png, one sheet with what stands still (one picture per road heading), what it leaves on the road,
+and what turns (every facing and firing frame), <id>_portrait.png for the interface, and <id>.json with where everything is. pack.py turns
 these into the game's files.
 
 The turning part is rendered over its own platform, which shows nothing but the shadow on it and hides what is behind
@@ -222,6 +222,9 @@ def render_machine(mid, out, samples):
     else:
         shade = [ground_shadow([P.pose(i / 6, ('idle', 0.0)) for i in range(6)])]
     stand = [P.pose(0, ('idle', 0.0), t) for t in turns]
+    if m.laid_fn:  # what it leaves on the road is drawn like one more base
+        stand.append([(me, False, *at) for me, top, *at in P.pose(0, ('laid', 0.0)) if top])
+        shade.append(ground_shadow(stand[-1:]))
     wide = []
     for q, (a, k, gx, gy) in zip(stand, shade):
         y0, y1, x0, x1 = trim(a, 2 / 255) or (gy, gy + 1, gx, gx + 1)
@@ -268,10 +271,10 @@ def render_machine(mid, out, samples):
     st.add(q, gx, gy)
     studio.save(st.shoot(), os.path.join(out, f'{mid}_portrait.png'))
     st.clear()
-    n = len(base) * 6
+    n, b = len(base) * 6, len(turns) * 6
     frames = [v for i in which for v in rects[n + i * 6:n + i * 6 + 6]]
     k = 128 / PORTRAIT  # the game counts the portrait as 128 wide, whatever its size
-    meta = {'base': rects[:n], 'frames': frames, 'baseDensity': rho, 'density': rho, 'dirs': dirs,
+    meta = {'base': rects[:b], **({'laid': rects[b:n]} if n > b else {}), 'frames': frames, 'baseDensity': rho, 'density': rho, 'dirs': dirs,
             'portrait': [round(big * k, 3), round(gx * k, 2), round(gy * k, 2)], **facts(m, P)}
     with open(os.path.join(out, f'{mid}.json'), 'w') as f:
         json.dump(meta, f)

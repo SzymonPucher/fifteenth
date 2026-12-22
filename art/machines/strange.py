@@ -1,4 +1,4 @@
-"""The strange machines, first half: arc towers, frost emitters, tar throwers and mirrors."""
+"""The strange machines: arc towers, frost emitters, tar throwers and mirrors."""
 import math
 
 from kit import *  # noqa: F401,F403

@@ -1,4 +1,8 @@
-"""Quick look at one or more builders while modelling: look.py -- OUT.png family:id[,family:id] [turns] [density]"""
+"""Quick look at one or more machines while modelling them:
+
+  blender -b --factory-startup -P art/machines/look.py -- OUT.png guns:cannon/cannon[,...] [turns] [pixels per tile] [frames]
+
+Turns are in full circles. Frames are idle, laid (what it leaves on the road) or fire:SECONDS, with commas between."""
 import os
 import sys
 import time
@@ -11,6 +15,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 out, what = a[0], [w.split(':') for w in a[1].split(',')]
 turns = [float(x) for x in a[2].split(',')] if len(a) > 2 else [0]
 rho = int(a[3]) if len(a) > 3 else 160
+frames = [(k, float(v or 0)) for k, _, v in (f.partition(':') for f in (a[4] if len(a) > 4 else 'idle').split(','))]
 studio.studio(int(os.environ.get('SPP', 12)))
 cells = []
 for mod, mid in what:
@@ -19,8 +24,9 @@ for mod, mid in what:
     t0 = time.time(); P = Parts(m)
     print('tris', sum(len(c.data.polygons) for c, _, _ in P.items), f'{time.time() - t0:.1f}s')
     for t in turns:
-        q = P.pose(t, ('idle', 0.0), t if m.headings > 1 else 0)
-        cells.append((q, bounds(q, lambda top: True)))
+        for f in frames:
+            q = [i for i in P.pose(t, f, t if m.headings > 1 else 0) if i[1] or f[0] != 'laid']
+            cells.append((q, bounds(q, lambda top: True)))
 x, spots = 8, []
 top = max(b[2] for _, b in cells) * rho + 8
 for q, b in cells:

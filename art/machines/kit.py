@@ -104,6 +104,7 @@ class Model(Rig):
         self.portrait = ('idle', 0.0)  # and the frame it shows
         self.pose_fn = lambda t: None
         self.idle_fn = lambda p: None
+        self.laid_fn = None  # shows, of all that turns, only what the machine leaves on the road
         self.bone('base')
         self.bone('top')
 
@@ -681,5 +682,7 @@ class Model(Rig):
         if kind == 'idle':
             self.pose_fn(None)
             self.idle_fn(v)
+        elif kind == 'laid':
+            self.laid_fn()
         else:
             self.pose_fn(v)

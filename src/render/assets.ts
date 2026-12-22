@@ -21,6 +21,8 @@ export interface MachineSheet {
   file: string;
   /** What stands still: one picture, or one per road heading for machines that stand on the road. */
   base: number[];
+  /** What it leaves on the road, such as a mine. */
+  laid?: number[];
   /** What turns, facing by facing: the idle loop, then one picture for each time in `fire`. */
   frames: number[];
   /** Sheet pixels per tile, for `base` and `frames`. */
@@ -72,9 +74,9 @@ export async function loadManifest(): Promise<void> {
 
 export const enemySheet = (id: string): EnemySheet | undefined => sheets[id];
 export const machineSheet = (id: string): MachineSheet | undefined => machineSheets[id];
-export const allMapBackgrounds = (): { fid: string; key: string; file: string }[] =>
-  Object.entries(mapBgs).map(([fid, file]) => ({ fid, key: `map_bg_${fid}`, file }));
-export const mapBgKey = (fid: string): string | undefined => (mapBgs[fid] ? `map_bg_${fid}` : undefined);
+/** A town's painted ground, if it has one. */
+export const mapBackground = (fid: string): { key: string; url: string } | undefined =>
+  mapBgs[fid] ? { key: `map_bg_${fid}`, url: `assets/${mapBgs[fid]}` } : undefined;
 
 export function assetUrl(key: string): string {
   return finalArt[key] ? `assets/${finalArt[key]}` : `assets/${key}.svg`;

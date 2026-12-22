@@ -53,11 +53,21 @@ Add `--preview` to the first command for a quick look at a few frames. The secon
 
 ## Machine sprites
 
-Machines are drawn in two layers: a base that stands still and a top that turns toward the target and plays its firing frames. Guns have 32 facings (24 or 16 for the slow, heavy ones), machines that stand on the road one picture per road heading, and machines that act all around, such as bells and frost emitters, a single one. `guns.py`, `strange.py`, `strange2.py` and `road.py` hold the models with their firing poses, `kit.py` the parts they share, on top of the enemies' `rig.py`. To change one, edit it, then:
+Machines are drawn in two layers: a base that stands still and a top that turns toward the target and plays its firing frames. Guns have 32 facings (24 or 16 for the slow, heavy ones), machines that stand on the road one picture per road heading, and machines that act all around, such as bells and frost emitters, a single one. They are modelled by script in Blender (5.3 or later):
+
+- `guns.py`, `turrets.py`, `strange.py`, `engines.py` and `road.py` hold the models with their firing poses, and `models.py` the list of them
+- `kit.py` has the parts they share, on top of the enemies' `rig.py`
+- `paint.py` has the painted materials: worn iron, brass, grained wood, stained stone
+- `studio.py` has the camera, the light and the ink lines
+
+To change one, edit it, look at it, then render and pack it:
 
 ```
+blender -b --factory-startup -P art/machines/look.py -- look.png guns:cannon/cannon 0,0.25
 blender -b --factory-startup -P art/machines/render.py -- --out art/out/machines --only cannon
-blender -b --factory-startup -P art/machines/pack.py -- --src art/out/machines --assets public/assets
+blender -b --factory-startup -P art/machines/pack.py -- --src art/out/machines --assets public/assets --only cannon
 ```
 
-`--preview cannon.png` in the first command draws a contact sheet instead. `pack.py` packs every machine found in `--src`, so render them all (about an hour) before packing on a fresh checkout, or pass `--only` to it as well to update just some. It writes one WebP sheet and one portrait per machine, plus `public/assets/machines.json` with the frame rectangles, frame times and muzzle positions. In the game, `src/render/machines.ts` draws them and `src/render/aim.ts` holds the turning and timing.
+`look.py` takes the picture to write, `file:builder/id` (more with commas) and how far each copy is turned, in full circles. Without `--only`, the other two do every machine; rendering them all takes about two hours on a laptop. `render.py --facts` refreshes only the timing, muzzle positions, flashes and recoil and keeps the pictures. `pack.py` writes one WebP sheet and one portrait per machine, plus `public/assets/machines.json` with where every picture is.
+
+In the game, `src/render/machines.ts` draws them and adds recoil and muzzle flashes (`flash.ts`), and `src/render/aim.ts` holds the turning and timing. A sheet has about 80 to 112 pixels per tile, enough for the closest view on a phone; `src/render/density.ts` makes the map draw in real screen pixels.

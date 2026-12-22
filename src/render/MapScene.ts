@@ -10,13 +10,12 @@ import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
-import { allMapBackgrounds, assetUrl, mapBgKey } from './assets';
+import { assetUrl, mapBackground } from './assets';
 import { EnemySprites } from './enemies';
 import { MachineSprites } from './machines';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
 import { flightTime, spawnFx, type Flight, type LiveFx } from './effects';
-
 
 export class MapScene extends Phaser.Scene {
   private terrain!: Phaser.GameObjects.Graphics;
@@ -34,15 +33,14 @@ export class MapScene extends Phaser.Scene {
   private pan = { x: 0, y: 0 };
   private baseImg: Phaser.GameObjects.Image | null = null;
   private mapBgImg: Phaser.GameObjects.Image | null = null;
+  /** Ground pictures that could not be loaded. */
+  private missing = new Set<string>();
 
   constructor() {
     super('map');
   }
 
   preload(): void {
-    for (const m of allMapBackgrounds()) {
-      this.load.image(m.key, `assets/${m.file}`);
-    }
     for (const k of (this.registry.get('assetKeys') as string[]) ?? []) {
       const url = assetUrl(k);
       if (url.endsWith('.svg')) this.load.svg(k, url, { width: 128, height: 128 });
@@ -69,6 +67,12 @@ export class MapScene extends Phaser.Scene {
     this.input.addPointer(1);
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => this.zoomAt(p.x, p.y, dy > 0 ? 0.88 : 1.14));
     this.scale.on('resize', () => this.layout());
+    this.load.on('filecomplete', (key: string) => { if (key === mapBackground(this.drawnFacility)?.key) this.drawGround(); });
+    this.load.on('loaderror', (f: { key: string }) => {
+      this.missing.add(f.key);
+      if (f.key === mapBackground(this.drawnFacility)?.key) this.drawGround();
+    });
+    this.load.on('complete', () => this.fetchGround());
     this.input.keyboard?.on('keydown-ESC', () => store.set({ placing: null, selected: null }));
     this.input.keyboard?.on('keydown-ZERO', () => { this.userZoom = 1; this.pan = { x: 0, y: 0 }; this.layout(); });
   }
@@ -239,15 +243,36 @@ export class MapScene extends Phaser.Scene {
     this.enemies.enterFacility(fid, plan?.groups.map((x) => x.defId) ?? []);
     for (const f of this.fx) f.g.destroy();
     this.fx = [];
+    this.missing.clear();
+    this.drawGround();
+    this.fetchGround();
+    this.layout();
+  }
+
+  /** Load the next ground picture still to come: of the town on screen, then of the player's other towns, one by one. */
+  private fetchGround(): void {
+    const own = Object.values(store.game?.facilities ?? {}).filter((f) => f.owned && f.alive).map((f) => f.id);
+    for (const fid of [this.drawnFacility, ...own]) {
+      const bg = mapBackground(fid);
+      if (!bg || this.missing.has(bg.key) || this.textures.exists(bg.key)) continue;
+      this.load.image(bg.key, bg.url);
+      if (!this.load.isLoading()) this.load.start();
+      return;
+    }
+  }
+
+  /** The town's painted ground once its picture is here; a drawn map for a town without one. */
+  private drawGround(): void {
     this.baseImg?.destroy();
     this.baseImg = null;
     this.mapBgImg?.destroy();
     this.mapBgImg = null;
+    this.terrain.clear();
 
+    const fid = this.drawnFacility;
     const fac = facilityDef(fid);
-    const bgKey = mapBgKey(fid);
-    if (bgKey && this.textures.exists(bgKey)) {
-      this.terrain.clear();
+    const bg = mapBackground(fid);
+    if (bg && this.textures.exists(bg.key)) {
       const W = fac.map.width;
       const H = fac.map.height;
       const diamondW = (W + H) * (TW / 2);
@@ -258,11 +283,11 @@ export class MapScene extends Phaser.Scene {
       const rectX = cx - rectW / 2;
       const rectY = cy + 16 - rectH / 2;
       this.mapBgImg = this.add
-        .image(rectX + rectW / 2, rectY + rectH / 2, bgKey)
+        .image(rectX + rectW / 2, rectY + rectH / 2, bg.key)
         .setDisplaySize(rectW, rectH)
         .setDepth(-10000);
       this.world.add(this.mapBgImg);
-    } else {
+    } else if (!bg || this.missing.has(bg.key)) {
       paintTerrain(this.terrain, fid);
       const path = pathOf(fac.map);
       // Base
@@ -271,9 +296,7 @@ export class MapScene extends Phaser.Scene {
       this.baseImg = this.add.image(be.x, be.y, 'icon_base').setOrigin(0.5, 0.8).setDisplaySize(86, 86).setDepth(be.y);
       this.world.add(this.baseImg);
     }
-    this.layout();
   }
-
 
   private syncMachines(dt: number): void {
     const g = store.game!;
@@ -387,6 +410,7 @@ export class MapScene extends Phaser.Scene {
       }
       const path = pathOf(facilityDef(fs.id).map);
       for (const m of bt.machines) {
+        if (this.machines.hasLaid(m.defId)) continue;
         for (const ms of m.mines) {
           const p = pointAt(path, ms);
           const q = iso(p.x, p.y);

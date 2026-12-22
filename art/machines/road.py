@@ -683,5 +683,11 @@ def mines(v):
         a = 0 if t is None else 150 * t
         for name, k in (('g0', 1), ('g1', -1.55), ('g2', 1)):
             m.pose(name, (a * k, 0, 0))
-    m.pose_fn = pose
+
+    def laid():
+        for name in ('g0', 'g1', 'g2'):
+            m.pose(name, (0, 0, 0), (0, 0, 0), 0)
+        k = 1.55
+        m.pose('load', (0, 0, 0), (0, 0, k * (0.072 if quake else 0.05 if clay else 0.07)), k)
+    m.pose_fn, m.laid_fn = pose, laid
     return m

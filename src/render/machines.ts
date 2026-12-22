@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import { aimTarget } from '../core/battle/machines';
 import type { Battle, BMachine } from '../core/battle/model';
 import { facilityDef, machineDef } from '../core/content';
-import { dirAt, nearestOnPath, pathOf } from '../core/path';
+import { dirAt, nearestOnPath, pathOf, pointAt } from '../core/path';
 import type { Machine } from '../core/types';
 import { facing, recoil, restAngle, sheetColumn, TAU, turnToward } from './aim';
 import { machineSheet, machineSheetUrl, type MachineSheet } from './assets';
@@ -19,6 +19,8 @@ const RISE = UNIT * Math.sqrt(0.75);
 export const AIR = 4000;
 /** Sheet pixels kept in memory: when a town needs more, the ones used longest ago that it doesn't need are dropped. */
 const BUDGET = 14e6;
+/** How far a mine layer stands behind the middle of the road, in map pixels. */
+const FAR = 6;
 /** Milliseconds a muzzle flash lasts. */
 const FLASH = 80;
 /** Seconds before a sheet that failed to load is asked for again. */
@@ -65,6 +67,8 @@ const shownAngle = (s: Sprite, sh: MachineSheet): number => (sh.dirs > 1 ? (faci
 export class MachineSprites {
   private sprites = new Map<number, Sprite>();
   private ghost: Sprite | null = null;
+  /** Pictures of the mines on the road, reused from frame to frame. */
+  private mines: Phaser.GameObjects.Image[] = [];
   private loading = new Set<string>();
   private failed = new Map<string, number>();
   /** Loaded sheets, the ones used longest ago first. */
@@ -148,6 +152,7 @@ export class MachineSprites {
       }
     };
     add('b', sh.base);
+    add('l', sh.laid ?? []);
     add('t', sh.frames);
     const img = tex.source[0];
     this.used.set(id, img.width * img.height);
@@ -199,6 +204,27 @@ export class MachineSprites {
     for (const [uid, s] of this.sprites) {
       if (!seen.has(uid)) { this.drop(s); this.sprites.delete(uid); }
     }
+    this.drawMines(bt);
+  }
+
+  /** Whether what this machine leaves on the road has a picture by now. */
+  hasLaid(id: string): boolean {
+    return this.used.has(id) && !!machineSheet(id)?.laid;
+  }
+
+  private drawMines(bt: Battle | undefined): void {
+    let n = 0;
+    for (const m of bt?.machines ?? []) {
+      if (!m.mines.length || !this.hasLaid(m.defId)) continue;
+      const path = pathOf(facilityDef(this.fid).map);
+      for (const s of m.mines) {
+        const at = pointAt(path, s);
+        const p = iso(at.x, at.y);
+        if (n === this.mines.length) this.world.add((this.mines[n] = this.scene.add.image(0, 0, sheetKey(m.defId), 'l0')));
+        this.mines[n++].setTexture(sheetKey(m.defId), 'l0').setScale(UNIT / machineSheet(m.defId)!.density).setPosition(p.x, p.y).setDepth(p.y).setVisible(true);
+      }
+    }
+    for (; n < this.mines.length; n++) this.mines[n].setVisible(false);
   }
 
   /** Follow the target, count the time since the last shot. */
@@ -233,8 +259,8 @@ export class MachineSprites {
   private draw(s: Sprite, tint: number | null, alpha: number, lift: number): void {
     const { base, top } = s;
     const p = iso(s.x, s.y);
-    // Hatches lie flat in the road: everything walks over them
-    const depth = machineDef(s.id).behavior === 'mines' ? -8000 : p.y + lift;
+    // Mine layers stand at the far edge of the road, behind whoever walks past
+    const depth = machineDef(s.id).behavior === 'mines' ? p.y - FAR : p.y + lift;
     const sh = this.sheet(s.id);
     if (sh) {
       const key = sheetKey(s.id);
