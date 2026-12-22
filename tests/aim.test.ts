@@ -7,7 +7,7 @@ import { spawnEnemy } from '../src/core/battle/setup';
 import { content, facilityDef, machineDef } from '../src/core/content';
 import { dirAt, distToPath, pathOf, pointAt } from '../src/core/path';
 import { makeRng } from '../src/core/rng';
-import type { Machine } from '../src/core/types';
+import type { Machine, MachineDef } from '../src/core/types';
 import { planWave } from '../src/core/waves';
 import { facing, recoil, restAngle, sheetColumn, turnToward } from '../src/render/aim';
 import type { MachineSheet } from '../src/render/assets';
@@ -121,7 +121,8 @@ describe('what a machine aims at', () => {
 describe('shots on screen', () => {
   it('every machine that acts counts its shots and says who fired', () => {
     for (const d of content.machines) {
-      if (d.behavior === 'barricade') continue;
+      // Tolls only collect and menders wait for something to mend: tests/plans.test.ts has those
+      if (['barricade', 'toll', 'mender'].includes(d.behavior)) continue;
       const { bt, rng, bm, add } = battleWith(d.id);
       bm.hp = bm.maxHp = 1e6;
       bm.cooldown = 0;
@@ -136,12 +137,14 @@ describe('shots on screen', () => {
       }
       expect(bm.shots, d.id).toBeGreaterThan(0);
       if (['projectile', 'chain', 'tar', 'rot', 'mirror', 'magnet'].includes(d.behavior)) expect(mine.length, d.id).toBeGreaterThan(0);
-      for (const f of mine) if (f.k === 'shot') expect(bt.enemies.find((e) => e.id === f.to)?.defId, d.id).toBe(f.toDef);
+      for (const f of mine) if (f.k === 'shot' && f.to >= 0) expect(bt.enemies.find((e) => e.id === f.to)?.defId, d.id).toBe(f.toDef);
     }
   });
 });
 
 describe('machine art', () => {
+  /** Rings, breathes gas or lets something loose: these have no side to turn to anyone. */
+  const actsAllAround = (d: MachineDef) => ['pulse', 'bell', 'fear', 'cloud', 'swarm'].includes(d.behavior) || !!d.params?.all || (d.params?.arc ?? 0) > 6;
   const sheets = JSON.parse(readFileSync('public/assets/machines.json', 'utf8')) as Record<string, MachineSheet>;
   const art = (JSON.parse(readFileSync('public/assets/manifest.json', 'utf8')) as { final: Record<string, string> }).final;
   it('has a whole sheet and a portrait for every machine', () => {
@@ -153,9 +156,9 @@ describe('machine art', () => {
       expect([6, 24], d.id).toContain(s.base.length);
       if (s.frames.length) expect(s.frames.length, d.id).toBe(6 * s.dirs * (s.idle + s.fire.length));
       // A shot shows as pictures of its own, or as recoil with a flash
-      if (d.behavior !== 'barricade' && !(s.kick?.[2] && s.flash?.[0])) expect(s.fire.length, d.id).toBeGreaterThan(0);
+      if (!['barricade', 'toll'].includes(d.behavior) && !(s.kick?.[2] && s.flash?.[0])) expect(s.fire.length, d.id).toBeGreaterThan(0);
       if (s.kick?.[2]) expect(s.muzzles.length, d.id).toBeGreaterThan(0);
-      if (d.damage > 0 && d.placement === 'off' && d.behavior !== 'pulse' && d.behavior !== 'bell') expect(s.dirs, d.id).toBeGreaterThanOrEqual(16);
+      if (d.damage > 0 && d.placement === 'off' && !actsAllAround(d)) expect(s.dirs, d.id).toBeGreaterThanOrEqual(16);
     }
   });
 });

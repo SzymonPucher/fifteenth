@@ -22,6 +22,8 @@ export interface GameExtras {
   enemyHpNext: number;
   contractDiscount: number;
   itemShopDiscount: number;
+  /** Months since the last plan and the last relic: the longer, the better the odds, so that luck evens out. */
+  dry: { plan: number; relic: number };
 }
 
 export type Game = GameState & GameExtras;

@@ -202,7 +202,7 @@ function rareFinds(bt: Battle, rng: RngState, tier: number, e: BEnemy): void {
     bt.plans++;
     fx(bt, { k: 'drop', x: e.x, y: e.y, rarity: 'plan' });
   }
-  const relic = b.relicChance[t] ?? 0;
+  const relic = (b.relicChance[t] ?? 0) * bt.relicMult;
   if (relic > 0 && chance(rng, relic)) {
     const id = randomRelic(rng);
     bt.drops.push(id);

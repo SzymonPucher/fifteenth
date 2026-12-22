@@ -112,12 +112,13 @@ function calendarWheel(g: Game): void {
 function startWaves(g: Game): void {
   g.phase = 'battle';
   g.battles = {};
-  const planMult = openPlans(g).length ? 1 : 0;
+  const planMult = openPlans(g).length ? 1 + g.dry.plan : 0;
+  const relicMult = 1 + g.dry.relic * 0.25;
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
     if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);
     if (g.enemyHpNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext };
-    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult });
+    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult, relicMult });
     for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
   }
   g.dropMultNext = 1;
@@ -139,6 +140,8 @@ export function stepBattles(g: Game, n: number): void {
 
 function resolveWaves(g: Game): void {
   const reports: WaveReport[] = [];
+  g.dry.plan++;
+  g.dry.relic++;
   for (const id of Object.keys(g.battles)) {
     const bt = g.battles[id];
     const fs = g.facilities[id];
@@ -157,10 +160,10 @@ function resolveWaves(g: Game): void {
       g.stats.wavesSurvived++;
       for (const d of rep.drops) g.inventory.push({ uid: uid(g), defId: d });
       g.stats.itemsDropped += rep.drops.length;
-      for (const d of rep.drops) if (itemDef(d).slot === 'town') { g.stats.relicsFound.push(d); log(g, `A relic turned up: ${itemDef(d).name}.`, 'good'); }
+      for (const d of rep.drops) if (itemDef(d).slot === 'town') { g.dry.relic = 0; g.stats.relicsFound.push(d); log(g, `A relic turned up: ${itemDef(d).name}.`, 'good'); }
       for (let i = 0; i < bt.plans; i++) {
         const p = findPlan(g);
-        if (p) rep.plans.push(p);
+        if (p) { g.dry.plan = 0; rep.plans.push(p); }
       }
       rep.gold += townIncome(g, fs);
       g.gold += rep.gold;

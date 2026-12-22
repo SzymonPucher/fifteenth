@@ -187,6 +187,7 @@ export interface Battle {
   nextToll: number;
   /** Chance multiplier for building plans (0 when none are left to find), and how many were found. */
   planMult: number;
+  relicMult: number;
   plans: number;
 }
 

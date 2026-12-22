@@ -17,6 +17,7 @@ export interface BattleOptions {
   site?: Site;
   wavesHeld?: number;
   planMult?: number;
+  relicMult?: number;
 }
 
 export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: BattleOptions): Battle {
@@ -87,7 +88,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
     drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
     town, wavesHeld: opts.wavesHeld ?? 0, secondChances: town.secondChance ?? 0, revives: town.revive ?? 0, blockerRevives: town.blockerRevive ?? 0,
     stomped: false, nextStorm: town.storm ? 60 / town.storm : Infinity, nextToll: town.toll ? 30 / town.toll : Infinity,
-    planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0,
+    planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0, relicMult: opts.relicMult ?? 1,
   };
 }
 
