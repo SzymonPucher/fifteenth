@@ -290,7 +290,7 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
 }
 
 /** Weakest power-to-threat ratio across the sites the bot still holds. */
-function weakestRatio(g: Game): number {
+export function weakestRatio(g: Game): number {
   return Math.min(...ownedFacilities(g).map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
 }
 
@@ -320,7 +320,8 @@ function expansionReserve(g: Game, cfg: BotConfig): number {
   if (!wantsExpansion(g, cfg)) return 0;
   const c = cheapestOpenContract(g);
   // Only start saving once the contract is within reach, so savings are not dead gold for months.
-  return c && g.gold >= c.price * 0.5 ? c.price : 0;
+  // A greedy expander saves from the start; the others wait until it is within reach.
+  return c && (cfg.expand === 'greedy' || g.gold >= c.price * 0.5) ? c.price : 0;
 }
 
 function considerShop(g: Game, cfg: BotConfig): void {

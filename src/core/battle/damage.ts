@@ -110,6 +110,8 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
 
   // Drops
   let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
+  // Each drop makes the next one in the same wave a little less likely, so huge late waves don't flood the stash.
+  p /= 1 + bt.drops.length / (b.dropSoftCap ?? Infinity);
   let tier = def.dropTier;
   const rotten = e.rotUntil > t;
   if (rotten) { p *= 1 + e.rotDrop; tier = Math.min(4, tier + 1); }
