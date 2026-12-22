@@ -152,7 +152,9 @@ describe('machine art', () => {
       expect(existsSync(`public/assets/${art[`machine_${d.id}`]}`), `portrait of ${d.id}`).toBe(true);
       expect([6, 24], d.id).toContain(s.base.length);
       if (s.frames.length) expect(s.frames.length, d.id).toBe(6 * s.dirs * (s.idle + s.fire.length));
-      if (d.behavior !== 'barricade') expect(s.fire.length, d.id).toBeGreaterThan(0);
+      // A shot shows as pictures of its own, or as recoil with a flash
+      if (d.behavior !== 'barricade' && !(s.kick?.[2] && s.flash?.[0])) expect(s.fire.length, d.id).toBeGreaterThan(0);
+      if (s.kick?.[2]) expect(s.muzzles.length, d.id).toBeGreaterThan(0);
       if (d.damage > 0 && d.placement === 'off' && d.behavior !== 'pulse' && d.behavior !== 'bell') expect(s.dirs, d.id).toBeGreaterThanOrEqual(16);
     }
   });
