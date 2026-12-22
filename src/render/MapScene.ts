@@ -10,7 +10,7 @@ import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
-import { assetUrl } from './assets';
+import { allMapBackgrounds, assetUrl, mapBgKey } from './assets';
 import { EnemySprites } from './enemies';
 import { MachineSprites } from './machines';
 import { hex } from './color';
@@ -33,12 +33,16 @@ export class MapScene extends Phaser.Scene {
   private userZoom = 1;
   private pan = { x: 0, y: 0 };
   private baseImg: Phaser.GameObjects.Image | null = null;
+  private mapBgImg: Phaser.GameObjects.Image | null = null;
 
   constructor() {
     super('map');
   }
 
   preload(): void {
+    for (const m of allMapBackgrounds()) {
+      this.load.image(m.key, `assets/${m.file}`);
+    }
     for (const k of (this.registry.get('assetKeys') as string[]) ?? []) {
       const url = assetUrl(k);
       if (url.endsWith('.svg')) this.load.svg(k, url, { width: 128, height: 128 });
@@ -231,13 +235,37 @@ export class MapScene extends Phaser.Scene {
     for (const f of this.fx) f.g.destroy();
     this.fx = [];
     this.baseImg?.destroy();
-    paintTerrain(this.terrain, fid);
-    const path = pathOf(facilityDef(fid).map);
-    // Base
-    const end = path.pts[path.pts.length - 1];
-    const be = iso(end[0], end[1]);
-    this.baseImg = this.add.image(be.x, be.y, 'icon_base').setOrigin(0.5, 0.8).setDisplaySize(86, 86).setDepth(be.y);
-    this.world.add(this.baseImg);
+    this.baseImg = null;
+    this.mapBgImg?.destroy();
+    this.mapBgImg = null;
+
+    const fac = facilityDef(fid);
+    const bgKey = mapBgKey(fid);
+    if (bgKey && this.textures.exists(bgKey)) {
+      this.terrain.clear();
+      const W = fac.map.width;
+      const H = fac.map.height;
+      const diamondW = (W + H) * (TW / 2);
+      const cx = ((W - H) * (TW / 2)) / 2;
+      const cy = ((W + H) * (TW / 4)) / 2;
+      const rectW = diamondW * 1.16;
+      const rectH = rectW * (9 / 16);
+      const rectX = cx - rectW / 2;
+      const rectY = cy + 16 - rectH / 2;
+      this.mapBgImg = this.add
+        .image(rectX + rectW / 2, rectY + rectH / 2, bgKey)
+        .setDisplaySize(rectW, rectH)
+        .setDepth(-10000);
+      this.world.add(this.mapBgImg);
+    } else {
+      paintTerrain(this.terrain, fid);
+      const path = pathOf(fac.map);
+      // Base
+      const end = path.pts[path.pts.length - 1];
+      const be = iso(end[0], end[1]);
+      this.baseImg = this.add.image(be.x, be.y, 'icon_base').setOrigin(0.5, 0.8).setDisplaySize(86, 86).setDepth(be.y);
+      this.world.add(this.baseImg);
+    }
     this.layout();
   }
 

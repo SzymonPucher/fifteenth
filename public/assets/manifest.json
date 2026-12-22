@@ -1,4 +1,16 @@
 {
+ "maps": {
+  "drowned_harbor": "maps/drowned_harbor.png",
+  "frostbound_mine": "maps/frostbound_mine.png",
+  "clockwork_foundry": "maps/clockwork_foundry.png",
+  "ashfall_forge": "maps/ashfall_forge.png",
+  "sporehollow_depot": "maps/sporehollow_depot.png",
+  "bellhollow_chapel": "maps/bellhollow_chapel.png",
+  "glacier_citadel": "maps/glacier_citadel.png",
+  "thornmantle_warren": "maps/thornmantle_warren.png",
+  "sunken_reliquary": "maps/sunken_reliquary.png",
+  "obsidian_spire": "maps/obsidian_spire.png"
+ },
  "final": {
   "enemy_orc_raider": "enemy_orc_raider.webp",
   "enemy_orc_shield": "enemy_orc_shield.webp",

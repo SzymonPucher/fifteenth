@@ -44,6 +44,7 @@ export interface MachineSheet {
 let finalArt: Record<string, string> = {};
 let sheets: Record<string, EnemySheet> = {};
 let machineSheets: Record<string, MachineSheet> = {};
+let mapBgs: Record<string, string> = {};
 
 async function readJson<T>(url: string): Promise<T | null> {
   try {
@@ -56,16 +57,20 @@ async function readJson<T>(url: string): Promise<T | null> {
 
 export async function loadManifest(): Promise<void> {
   const [m, ms] = await Promise.all([
-    readJson<{ final?: Record<string, string>; sheets?: Record<string, EnemySheet> }>('assets/manifest.json'),
+    readJson<{ final?: Record<string, string>; sheets?: Record<string, EnemySheet>; maps?: Record<string, string> }>('assets/manifest.json'),
     readJson<Record<string, MachineSheet>>('assets/machines.json'),
   ]);
   finalArt = m?.final ?? {};
   sheets = m?.sheets ?? {};
+  mapBgs = m?.maps ?? {};
   machineSheets = ms ?? {};
 }
 
 export const enemySheet = (id: string): EnemySheet | undefined => sheets[id];
 export const machineSheet = (id: string): MachineSheet | undefined => machineSheets[id];
+export const allMapBackgrounds = (): { fid: string; key: string; file: string }[] =>
+  Object.entries(mapBgs).map(([fid, file]) => ({ fid, key: `map_bg_${fid}`, file }));
+export const mapBgKey = (fid: string): string | undefined => (mapBgs[fid] ? `map_bg_${fid}` : undefined);
 
 export function assetUrl(key: string): string {
   return finalArt[key] ? `assets/${finalArt[key]}` : `assets/${key}.svg`;
