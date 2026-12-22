@@ -27,7 +27,7 @@
   "bossEscortBudget": 0.5,
   "bossBudgetShare": 0.42,
   "eliteMonthBudget": 1.3,
-  "yearHpMult": [1, 1.45, 3, 6.8, 14, 26],
+  "yearHpMult": [1, 1.45, 3.1, 7.5, 16, 30],
   "speedPerYear": 0.05,
   "armorCap": 0.6,
   "firstWaveCount": 10,
@@ -43,8 +43,8 @@
   "dropSoftCap": 10,
   "bossExtraDrops": 2,
 
-  "planChance": { "0": 0, "1": 0.007, "2": 0.018, "3": 0.035, "4": 0.5 },
-  "relicChance": { "0": 0, "1": 0.0003, "2": 0.0015, "3": 0.008, "4": 0.15 },
+  "planChance": { "0": 0, "1": 0.007, "2": 0.015, "3": 0.022, "4": 0.5 },
+  "relicChance": { "0": 0, "1": 0.0002, "2": 0.001, "3": 0.004, "4": 0.1 },
   "relicShopChance": 0.06,
   "relicStormDamage": 45,
 

@@ -113,7 +113,7 @@ function startWaves(g: Game): void {
   g.phase = 'battle';
   g.battles = {};
   const planMult = openPlans(g).length ? 1 + g.dry.plan : 0;
-  const relicMult = 1 + g.dry.relic * 0.25;
+  const relicMult = 1 + g.dry.relic * 0.2;
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
     if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);

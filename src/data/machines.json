@@ -2822,7 +2822,7 @@
   "fireRate": 0,
   "range": 1,
   "params": {
-   "toll": 0.12
+   "toll": 0.1
   },
   "flavor": "Everyone pays to pass. Even them. Especially them."
  },
@@ -2892,7 +2892,7 @@
   "fireRate": 0,
   "range": 3,
   "params": {
-   "bounty": 0.2
+   "bounty": 0.16
   },
   "flavor": "Presses bad teeth into good coins."
  },

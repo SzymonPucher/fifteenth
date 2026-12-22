@@ -30,3 +30,11 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - Battle sim split into core/battle/{model,setup,enemies,machines,damage}; game reducer into state, economy, flow and actions (a table of handlers with shared guards); UI into title, hud, panels, dialogs, input and html helpers; map scene into terrain and effects modules.
 - `scripts/golden.ts` fingerprints four bot runs; every refactor kept it byte-identical.
 - Bugs found and fixed: kill haste was applied twice; the "ignores the first hit each wave" shield never fired.
+
+## 2026-12-22: items, relics and plans
+- 1,062 items (562 new) with a Blender icon each; 52 of them are relics that work for a whole settlement, two places per settlement. 104 buildings: 36 new ones in 12 new families, each opened by a plan that enemies drop.
+- New items sit in the same strength range as the old ones of their rarity (median worth on their best machine: common 4, uncommon 10, rare 28, epic 44, legendary 95).
+- `npm run lab` measures what 100 gold of a machine adds to a mixed town's strength. A gatling adds 16%, a cannon 10%. After tuning, the new weapons add 13 to 22%, wind about 10 to 17%, menders and horns 5 to 10%. Before it, saws, executioners, gas and beams added next to nothing.
+- Found on the way: a barricade that was mended faster than it was hit stalled the battle until the 900 second limit, which counts as a loss. Enemies now swing harder after 20 seconds at the same barricade.
+- Plans: the odds grow with every month without one. The first turns up around month 4, about five in the first year. Relics work the same way and stay rare: roughly one a year.
+- Late waves grew a little (HP in year 3 and later) to pay for relics, tolls and mints. Median months, before and after, 30 runs each: balanced 13 and 12, turtle 13 and 13, hoarder 6 and 13. The strongest runs pass month 40 in both versions.
