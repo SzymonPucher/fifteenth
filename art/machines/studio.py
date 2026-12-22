@@ -211,20 +211,14 @@ class Stage:
         self.col.objects.link(o)
 
     def _render(self, name):
+        # Windows clears its Temp folder when the disk runs low, and takes Blender's working folder along when it is empty
+        os.makedirs(bpy.app.tempdir, exist_ok=True)
         path = os.path.join(bpy.app.tempdir, f'{name}.png')
         bpy.context.scene.render.filepath = path
-        for left in (2, 1, 0):
-            # Windows clears its Temp folder when the disk runs low, and Blender's working folder goes with it
-            os.makedirs(bpy.app.tempdir, exist_ok=True)
-            try:
-                bpy.ops.render.render(write_still=True)
-                px = load(path)
-                os.remove(path)
-                return px
-            except (RuntimeError, OSError) as e:
-                if not left:
-                    raise
-                print(f'[machine] {name} again after: {str(e).splitlines()[0]}', flush=True)
+        bpy.ops.render.render(write_still=True)
+        px = load(path)
+        os.remove(path)
+        return px
 
     def alpha(self, samples=4):
         """Quick look at what covers the picture and how much, at SS times its size."""

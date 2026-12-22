@@ -8,7 +8,7 @@ from turrets import planks
 # --- cranes ------------------------------------------------------------------------
 
 
-def horseshoe(m, bone, r=0.185, t=0.09, depth=0.1, leg=0.17, look='red', tip='steel', turn=35):
+def horseshoe(m, bone, r=0.23, t=0.112, depth=0.125, leg=0.17, look='scarlet', tip='steel', turn=8):
     """U-shaped magnet hanging below the bone, open end down, held by an iron clamp."""
     n = 14
     q = r - t
@@ -20,8 +20,8 @@ def horseshoe(m, bone, r=0.185, t=0.09, depth=0.1, leg=0.17, look='red', tip='st
     for e in (1, -1):
         x = e * (r - t / 2)
         m.box(bone, (x * c, x * s, top - leg - 0.045), (t * 1.02, depth * 1.02, 0.095), tip, (0, 0, turn), edge=0.013)
-    m.box(bone, (0, 0, -0.05 - t / 2), (0.085, depth * 1.16, t * 1.2), 'iron', (0, 0, turn))
-    m.ring(bone, (0, 0, -0.035), 0.032, 0.011, 'iron', (s, -c, 0), 14)
+    m.box(bone, (0, 0, -0.05 - t / 2), (0.11, depth * 1.16, t * 1.2), 'iron', (0, 0, turn))
+    m.ring(bone, (0, 0, -0.035), 0.038, 0.014, 'iron', (s, -c, 0), 14)
 
 
 def magnet(v):
@@ -30,9 +30,9 @@ def magnet(v):
     claw, jaws = v == 'grapple_crane', v == 'crusher_crane'
     m = Model(1.6, 1.2, dirs=16, fire=(0, 0.16, 0.4, 0.72), end=1.1, seed=seed(v))
     z = m.platform(cut=0.24)
-    look, base = {'magnet': ('brass', 'iron'), 'grapple_crane': ('verdigris', 'iron'), 'crusher_crane': ('rust', 'dark')}[v]
+    look, base = {'magnet': ('brass', 'dark'), 'grapple_crane': ('verdigris', 'dark'), 'crusher_crane': ('rust', 'dark')}[v]
     # Square plate, ribbed cone and the ring everything turns on
-    m.box('base', (0, 0, z + 0.025), (0.84, 0.84, 0.05), 'plate', edge=0.012)
+    m.box('base', (0, 0, z + 0.025), (0.84, 0.84, 0.05), 'iron', edge=0.014)
     for x in (-1, 1):
         for y in (-1, 1):
             m.bolt('base', (x * 0.355, y * 0.355, z + 0.05), 0.034)
@@ -58,20 +58,20 @@ def magnet(v):
         m.beam('top', (-0.1, s * 0.12, f + 0.02), (-0.38, s * 0.12, P + 0.0), 0.03, 0.04, look)
     W = (-0.4, 0, P + 0.05)
     m.rod('top', (W[0], -0.09, W[2]), (W[0], 0.09, W[2]), 0.05, look='dark')
-    m.coil('top', (W[0], -0.085, W[2]), (W[0], 0.085, W[2]), 0.062, 0.0115, 'dark')
+    m.coil('top', (W[0], -0.085, W[2]), (W[0], 0.085, W[2]), 0.066, 0.014, 'dark')
     for y in (-0.1, 0.1):
-        m.turn('top', [(0.105, -0.012), (0.115, -0.006), (0.115, 0.006), (0.105, 0.012)], look, (W[0], y, W[2]), Y, 26)
+        m.turn('top', [(0.115, -0.015), (0.127, -0.008), (0.127, 0.008), (0.115, 0.015)], look, (W[0], y, W[2]), Y, 26)
     m.rod('top', (W[0], -0.24, W[2]), (W[0], 0.18, W[2]), 0.02, look='dark')
     if jaws:  # a second flywheel and a boiler instead of the hand wheel
         m.turn('top', [(0.09, 0), (0.1, 0.02), (0.1, 0.24), (0.07, 0.3), (0.04, 0.31), (0.04, 0.42), (0.055, 0.43), (0.055, 0.46)], 'iron', (-0.22, 0.0, f), Z, 24)
         for h in (0.06, 0.2):
             m.hoop('top', (-0.22, 0, f + h), Z, 0.1, 0.025, 0.01, 'copper', 24)
     c = (W[0], -0.24, W[2])
-    m.ring('top', c, 0.145, 0.015, look, Y, 30)
+    m.ring('top', c, 0.185, 0.021, look, Y, 30)
     for i in range(6):
         a = i / 6 + 0.04
-        m.rod('top', c, (c[0] + 0.145 * cos(a), c[1], c[2] + 0.145 * sin(a)), 0.0095, look=look, seg=8)
-    m.turn('top', [(0.034, -0.02), (0.034, 0.02), (0.02, 0.03)], look, c, (0, -1, 0), 16)
+        m.rod('top', c, (c[0] + 0.185 * cos(a), c[1], c[2] + 0.185 * sin(a)), 0.0145, look=look, seg=8)
+    m.turn('top', [(0.045, -0.024), (0.045, 0.024), (0.026, 0.036)], look, c, (0, -1, 0), 16)
     # Lattice jib, double pulley and chain
     tilt = {'magnet': -41, 'grapple_crane': -38, 'crusher_crane': -30}[v]
     L = {'magnet': 0.98, 'grapple_crane': 0.92, 'crusher_crane': 0.86}[v]
@@ -84,9 +84,9 @@ def magnet(v):
         m.rod('jib', (0.1, 0, 0.12), (0.5, 0, 0.1), 0.034, look='brass')
         m.rod('jib', (0.5, 0, 0.1), (0.78, 0, 0.08), 0.018, look='steel')
     else:
-        m.truss('jib', (-0.02, 0, 0), (L, 0, 0), 0.2, 0.085, 0.13, 0.075, look, 5, 0.021)
+        m.truss('jib', (-0.02, 0, 0), (L, 0, 0), 0.21, 0.1, 0.16, 0.1, look, 4, 0.031)
     for y in (-0.03, 0.03):
-        m.turn('jib', [(0.085, -0.02), (0.092, -0.016), (0.07, 0), (0.092, 0.016), (0.085, 0.02)], 'dark', (L + 0.03, y, 0.0), Y, 26)
+        m.turn('jib', [(0.102, -0.022), (0.112, -0.017), (0.085, 0), (0.112, 0.017), (0.102, 0.022)], 'dark', (L + 0.03, y, 0.0), Y, 26)
         m.turn('jib', [(0.03, -0.02), (0.03, 0.02)], look, (L + 0.03, y * 2.1, 0), Y, 14)
     ang = lambda d: math.radians(-(tilt + d))
     tip = lambda d: ((L + 0.03) * math.cos(ang(d)), P + (L + 0.03) * math.sin(ang(d)))
@@ -94,10 +94,10 @@ def magnet(v):
     a0 = Vector((W[0], 0, W[2] + 0.075))
     b0 = Vector((x0 - 0.05, 0, z0 + 0.075))
     m.bone('line', 'top', a0)
-    m.chain('line', [(0, 0, 0), b0 - a0], 0.043, 0.0095, 'dark')
+    m.chain('line', [(0, 0, 0), b0 - a0], 0.052, 0.0125, 'iron')
     m.bone('hang', 'top', (x0 + 0.085, 0, z0 - 0.02))
     drop = 0.27 if not jaws else 0.16
-    m.chain('hang', [(0, 0, 0.03), (0, 0, -drop)], 0.047, 0.0105, 'dark')
+    m.chain('hang', [(0, 0, 0.03), (0, 0, -drop)], 0.056, 0.0135, 'iron')
     m.bone('mag', 'hang', (0, 0, -drop))
     if claw:
         m.turn('mag', [(0.03, 0.02), (0.07, 0.0), (0.085, -0.03), (0.07, -0.075), (0.04, -0.085)], 'iron', (0, 0, 0), Z, 20)
@@ -123,11 +123,11 @@ def magnet(v):
     else:
         horseshoe(m, 'mag')
         # Sparks between the poles while it pulls
-        c, s = math.cos(math.radians(35)), math.sin(math.radians(35))
+        c, s = math.cos(math.radians(8)), math.sin(math.radians(8))
         for i, name in enumerate(('z0', 'z1')):
             m.bone(name, 'mag')
             for k in (0, 1):
-                x, h = 0.13, -0.5 + 0.05 * k
+                x, h = 0.165, -0.5 + 0.05 * k
                 m.bolt_of(name, (-x * c, -x * s, h), (x * c, x * s, h - 0.02 * i), 0.012, 0.03, 6, seed=i * 5 + k)
             for e in (1, -1):
                 m.bolt_of(name, (e * x * c, e * x * s, -0.5), (e * (x + 0.05 - 0.07 * i) * c, e * (x + 0.05 - 0.07 * i) * s, -0.66), 0.01, 0.025, 4, seed=i + 9 * e)
@@ -233,10 +233,10 @@ def swing(t, A, period=0.5, o=0.0, T=1.15):
     return 0 if t is None or t >= T else A * math.cos(math.tau * (t / period + o)) * (1 - t / T) ** 1.3
 
 
-def belfry(m, z, s, H, look='wood', cap='iron', t=0.085, front=True):
+def belfry(m, z, s, H, look='timber', cap='iron', t=0.11, front=True):
     """Open timber tower: four posts with iron joints, propped and braced; no rail on the +X side unless `front`."""
     f = m.w / 2 - 0.06
-    planks(m, 'base', f - 0.05, z + 0.085, 8, look, 0.03)
+    planks(m, 'base', f - 0.05, z + 0.07, 7, look, 0.03)
     for a in (-1, 1):
         m.beam('base', (-f, a * (f - 0.05), z + 0.04), (f, a * (f - 0.05), z + 0.04), 0.1, 0.09, look)
         m.beam('base', (a * (f - 0.05), -f, z + 0.04), (a * (f - 0.05), f, z + 0.04), 0.1, 0.09, look)
@@ -246,25 +246,25 @@ def belfry(m, z, s, H, look='wood', cap='iron', t=0.085, front=True):
             m.rivets('base', [(a * (f - 0.055) + d, b * (f - 0.055) - 0.086, z + 0.05) for d in (-0.05, 0.05)], 0.015, 'steel', (0, -1, 0))
             m.beam('base', (a * s, b * s, z + 0.08), (a * s, b * s, H), t, t, look, X)
             for h in (z + 0.13, z + 0.36, H):
-                k = 1.55 if h == H else 1.22
+                k = 1.38 if h == H else 1.18
                 m.box('base', (a * s, b * s, h), (t * k, t * k, 0.11 if h == H else 0.075), cap)
                 m.rivets('base', [(a * s + t * k / 2, b * s, h), (a * s, b * s - t * k / 2, h)], 0.016, 'steel', [X, (0, -1, 0)])
             # Props down to the corners
-            m.beam('base', (a * (f - 0.07), b * (f - 0.07), z + 0.1), (a * s, b * s, z + 0.36), 0.05, 0.05, look, Z)
+            m.beam('base', (a * (f - 0.07), b * (f - 0.07), z + 0.1), (a * s, b * s, z + 0.36), 0.068, 0.068, look, Z)
     for a in (-1, 1):
         for p, q in (((-s, a * s), (s, a * s)), ((a * s, -s), (a * s, s))):
             if front or min(p[0], q[0]) < 0:
-                m.beam('base', (*p, z + 0.36), (*q, z + 0.36), 0.055, 0.06, look)
-            m.beam('base', (*p, H), (*q, H), 0.075, 0.075, look)
+                m.beam('base', (*p, z + 0.36), (*q, z + 0.36), 0.072, 0.075, look)
+            m.beam('base', (*p, H), (*q, H), 0.095, 0.095, look)
             d = (Vector(q) - Vector(p)).to_3d() / (2 * s)
             for o, e in ((Vector((*p, 0)), d), (Vector((*q, 0)), -d)):  # knee braces
-                m.beam('base', o + Vector((0, 0, H - 0.17)), o + e * 0.16 + Vector((0, 0, H - 0.02)), 0.036, 0.036, look, (d.y, d.x, 0))
+                m.beam('base', o + Vector((0, 0, H - 0.17)), o + e * 0.16 + Vector((0, 0, H - 0.02)), 0.05, 0.05, look, (d.y, d.x, 0))
         for p, q in (((-s, a * s), (s, a * s)), ((a * s, -s), (a * s, s))):  # crossed laths below the rail
             if not front and min(p[0], q[0]) > 0:
                 continue
             out = (0, a, 0) if p[1] == q[1] else (a, 0, 0)
-            m.beam('base', (*p, z + 0.12), (*q, z + 0.35), 0.034, 0.022, look, out)
-            m.beam('base', (p[0] * 0.98, p[1] * 0.98, z + 0.35), (q[0] * 0.98, q[1] * 0.98, z + 0.12), 0.034, 0.022, look, out)
+            m.beam('base', (*p, z + 0.12), (*q, z + 0.35), 0.046, 0.026, look, out)
+            m.beam('base', (p[0] * 0.98, p[1] * 0.98, z + 0.35), (q[0] * 0.98, q[1] * 0.98, z + 0.12), 0.046, 0.026, look, out)
 
 
 def bell(v):
@@ -290,12 +290,12 @@ def bell(v):
             m.turn('base', [(0.03, 0), (0.035, 0.02), (0.015, 0.035), (0.028, 0.055), (0.028, 0.075), (0, 0.13)], 'brass', (a * (e - 0.02), 0, T + 0.275), Z, 14)
         m.beam('base', (-e, 0, T + 0.28), (e, 0, T + 0.28), 0.035, 0.03, 'brass')
         spots = [(0.1, 0.1, 0.15, H - 0.13, 'brass')]
-        m.beam('base', (0.1, -s, H - 0.04), (0.1, s, H - 0.04), 0.06, 0.06, 'wood')
+        m.beam('base', (0.1, -s, H - 0.04), (0.1, s, H - 0.04), 0.06, 0.06, 'timber')
         m.rod('base', (0.1, 0.1, H - 0.04), (0.1, 0.1, H - 0.13), 0.012, look='dark', seg=8)
         for i, (x, y, r) in enumerate(((0.27, -0.13, 0.082), (0.27, 0.13, 0.066), (0.13, -0.27, 0.07), (-0.13, -0.27, 0.088))):
             m.rod('base', (x, y, H - 0.02), (x, y, H - 0.13), 0.009, look='dark', seg=8)
             spots.append((x, y, r, H - 0.13, 'verdigris' if i % 2 else 'copper'))
-        m.beam('base', (-s, 0, H), (s, 0, H), 0.07, 0.07, 'wood')
+        m.beam('base', (-s, 0, H), (s, 0, H), 0.07, 0.07, 'timber')
         m.gear('base', (0.345, 0.0, 0.36), 0.12, 'brass', X, 16, 0.03)
         m.gear('base', (0.35, 0.17, 0.4), 0.075, 'copper', X, 11, 0.03)
     else:
@@ -305,7 +305,7 @@ def bell(v):
         m.gear('base', (-0.17, -0.17, H - 0.06), 0.105, 'brass', (1, -1, 0), 14, 0.03)
         m.rod('base', (-0.26, -0.08, H - 0.06), (-0.12, -0.22, H - 0.06), 0.014, look='dark')
         m.chain('base', [(-0.245, -0.245, H - 0.06), (-0.245, -0.245, H - 0.42)], 0.04, 0.009, 'dark')
-        spots = [(s, 0.0, 0.205, H - 0.055, 'verdigris')]
+        spots = [(s, 0.0, 0.205, H - 0.055, 'patina')]
     m.bone('yoke', 'top', rot=(0, 0, 0))
     for i, (x, y, r, h, look) in enumerate(spots):
         m.bone(f'b{i}', 'yoke', (x, y, h))
@@ -329,7 +329,7 @@ def war_drum():
     for i in range(4):
         a = i / 4 + 0.125
         c, s = cos(a), sin(a)
-        m.beam('base', (0.37 * c, 0.37 * s, z), (0.24 * c, 0.24 * s, z + 0.2), 0.075, 0.075, 'wood', Z)
+        m.beam('base', (0.37 * c, 0.37 * s, z), (0.24 * c, 0.24 * s, z + 0.2), 0.075, 0.075, 'timber', Z)
         m.box('base', (0.37 * c, 0.37 * s, z + 0.03), (0.11, 0.11, 0.06), 'iron', (0, 0, i * 90 + 45))
     m.turn('base', [(0.29, z + 0.13), (0.31, z + 0.14), (0.31, z + 0.19), (0.27, z + 0.2)], 'oak', n=30, grain=0)
     m.hoop('base', (0, 0, z + 0.165), Z, 0.31, 0.035, 0.012, 'iron', 30)
@@ -340,7 +340,7 @@ def war_drum():
         a, b = (i - 0.49) / n, (i + 0.49) / n
         prof = ((0.25, 0.0), (0.33, 0.1), (0.345, 0.22), (0.325, 0.34))
         for (r0, h0), (r1, h1) in zip(prof, prof[1:]):
-            m.panel('drum', [(r0 * cos(a), r0 * sin(a), h0), (r0 * cos(b), r0 * sin(b), h0), (r1 * cos(b), r1 * sin(b), h1), (r1 * cos(a), r1 * sin(a), h1)], 0.03, 'red' if i % 2 else 'wood', edge=0.004, grain=2, pid=[0.1 + 0.8 * (i % 2), 0.05 * i, 0.4])
+            m.panel('drum', [(r0 * cos(a), r0 * sin(a), h0), (r0 * cos(b), r0 * sin(b), h0), (r1 * cos(b), r1 * sin(b), h1), (r1 * cos(a), r1 * sin(a), h1)], 0.03, 'red' if i % 2 else 'timber', edge=0.004, grain=2, pid=[0.1 + 0.8 * (i % 2), 0.05 * i, 0.4])
     m.hoop('drum', (0, 0, 0.02), Z, 0.262, 0.035, 0.014, 'iron', 36)
     m.hoop('drum', (0, 0, 0.34), Z, 0.325, 0.05, 0.022, 'brass', 40)
     m.rivets('drum', [(0.347 * cos(i / 20), 0.347 * sin(i / 20), 0.34) for i in range(20)], 0.012, 'brass', [(cos(i / 20), sin(i / 20), 0) for i in range(20)])
@@ -359,7 +359,7 @@ def war_drum():
         m.box('base', (x, y, z + 0.79), (0.09, 0.09, 0.1), 'brass', (0, 0, 45))
         a = math.degrees(math.atan2(-y, -x))
         m.bone(f'arm{s}', 'top', (x, y, z + 0.81), (0, 0, a + (6 if s > 0 else -6)))
-        m.rod(f'arm{s}', (-0.08, 0, 0), (0.33, 0, 0), 0.017, look='wood', seg=10)
+        m.rod(f'arm{s}', (-0.08, 0, 0), (0.33, 0, 0), 0.017, look='timber', seg=10)
         m.ball(f'arm{s}', (-0.09, 0, 0), 0.036, 'iron', seg=(12, 8))
         m.turn(f'arm{s}', [(0.05, -0.085), (0.07, -0.06), (0.074, 0), (0.07, 0.06), (0.05, 0.085)], 'sack', (0.34, 0, 0), Z, 18)
         for h in (-0.045, 0.045):
@@ -398,7 +398,7 @@ def chime():
         m.turn(f't{i}', [(0.02, -0.065), (0.04, -0.07), (0.04, -0.07 - L), (0.028, -0.07 - L), (0.028, -0.07 - L + 0.03)], ('brass', 'verdigris', 'copper')[i % 3], (0, 0, 0), Z, 16)
         m.hoop(f't{i}', (0, 0, -0.105), Z, 0.04, 0.02, 0.005, 'dark', 16)
     m.bone('ram', 'top', (0, 0, T - 0.36))  # striker ring
-    m.ring('ram', (0, 0, 0), 0.2, 0.022, 'wood', n=30)
+    m.ring('ram', (0, 0, 0), 0.2, 0.022, 'timber', n=30)
     for i in range(4):
         m.rod('ram', (0.03 * cos(i / 4), 0.03 * sin(i / 4), 0), (0.2 * cos(i / 4), 0.2 * sin(i / 4), 0), 0.012, look='iron', seg=8)
 
@@ -412,7 +412,7 @@ def chime():
 
 # --- catapults -------------------------------------------------------------------------
 
-GOO, GOO2 = '#8d9a1f', '#d4dc5a'
+GOO, GOO2 = '#a3b023', '#dbe562'
 
 
 def rot(m, bone, at, r, gold=False, n=5):
@@ -428,7 +428,7 @@ def rot(m, bone, at, r, gold=False, n=5):
             m.rod(bone, (p[0], p[1], p[2] + r * q * 0.9), (p[0] + 0.01, p[1], p[2] + r * q * 1.35), r * 0.12, look='oak', seg=6)
 
 
-def crate(m, x, y, z, look='wood', r=0.11):
+def crate(m, x, y, z, look='timber', r=0.11):
     """Open box of boards for the fruit."""
     for i in range(4):
         c, s = cos(i / 4 + 0.125), sin(i / 4 + 0.125)
@@ -451,11 +451,13 @@ def ladle(m, bone, at, r, look='iron', gold=False, tilt=0.0):
             m.turn('load', [(r * 0.16, -0.004), (r * 0.16, 0.004)], 'gold', (q * cos(a), q * sin(a), r * 0.16), (m.rnd.uniform(-0.6, 0.6), m.rnd.uniform(-0.6, 0.6), 1), 12, edge=0.002)
     else:
         m.turn('load', [(r * 0.93, -r * 0.02), (0, r * 0.0)], GOO, n=26, rough=0.25, edge=0)
-        for x, y, q, i in ((0.25, 0.3, 0.17, 0), (-0.35, 0.1, 0.2, 1), (0.1, -0.35, 0.22, 0), (0.5, -0.15, 0.12, 1), (-0.15, 0.5, 0.13, 0), (-0.45, -0.35, 0.12, 0)):
-            m.ball('load', (x * r, y * r, r * 0.02), q * r * 1.25, GOO2 if i == 0 else '#6d4a66', seg=(12, 8), rough=0.2)
+        for x, y, q, i in ((0.3, 0.35, 0.12, 0), (-0.4, 0.1, 0.15, 1), (0.05, -0.4, 0.16, 0), (0.5, -0.15, 0.09, 1), (-0.15, 0.55, 0.1, 0), (-0.5, -0.4, 0.08, 0), (0.05, 0.05, 0.09, 1)):
+            m.ball('load', (x * r, y * r, r * -0.01), q * r * 1.2, GOO2 if i == 0 else '#c3cf3c', seg=(12, 8), rough=0.2)
         for i in range(5):
             a, q = m.rnd.random(), m.rnd.uniform(0.2, 0.7) * r
             m.ball('load', (q * cos(a), q * sin(a), r * 0.05), r * 0.07, '#eef29a', seg=(8, 5), glow=0.8)
+        for x, y, h, q in ((0.1, 0.0, 0.5, 0.1), (-0.3, 0.25, 0.42, 0.075), (0.35, -0.2, 0.75, 0.065)):  # drops it spits
+            m.ball('load', (x * r, y * r, h * r), q * r, '#e3ee7c', seg=(9, 6), glow=0.7)
     return b
 
 
@@ -465,34 +467,34 @@ def catapult(v):
     small, gold = v == 'carrion_sling', v == 'gilded_rot'
     m = Model(1.4, 1.4, dirs=16, fire=(0, 0.45, 0.95) if small else (0, 0.1, 0.45, 0.95), end=1.45, seed=seed(v))
     z = m.platform(cut=0.25)
-    look, iron = ('oak', 'gold') if gold else ('wood', 'iron')
+    look, iron = ('oak', 'gold') if gold else ('timber', 'iron')
     k = 0.86 if small else 1.0
     Y0 = 0.27 * k
     F = z + (0.15 if not small else 0.07)  # height of the frame
     for s in (1, -1):
         y = s * Y0
-        m.beam('top', (-0.58 * k, y, F), (0.56 * k, y, F), 0.1 * k, 0.12 * k, look)
+        m.beam('top', (-0.58 * k, y, F), (0.56 * k, y, F), 0.115 * k, 0.13 * k, look)
         for x in (-0.57 * k, 0.55 * k):
-            m.box('top', (x, y, F), (0.07, 0.115 * k, 0.135 * k), iron)
-            m.rivets('top', [(x, y + s * 0.058 * k, F)], 0.018, 'steel', (0, s, 0))
+            m.box('top', (x, y, F), (0.075, 0.13 * k, 0.145 * k), iron)
+            m.rivets('top', [(x, y + s * 0.065 * k, F)], 0.02, 'steel', (0, s, 0))
         if not small:
             for x in (-0.38, 0.38):
                 m.wheel('top', (x, s * (Y0 + 0.105), z + 0.125), 0.125, 0.06, solid=True, tyre=iron)
         # Uprights with iron caps, struts before and behind
-        m.beam('top', (0.1 * k, y, F), (0.1 * k, y, F + 0.56 * k), 0.09 * k, 0.09 * k, look, X)
-        m.box('top', (0.1 * k, y, F + 0.55 * k), (0.115 * k, 0.115 * k, 0.12 * k), iron)
-        m.rivets('top', [(0.1 * k + 0.058 * k, y, F + 0.55 * k), (0.1 * k, y + s * 0.058 * k, F + 0.55 * k)], 0.018, 'steel', [X, (0, s, 0)])
-        m.box('top', (0.1 * k, y, F + 0.63 * k), (0.085 * k, 0.085 * k, 0.05 * k), look)
-        m.beam('top', (0.5 * k, y, F + 0.04), (0.13 * k, y, F + 0.47 * k), 0.07 * k, 0.065 * k, look, Y)
-        m.beam('top', (-0.3 * k, y, F + 0.04), (0.07 * k, y, F + 0.38 * k), 0.065 * k, 0.06 * k, look, Y)
-        m.rivets('top', [(0.17 * k, y + s * 0.036, F + 0.42 * k), (0.46 * k, y + s * 0.036, F + 0.1), (-0.25 * k, y + s * 0.034, F + 0.09)], 0.016, iron, (0, s, 0))
+        m.beam('top', (0.1 * k, y, F), (0.1 * k, y, F + 0.56 * k), 0.11 * k, 0.11 * k, look, X)
+        m.box('top', (0.1 * k, y, F + 0.55 * k), (0.132 * k, 0.132 * k, 0.13 * k), iron)
+        m.rivets('top', [(0.1 * k + 0.066 * k, y, F + 0.55 * k), (0.1 * k, y + s * 0.066 * k, F + 0.55 * k)], 0.02, 'steel', [X, (0, s, 0)])
+        m.box('top', (0.1 * k, y, F + 0.63 * k), (0.105 * k, 0.105 * k, 0.06 * k), look)
+        m.beam('top', (0.5 * k, y, F + 0.04), (0.13 * k, y, F + 0.47 * k), 0.085 * k, 0.08 * k, look, Y)
+        m.beam('top', (-0.3 * k, y, F + 0.04), (0.07 * k, y, F + 0.38 * k), 0.08 * k, 0.075 * k, look, Y)
+        m.rivets('top', [(0.17 * k, y + s * 0.043, F + 0.42 * k), (0.46 * k, y + s * 0.043, F + 0.1), (-0.25 * k, y + s * 0.041, F + 0.09)], 0.016, iron, (0, s, 0))
         # Winding heads of the rope spring
         m.turn('top', [(0.075 * k, 0), (0.075 * k, 0.05), (0.05 * k, 0.06), (0.03 * k, 0.09), (0, 0.095)], iron, (-0.02, y + s * 0.045 * k, F + 0.03), (0, s, 0), 16)
         m.rod('top', (-0.02 - 0.09 * k, y + s * 0.125 * k, F + 0.03), (-0.02 + 0.09 * k, y + s * 0.125 * k, F + 0.03), 0.011, look='iron', seg=8)
     for x in (-0.55 * k, 0.53 * k):
-        m.beam('top', (x, -Y0, F), (x, Y0, F), 0.09 * k, 0.1 * k, look)
-    m.beam('top', (0.1 * k, -Y0, F + 0.55 * k), (0.1 * k, Y0, F + 0.55 * k), 0.075 * k, 0.075 * k, look)
-    m.coil('top', (0.1 * k, -0.11 * k, F + 0.55 * k), (0.1 * k, 0.11 * k, F + 0.55 * k), 0.056 * k, 0.014)
+        m.beam('top', (x, -Y0, F), (x, Y0, F), 0.105 * k, 0.11 * k, look)
+    m.beam('top', (0.1 * k, -Y0, F + 0.55 * k), (0.1 * k, Y0, F + 0.55 * k), 0.09 * k, 0.09 * k, look)
+    m.coil('top', (0.1 * k, -0.11 * k, F + 0.55 * k), (0.1 * k, 0.11 * k, F + 0.55 * k), 0.066 * k, 0.017)
     m.coil('top', (-0.02, -Y0 * 0.72, F + 0.03), (-0.02, Y0 * 0.72, F + 0.03), 0.055 * k, 0.017)
     for y in (-0.13 * k, 0.13 * k):
         m.rope('top', [(0.08 * k, y, F + 0.5 * k), (0.0, y, F + 0.09)], 0.011)
@@ -503,17 +505,17 @@ def catapult(v):
     m.coil('winch', (0, -0.07 * k, 0), (0, 0.09 * k, 0), 0.04, 0.012)
     for s in (1, -1):
         m.box('top', (-0.42 * k, s * Y0, F + 0.09 * k), (0.08, 0.09, 0.09), look)
-        m.rod('winch', (0, s * Y0 * 1.2, -0.09), (0, s * Y0 * 1.2, 0.09), 0.012, look='wood', seg=8)
-        m.rod('winch', (-0.09, s * Y0 * 1.23, 0), (0.09, s * Y0 * 1.23, 0), 0.012, look='wood', seg=8)
+        m.rod('winch', (0, s * Y0 * 1.2, -0.09), (0, s * Y0 * 1.2, 0.09), 0.012, look='timber', seg=8)
+        m.rod('winch', (-0.09, s * Y0 * 1.23, 0), (0.09, s * Y0 * 1.23, 0), 0.012, look='timber', seg=8)
         m.rod('winch', (0, s * Y0, 0), (0, s * Y0 * 1.26, 0), 0.022, look='iron')
     # Throwing arm
     rest = -56 if not small else -62
     m.bone('arm', 'top', (-0.02, 0, F + 0.03))
     L = 0.72 * k
-    m.beam('arm', (0, 0, -0.05), (0, 0, L), 0.075 * k, 0.075 * k, look, X)
-    m.hoop('arm', (0, 0, L * 0.35), Z, 0.05 * k, 0.05, 0.01, iron, 8)
-    m.box('arm', (0, 0, L - 0.02), (0.095 * k, 0.095 * k, 0.09), iron)
-    r = 0.16 if not small else 0.125
+    m.beam('arm', (0, 0, -0.05), (0, 0, L), 0.092 * k, 0.092 * k, look, X)
+    m.hoop('arm', (0, 0, L * 0.35), Z, 0.06 * k, 0.05, 0.012, iron, 8)
+    m.box('arm', (0, 0, L - 0.02), (0.112 * k, 0.112 * k, 0.1), iron)
+    r = 0.19 if not small else 0.125
     a = math.radians(rest)
     at = (0.0 + 0.03, 0, L + r * 0.95)
     if small:
@@ -571,7 +573,7 @@ def trebuchet():
     m.rod('top', (0, -0.2, H), (0, 0.2, H), 0.034, look='iron')
     m.gear('top', (-0.3, -0.29, z + 0.14), 0.1, 'brass', Y, 14, 0.03)
     m.bone('arm', 'top', (0, 0, H))
-    m.beam('arm', (0, 0, -0.34), (0, 0, 0.74), 0.085, 0.075, 'wood', X)
+    m.beam('arm', (0, 0, -0.34), (0, 0, 0.74), 0.085, 0.075, 'timber', X)
     for h in (-0.3, -0.12, 0.1, 0.34, 0.7):
         m.hoop('arm', (0, 0, h), Z, 0.058, 0.035, 0.008, 'iron', 8)
     m.bone('weight', 'arm', (0, 0, -0.32))
@@ -591,7 +593,7 @@ def trebuchet():
     m.bone('load', 'sling', (0, 0, -0.24))
     rot(m, 'load', (0, 0, 0.02), 0.075)
     # A cart of the harvest
-    crate(m, 0.45, -0.46, z, 'wood', 0.13)
+    crate(m, 0.45, -0.46, z, 'timber', 0.13)
     rot(m, 'base', (0.45, -0.46, z + 0.1), 0.068)
     m.muzzle('top', (0.12, 0, H + 0.72), '', 0)
 

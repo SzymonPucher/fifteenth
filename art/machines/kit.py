@@ -93,6 +93,7 @@ class Model(Rig):
         self.w, self.h = w, h
         self.dirs, self.fire, self.end, self.idle, self.idle_time, self.loop = dirs, tuple(fire), end, idle, idle_time, loop
         self.headings = headings
+        self.turns = None   # how far each road heading's picture is turned, when it isn't simply a quarter each
         self.rnd = random.Random(seed)
         self.heap = {}      # bone: its parts as arrays, joined by merge()
         self.muzzles = []
@@ -507,7 +508,7 @@ class Model(Rig):
             for u in (1, -1):
                 self.beam(bone, at(i / n, 1, u), at(i / n, -1, u), t, t * 0.8, look, up, edge=0.005)
 
-    def masonry(self, bone, x, y, z, look='block', rows=4, size=0.24, gap=0.006, rough=0.008, solid=True):
+    def masonry(self, bone, x, y, z, look='block', rows=4, size=0.24, gap=0.002, rough=0.005, solid=True):
         """Courses of stone blocks filling the box (x0, x1), (y0, y1), (z0, z1), joints staggered."""
         r = self.rnd
         if solid:
@@ -528,7 +529,7 @@ class Model(Rig):
                     if x0 > x[0] and x1 < x[1] and y0 > y[0] and y1 < y[1] and k < rows - 1:
                         continue  # hidden inside
                     j = lambda: r.uniform(-rough, rough)
-                    self.box(bone, ((x0 + x1) / 2 + j() * 0.6, (y0 + y1) / 2 + j() * 0.6, z[0] + hh * (k + 0.5)), (x1 - x0 - gap + j(), y1 - y0 - gap + j(), hh - gap), look, (0, 0, r.uniform(-0.8, 0.8)), edge=0.018)
+                    self.box(bone, ((x0 + x1) / 2 + j() * 0.6, (y0 + y1) / 2 + j() * 0.6, z[0] + hh * (k + 0.5)), (x1 - x0 - gap + j(), y1 - y0 - gap + j(), hh - gap), look, (0, 0, r.uniform(-0.6, 0.6)), edge=0.016)
 
     def crystal(self, bone, loc, r, h, look='ice', n=6, rot=(0, 0, 0), low=0.38, **k):
         """Faceted crystal, h tall around loc, pointed at both ends."""

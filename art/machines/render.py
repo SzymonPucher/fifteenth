@@ -215,7 +215,7 @@ def render_machine(mid, out, samples):
     m = build(mid)
     P = Parts(m)
     road = m.headings > 1
-    turns = [i / m.headings for i in range(m.headings)]
+    turns = m.turns or [i / m.headings for i in range(m.headings)]
     # The shadow on the ground: of one pose for what keeps its heading, the mean of several for what turns
     if road or m.dirs == 1:
         shade = [ground_shadow([P.pose(t, ('idle', 0.0), t)]) for t in turns]
@@ -228,7 +228,7 @@ def render_machine(mid, out, samples):
         b = bounds(q, still)
         wide.append([min(b[0], (x0 - gx) / k), max(b[1], (x1 - gx) / k), max(b[2], (gy - y0) / k), min(b[3], (gy - y1) / k)])
     dirs = m.headings if road else m.dirs
-    posed = [P.pose(i / dirs, f, i / dirs if road else 0) for i in range(dirs) for f in m.frames()]
+    posed = [P.pose(turns[i] if road else i / dirs, f, turns[i] if road else 0) for i in range(dirs) for f in m.frames()]
     if not any(turning(top) for q in posed for _, top, *_ in q):
         posed = []
     # Frames that look the same share one picture, such as a gun at rest and at the start of its spin

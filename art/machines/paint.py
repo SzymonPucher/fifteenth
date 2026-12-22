@@ -20,15 +20,19 @@ PAINTS = {
     'gold': ('#8a5f1f', '#cf9b3c', '#e6bb5e', '#ffeaa8', 0.75, 0.28, 'metal', 0.2, '#7a5222'),
     'copper': ('#6b3b24', '#a2623f', '#bd7e58', '#eeb78a', 0.68, 0.34, 'metal', 0.4, '#58301d'),
     'verdigris': ('#465743', '#6c8167', '#8fa07d', '#cfd09f', 0.4, 0.42, 'metal', 0.5, '#86693a'),
+    'patina': ('#50614a', '#7d906b', '#a5b189', '#dcdaa8', 0.35, 0.4, 'metal', 0.45, '#8d7340'),
     'rime': ('#3f4c57', '#637785', '#8aa3b0', '#c9dfe8', 0.4, 0.45, 'metal', 0.6, '#b4d6e2'),
     'red': ('#742a22', '#aa3e30', '#c25643', '#ec9c80', 0.2, 0.36, 'metal', 0.3, '#5e2420'),
+    'scarlet': ('#8c2a20', '#c4402f', '#da5b45', '#f4a88d', 0.15, 0.34, 'metal', 0.25, '#6a2620'),
     'teal': ('#2f4c4b', '#4b7472', '#63908b', '#a5c7bd', 0.35, 0.42, 'metal', 0.45, '#6d5136'),
     'olive': ('#3f422b', '#626742', '#7b8155', '#a9ad7f', 0.3, 0.5, 'metal', 0.45, '#6b4a30'),
     'wood': ('#452f21', '#77573d', '#916c4b', '#b39069', 0.0, 0.7, 'wood', 0.0, INK),
+    'timber': ('#3a2a1e', '#604a38', '#7a5f48', '#a5896b', 0.0, 0.7, 'wood', 0.0, INK),
     'oak': ('#37271c', '#5b4330', '#72543c', '#9b795a', 0.0, 0.7, 'wood', 0.0, INK),
     'pale': ('#614a31', '#987a54', '#b39466', '#d2b78b', 0.0, 0.7, 'wood', 0.0, INK),
     'rope': ('#6d5735', '#a08857', '#bda570', '#d9c48f', 0.0, 0.8, 'wood', 0.0, INK),
     'straw': ('#77582f', '#b9945a', '#d8b77b', '#efd6a2', 0.0, 0.8, 'wood', 0.0, INK),
+    'burlap': ('#94703f', '#c9a367', '#dfc081', '#f0daa8', 0.0, 0.9, 'cloth', 0.12, '#86653a'),
     'sack': ('#77603e', '#ab8f62', '#c5aa7b', '#dcc69c', 0.0, 0.9, 'cloth', 0.35, '#5e4a30'),
     'cloth': ('#55251f', '#84382f', '#9d4d42', '#bd7869', 0.0, 0.9, 'cloth', 0.3, '#3d1c1a'),
     'sash': ('#7d5c28', '#a9833f', '#c09c58', '#d9ba80', 0.0, 0.9, 'cloth', 0.3, '#5f452a'),
@@ -36,7 +40,7 @@ PAINTS = {
     'skin': ('#b9b09e', '#ddd5c4', '#ece6d8', '#f6f2e8', 0.0, 0.7, 'cloth', 0.2, '#9b8f7c'),
     'paving': ('#686055', '#8f8578', '#a3998a', '#b9b0a0', 0.0, 0.85, 'stone', 0.5, '#5a4e43'),
     'rim': ('#48443f', '#6d6963', '#858079', '#aea99f', 0.0, 0.8, 'stone', 0.5, '#57473c'),
-    'block': ('#777062', '#9d957f', '#b3ab95', '#d2cab4', 0.0, 0.85, 'stone', 0.4, '#64603f'),
+    'block': ('#6d6554', '#91876f', '#a99f84', '#c9bfa3', 0.0, 0.85, 'stone', 0.4, '#64603f'),
     # Crystals and glass glow by the amount in the stain column
     'ice': ('#3f8fb8', '#86cbe6', '#d3f4fc', '#ffffff', 0.0, 0.22, 'glow', 0.40, '#ffffff'),
     'frost': ('#8fb9cc', '#c2dfea', '#e2f3f8', '#ffffff', 0.0, 0.5, 'glow', 0.12, '#ffffff'),
@@ -46,6 +50,7 @@ PAINTS = {
     'water': ('#2d7488', '#5aa9b8', '#bfe7ea', '#ffffff', 0.0, 0.15, 'glow', 0.22, '#ffffff'),
     'violet': ('#5b3f86', '#8d6cbd', '#c3a4ea', '#f3e6ff', 0.0, 0.18, 'glow', 0.40, '#ffffff'),
 }
+LIFT = {'burlap': 0.16, 'patina': 0.1}  # what hangs in the shade but has to stay readable
 _cache = {}
 
 
@@ -202,6 +207,9 @@ def paint(name, edge=False):
     n.put(sh.inputs['Base Color'], hsv.outputs[0])
     sh.inputs['Metallic'].default_value = metal
     sh.inputs['Roughness'].default_value = rough
+    if name in LIFT:
+        n.put(sh.inputs['Emission Color'], hsv.outputs[0])
+        sh.inputs['Emission Strength'].default_value = LIFT[name]
     n.t.links.new(sh.outputs[0], out.inputs[0])
     _cache[key] = m
     return m
