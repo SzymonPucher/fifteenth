@@ -102,16 +102,18 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
   const t = bt.t;
   // On-path blockers, sorted by s
   const blockers = bt.machines.filter((m) => m.onPath && !m.dead && (m.behavior === 'barricade' || m.behavior === 'decoy'));
+  const fields = bt.machines.filter((m) => !m.dead && hasEffect(m.st, 'slowField'));
+  let front = 0;
   for (const e of bt.enemies) {
     if (!e.alive) continue;
+    if (e.s > front) front = e.s;
     const def = enemyDef(e.defId);
     if (e.stunUntil > t) continue;
     let slow = e.slowUntil > t ? e.slow : 0;
     for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) slow = Math.max(slow, p.slow);
-    for (const m of bt.machines) {
-      if (m.dead) continue;
-      const sf = hasEffect(m.st, 'slowField');
-      if (sf && Math.hypot(m.x - e.x, m.y - e.y) <= Number(sf.radius ?? 1)) slow = Math.max(slow, Number(sf.value));
+    for (const m of fields) {
+      const sf = hasEffect(m.st, 'slowField')!;
+      if (Math.hypot(m.x - e.x, m.y - e.y) <= Number(sf.radius ?? 1)) slow = Math.max(slow, Number(sf.value));
     }
     if (e.boss) slow *= 0.5;
     slow = Math.min(b.slowCap, slow);
@@ -132,7 +134,8 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
           const siegeSlow = machineDef(m.defId).params?.siegeSlow ?? 0;
           const flood = machineDef(m.defId).params?.flood ?? 0;
           damageMachine(bt, rng, m, def.siege * bt.plan.hpMult ** 0.5 * (1 - siegeSlow - flood * 0.5) * dt, e, true);
-          if (m.st.effects.some((x) => x.kind === 'thornSlow')) { e.slow = Math.max(e.slow, 0.1); e.slowUntil = t + 2; }
+          const ts = hasEffect(m.st, 'thornSlow');
+          if (ts) { e.slow = Math.max(e.slow, Number(ts.value)); e.slowUntil = t + Number(ts.time); }
           const thorns = (machineDef(m.defId).thorns ?? 0) + (bt.town.thorns ?? 0);
           if (thorns > 0) applyDamage(bt, rng, e, thorns * dt, 'physical', m, { direct: false });
           const trail = machineDef(m.defId).params?.trailSlow;
@@ -197,4 +200,5 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
       }
     }
   }
+  bt.danger = front / g.length;
 }

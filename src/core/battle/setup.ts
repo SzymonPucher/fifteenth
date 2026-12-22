@@ -1,4 +1,5 @@
 // Building a battle from a wave plan and the facility's placed machines, and spawning enemies.
+import { dateOf, seasonOf } from '../calendar';
 import { balance, enemyDef, facilityDef, machineDef } from '../content';
 import { nearestOnPath, pathOf, pointAt } from '../path';
 import { rand, type RngState } from '../rng';
@@ -39,7 +40,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
       kills: 0, shots: 0, firing: 0, coolUntil: 0, idle: 0, charged: false, revived: false, shieldHits: 0, lastShield: -99,
       apStrips: [], mines: [], lockTarget: -1, lockStacks: 0, killCharge: 0, critBoostUntil: 0, critRangeUntil: 0,
       killHaste: 0, killRange: 0, shotStacks: [], firstKillDone: false, lastPull: 0, mirrorOf: -1, auraSrc: [],
-      beamOn: -1, beamSince: 0, roadS: -1,
+      beamOn: -1, beamSince: 0, roadS: -1, killsBefore: m.kills, hits: 0, placeDamage: 0,
     });
   }
   for (const o of bms) {
@@ -47,6 +48,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
     if (!af) continue;
     for (const m of bms) if (m !== o && Math.hypot(o.x - m.x, o.y - m.y) <= Number(af.radius)) m.auraSrc.push(o);
   }
+  placeEffects(bms, day);
   // Mirrors copy their nearest attacking neighbour.
   for (const mm of bms) {
     if (mm.behavior !== 'mirror') continue;
@@ -82,11 +84,34 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
   return {
     facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], rollers: [], fx: [], recordFx: opts.recordFx,
     done: false, fell: false, leaked: 0, leakedBy: {}, kills: 0, spawned: 0, total: spawns.length + extraSpawnEstimate(plan),
-    drops: [], gold: 0, nextId: 1, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
+    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
     town, wavesHeld: opts.wavesHeld ?? 0, secondChances: town.secondChance ?? 0, revives: town.revive ?? 0, blockerRevives: town.blockerRevive ?? 0,
     stomped: false, nextStorm: town.storm ? 60 / town.storm : Infinity, nextToll: town.toll ? 30 / town.toll : Infinity,
     planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0,
   };
+}
+
+/** Item effects that depend on where a machine stands and when: neighbours, kin, solitude, the season. */
+function placeEffects(bms: BMachine[], day: number): void {
+  const near = (a: BMachine, b: BMachine, r: number) => a !== b && Math.hypot(a.x - b.x, a.y - b.y) <= r;
+  const season = seasonOf(dateOf(day).month);
+  for (const o of bms) {
+    for (const ef of o.st.effects) {
+      const v = Number(ef.value);
+      switch (ef.kind) {
+        case 'auraDamage': for (const m of bms) if (near(o, m, Number(ef.radius))) m.placeDamage += v; break;
+        case 'auraArmor': for (const m of bms) if (near(o, m, Number(ef.radius))) m.st.armor = Math.min(0.75, m.st.armor + v); break;
+        case 'auraRange': for (const m of bms) if (near(o, m, Number(ef.radius))) m.st.range *= 1 + v; break;
+        case 'seasonDamage': if (ef.season === season) o.placeDamage += v; break;
+        case 'lonely': if (!bms.some((m) => m.behavior !== 'barricade' && near(o, m, 2))) o.placeDamage += v; break;
+        case 'kinship': {
+          const fam = machineDef(o.defId).family;
+          o.placeDamage += Math.min(Number(ef.max), v * bms.filter((m) => near(o, m, 3) && machineDef(m.defId).family === fam).length);
+          break;
+        }
+      }
+    }
+  }
 }
 
 function extraSpawnEstimate(plan: WavePlan): number {

@@ -6,7 +6,7 @@ import { seasonEffects } from '../season';
 import { hasEffect, type EffStats } from '../stats';
 import { applyDamage } from './damage';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
-import { isPlanBehavior, planMachine } from './plans';
+import { grip, isPlanBehavior, planMachine } from './plans';
 
 export function damageMult(bt: Battle, m: BMachine): number {
   const t = bt.t;
@@ -15,8 +15,16 @@ export function damageMult(bt: Battle, m: BMachine): number {
     switch (ef.kind) {
       case 'waveStartBonus': if (t < Number(ef.time)) mult += Number(ef.value); break;
       case 'idleDamage': mult += Math.min(Number(ef.max), Number(ef.value) * m.idle); break;
+      case 'veteranKills': mult += Math.min(Number(ef.max), Number(ef.value) * (m.killsBefore + m.kills)); break;
+      case 'crowd': {
+        let n = 0;
+        for (const e of bt.enemies) if (e.alive && inRange(m, m.st, e, m.st.range)) n++;
+        mult += Math.min(Number(ef.max), Number(ef.value) * n);
+        break;
+      }
     }
   }
+  mult += m.placeDamage;
   return mult;
 }
 
@@ -32,6 +40,8 @@ function fireRateMult(bt: Battle, m: BMachine): number {
   if (ss) mult += Number(ss.value) * m.shotStacks.length;
   const su = hasEffect(m.st, 'spinUp');
   if (su) mult += Number(su.value) * Math.min(1, m.firing / Number(su.time));
+  const ls = hasEffect(m.st, 'lastStand');
+  if (ls && bt.danger > 0.75) mult += Number(ls.value);
   // Neighbour auras
   for (const o of m.auraSrc) if (!o.dead) mult += Number(hasEffect(o.st, 'auraFireRate')?.value ?? 0);
   return Math.max(0.15, mult);
@@ -123,6 +133,9 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       if (target) {
         fired = true;
         fireAt(bt, rng, m, st, target, behavior === 'chain');
+        const nd = hasEffect(st, 'nthDouble');
+        const again = nd && (m.shots + 1) % Number(nd.n) === 0 ? pickTarget(bt, m, st) : null;
+        if (again) fireAt(bt, rng, m, st, again, behavior === 'chain');
       }
       break;
     }
@@ -274,6 +287,8 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
     if (hasEffect(st, 'critRange')) m.critRangeUntil = t + Number(hasEffect(st, 'critRange')!.time);
     const cm = hasEffect(st, 'critMark');
     if (cm) { target.mark = Math.max(target.mark, Number(cm.value)); target.markUntil = t + 3; }
+    const cf = hasEffect(st, 'critFear');
+    if (cf && !target.boss) target.fearUntil = Math.max(target.fearUntil, t + Number(cf.time) * grip(target));
     const cs = hasEffect(st, 'critSlow');
     if (cs) { target.slow = Math.max(target.slow, Number(cs.value)); target.slowUntil = t + Number(cs.time); }
   }
@@ -358,6 +373,8 @@ export function onHitEffects(bt: Battle, m: BMachine, st: EffStats, e: BEnemy): 
   const hb = hasEffect(st, 'hitBurn');
   if (hb && e.alive) { e.burnDps = Math.max(e.burnUntil > t ? e.burnDps : 0, Number(hb.value)); e.burnUntil = t + 3; e.burnSrc = m.uid; }
   if (st.slow > 0) applySlow(bt, st, e);
+  const nf = hasEffect(st, 'nthFreeze');
+  if (nf && ++m.hits % Number(nf.n) === 0 && !e.boss) e.stunUntil = Math.max(e.stunUntil, t + Number(nf.time) * grip(e, 0.5));
   const hs = hasEffect(st, 'hitSlow');
   if (hs) { e.slow = Math.max(e.slow, Number(hs.value)); e.slowUntil = Math.max(e.slowUntil, t + Number(hs.time)); }
   const sf = hasEffect(st, 'slowFast');

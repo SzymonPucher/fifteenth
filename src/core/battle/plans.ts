@@ -10,7 +10,7 @@ import { damageMult, effRange, fireAt, inRange, onHitEffects, pickTarget, target
 import { fx, type BEnemy, type BMachine, type Battle, type Roller } from './model';
 
 /** What holding an enemy back is worth the next time: every shove, scare or grip tires the trick out a little. */
-function grip(e: BEnemy, tire = 1): number {
+export function grip(e: BEnemy, tire = 1): number {
   const k = 1 / (1 + 0.3 * e.held);
   e.held += tire;
   return k;

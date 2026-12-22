@@ -1,7 +1,7 @@
 // Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
 import { balance, content, enemyDef, itemDef, machineDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
-import { hasEffect } from '../stats';
+import { hasEffect, type EffStats } from '../stats';
 import { RARITIES, type DamageType, type ItemDef, type Rarity } from '../types';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { swarmOn, tollOnDeath } from './plans';
@@ -58,6 +58,7 @@ export function applyDamage(
     if (sb && e.slowUntil > t) amount *= 1 + Number(sb.value);
     const fb = hasEffect(st, 'flyingBonus');
     if (fb && e.flying) amount *= 1 + Number(fb.value);
+    amount *= 1 + aimedBonus(e, src!, st);
     if (e.flying && bt.town.air) amount *= 1 + bt.town.air;
     if (e.boss && bt.town.boss) amount *= 1 + bt.town.boss;
   }
@@ -68,6 +69,12 @@ export function applyDamage(
   }
   e.hp -= amount;
   e.lastHitBy = src?.uid ?? e.lastHitBy;
+  if (st && !opts.isBurn) {
+    const ex = hasEffect(st, 'execute');
+    if (ex && !e.boss && e.hp > 0 && e.hp <= e.maxHp * Number(ex.value)) e.hp = 0;
+    const wear = hasEffect(st, 'armorBreak');
+    if (wear) e.armor = Math.max(0, e.armor - Number(wear.value));
+  }
   if (def.phases) {
     const frac = e.hp / e.maxHp;
     const np = frac > 0.66 ? 0 : frac > 0.33 ? 1 : 2;
@@ -78,6 +85,21 @@ export function applyDamage(
   }
   if (e.hp <= 0) killEnemy(bt, rng, e, src);
   return true;
+}
+
+/** What items add against this particular enemy: by distance, by how hurt it is, by what it is. */
+function aimedBonus(e: BEnemy, m: BMachine, st: EffStats): number {
+  let add = 0;
+  for (const ef of st.effects) {
+    switch (ef.kind) {
+      case 'bossBane': if (e.boss) add += Number(ef.value); break;
+      case 'finisher': if (e.hp < e.maxHp / 2) add += Number(ef.value); break;
+      case 'fullHp': if (e.hp >= e.maxHp * 0.98) add += Number(ef.value); break;
+      case 'closeShot': if (Math.hypot(e.x - m.x, e.y - m.y) <= 2) add += Number(ef.value); break;
+      case 'farShot': if (Math.hypot(e.x - m.x, e.y - m.y) >= st.range * 0.67) add += Number(ef.value); break;
+    }
+  }
+  return add;
 }
 
 function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): void {
@@ -104,6 +126,16 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
     }
     const fk = st && hasEffect(st, 'firstKillGold');
     if (fk && !src.firstKillDone) { src.firstKillDone = true; bt.gold += Number(fk.value); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}g`, tone: 'gold' }); }
+    const gas = st && hasEffect(st, 'gasOnKill');
+    if (gas) bt.patches.push({ x: e.x, y: e.y, r: 1.1, slow: 0, until: t + 3, oil: 0, gas: Number(gas.dps), air: true, src: src.uid });
+    const nk = st && hasEffect(st, 'killGoldNth');
+    if (nk && src.kills % Number(nk.n) === 0) { bt.gold += Number(nk.value); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${nk.value}g`, tone: 'gold' }); }
+    const kf = st && hasEffect(st, 'killRepair');
+    if (kf) {
+      let worst: BMachine | null = null;
+      for (const o of bt.machines) if (!o.dead && o.hp < o.maxHp && (o.behavior === 'barricade' || o.behavior === 'decoy') && (!worst || o.hp / o.maxHp < worst.hp / worst.maxHp)) worst = o;
+      if (worst) worst.hp = Math.min(worst.maxHp, worst.hp + Number(kf.value));
+    }
     const eg = st && hasEffect(st, 'escortKillGold');
     if (eg && e.escort) bt.gold += Number(eg.value);
   }
@@ -239,6 +271,8 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
   if (rd && from && from.alive) applyDamage(bt, rng, from, dmg * Number(rd.value), 'physical', m, { direct: false });
   const gh = hasEffect(st, 'goldOnHitTaken');
   if (gh && !siege) bt.gold += Number(gh.value) * 0.2;
+  const ba = hasEffect(st, 'burnAttackers');
+  if (ba && from?.alive) { from.burnDps = Math.max(from.burnUntil > t ? from.burnDps : 0, Number(ba.value)); from.burnUntil = t + 3; from.burnSrc = m.uid; }
   if (!siege) fx(bt, { k: 'hitMachine', uid: m.uid });
   if (m.hp <= 0) {
     if (hasEffect(st, 'reviveOnce') && !m.revived) {

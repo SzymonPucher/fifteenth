@@ -100,6 +100,10 @@ export interface BMachine {
   beamSince: number;
   /** Where on the road it lets things roll from; -1 until worked out. */
   roadS: number;
+  /** Kills of earlier waves, hits so far, and damage it gains from where it stands: kin, solitude, neighbours, the season. */
+  killsBefore: number;
+  hits: number;
+  placeDamage: number;
   copied?: EffStats;
 }
 
@@ -167,6 +171,8 @@ export interface Battle {
   bossKilled?: string;
   bossId?: number;
   seasonDrop: number;
+  /** How far along the road the foremost enemy is, 0 to 1. */
+  danger: number;
   dropMult: number;
   /** What the settlement's relics do, how many waves it has held, and what its relics still have in hand this wave. */
   town: TownBonus;
