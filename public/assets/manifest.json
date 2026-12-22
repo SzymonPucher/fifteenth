@@ -1,3 +1,204 @@
 {
- "final": {}
+ "final": {
+  "enemy_orc_raider": "enemy_orc_raider.webp",
+  "enemy_orc_shield": "enemy_orc_shield.webp",
+  "enemy_elf_skirmisher": "enemy_elf_skirmisher.webp",
+  "enemy_iron_sentinel": "enemy_iron_sentinel.webp",
+  "enemy_cinder_wisp": "enemy_cinder_wisp.webp",
+  "enemy_mossback_stagbeast": "enemy_mossback_stagbeast.webp",
+  "enemy_sporecap_mite": "enemy_sporecap_mite.webp",
+  "enemy_crab_hermit": "enemy_crab_hermit.webp",
+  "enemy_ticking_gull": "enemy_ticking_gull.webp",
+  "enemy_hollow_choir": "enemy_hollow_choir.webp",
+  "enemy_gasmoth_shepherd": "enemy_gasmoth_shepherd.webp",
+  "enemy_rust_leech": "enemy_rust_leech.webp",
+  "enemy_pale_ferryman": "enemy_pale_ferryman.webp",
+  "enemy_corpse": "enemy_corpse.webp",
+  "enemy_thornmantle_oktal": "enemy_thornmantle_oktal.webp",
+  "enemy_glasshorn_serpent": "enemy_glasshorn_serpent.webp",
+  "enemy_hollow_bellwether": "enemy_hollow_bellwether.webp",
+  "enemy_frostbound_stag_king": "enemy_frostbound_stag_king.webp"
+ },
+ "sheets": {
+  "orc_raider": {
+   "file": "enemysheet_orc_raider.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.1,
+   "originY": 0.7587,
+   "top": 0.548
+  },
+  "orc_shield": {
+   "file": "enemysheet_orc_shield.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.017,
+   "originY": 0.8075,
+   "top": 0.581
+  },
+  "elf_skirmisher": {
+   "file": "enemysheet_elf_skirmisher.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.792,
+   "originY": 0.8626,
+   "top": 0.726
+  },
+  "iron_sentinel": {
+   "file": "enemysheet_iron_sentinel.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.905,
+   "originY": 0.8566,
+   "top": 0.693
+  },
+  "cinder_wisp": {
+   "file": "enemysheet_cinder_wisp.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.875,
+   "originY": 0.9043,
+   "top": 0.654
+  },
+  "mossback_stagbeast": {
+   "file": "enemysheet_mossback_stagbeast.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.206,
+   "originY": 0.7461,
+   "top": 0.535
+  },
+  "sporecap_mite": {
+   "file": "enemysheet_sporecap_mite.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.968,
+   "originY": 0.7114,
+   "top": 0.586
+  },
+  "crab_hermit": {
+   "file": "enemysheet_crab_hermit.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.16,
+   "originY": 0.694,
+   "top": 0.432
+  },
+  "ticking_gull": {
+   "file": "enemysheet_ticking_gull.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 0,
+   "dirs": 8,
+   "scale": 0.846,
+   "originY": 0.8761,
+   "top": 0.653
+  },
+  "hollow_choir": {
+   "file": "enemysheet_hollow_choir.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.935,
+   "originY": 0.8689,
+   "top": 0.736
+  },
+  "gasmoth_shepherd": {
+   "file": "enemysheet_gasmoth_shepherd.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 0,
+   "dirs": 8,
+   "scale": 0.799,
+   "originY": 0.8832,
+   "top": 0.789
+  },
+  "rust_leech": {
+   "file": "enemysheet_rust_leech.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.219,
+   "originY": 0.6345,
+   "top": 0.283
+  },
+  "pale_ferryman": {
+   "file": "enemysheet_pale_ferryman.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.98,
+   "originY": 0.7749,
+   "top": 0.634
+  },
+  "corpse": {
+   "file": "enemysheet_corpse.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.809,
+   "originY": 0.8611,
+   "top": 0.728
+  },
+  "thornmantle_oktal": {
+   "file": "enemysheet_thornmantle_oktal.webp",
+   "cell": 256,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.84,
+   "originY": 0.7166,
+   "top": 0.562
+  },
+  "glasshorn_serpent": {
+   "file": "enemysheet_glasshorn_serpent.webp",
+   "cell": 256,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.893,
+   "originY": 0.7362,
+   "top": 0.607
+  },
+  "hollow_bellwether": {
+   "file": "enemysheet_hollow_bellwether.webp",
+   "cell": 256,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.888,
+   "originY": 0.8262,
+   "top": 0.752
+  },
+  "frostbound_stag_king": {
+   "file": "enemysheet_frostbound_stag_king.webp",
+   "cell": 256,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.241,
+   "originY": 0.7667,
+   "top": 0.564
+  }
+ }
 }

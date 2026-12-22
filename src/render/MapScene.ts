@@ -11,7 +11,7 @@ import { PALETTE as P } from '../ui/palette';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { assetUrl } from './assets';
-
+import { EnemySprites } from './enemies';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
 import { spawnFx, type LiveFx } from './effects';
@@ -23,7 +23,7 @@ export class MapScene extends Phaser.Scene {
   private bars!: Phaser.GameObjects.Graphics;
   private world!: Phaser.GameObjects.Container;
   private machineSprites = new Map<number, Phaser.GameObjects.Image>();
-  private enemySprites = new Map<number, Phaser.GameObjects.Image>();
+  private enemies!: EnemySprites;
   private ghost: Phaser.GameObjects.Image | null = null;
   private drawnFacility = '';
   private fx: LiveFx[] = [];
@@ -50,6 +50,7 @@ export class MapScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(P.slate900);
     this.world = this.add.container(0, 0);
+    this.enemies = new EnemySprites(this, this.world);
     this.terrain = this.add.graphics();
     this.world.add(this.terrain);
     this.overlay = this.add.graphics();
@@ -209,7 +210,7 @@ export class MapScene extends Phaser.Scene {
       }
     } else this.tickAcc = 0;
     this.syncMachines();
-    this.syncEnemies();
+    this.enemies.sync(g.battles[store.view.facility], store.view.facility);
     this.consumeFx();
     this.drawOverlay();
     const now = this.time.now;
@@ -224,9 +225,9 @@ export class MapScene extends Phaser.Scene {
     const fid = store.view.facility;
     this.drawnFacility = fid;
     for (const s of this.machineSprites.values()) s.destroy();
-    for (const s of this.enemySprites.values()) s.destroy();
     this.machineSprites.clear();
-    this.enemySprites.clear();
+    const plan = store.game?.battles[fid]?.plan ?? store.game?.nextWaves[fid];
+    this.enemies.enterFacility(fid, plan?.groups.map((x) => x.defId) ?? []);
     for (const f of this.fx) f.g.destroy();
     this.fx = [];
     this.baseImg?.destroy();
@@ -290,41 +291,6 @@ export class MapScene extends Phaser.Scene {
     } else if (this.ghost) {
       this.ghost.destroy();
       this.ghost = null;
-    }
-  }
-
-  private syncEnemies(): void {
-    const g = store.game!;
-    const bt = g.battles[store.view.facility];
-    const seen = new Set<number>();
-    if (bt) {
-      for (const e of bt.enemies) {
-        if (!e.alive) continue;
-        seen.add(e.id);
-        let s = this.enemySprites.get(e.id);
-        const def = enemyDef(e.defId);
-        if (!s) {
-          s = this.add.image(0, 0, `enemy_${e.defId}`).setOrigin(0.5, 0.9);
-          const w = def.size * 2 * TW * (def.boss ? 1.6 : 1.4);
-          s.setDisplaySize(w, w);
-          this.world.add(s);
-          this.enemySprites.set(e.id, s);
-        }
-        const p = iso(e.x, e.y);
-        const bob = def.flying ? -26 + Math.sin(this.time.now / 180 + e.id) * 4 : Math.abs(Math.sin(this.time.now / 140 + e.id)) * -2;
-        s.setPosition(p.x, p.y + bob);
-        s.setDepth(p.y + (def.flying ? 3000 : 0));
-        const burrowed = e.burrowUntil > bt.t;
-        s.setAlpha(burrowed ? 0.25 : 1);
-        if (e.stunUntil > bt.t) s.setTint(0x99aacc);
-        else if (e.burnUntil > bt.t) s.setTint(0xffb080);
-        else if (e.slowUntil > bt.t && e.slow > 0) s.setTint(0xb8e0ff);
-        else if (e.rotUntil > bt.t) s.setTint(0xb0c080);
-        else s.clearTint();
-      }
-    }
-    for (const [id, s] of this.enemySprites) {
-      if (!seen.has(id)) { s.destroy(); this.enemySprites.delete(id); }
     }
   }
 
@@ -410,7 +376,7 @@ export class MapScene extends Phaser.Scene {
         const def = enemyDef(e.defId);
         const q = iso(e.x, e.y);
         const w = def.boss ? 70 : 30;
-        const y = q.y - def.size * TW * 1.9 - (def.flying ? 26 : 0);
+        const y = q.y - this.enemies.height(e.defId) - 7;
         bars.fillStyle(hex(P.ink), 0.8);
         bars.fillRect(q.x - w / 2 - 1, y - 1, w + 2, 6);
         bars.fillStyle(hex(def.boss ? P.ochre : P.bad), 1);

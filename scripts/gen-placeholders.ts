@@ -1,7 +1,7 @@
 // Generates SVG placeholder art for every machine, enemy, boss, item slot, rarity frame and UI icon.
 // Silhouette first, dark outline, at most three tones, shared palette, no text, no external refs.
 // Usage: npx tsx scripts/gen-placeholders.ts
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import machines from '../src/data/machines.json';
 import enemies from '../src/data/enemies.json';
 import { PALETTE as P, RARITY_COLORS } from '../src/ui/palette';
@@ -252,5 +252,5 @@ for (const [k, body] of Object.entries(ICONS)) { writeFileSync(new URL(`icon_${k
 
 // Manifest of final art (PNG/WebP). Empty until the art pass; the loader falls back to SVG.
 const manifestUrl = new URL('manifest.json', OUT);
-writeFileSync(manifestUrl, JSON.stringify({ final: {} }, null, 1));
+if (!existsSync(manifestUrl)) writeFileSync(manifestUrl, JSON.stringify({ final: {} }, null, 1));
 console.log(`wrote ${count} SVG placeholders`);

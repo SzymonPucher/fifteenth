@@ -36,4 +36,16 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - `src/render` Phaser isometric map scene and asset loading
 - `src/ui` DOM panels, HUD, dialogs and input
 - `src/playtest` bot strategies, sweeps, metrics and flags
+- `art/enemies` Blender models and animation of the enemies, written in Python; see below
 - `public/assets` SVG placeholders, one per asset id; to replace one, put the PNG or WebP in `public/assets` and map the id to its file name under `final` in `manifest.json` (for example `"machine_cannon": "machine_cannon.webp"`)
+
+## Enemy sprites
+
+The enemies are modelled and animated by script in Blender (5.3 or later) and rendered to sprite sheets: eight facings, a walk loop and an attack loop. `enemies.py` holds the models and poses, `rig.py` the modelling kit, camera and light. To change one, edit it, then:
+
+```
+blender -b --factory-startup -P art/enemies/render.py -- --out art/out --only orc_raider
+blender -b --factory-startup -P art/enemies/pack.py -- --src art/out --assets public/assets
+```
+
+Add `--preview` to the first command for a quick look at a few frames. The second writes the WebP files and their entries in `public/assets/manifest.json`; an enemy without a sheet falls back to its SVG placeholder.

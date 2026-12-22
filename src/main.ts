@@ -14,7 +14,7 @@ async function boot(): Promise<void> {
     parent,
     backgroundColor: '#1c1f24',
     scale: { mode: Phaser.Scale.RESIZE, width: parent.clientWidth || 800, height: parent.clientHeight || 600 },
-    render: { antialias: true, roundPixels: false },
+    render: { antialias: true, roundPixels: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
     input: { activePointers: 2 },
     callbacks: { preBoot: (g) => g.registry.set('assetKeys', allAssetKeys()) },
     scene: [MapScene],
