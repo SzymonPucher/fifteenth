@@ -101,7 +101,7 @@ function depotTab(g: Game): string {
   if (!waiting.length) html += `<div class="muted">Nothing waiting. Ordered machines appear here when they arrive.</div>`;
   for (const m of waiting) {
     const d = machineDef(m.defId);
-    html += `<div class="card click" data-act="place" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div><button class="btn small primary">Place</button></div>`;
+    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div><button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button></div>`;
   }
   const transit = g.transits.filter((t) => t.to === fid);
   if (transit.length) html += `<div class="muted">${transit.length} machine(s) in transit, arriving ${transit.map((t) => formatDate(dateOf(t.arriveDay))).join(', ')}.</div>`;
@@ -228,7 +228,7 @@ function inspector(g: Game): string {
     }).join('')}</div>
     <div class="muted">${g.phase === 'planning' ? 'Tap an equipped item to take it off. Pick an item in the Items tab, then tap a slot to equip.' : 'Items can be changed between waves.'}</div>
     ${g.phase === 'planning' ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">
-      <button class="btn small" data-act="move" data-id="${m.uid}">Move</button>
+      ${m.pos ? `<button class="btn small" data-act="move" data-id="${m.uid}">Move</button>` : `<button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button>`}
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">Sell</button>
       ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)}</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer (${transferCost(m)}g, 4 days)</button>` : ''}
     </div>` : ''}</div>`;
