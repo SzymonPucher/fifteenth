@@ -6,6 +6,11 @@ export type { Season };
 export type Slot = 'weapon' | 'core' | 'plating' | 'sensor' | 'power';
 export const SLOTS: Slot[] = ['weapon', 'core', 'plating', 'sensor', 'power'];
 
+/** Where an item goes: into a machine's slot, or, for a relic, into the settlement itself. */
+export type ItemSlot = Slot | 'town';
+/** Relics a settlement can hold at once. */
+export const RELIC_SLOTS = 2;
+
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 
@@ -37,14 +42,80 @@ export interface ItemEffect {
   [param: string]: number | string;
 }
 
+/** What a relic does for the whole settlement besides the stats it lends every machine there. Relics add up. */
+export interface TownBonus {
+  /** Gold for every wave held, and more of it for each wave this settlement has held before. */
+  income?: number;
+  incomePerWave?: number;
+  /** Share of your gold paid out after a wave held, at most interestMax. */
+  interest?: number;
+  interestMax?: number;
+  /** Share of each enemy's worth paid when it dies. */
+  bounty?: number;
+  /** Share of their HP barricades and decoys get back after each wave. */
+  repair?: number;
+  blockerHp?: number;
+  blockerArmor?: number;
+  /** Smashed barricades that stand up again, each wave. */
+  blockerRevive?: number;
+  /** Damage per second to whoever is stopped at a barricade. */
+  thorns?: number;
+  /** Extra high-ground range, as a share of the normal bonus. */
+  highGround?: number;
+  enemySlow?: number;
+  /** Share of armor enemies arrive without. */
+  armorStrip?: number;
+  /** Fire rate in the first 20 seconds of a wave. */
+  opening?: number;
+  /** Extra damage of machines that deal this kind. */
+  physical?: number;
+  explosive?: number;
+  electric?: number;
+  fire?: number;
+  frost?: number;
+  /** Extra damage to fliers and to bosses. */
+  air?: number;
+  boss?: number;
+  /** Extra seconds every burn lasts. */
+  burnTime?: number;
+  /** Cheaper orders for this settlement. */
+  discount?: number;
+  /** 1: machines cannot be blinded; machines come and go free and in a day; seasons do not reach it; nothing hides; every affinity matches. */
+  noBlind?: number;
+  freeTransfer?: number;
+  noSeason?: number;
+  reveal?: number;
+  affinity?: number;
+  /** Lightning strikes on the strongest enemy, and cold tolls over the whole road, per minute. */
+  storm?: number;
+  toll?: number;
+  /** Seconds every enemy is stunned the first time one gets near the gate. */
+  stomp?: number;
+  /** Extra chance of building plans. */
+  plans?: number;
+  /** Chance that a drop is one rarity better. */
+  tierUp?: number;
+  /** Enemies thrown back to the start of the road when they reach the gate, each wave. */
+  secondChance?: number;
+  /** Machines set up again when they are destroyed, each wave. */
+  revive?: number;
+  /** Share of its HP a machine regains per second. */
+  regen?: number;
+  /** Fire rate per wave the settlement has held, at most veteranMax. */
+  veteran?: number;
+  veteranMax?: number;
+}
+
 export interface ItemDef {
   id: string;
   name: string;
   rarity: Rarity;
-  slot: Slot;
+  slot: ItemSlot;
   stats: Partial<Record<StatKey, number>>; // fractions (0.05 = +5%), chainTargets as whole numbers
   special?: string;
   effect?: ItemEffect;
+  /** Relics only. Their stats go to every machine in the settlement. */
+  town?: TownBonus;
   baseValue: number;
   buy: number;
   sell: number;
@@ -61,7 +132,9 @@ export interface MachineDef {
   footprint: { w: number; h: number };
   cost: number;
   buildDays: number;
-  unlockMonth: number; // month index (0 = Jan Y1) from which it appears in shops
+  unlockMonth: number; // month index (0 = Jan Y1) from which it appears in shops, or from which its plan can drop
+  /** Set for buildings that can only be ordered once their plan is found: how rare the plan is. */
+  plan?: Rarity;
   hp: number;
   armor: number;
   damage: number;
@@ -226,6 +299,8 @@ export interface FacilityState {
   owned: boolean;
   alive: boolean;
   machines: Machine[]; // placed or in the depot
+  /** Relics set up in the settlement, by place; they work for every machine in it. */
+  relics: (ItemInstance | null)[];
   wavesSurvived: number;
   lostDay?: number;
   contractDay?: number;
@@ -240,6 +315,7 @@ export interface WaveReport {
   leaked: number;
   fell: boolean;
   drops: string[]; // item def ids
+  plans: string[]; // machine def ids of the building plans found
   gold: number;
   bossKilled?: string;
 }
@@ -277,6 +353,8 @@ export interface RunStats {
   eventsSeen: number;
   wavesSurvived: number;
   bossesKilled: number;
+  plansFound: string[];
+  relicsFound: string[];
   goldTimeline: number[]; // gold at each wave day
   machineUse: Record<string, number>; // def id -> waves fought
   enemyLeaks: Record<string, number>;

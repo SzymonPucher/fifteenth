@@ -43,6 +43,11 @@
   "dropSoftCap": 10,
   "bossExtraDrops": 2,
 
+  "planChance": { "0": 0, "1": 0.004, "2": 0.012, "3": 0.03, "4": 0.5 },
+  "relicChance": { "0": 0, "1": 0, "2": 0.0008, "3": 0.006, "4": 0.12 },
+  "relicShopChance": 0.06,
+  "relicStormDamage": 45,
+
   "critMultDefault": 2,
   "burnDuration": 3,
   "chainFalloff": 0.2,

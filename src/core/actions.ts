@@ -3,14 +3,14 @@
 import { dateOf, MONTH_NAMES, nextWaveDay } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle } from './battle';
-import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost } from './economy';
+import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost, transferDays } from './economy';
 import { applyEventOption, rollEvent } from './events';
 import { processDay, stepBattles } from './flow';
 import { checkPlacement } from './placement';
 import { rand } from './rng';
 import { fail, findMachine, isBlocker, log, OK, uid, type Game, type Result } from './state';
 import { machineStats } from './stats';
-import type { Machine, Slot } from './types';
+import type { FacilityState, ItemInstance, Machine, Slot } from './types';
 import { planWave } from './waves';
 
 export type Action =
@@ -26,6 +26,8 @@ export type Action =
   | { type: 'sellMachine'; facility: string; machine: number }
   | { type: 'equip'; facility: string; machine: number; item: number }
   | { type: 'unequip'; facility: string; machine: number; slot: Slot }
+  | { type: 'setRelic'; facility: string; place: number; item: number }
+  | { type: 'takeRelic'; facility: string; place: number }
   | { type: 'sellItem'; item: number }
   | { type: 'buyItem'; index: number }
   | { type: 'buyContract'; facility: string }
@@ -180,7 +182,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (!fs || !m) return fail('No such machine');
     const d = machineDef(m.defId);
     // A battered barricade sells for its remaining share.
-    const hpFrac = isBlocker(d) ? Math.max(0, m.hp / Math.max(1, machineStats(m, fs.id, g.day).hp)) : 1;
+    const hpFrac = isBlocker(d) ? Math.max(0, m.hp / Math.max(1, machineStats(m, fs, g.day).hp)) : 1;
     g.gold += Math.round(d.cost * balance().machineSellRefund * hpFrac);
     returnItems(g, m);
     fs.machines.splice(fs.machines.indexOf(m), 1);
@@ -195,10 +197,11 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (!m || idx < 0) return fail('No such machine or item');
     const it = g.inventory[idx];
     const slot = itemDef(it.defId).slot;
+    if (slot === 'town') return fail('A relic is set up in a settlement, not on a machine');
     const d = machineDef(m.defId);
     if (!d.slots.includes(slot)) return fail(`${d.name} has no ${slot} slot`);
     const old = m.items[slot];
-    const oldMax = machineStats(m, a.facility, g.day).hp;
+    const oldMax = machineStats(m, g.facilities[a.facility], g.day).hp;
     g.inventory.splice(idx, 1);
     if (old) g.inventory.push(old);
     m.items[slot] = it;
@@ -212,10 +215,35 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const m = findMachine(g, a.facility, a.machine);
     const it = m?.items[a.slot];
     if (!m || !it) return fail('Nothing equipped there');
-    const oldMax = machineStats(m, a.facility, g.day).hp;
+    const oldMax = machineStats(m, g.facilities[a.facility], g.day).hp;
     g.inventory.push(it);
     delete m.items[a.slot];
     keepHpFraction(g, m, a.facility, oldMax);
+    return OK;
+  },
+
+  setRelic(g, a) {
+    const blocked = betweenWaves(g);
+    if (blocked) return blocked;
+    const fs = g.facilities[a.facility];
+    if (!fs || !fs.owned || !fs.alive) return fail('Not your facility');
+    if (!(a.place in fs.relics)) return fail('No such place');
+    const idx = g.inventory.findIndex((i) => i.uid === a.item);
+    if (idx < 0) return fail('No such item');
+    const it = g.inventory[idx];
+    if (itemDef(it.defId).slot !== 'town') return fail('Only relics can be set up in a settlement');
+    if (fs.relics.some((r, i) => r?.defId === it.defId && i !== a.place)) return fail('One of these already stands here');
+    g.inventory.splice(idx, 1);
+    changeRelic(g, fs, a.place, it);
+    return OK;
+  },
+
+  takeRelic(g, a) {
+    const blocked = betweenWaves(g);
+    if (blocked) return blocked;
+    const fs = g.facilities[a.facility];
+    if (!fs?.relics[a.place]) return fail('Nothing stands there');
+    changeRelic(g, fs, a.place, null);
     return OK;
   },
 
@@ -283,13 +311,13 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (!from || !to || !m) return fail('No such machine');
     if (!to.owned || !to.alive) return fail('Not your facility');
     if (a.from === a.to) return fail('Already there');
-    const cost = transferCost(m);
+    const cost = transferCost(m, from, to);
     if (g.gold < cost) return fail('Not enough gold');
     g.gold -= cost;
     from.machines.splice(from.machines.indexOf(m), 1);
     m.pos = null;
     m.pathS = undefined;
-    g.transits.push({ machine: m, to: a.to, arriveDay: g.day + balance().transferDays });
+    g.transits.push({ machine: m, to: a.to, arriveDay: g.day + transferDays(from, to) });
     return OK;
   },
 
@@ -305,8 +333,17 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 function joinRunningWave(g: Game, facility: string, m: Machine): void {
   const bt = g.battles[facility];
   if (!bt || bt.done) return;
-  const fresh = createBattle(g.rng, facility, g.day, bt.plan, [m], { recordFx: bt.recordFx });
+  const fresh = createBattle(g.rng, facility, g.day, bt.plan, [m], { recordFx: bt.recordFx, site: g.facilities[facility], wavesHeld: bt.wavesHeld });
   bt.machines.push(...fresh.machines);
+}
+
+/** Put a relic in one of a settlement's places (or clear it). Barricades keep the share of HP they had. */
+function changeRelic(g: Game, fs: FacilityState, place: number, it: ItemInstance | null): void {
+  const old = fs.relics[place];
+  const maxes = fs.machines.map((m) => machineStats(m, fs, g.day).hp);
+  if (old) g.inventory.push(old);
+  fs.relics[place] = it;
+  fs.machines.forEach((m, i) => keepHpFraction(g, m, fs.id, maxes[i]));
 }
 
 function returnItems(g: Game, m: Machine): void {
@@ -314,7 +351,7 @@ function returnItems(g: Game, m: Machine): void {
 }
 
 function keepHpFraction(g: Game, m: Machine, facility: string, oldMax: number): void {
-  const newMax = machineStats(m, facility, g.day).hp;
+  const newMax = machineStats(m, g.facilities[facility], g.day).hp;
   const d = machineDef(m.defId);
   if (isBlocker(d)) m.hp = Math.round((m.hp / Math.max(1, oldMax)) * newMax);
   else m.hp = newMax;

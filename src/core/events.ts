@@ -1,11 +1,12 @@
 // Random events: periodic, on expansion, and chained follow-ups from earlier choices.
 import { dateOf, monthIndex } from './calendar';
-import { content, eventDef, facilityDef, machineDef } from './content';
+import { content, eventDef, facilityDef, itemDef, machineDef } from './content';
 import { rand, weightedPick } from './rng';
 import type { EventDef, EventEffect, Rarity } from './types';
 import type { Game, Result } from './game';
 import { log, ownedFacilities, uid } from './game';
-import { itemsByRarity } from './battle';
+import { itemsByRarity, randomRelic } from './battle';
+import { findPlan, learnPlan } from './plans';
 
 export function eventCanFire(g: Game, e: EventDef, trigger: EventDef['trigger']): boolean {
   if (e.trigger !== trigger) return false;
@@ -131,9 +132,19 @@ function applyEffect(g: Game, fx: EventEffect, facilityId: string | undefined): 
       log(g, `A ${d.name} waits in the depot at ${facilityDef(fid).name}.`, 'good');
       break;
     }
+    case 'plan':
+      // A plan someone brings along. With none left to find, its worth in gold.
+      for (let i = 0; i < num('count', 1); i++) if (!findPlan(g)) { g.gold += 80; log(g, 'The plans were for something you already build. You sold them on for 80 gold.', 'info'); }
+      break;
+    case 'relic': {
+      const id = randomRelic(g.rng);
+      g.inventory.push({ uid: uid(g), defId: id });
+      g.stats.relicsFound.push(id);
+      log(g, `A relic for a settlement: ${itemDef(id).name}.`, 'good');
+      break;
+    }
     case 'unlock': {
-      const f = `unlock:${str('machine')}`;
-      if (!g.flags.includes(f)) g.flags.push(f);
+      learnPlan(g, str('machine'));
       log(g, `${machineDef(str('machine')).name} can now be ordered.`, 'good');
       break;
     }

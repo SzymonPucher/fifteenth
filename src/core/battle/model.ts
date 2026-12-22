@@ -1,6 +1,6 @@
 // Battle state: the runtime shapes of enemies, machines, ground patches and visual events.
 import { balance } from '../content';
-import type { DamageType, Rarity } from '../types';
+import type { DamageType, Rarity, TownBonus } from '../types';
 import type { EffStats } from '../stats';
 import type { WavePlan } from '../waves';
 
@@ -39,6 +39,16 @@ export interface BEnemy {
   blocked: boolean;
   haste: number;
   lastHitBy: number;
+  /** Walks back until then. */
+  fearUntil: number;
+  /** How often it was shoved, scared or held: each time works less well. */
+  held: number;
+  /** A swarm on it: damage per second, until when, and whose. */
+  sting: number;
+  stingUntil: number;
+  stingSrc: number;
+  tolled: boolean;
+  dropBonus: number;
 }
 
 export interface BMachine {
@@ -85,6 +95,11 @@ export interface BMachine {
   firstKillDone: boolean;
   lastPull: number;
   mirrorOf: number;
+  /** The enemy a beam rests on, and since when. */
+  beamOn: number;
+  beamSince: number;
+  /** Where on the road it lets things roll from; -1 until worked out. */
+  roadS: number;
   copied?: EffStats;
 }
 
@@ -95,6 +110,21 @@ export interface Patch {
   slow: number;
   until: number;
   oil: number;
+  /** Damage per second to whoever stands in it, how much more they take from everyone, whether it reaches fliers, and whose it is. */
+  gas?: number;
+  mark?: number;
+  air?: boolean;
+  src?: number;
+}
+
+/** Something rolling up the road: where it is, how far it still goes, and whom it has hit. */
+export interface Roller {
+  from: number;
+  defId: string;
+  s: number;
+  left: number;
+  speed: number;
+  hits: number[];
 }
 
 export type Fx =
@@ -102,9 +132,12 @@ export type Fx =
   | { k: 'boom'; x: number; y: number; r: number; type: DamageType }
   | { k: 'chain'; pts: [number, number][]; from?: number }
   | { k: 'death'; x: number; y: number; defId: string }
-  | { k: 'drop'; x: number; y: number; rarity: Rarity | 'scrap' }
+  | { k: 'drop'; x: number; y: number; rarity: Rarity | 'scrap' | 'plan' }
   | { k: 'text'; x: number; y: number; text: string; tone: 'dmg' | 'crit' | 'heal' | 'gold' | 'info' }
-  | { k: 'pulse'; x: number; y: number; r: number; type: DamageType | 'bell' }
+  | { k: 'pulse'; x: number; y: number; r: number; type: DamageType | 'bell' | 'wind' }
+  | { k: 'cone'; from: number; x: number; y: number; a: number; arc: number; r: number; type: 'fire' | 'wind' }
+  | { k: 'beam'; from: number; x1: number; y1: number; x2: number; y2: number; to: number; toDef: string; type: DamageType; heat: number }
+  | { k: 'bite'; from: number; pts: [number, number][]; type: DamageType }
   | { k: 'hitMachine'; uid: number }
   | { k: 'leak'; x: number; y: number };
 
@@ -118,6 +151,7 @@ export interface Battle {
   machines: BMachine[];
   spawns: { at: number; defId: string; escort: boolean }[];
   patches: Patch[];
+  rollers: Roller[];
   fx: Fx[];
   recordFx: boolean;
   done: boolean;
@@ -134,6 +168,18 @@ export interface Battle {
   bossId?: number;
   seasonDrop: number;
   dropMult: number;
+  /** What the settlement's relics do, how many waves it has held, and what its relics still have in hand this wave. */
+  town: TownBonus;
+  wavesHeld: number;
+  secondChances: number;
+  revives: number;
+  blockerRevives: number;
+  stomped: boolean;
+  nextStorm: number;
+  nextToll: number;
+  /** Chance multiplier for building plans (0 when none are left to find), and how many were found. */
+  planMult: number;
+  plans: number;
 }
 
 /** Seconds per simulation tick. */

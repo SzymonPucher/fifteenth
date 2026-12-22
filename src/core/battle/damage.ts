@@ -1,20 +1,21 @@
 // Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
-import { balance, content, enemyDef, machineDef } from '../content';
+import { balance, content, enemyDef, itemDef, machineDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
 import { hasEffect } from '../stats';
-import type { DamageType, ItemDef, Rarity } from '../types';
+import { RARITIES, type DamageType, type ItemDef, type Rarity } from '../types';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
+import { swarmOn, tollOnDeath } from './plans';
 import { spawnEnemy } from './setup';
 
 export function applyDamage(
   bt: Battle, rng: RngState, e: BEnemy, amount: number, type: DamageType, src: BMachine | null,
-  opts: { direct: boolean; crit?: boolean; isBurn?: boolean },
+  opts: { direct: boolean; crit?: boolean; isBurn?: boolean; pure?: boolean },
 ): boolean {
   if (!e.alive || amount <= 0) return false;
   const t = bt.t;
   const def = enemyDef(e.defId);
   const st = src ? (src.copied ?? src.st) : null;
-  if (e.burrowUntil > t && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn) return false;
+  if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn) return false;
   if (opts.direct && def.abilities.includes('dodge') && chance(rng, def.params?.dodge ?? 0.2)) {
     fx(bt, { k: 'text', x: e.x, y: e.y, text: 'dodge', tone: 'info' });
     return false;
@@ -41,8 +42,8 @@ export function applyDamage(
     damageMachine(bt, rng, src, amount * reflectFrac * 0.35, e);
     amount *= 1 - reflectFrac;
   }
-  // Armor
-  if (!opts.isBurn) {
+  // Armor; burns and pure damage go straight through it
+  if (!opts.isBurn && !opts.pure) {
     let ap = st ? st.armorPiercing : 0;
     if (src) ap -= src.apStrips.filter((x) => x > t).length * 0.05;
     for (const ef of st?.effects ?? []) if (ef.kind === 'ignoreArmor') ap += Number(ef.value);
@@ -57,6 +58,8 @@ export function applyDamage(
     if (sb && e.slowUntil > t) amount *= 1 + Number(sb.value);
     const fb = hasEffect(st, 'flyingBonus');
     if (fb && e.flying) amount *= 1 + Number(fb.value);
+    if (e.flying && bt.town.air) amount *= 1 + bt.town.air;
+    if (e.boss && bt.town.boss) amount *= 1 + bt.town.boss;
   }
   if (e.bellHp > 0) {
     const share = def.params?.bellShare ?? 0.3;
@@ -107,11 +110,15 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   // Gold per kill
   if (st && st.goldPerKill > 0) bt.gold += def.bounty * st.goldPerKill;
   if (e.rotUntil > t && e.timers.rotGold) bt.gold += e.timers.rotGold;
+  const near = tollOnDeath(bt, e);
+  bt.gold += def.bounty * (near.bounty + (bt.town.bounty ?? 0));
+  swarmOn(bt, e);
 
   // Drops
   let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
   // Each drop makes the next one in the same wave a little less likely, so huge late waves don't flood the stash.
   p /= 1 + bt.drops.length / (b.dropSoftCap ?? Infinity);
+  p *= 1 + near.salvage + e.dropBonus;
   let tier = def.dropTier;
   const rotten = e.rotUntil > t;
   if (rotten) { p *= 1 + e.rotDrop; tier = Math.min(4, tier + 1); }
@@ -126,6 +133,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
     if (!def.boss && !chance(rng, Math.min(0.98, p))) continue;
     dropLoot(bt, rng, tier, e.x, e.y);
   }
+  rareFinds(bt, rng, def.dropTier, e);
   if (def.boss) {
     bt.bossKilled = e.defId;
   }
@@ -136,7 +144,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
     for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.blastRange ?? 1.2)) damageMachine(bt, rng, m, P.blast ?? 15, null);
     fx(bt, { k: 'boom', x: e.x, y: e.y, r: P.blastRange ?? 1.2, type: 'fire' });
   }
-  if (def.abilities.includes('blindOnDeath')) {
+  if (def.abilities.includes('blindOnDeath') && !bt.town.noBlind) {
     for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.blindRange ?? 1.2)) m.blindUntil = t + (P.blindTime ?? 2);
   }
   if (def.abilities.includes('timerReset')) {
@@ -153,6 +161,29 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   }
 }
 
+/** Building plans and relics: rolled apart from the ordinary drops, by how dangerous the enemy was. */
+function rareFinds(bt: Battle, rng: RngState, tier: number, e: BEnemy): void {
+  const b = balance();
+  const t = String(tier) as keyof typeof b.planChance;
+  const plan = (b.planChance[t] ?? 0) * bt.planMult / (1 + bt.plans * 4);
+  if (plan > 0 && chance(rng, plan)) {
+    bt.plans++;
+    fx(bt, { k: 'drop', x: e.x, y: e.y, rarity: 'plan' });
+  }
+  const relic = b.relicChance[t] ?? 0;
+  if (relic > 0 && chance(rng, relic)) {
+    const id = randomRelic(rng);
+    bt.drops.push(id);
+    fx(bt, { k: 'drop', x: e.x, y: e.y, rarity: itemDef(id).rarity });
+  }
+}
+
+/** A relic at random; the legendary ones turn up less often. */
+export function randomRelic(rng: RngState): string {
+  const relics = content.items.filter((i) => i.slot === 'town');
+  return weightedPick(rng, relics, (i) => i.dropWeight).id;
+}
+
 function dropLoot(bt: Battle, rng: RngState, tier: number, x: number, y: number): void {
   const b = balance();
   if (tier <= 0) {
@@ -161,7 +192,8 @@ function dropLoot(bt: Battle, rng: RngState, tier: number, x: number, y: number)
     return;
   }
   const weights = (b.dropTierWeights as Record<string, Record<Rarity, number>>)[String(Math.min(4, tier))];
-  const rarity = weightedPick(rng, ['common', 'uncommon', 'rare', 'epic', 'legendary'] as Rarity[], (r) => weights[r]);
+  let rarity = weightedPick(rng, RARITIES, (r) => weights[r]);
+  if (bt.town.tierUp && rarity !== 'legendary' && chance(rng, bt.town.tierUp)) rarity = RARITIES[RARITIES.indexOf(rarity) + 1];
   const pool = itemsByRarity(rarity);
   const item = pool[Math.floor(rand(rng) * pool.length)];
   bt.drops.push(item.id);
@@ -175,6 +207,7 @@ export function itemsByRarity(r: Rarity): ItemDef[] {
     rarityCache = new Map();
     rarityCacheSrc = content.items;
     for (const it of content.items) {
+      if (it.slot === 'town') continue; // relics are never ordinary loot
       if (!rarityCache.has(it.rarity)) rarityCache.set(it.rarity, []);
       rarityCache.get(it.rarity)!.push(it);
     }
@@ -212,6 +245,14 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
       m.revived = true;
       m.hp = m.maxHp * 0.5;
       fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Restart!', tone: 'heal' });
+      return;
+    }
+    const blocks = m.behavior === 'barricade' || m.behavior === 'decoy';
+    if (blocks ? bt.blockerRevives > 0 : bt.revives > 0) {
+      if (blocks) bt.blockerRevives--;
+      else bt.revives--;
+      m.hp = m.maxHp * 0.5;
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Stands again!', tone: 'heal' });
       return;
     }
     m.hp = 0;

@@ -36,7 +36,7 @@ let flavorOnly = 0;
 const valueByRarity: Record<string, number[]> = {};
 for (const it of content.items) {
   if (!RARITIES.includes(it.rarity)) err(`item ${it.id}: bad rarity ${it.rarity}`);
-  if (!SLOTS.includes(it.slot)) err(`item ${it.id}: bad slot ${it.slot}`);
+  if (it.slot !== 'town' && !SLOTS.includes(it.slot)) err(`item ${it.id}: bad slot ${it.slot}`);
   if (!(it.baseValue > 0)) err(`item ${it.id}: baseValue must be positive`);
   if (it.affinity && !biomeIds.has(it.affinity)) err(`item ${it.id}: unknown affinity ${it.affinity}`);
   for (const [k, v] of Object.entries(it.stats)) {

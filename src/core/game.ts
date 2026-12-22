@@ -5,11 +5,12 @@ import { balance, content, facilityDef } from './content';
 import { startMonth } from './flow';
 import { makeRng } from './rng';
 import { emptyStats, log, type Game } from './state';
-import type { FacilityState } from './types';
+import { RELIC_SLOTS, type FacilityState } from './types';
 
 export type { Action } from './actions';
 export { dispatch } from './actions';
-export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, productionRate, shopPrice, transferCost } from './economy';
+export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays } from './economy';
+export { findPlan, knowsPlan, openPlans, planBuildings } from './plans';
 export { findMachine, isBlocker, log, ownedFacilities, uid, type Game, type GameExtras, type Result } from './state';
 
 export function newGame(seed: number, startFacility: string, opts: { recordFx?: boolean } = {}): Game {
@@ -18,7 +19,7 @@ export function newGame(seed: number, startFacility: string, opts: { recordFx?: 
   if (fdef.tier !== 'starting') throw new Error('Start must be a starting facility');
   const facilities: Record<string, FacilityState> = {};
   for (const f of content.facilities) {
-    facilities[f.id] = { id: f.id, owned: f.id === startFacility, alive: true, machines: [], wavesSurvived: 0, contractDay: f.id === startFacility ? 1 : undefined };
+    facilities[f.id] = { id: f.id, owned: f.id === startFacility, alive: true, machines: [], relics: Array.from({ length: RELIC_SLOTS }, () => null), wavesSurvived: 0, contractDay: f.id === startFacility ? 1 : undefined };
   }
   const g: Game = {
     version: 1, seed, rng: makeRng(seed), day: 1, gold: b.startingGold, nextUid: 1, inventory: [], facilities,

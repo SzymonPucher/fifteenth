@@ -6,6 +6,7 @@ import { seasonEffects } from '../season';
 import { hasEffect, type EffStats } from '../stats';
 import { applyDamage } from './damage';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
+import { isPlanBehavior, planMachine } from './plans';
 
 export function damageMult(bt: Battle, m: BMachine): number {
   const t = bt.t;
@@ -24,6 +25,8 @@ function fireRateMult(bt: Battle, m: BMachine): number {
   let mult = 1 + (m.buffUntil > t ? m.buff : 0) - m.machineSlow;
   if (m.critBoostUntil > t) mult += Number(hasEffect(m.st, 'critHaste')?.value ?? 0);
   mult += m.killHaste;
+  if (bt.town.opening && t < 20) mult += bt.town.opening;
+  if (bt.town.veteran) mult += Math.min(bt.town.veteranMax ?? 0.2, bt.town.veteran * bt.wavesHeld);
   m.shotStacks = m.shotStacks.filter((x) => x > t);
   const ss = hasEffect(m.st, 'shotStack');
   if (ss) mult += Number(ss.value) * m.shotStacks.length;
@@ -34,26 +37,26 @@ function fireRateMult(bt: Battle, m: BMachine): number {
   return Math.max(0.15, mult);
 }
 
-function targetable(st: EffStats, e: BEnemy, t: number): boolean {
+export function targetable(bt: Battle, st: EffStats, e: BEnemy): boolean {
   if (!e.alive) return false;
-  if (e.burrowUntil > t && !hasEffect(st, 'revealHidden')) return false;
+  if (e.burrowUntil > bt.t && !bt.town.reveal && !hasEffect(st, 'revealHidden')) return false;
   if (st.targets === 'ground' && e.flying) return false;
   if (st.targets === 'air' && !e.flying) return false;
   return true;
 }
 
-function effRange(bt: Battle, m: BMachine, st: EffStats): number {
+export function effRange(bt: Battle, m: BMachine, st: EffStats): number {
   let r = st.range * (1 + m.killRange);
   if (m.critRangeUntil > bt.t) r += Number(hasEffect(st, 'critRange')?.value ?? 0);
   return r;
 }
 
-function inRange(m: BMachine, st: EffStats, e: BEnemy, range: number): boolean {
+export function inRange(m: BMachine, st: EffStats, e: BEnemy, range: number): boolean {
   const d = Math.hypot(e.x - m.x, e.y - m.y);
   return d <= range + 0.15 && d >= st.minRange;
 }
 
-function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
+export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
   const range = effRange(bt, m, st);
   const fam = machineDef(m.defId).family;
   let best: BEnemy | null = null;
@@ -61,7 +64,7 @@ function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
   const weakest = !!hasEffect(st, 'targetWeakest');
   const biggest = m.behavior === 'magnet' || fam === 'sniper' || (hasEffect(st, 'nthBiggest') && m.shots % Number(hasEffect(st, 'nthBiggest')!.n) === 0);
   for (const e of bt.enemies) {
-    if (!targetable(st, e, bt.t) || !inRange(m, st, e, range)) continue;
+    if (!targetable(bt, st, e) || !inRange(m, st, e, range)) continue;
     let score: number;
     if (m.lockTarget === e.id && hasEffect(st, 'lockOn')) score = 1e9;
     else if (m.behavior === 'rot') score = e.rotUntil > bt.t ? e.s - 1000 : e.s;
@@ -80,7 +83,7 @@ export function aimTarget(bt: Battle, m: BMachine): BEnemy | null {
   if (best) return best;
   let bd = Infinity;
   for (const e of bt.enemies) {
-    if (!targetable(st, e, bt.t)) continue;
+    if (!targetable(bt, st, e)) continue;
     const d = Math.hypot(e.x - m.x, e.y - m.y);
     if (d < bd) { bd = d; best = e; }
   }
@@ -93,6 +96,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
   // Passive item effects
   const regen = hasEffect(st, 'regen');
   if (regen && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + Number(regen.value) * dt);
+  if (bt.town.regen && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + bt.town.regen * m.maxHp * dt);
   const fa = hasEffect(st, 'frostAura');
   if (fa) {
     for (const e of bt.enemies) if (e.alive && !e.flying && Math.hypot(e.x - m.x, e.y - m.y) <= Number(fa.radius)) applyDamage(bt, rng, e, Number(fa.dps) * dt, 'frost', m, { direct: false });
@@ -124,7 +128,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
     }
     case 'pulse': {
       const range = effRange(bt, m, st);
-      const hits = bt.enemies.filter((e) => targetable(st, e, t) && inRange(m, st, e, range));
+      const hits = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, range));
       if (hits.length) {
         fired = true;
         for (const e of hits) {
@@ -214,6 +218,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       break;
     }
     default:
+      if (isPlanBehavior(behavior)) fired = planMachine(bt, rng, m, st, behavior, g);
       break;
   }
   if (fired) {
@@ -235,7 +240,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
   }
 }
 
-function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BEnemy, isChain: boolean): void {
+export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BEnemy, isChain: boolean): void {
   const t = bt.t;
   let dmg = st.damage * damageMult(bt, m);
   // Crit
@@ -282,7 +287,7 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
   if (ns && m.shots % Number(ns.n) === 0) splash = Math.max(splash, Number(ns.radius));
   if (splash > 0) {
     for (const e of bt.enemies) {
-      if (e === target || !targetable(st, e, t)) continue;
+      if (e === target || !targetable(bt, st, e)) continue;
       if (Math.hypot(e.x - target.x, e.y - target.y) <= splash) applyDamage(bt, rng, e, dmg * (st.splashDamage || 0.5), st.damageType, m, { direct: false });
     }
     fx(bt, { k: 'boom', x: target.x, y: target.y, r: splash, type: st.damageType });
@@ -293,7 +298,7 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
   if (np && m.shots % Number(np.n) === 0) pierce = Math.max(pierce, Number(np.value));
   if (pierce > 0) {
     const behind = bt.enemies
-      .filter((e) => e !== target && targetable(st, e, t) && Math.hypot(e.x - target.x, e.y - target.y) <= 1.6)
+      .filter((e) => e !== target && targetable(bt, st, e) && Math.hypot(e.x - target.x, e.y - target.y) <= 1.6)
       .sort((a, b2) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b2.x - target.x, b2.y - target.y))
       .slice(0, pierce - 1);
     for (const e of behind) applyDamage(bt, rng, e, dmg * 0.8, st.damageType, m, { direct: true });
@@ -316,7 +321,7 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
       let next: BEnemy | null = null;
       let nd = Infinity;
       for (const e of bt.enemies) {
-        if (hitIds.has(e.id) || !targetable(st, e, t)) continue;
+        if (hitIds.has(e.id) || !targetable(bt, st, e)) continue;
         const d = Math.hypot(e.x - cur.x, e.y - cur.y);
         if (d <= st.chainRange && d < nd) { nd = d; next = e; }
       }
@@ -340,14 +345,14 @@ function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, target: BE
   }
 }
 
-function onHitEffects(bt: Battle, m: BMachine, st: EffStats, e: BEnemy): void {
+export function onHitEffects(bt: Battle, m: BMachine, st: EffStats, e: BEnemy): void {
   const t = bt.t;
   if (st.burn > 0 && e.alive) {
     let burn = st.burn;
     const bb = hasEffect(st, 'bossBurn');
     if (bb && bt.plan.boss) burn *= 1 + Number(bb.value);
     e.burnDps = Math.max(e.burnUntil > t ? e.burnDps : 0, burn);
-    e.burnUntil = t + balance().burnDuration;
+    e.burnUntil = t + balance().burnDuration + (bt.town.burnTime ?? 0);
     e.burnSrc = m.uid;
   }
   const hb = hasEffect(st, 'hitBurn');
@@ -363,7 +368,7 @@ function onHitEffects(bt: Battle, m: BMachine, st: EffStats, e: BEnemy): void {
   }
 }
 
-function applySlow(bt: Battle, st: EffStats, e: BEnemy): void {
+export function applySlow(bt: Battle, st: EffStats, e: BEnemy): void {
   if (st.slow <= 0) return;
   let slow = st.slow;
   const ss = hasEffect(st, 'seasonSlow');

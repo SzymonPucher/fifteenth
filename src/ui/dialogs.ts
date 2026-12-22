@@ -46,7 +46,7 @@ export function onTipMove(ev: MouseEvent): void {
   if (!t || !store.game) { tip.style.display = 'none'; return; }
   const [kind, id] = t.dataset.tip!.split(':');
   let html = '';
-  if (kind === 'item') html = itemDetail(id, store.view.facility, store.game.day);
+  if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);
   else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · speed ${d.speed} · armor ${Math.round(d.armor * 100)}%${d.flying ? ' · flying' : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
   else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}<br>Footprint ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;

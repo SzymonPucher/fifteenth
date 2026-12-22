@@ -108,7 +108,7 @@ function depotTab(g: Game): string {
   html += `<h3>On the map (${placed.length})</h3>`;
   for (const m of placed) {
     const d = machineDef(m.defId);
-    const st = machineStats(m, fid, g.day);
+    const st = machineStats(m, g.facilities[fid], g.day);
     const items = SLOTS.filter((s) => m.items[s]).length;
     const isBar = d.behavior === 'barricade' || d.behavior === 'decoy';
     html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div>
@@ -128,14 +128,14 @@ function itemsTab(g: Game): string {
     const inst = inv.find((i) => i.uid === sel.item)!;
     const target = store.view.selected ? g.facilities[fid]?.machines.find((m) => m.uid === store.view.selected) : null;
     const it = itemDef(inst.defId);
-    const fits = target && machineDef(target.defId).slots.includes(it.slot);
-    html += `<div class="detail">${itemDetail(inst.defId, fid, g.day)}<div class="row" style="margin-top:6px;flex-wrap:wrap">
+    const fits = target && it.slot !== 'town' && machineDef(target.defId).slots.includes(it.slot);
+    html += `<div class="detail">${itemDetail(inst.defId, g.facilities[fid], g.day)}<div class="row" style="margin-top:6px;flex-wrap:wrap">
       ${target ? `<button class="btn small primary" data-act="equip" data-id="${inst.uid}" ${fits && g.phase === 'planning' ? '' : 'disabled'}>Equip on ${esc(machineDef(target.defId).name)}${fits ? '' : ` (no ${it.slot} slot)`}</button>` : `<span class="muted">Select a machine on the map to equip.</span>`}
       <button class="btn small danger" data-act="sellitem" data-id="${inst.uid}">Sell ${itemSellPrice(inst.defId)}g</button></div></div>`;
   }
   if (!inv.length) html += `<div class="muted" style="margin-top:8px">No items yet. Enemies drop them; stronger enemies drop more often.</div>`;
   const picked = (uid: number) => (sel.many ? sel.many.has(uid) : uid === sel.item);
-  html += `<div class="items-grid ${sel.many ? 'picking' : ''}">${inv.map((i) => itemCell(i, picked(i.uid), 'selitem', fid, g.day)).join('')}</div>`;
+  html += `<div class="items-grid ${sel.many ? 'picking' : ''}">${inv.map((i) => itemCell(i, picked(i.uid), 'selitem', g.facilities[fid], g.day)).join('')}</div>`;
   if (inv.length) {
     const commons = inv.filter((i) => itemDef(i.defId).rarity === 'common');
     if (commons.length > 1) html += `<button class="btn small" style="margin-top:8px" data-act="sellcommons">Sell all ${commons.length} commons (${commons.reduce((a, i) => a + itemSellPrice(i.defId), 0)}g)</button>`;
@@ -165,9 +165,9 @@ function marketTab(g: Game): string {
   if (sel.market !== null && offer[sel.market]) {
     const id = offer[sel.market]!;
     const p = itemBuyPrice(g, id);
-    html += `<div class="detail">${itemDetail(id, fid, g.day)}<button class="btn small primary" style="margin-top:6px" data-act="buyitem" data-i="${sel.market}" ${g.gold < p ? 'disabled' : ''}>Buy for ${p}g</button></div>`;
+    html += `<div class="detail">${itemDetail(id, g.facilities[fid], g.day)}<button class="btn small primary" style="margin-top:6px" data-act="buyitem" data-i="${sel.market}" ${g.gold < p ? 'disabled' : ''}>Buy for ${p}g</button></div>`;
   }
-  html += offer.map((id, i) => id ? `<div class="card click" data-act="selmarket" data-i="${i}">${itemCell({ uid: i, defId: id }, i === sel.market, 'selmarket-x', fid, g.day)}<div class="grow"><div class="name r-${itemDef(id).rarity}">${esc(itemDef(id).name)}</div><div class="stats">${esc(Object.entries(itemDef(id).stats).map(([k, v]) => `${STAT_NAMES[k as StatKey]} ${k === 'chainTargets' ? `+${v}` : pct(v)}`).join(', '))}</div></div><div class="price">${itemBuyPrice(g, id)}g</div></div>` : `<div class="card dim"><div class="muted">Sold</div></div>`).join('');
+  html += offer.map((id, i) => id ? `<div class="card click" data-act="selmarket" data-i="${i}">${itemCell({ uid: i, defId: id }, i === sel.market, 'selmarket-x', g.facilities[fid], g.day)}<div class="grow"><div class="name r-${itemDef(id).rarity}">${esc(itemDef(id).name)}</div><div class="stats">${esc(Object.entries(itemDef(id).stats).map(([k, v]) => `${STAT_NAMES[k as StatKey]} ${k === 'chainTargets' ? `+${v}` : pct(v)}`).join(', '))}</div></div><div class="price">${itemBuyPrice(g, id)}g</div></div>` : `<div class="card dim"><div class="muted">Sold</div></div>`).join('');
   return html;
 }
 
@@ -201,7 +201,7 @@ function inspector(g: Game): string {
   const m = store.view.selected ? g.facilities[fid]?.machines.find((x) => x.uid === store.view.selected) : null;
   if (!m) return '';
   const d = machineDef(m.defId);
-  const st = machineStats(m, fid, g.day);
+  const st = machineStats(m, g.facilities[fid], g.day);
   const bt = g.battles[fid];
   const bm = bt?.machines.find((x) => x.uid === m.uid);
   const isBar = d.behavior === 'barricade' || d.behavior === 'decoy';
@@ -224,7 +224,7 @@ function inspector(g: Game): string {
     <div class="stats" style="font-size:12px">HP ${hp}/${st.hp} · armor ${Math.round(st.armor * 100)}% · ${m.kills} kills · ${m.wavesFought} waves<br>${lines.join(' · ')}</div>
     <div class="slotrow">${d.slots.map((s: Slot) => {
       const it = m.items[s];
-      return `<div class="slotbox">${it ? itemCell(it, false, 'unequip', fid, g.day).replace('data-act="unequip"', `data-act="unequip" data-slot="${s}"`) : `<div class="item empty" ${selInv && itemDef(selInv.defId).slot === s ? 'style="outline:2px dashed var(--ochre)" data-act="equip" data-id="' + selInv.uid + '"' : ''}>${img(`slot_${s}`, 'slot')}</div>`}${s}</div>`;
+      return `<div class="slotbox">${it ? itemCell(it, false, 'unequip', g.facilities[fid], g.day).replace('data-act="unequip"', `data-act="unequip" data-slot="${s}"`) : `<div class="item empty" ${selInv && itemDef(selInv.defId).slot === s ? 'style="outline:2px dashed var(--ochre)" data-act="equip" data-id="' + selInv.uid + '"' : ''}>${img(`slot_${s}`, 'slot')}</div>`}${s}</div>`;
     }).join('')}</div>
     <div class="muted">${g.phase === 'planning' ? 'Tap an equipped item to take it off. Pick an item in the Items tab, then tap a slot to equip.' : 'Items can be changed between waves.'}</div>
     ${g.phase === 'planning' ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">

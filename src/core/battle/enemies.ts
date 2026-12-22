@@ -116,11 +116,12 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     if (e.boss) slow *= 0.5;
     slow = Math.min(b.slowCap, slow);
     const phaseMult = def.phases?.[e.phase]?.speedMult ?? 1;
-    let v = e.speed * (1 - slow) * (1 + e.haste) * phaseMult;
+    let v = e.speed * (1 - slow) * (1 + e.haste) * phaseMult * (1 - (bt.town.enemySlow ?? 0));
     if (e.burrowUntil > t) v *= 1.1;
-    let ns = e.s + v * dt;
+    const scared = e.fearUntil > t;
+    let ns = scared ? Math.max(0, e.s - v * dt) : e.s + v * dt;
     e.blocked = false;
-    if (!e.flying) {
+    if (!e.flying && !scared) {
       for (const m of blockers) {
         if (m.dead) continue;
         if (m.s > e.s - 0.05 && m.s < ns + 0.35) {
@@ -132,7 +133,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
           const flood = machineDef(m.defId).params?.flood ?? 0;
           damageMachine(bt, rng, m, def.siege * bt.plan.hpMult ** 0.5 * (1 - siegeSlow - flood * 0.5) * dt, e, true);
           if (m.st.effects.some((x) => x.kind === 'thornSlow')) { e.slow = Math.max(e.slow, 0.1); e.slowUntil = t + 2; }
-          const thorns = machineDef(m.defId).thorns ?? 0;
+          const thorns = (machineDef(m.defId).thorns ?? 0) + (bt.town.thorns ?? 0);
           if (thorns > 0) applyDamage(bt, rng, e, thorns * dt, 'physical', m, { direct: false });
           const trail = machineDef(m.defId).params?.trailSlow;
           if (trail) { e.slow = Math.max(e.slow, trail); e.slowUntil = t + 2; }
@@ -172,6 +173,17 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
           fx(bt, { k: 'boom', x: mp.x, y: mp.y, r, type: st.damageType });
         }
       }
+    }
+    if (e.alive && !bt.stomped && bt.town.stomp && e.s > g.length * 0.85) {
+      bt.stomped = true;
+      for (const o of bt.enemies) if (o.alive && !o.flying) o.stunUntil = Math.max(o.stunUntil, t + bt.town.stomp * (o.boss ? 0.4 : 1));
+      fx(bt, { k: 'pulse', x: e.x, y: e.y, r: 6, type: 'bell' });
+    }
+    if (e.alive && e.s >= g.length && bt.secondChances > 0) {
+      bt.secondChances--;
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: 'Thrown back!', tone: 'crit' });
+      e.s = 0;
+      continue;
     }
     if (e.alive && e.s >= g.length) {
       e.alive = false;

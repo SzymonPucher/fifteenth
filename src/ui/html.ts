@@ -2,6 +2,7 @@
 import { biomeDef, itemDef } from '../core/content';
 import { itemSellPrice } from '../core/game';
 import { itemMultiplier } from '../core/stats';
+import type { Site } from '../core/town';
 import { type ItemInstance, type MachineDef, type StatKey } from '../core/types';
 import { assetUrl } from '../render/assets';
 
@@ -40,16 +41,16 @@ export function machineLine(d: MachineDef): string {
   return parts.join(' · ');
 }
 
-export function itemCell(inst: ItemInstance | { uid: number; defId: string }, sel: boolean, act: string, facility?: string, day?: number): string {
+export function itemCell(inst: ItemInstance | { uid: number; defId: string }, sel: boolean, act: string, site?: Site, day?: number): string {
   const it = itemDef(inst.defId);
-  const mult = facility && day ? itemMultiplier(it, facility, day) : 1;
+  const mult = site && day ? itemMultiplier(it, site, day) : 1;
   const affColor = it.affinity ? BIOME_COLORS[it.affinity] : '';
   return `<div class="item ${sel ? 'sel' : ''}" data-act="${act}" data-id="${inst.uid}" data-tip="item:${it.id}">${img(`slot_${it.slot}`, 'slot')}${img(`frame_${it.rarity}`, 'frame')}${affColor ? `<span class="aff" style="background:${affColor};${mult > 1 ? 'box-shadow:0 0 6px ' + affColor : mult < 1 ? 'opacity:.4' : ''}"></span>` : ''}</div>`;
 }
 
-export function itemDetail(defId: string, facility?: string, day?: number): string {
+export function itemDetail(defId: string, site?: Site, day?: number): string {
   const it = itemDef(defId);
-  const mult = facility && day ? itemMultiplier(it, facility, day) : 1;
+  const mult = site && day ? itemMultiplier(it, site, day) : 1;
   const stats = Object.entries(it.stats).map(([k, v]) => `${STAT_NAMES[k as StatKey]} ${k === 'chainTargets' ? `+${v}` : pct(v * (mult || 1))}`).join(', ');
   return `<div class="name r-${it.rarity}">${esc(it.name)}</div><div class="muted">${it.rarity} ${it.slot}${it.affinity ? ` · ${biomeDef(it.affinity).name} affinity${mult !== 1 ? ` (${pct(mult - 1)} here)` : ''}` : ''}</div>
     <div>${esc(stats)}</div>${it.special ? `<div class="muted" style="font-style:italic">${esc(it.special)}${it.effect ? '' : ' (flavor)'}</div>` : ''}<div class="muted">Sells for ${itemSellPrice(defId)}g · base value ${it.baseValue}g</div>`;

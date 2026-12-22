@@ -371,7 +371,7 @@ export class MapScene extends Phaser.Scene {
     const sel = store.view.selected ? fs?.machines.find((m) => m.uid === store.view.selected) : null;
     const placing = store.view.placing ? fs?.machines.find((m) => m.uid === store.view.placing) : null;
     const showRange = (m: Machine, x: number, y: number, ok: boolean) => {
-      const st = machineStats({ ...m, pos: { x, y } }, fs.id, g.day);
+      const st = machineStats({ ...m, pos: { x, y } }, fs, g.day);
       if (st.range <= 0) return;
       o.fillStyle(hex(ok ? P.teal : P.bad), 0.12);
       o.lineStyle(2, hex(ok ? P.tealLight : P.bad), 0.7);
@@ -448,7 +448,7 @@ export class MapScene extends Phaser.Scene {
         if (!m.pos) continue;
         const d = machineDef(m.defId);
         if (d.behavior !== 'barricade' && d.behavior !== 'decoy') continue;
-        const max = machineStats(m, fs.id, g.day).hp;
+        const max = machineStats(m, fs, g.day).hp;
         if (m.hp >= max) continue;
         this.machineBar(m.defId, m.pos.x, m.pos.y, m.hp / max, P.ochre);
       }

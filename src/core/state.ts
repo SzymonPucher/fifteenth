@@ -29,7 +29,7 @@ export type Game = GameState & GameExtras;
 export function emptyStats(): RunStats {
   return {
     goldEarned: 0, goldFromSales: 0, itemsDropped: 0, itemsSold: 0, itemsBought: 0, machinesOrdered: 0, machinesPlaced: 0,
-    kills: 0, leaks: 0, eventsSeen: 0, wavesSurvived: 0, bossesKilled: 0, goldTimeline: [], machineUse: {}, enemyLeaks: {},
+    kills: 0, leaks: 0, eventsSeen: 0, wavesSurvived: 0, bossesKilled: 0, plansFound: [], relicsFound: [], goldTimeline: [], machineUse: {}, enemyLeaks: {},
     enemyKills: {}, enemySeen: {}, eventCounts: {},
   };
 }

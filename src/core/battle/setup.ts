@@ -4,18 +4,30 @@ import { nearestOnPath, pathOf, pointAt } from '../path';
 import { rand, type RngState } from '../rng';
 import { isFireEnemy, seasonEffects } from '../season';
 import { hasEffect, machineStats } from '../stats';
+import { townBonus, type Site } from '../town';
 import type { Machine } from '../types';
 import type { WavePlan } from '../waves';
 import type { BEnemy, BMachine, Battle } from './model';
 
-export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: { recordFx: boolean; dropMult?: number }): Battle {
+export interface BattleOptions {
+  recordFx: boolean;
+  dropMult?: number;
+  /** The settlement with its relics; without it, just the bare site. */
+  site?: Site;
+  wavesHeld?: number;
+  planMult?: number;
+}
+
+export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: BattleOptions): Battle {
+  const site = opts.site ?? { id: facilityId };
+  const town = townBonus(site);
   const b = balance();
   const g = pathOf(facilityDef(facilityId).map);
   const bms: BMachine[] = [];
   for (const m of machines) {
     if (!m.pos || m.destroyed) continue;
     const d = machineDef(m.defId);
-    const st = machineStats(m, facilityId, day);
+    const st = machineStats(m, site, day);
     const isBarricade = d.behavior === 'barricade' || d.behavior === 'decoy';
     const maxHp = st.hp;
     const hp = isBarricade ? Math.min(m.hp, maxHp) : maxHp;
@@ -27,6 +39,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
       kills: 0, shots: 0, firing: 0, coolUntil: 0, idle: 0, charged: false, revived: false, shieldHits: 0, lastShield: -99,
       apStrips: [], mines: [], lockTarget: -1, lockStacks: 0, killCharge: 0, critBoostUntil: 0, critRangeUntil: 0,
       killHaste: 0, killRange: 0, shotStacks: [], firstKillDone: false, lastPull: 0, mirrorOf: -1, auraSrc: [],
+      beamOn: -1, beamSince: 0, roadS: -1,
     });
   }
   for (const o of bms) {
@@ -67,9 +80,12 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
   if (t > window) for (const sp of spawns) sp.at = 1 + ((sp.at - 1) * (window - 1)) / (t - 1);
   const se = seasonEffects(facilityId, day);
   return {
-    facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], fx: [], recordFx: opts.recordFx,
+    facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], rollers: [], fx: [], recordFx: opts.recordFx,
     done: false, fell: false, leaked: 0, leakedBy: {}, kills: 0, spawned: 0, total: spawns.length + extraSpawnEstimate(plan),
     drops: [], gold: 0, nextId: 1, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
+    town, wavesHeld: opts.wavesHeld ?? 0, secondChances: town.secondChance ?? 0, revives: town.revive ?? 0, blockerRevives: town.blockerRevive ?? 0,
+    stomped: false, nextStorm: town.storm ? 60 / town.storm : Infinity, nextToll: town.toll ? 30 / town.toll : Infinity,
+    planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0,
   };
 }
 
@@ -91,12 +107,13 @@ export function spawnEnemy(bt: Battle, rng: RngState, defId: string, s: number, 
   const p = pointAt(g, s);
   const e: BEnemy = {
     id: bt.nextId++, defId, hp, maxHp: hp, s, x: p.x, y: p.y,
-    speed: def.speed * plan.speedMult, armor: Math.min(balance().armorCap, def.armor + (def.armor > 0 ? plan.armorAdd : 0)),
+    speed: def.speed * plan.speedMult, armor: Math.min(balance().armorCap, def.armor + (def.armor > 0 ? plan.armorAdd : 0)) * (1 - (bt.town.armorStrip ?? 0)),
     flying: !!def.flying, boss: !!def.boss, escort, alive: true, slow: 0, slowUntil: 0, stunUntil: 0,
     burnDps: 0, burnUntil: 0, burnSrc: -1, rotUntil: 0, rotDrop: 0, markUntil: 0, mark: 0, shieldHit: [],
     burrowUntil: 0, nextBurrow: def.abilities.includes('burrow') ? 1 + rand(rng) * (def.params?.burrowEvery ?? 7) : Infinity,
     reflectType: null, reflectUntil: 0, phase: 0, timers: {}, bellHp: def.params?.bellHp ? def.params.bellHp * plan.hpMult : 0,
     blocked: false, haste: 0, lastHitBy: -1,
+    fearUntil: 0, held: 0, sting: 0, stingUntil: 0, stingSrc: -1, tolled: false, dropBonus: 0,
   };
   bt.enemies.push(e);
   if (def.boss) bt.bossId = e.id;

@@ -41,8 +41,8 @@ const STAT_W: Record<StatKey, number> = {
 export function itemScore(g: Game, defId: string, m: Machine, facility: string): number {
   const it = itemDef(defId);
   const d = machineDef(m.defId);
-  if (!d.slots.includes(it.slot)) return -1;
-  const mult = itemMultiplier(it, facility, g.day);
+  if (it.slot === 'town' || !d.slots.includes(it.slot)) return -1;
+  const mult = itemMultiplier(it, g.facilities[facility], g.day);
   const isBar = d.behavior === 'barricade' || d.behavior === 'decoy';
   const dps = d.damage * d.fireRate;
   let s = 0;
@@ -90,7 +90,7 @@ export function facilityPower(g: Game, fs: FacilityState): number {
   for (const m of fs.machines) {
     if (!m.pos) continue;
     const d = machineDef(m.defId);
-    const st = machineStats(m, fs.id, g.day);
+    const st = machineStats(m, fs, g.day);
     if (d.behavior === 'barricade' || d.behavior === 'decoy') p += m.hp * 0.04;
     else if (d.behavior === 'pulse') p += st.slow * 60 + st.damage * 3;
     else if (d.behavior === 'bell' || d.behavior === 'tar' || d.behavior === 'magnet') p += 18;
@@ -211,7 +211,7 @@ function gunCover(g: Game, fs: FacilityState): { x: number; y: number; r: number
     if (!m.pos) continue;
     const d = machineDef(m.defId);
     if (d.placement === 'on') continue;
-    out.push({ x: m.pos.x, y: m.pos.y, r: machineStats(m, fs.id, g.day).range, w: d.splash ? 2 : 1 });
+    out.push({ x: m.pos.x, y: m.pos.y, r: machineStats(m, fs, g.day).range, w: d.splash ? 2 : 1 });
   }
   return out;
 }

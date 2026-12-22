@@ -86,7 +86,7 @@ function checkAgainstMachines(fs: FacilityState, machine: Machine, x: number, y:
     if (rectOverlap(me, { x: o.pos.x, y: o.pos.y, w: od.footprint.w, h: od.footprint.h })) return { ok: false, reason: 'Overlaps another machine', x, y };
   }
   // Range rule: the machine's range must reach the road.
-  const st = machineStats({ ...machine, pos: { x, y } }, fs.id, day);
+  const st = machineStats({ ...machine, pos: { x, y } }, fs, day);
   if (nearestOnPath(g, x, y).dist > st.range) return { ok: false, reason: "Its range doesn't reach the road", x, y };
   return { ok: true, x, y };
 }
@@ -105,14 +105,14 @@ export function candidateSpots(fs: FacilityState, machine: Machine, day: number,
     }
     return out;
   }
-  const st0 = machineStats({ ...machine, pos: null }, fs.id, day);
+  const st0 = machineStats({ ...machine, pos: null }, fs, day);
   // Cheap pre-filter: terrain can stretch range a little, never by half.
   const reach = st0.range * 1.5 + 1;
   for (const [x, y, dist] of freeGrid(fs.id, d.footprint.w, d.footprint.h, step)) {
     if (dist > reach) continue;
     const c = checkAgainstMachines(fs, machine, x, y, day);
     if (!c.ok) continue;
-    const st = machineStats({ ...machine, pos: { x, y } }, fs.id, day);
+    const st = machineStats({ ...machine, pos: { x, y } }, fs, day);
     out.push({ x, y, cover: pathCoverage(fs.id, x, y, st.range, st0.minRange ?? 0) });
   }
   out.sort((a, b) => b.cover - a.cover);

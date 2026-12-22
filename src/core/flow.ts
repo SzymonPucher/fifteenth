@@ -1,13 +1,15 @@
 // The calendar loop: months, days, events, the waves on the 15th and what a wave leaves behind.
 import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } from './calendar';
-import { balance, content, facilityDef, itemDef, machineDef } from './content';
-import { createBattle, stepBattle } from './battle';
+import { balance, facilityDef, itemDef, machineDef } from './content';
+import { createBattle, itemsByRarity, randomRelic, stepBattle } from './battle';
 import { deliver, runProduction } from './economy';
 import { rollEvent } from './events';
 import { rand, weightedPick } from './rng';
+import { findPlan, openPlans } from './plans';
 import { isBlocker, log, ownedFacilities, uid, type Game } from './state';
 import { machineStats, sumItemStats } from './stats';
-import type { Rarity, WaveReport } from './types';
+import { townBonus } from './town';
+import type { FacilityState, Rarity, WaveReport } from './types';
 import { planWave } from './waves';
 
 /** How often each rarity shows up in the monthly item market. */
@@ -23,12 +25,14 @@ function rollItemShop(g: Game): void {
   let guard = 0;
   while (offer.length < b.itemShopSize && guard++ < 500) {
     const r = weightedPick(g.rng, Object.keys(weights) as Rarity[], (k) => weights[k]);
-    const pool = content.items.filter((i) => i.rarity === r);
+    const pool = itemsByRarity(r);
     const it = pool[Math.floor(rand(g.rng) * pool.length)];
     if (used.has(it.id)) continue;
     used.add(it.id);
     offer.push(it.id);
   }
+  // Once in a while a relic finds its way to the market.
+  if (b.relicShopChance > 0 && rand(g.rng) < b.relicShopChance) offer[offer.length - 1] = randomRelic(g.rng);
   // Show the offer cheapest first, grouped by rarity.
   offer.sort((a, c) => itemDef(a).baseValue - itemDef(c).baseValue);
   g.itemShop = { month: mi, offer };
@@ -90,7 +94,7 @@ function calendarWheel(g: Game): void {
   const year = dateOf(g.day).year;
   for (const fs of ownedFacilities(g)) {
     if (g.wheelYear[fs.id] === year) continue;
-    const has = fs.machines.some((m) => sumItemStats(m, fs.id, g.day).effects.some((e) => e.kind === 'calendarWheel'));
+    const has = fs.machines.some((m) => sumItemStats(m, fs, g.day).effects.some((e) => e.kind === 'calendarWheel'));
     if (!has) continue;
     for (const shop of g.shops) {
       const o = shop.queue.find((x) => x.facilityId === fs.id);
@@ -108,11 +112,12 @@ function calendarWheel(g: Game): void {
 function startWaves(g: Game): void {
   g.phase = 'battle';
   g.battles = {};
+  const planMult = openPlans(g).length ? 1 : 0;
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
     if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);
     if (g.enemyHpNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext };
-    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext });
+    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult });
     for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
   }
   g.dropMultNext = 1;
@@ -139,7 +144,7 @@ function resolveWaves(g: Game): void {
     const fs = g.facilities[id];
     const rep: WaveReport = {
       day: g.day, facilityId: id, enemies: bt.total, kills: bt.kills, leaked: bt.leaked, fell: bt.fell,
-      drops: bt.fell ? [] : bt.drops.slice(), gold: bt.fell ? 0 : Math.round(bt.gold), bossKilled: bt.bossKilled,
+      drops: bt.fell ? [] : bt.drops.slice(), plans: [], gold: bt.fell ? 0 : Math.round(bt.gold), bossKilled: bt.bossKilled,
     };
     g.stats.kills += bt.kills;
     g.stats.leaks += bt.leaked;
@@ -152,6 +157,12 @@ function resolveWaves(g: Game): void {
       g.stats.wavesSurvived++;
       for (const d of rep.drops) g.inventory.push({ uid: uid(g), defId: d });
       g.stats.itemsDropped += rep.drops.length;
+      for (const d of rep.drops) if (itemDef(d).slot === 'town') { g.stats.relicsFound.push(d); log(g, `A relic turned up: ${itemDef(d).name}.`, 'good'); }
+      for (let i = 0; i < bt.plans; i++) {
+        const p = findPlan(g);
+        if (p) rep.plans.push(p);
+      }
+      rep.gold += townIncome(g, fs);
       g.gold += rep.gold;
       g.stats.goldEarned += rep.gold;
       if (bt.bossKilled) { g.stats.bossesKilled++; g.flags.push(`boss:${bt.bossKilled}`); }
@@ -165,13 +176,14 @@ function resolveWaves(g: Game): void {
         const d = machineDef(m.defId);
         if (isBlocker(d)) {
           m.hp = Math.max(0, bm.hp);
+          if (m.hp > 0) m.hp = Math.min(bm.maxHp, m.hp + bm.maxHp * (bt.town.repair ?? 0));
           if (m.hp <= 0) {
             fs.machines.splice(fs.machines.indexOf(m), 1);
             for (const it of Object.values(m.items)) if (it) g.inventory.push(it);
             log(g, `${d.name} at ${facilityDef(id).name} was smashed.`, 'bad');
           }
         } else {
-          m.hp = machineStats(m, id, g.day).hp;
+          m.hp = machineStats(m, fs, g.day).hp;
         }
       }
       log(g, `${facilityDef(id).name} held: ${bt.kills} kills, ${rep.drops.length} items, ${rep.gold} gold.`, 'good');
@@ -196,12 +208,22 @@ function resolveWaves(g: Game): void {
   for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd, fs.contractDay);
 }
 
+/** Gold a settlement's relics bring in after a wave held. */
+function townIncome(g: Game, fs: FacilityState): number {
+  const t = townBonus(fs);
+  const interest = Math.min(t.interestMax ?? 0, Math.max(0, g.gold) * (t.interest ?? 0));
+  return Math.round((t.income ?? 0) + (t.incomePerWave ?? 0) * fs.wavesSurvived + interest);
+}
+
 function loseFacility(g: Game, id: string): void {
   const fs = g.facilities[id];
   fs.alive = false;
   fs.lostDay = g.day;
   const n = fs.machines.length;
   fs.machines = [];
+  // Relics are the first thing people carry out.
+  for (const r of fs.relics) if (r) g.inventory.push(r);
+  fs.relics = fs.relics.map(() => null);
   for (const shop of g.shops) {
     const lost = shop.queue.filter((o) => o.facilityId === id);
     for (const o of lost) g.gold += Math.round(o.paid * 0.5);

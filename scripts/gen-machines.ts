@@ -1,8 +1,9 @@
-// Content generator: builds src/data/machines.json from 17 base machine types and their variants.
-// Each variant is a real trade-off against its base, not a plain upgrade.
+// Content generator: builds src/data/machines.json from 17 base machine types and their variants, and from the
+// buildings in plan-buildings.ts that need a plan. Each variant is a real trade-off against its base, not a plain upgrade.
 // Run with `npx tsx scripts/gen-machines.ts`, then `npm run validate`.
 import { writeFileSync } from 'node:fs';
 import type { MachineDef, Slot } from '../src/core/types';
+import { PLAN_BUILDINGS } from './plan-buildings';
 
 const ALL: Slot[] = ['weapon', 'core', 'plating', 'sensor', 'power'];
 const BARRICADE: Slot[] = ['plating', 'core'];
@@ -132,6 +133,7 @@ for (const v of variants) {
   if (v.set?.params) def.params = { ...(rest.params ?? {}), ...v.set.params };
   out.push(def);
 }
+out.push(...PLAN_BUILDINGS);
 
 writeFileSync(new URL('../src/data/machines.json', import.meta.url), JSON.stringify(out, null, 1));
 console.log(`wrote ${out.length} machines`);
