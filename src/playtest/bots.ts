@@ -6,9 +6,10 @@ import {
 } from '../core/game';
 import { candidateSpots } from '../core/placement';
 import { makeRng, rand, type RngState } from '../core/rng';
-import { itemMultiplier, machineStats } from '../core/stats';
+import { itemScore as scoreItem } from '../core/itemscore';
+import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
-import type { FacilityState, ItemInstance, Machine, StatKey } from '../core/types';
+import type { FacilityState, ItemInstance, Machine } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
 
 export interface BotConfig {
@@ -32,38 +33,8 @@ export const BOTS: Record<string, BotConfig> = {
   random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.1 },
 };
 
-const STAT_W: Record<StatKey, number> = {
-  damage: 1, fireRate: 1, range: 0.55, armorPiercing: 0.6, critChance: 0.6, splashRadius: 0.4, burnDamage: 0.45, chainTargets: 0.12,
-  machineHp: 0.25, armor: 0.25, slow: 0.35, goldPerKill: 0.35, dropChance: 0.45, productionSpeed: 0.3,
-};
-
-/** How much an item is worth on a specific machine at a facility (bot heuristic). */
-export function itemScore(g: Game, defId: string, m: Machine, facility: string): number {
-  const it = itemDef(defId);
-  const d = machineDef(m.defId);
-  if (it.slot === 'town' || !d.slots.includes(it.slot)) return -1;
-  const mult = itemMultiplier(it, g.facilities[facility], g.day);
-  const isBar = d.behavior === 'barricade' || d.behavior === 'decoy';
-  const dps = d.damage * d.fireRate;
-  let s = 0;
-  for (const [k, v] of Object.entries(it.stats) as [StatKey, number][]) {
-    let w = STAT_W[k];
-    if (isBar) w = k === 'machineHp' ? 1.2 : k === 'armor' ? 1 : 0.02;
-    else {
-      if ((k === 'damage' || k === 'fireRate' || k === 'critChance' || k === 'armorPiercing') && dps <= 0) w = 0.05;
-      if (k === 'splashRadius' && d.splash) w = 0.9;
-      if (k === 'slow' && d.family === 'frost') w = 1;
-      if (k === 'critChance' && d.family === 'sniper') w = 1.1;
-      if (k === 'chainTargets') w = d.family === 'arc' ? 0.25 : 0.15;
-      if (k === 'fireRate' && (d.behavior === 'bell' || d.behavior === 'tar' || d.behavior === 'rot')) w = 0.7;
-    }
-    const val = k === 'chainTargets' ? v : v * mult;
-    s += w * val * 100;
-  }
-  if (it.effect) s += 4 + (it.rarity === 'legendary' ? 8 : 3);
-  // Value machines that matter: weight by their price.
-  return s * (0.5 + d.cost / 120);
-}
+/** How much an item is worth on a specific machine at a facility. */
+export const itemScore = (g: Game, defId: string, m: Machine, facility: string): number => scoreItem(defId, m, g.facilities[facility], g.day);
 
 function currentItemScore(g: Game, m: Machine, slot: string, facility: string): number {
   const inst = m.items[slot as keyof Machine['items']];

@@ -1,10 +1,26 @@
 // Modal dialogs (events, wave reports, game over), toasts and tooltips.
 import { dateOf, formatDate } from '../core/calendar';
-import { enemyDef, eventDef, facilityDef, machineDef } from '../core/content';
+import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
 import { eventText } from '../core/events';
 import { store } from './store';
-import { $, esc, itemCell, itemDetail, machineLine } from './html';
+import { $, esc, img, itemCell, itemDetail, machineLine } from './html';
+
+/** Drops shown in a wave report; a big wave leaves far more. */
+const SHOWN = 36;
+
+/** The best drops of a wave, equal ones together. */
+function dropGrid(drops: string[]): string {
+  const n = new Map<string, number>();
+  for (const d of drops) n.set(d, (n.get(d) ?? 0) + 1);
+  const best = [...n].sort((a, b) => itemDef(b[0]).baseValue - itemDef(a[0]).baseValue).slice(0, SHOWN);
+  return `<div class="items-grid" style="margin-top:4px">${best.map(([d, k], i) => itemCell({ uid: -i - 1, defId: d }, false, 'none', undefined, undefined, k)).join('')}</div>`;
+}
+
+function planFound(id: string): string {
+  const d = machineDef(id);
+  return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">Plans found! You can now build:</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div></div>`;
+}
 
 export function renderModal(g: Game): void {
   const el = $('modal');
@@ -20,8 +36,8 @@ export function renderModal(g: Game): void {
     html = `<div class="dialog"><h2>${over ? 'The last facility has fallen' : `Wave report · ${formatDate(dateOf(g.lastReports[0].day))}`}</h2>
       ${g.lastReports.map((r) => `<div class="detail"><div class="row"><b class="grow">${esc(facilityDef(r.facilityId).name)}</b>${r.fell ? '<span class="tag warn">FELL</span>' : '<span class="tag ok">HELD</span>'}</div>
         <div class="muted">${r.kills} of ${r.enemies} killed${r.leaked ? ` · ${r.leaked} reached the base` : ''}${r.bossKilled ? ` · <b class="good">${esc(enemyDef(r.bossKilled).name)} slain</b>` : ''}</div>
-        ${r.fell ? '<div class="bad">Every machine and item there is lost.</div>' : `<div>${r.gold ? `+${r.gold} gold · ` : ''}${r.drops.length} items</div><div class="items-grid" style="margin-top:4px">${r.drops.slice(0, 40).map((d, i) => itemCell({ uid: -i - 1, defId: d }, false, 'none')).join('')}</div>`}</div>`).join('')}
-      ${over ? `<p>You survived <b>${sc.months} months</b> and ${sc.waves} waves.${hs && hs.months <= sc.months ? ' <b class="good">A new best!</b>' : hs ? ` Best: ${hs.months} months.` : ''}</p><div class="opts"><button class="btn primary" data-act="newrun">New run</button></div>`
+        ${r.fell ? '<div class="bad">Every machine and item there is lost.</div>' : `${r.plans.map(planFound).join('')}<div>${r.gold ? `+${r.gold} gold · ` : ''}${r.drops.length} items${r.drops.length > SHOWN ? `, the best ${SHOWN} of them:` : ''}</div>${dropGrid(r.drops)}`}</div>`).join('')}
+      ${over ? `<p>You survived <b>${sc.months} months</b> and ${sc.waves} waves${g.stats.plansFound.length ? `, and found the plans of ${g.stats.plansFound.length} building${g.stats.plansFound.length === 1 ? '' : 's'}` : ''}.${hs && hs.months <= sc.months ? ' <b class="good">A new best!</b>' : hs ? ` Best: ${hs.months} months.` : ''}</p><div class="opts"><button class="btn primary" data-act="newrun">New run</button></div>`
         : `<div class="opts"><button class="btn primary" data-act="closereport">Back to work</button></div>`}</div>`;
   }
   el.innerHTML = html;

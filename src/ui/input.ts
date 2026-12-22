@@ -1,9 +1,10 @@
 // Mouse and keyboard input for the DOM UI.
 import { facilityDef, itemDef, machineDef } from '../core/content';
-import { ownedFacilities } from '../core/game';
-import { type Machine, type Slot } from '../core/types';
+import { ownedFacilities, type Game } from '../core/game';
+import { bestFits } from '../core/itemscore';
+import { type ItemInstance, type Machine, type Slot } from '../core/types';
 import { store } from './store';
-import { $, sel } from './html';
+import { $, PAGE, sel } from './html';
 
 let menuArmedAt = 0;
 let waveArmedAt = 0;
@@ -20,6 +21,20 @@ function sellItems(uids: number[]): void {
   if (sold) store.toast(`Sold ${sold} item${sold === 1 ? '' : 's'} for ${g.gold - gold}g`, 'good');
   else store.toast('Nothing could be sold right now', 'bad');
   store.changed();
+}
+
+/** The items the inventory's filter lets through. */
+const shownItems = (g: Game): ItemInstance[] => g.inventory.filter((i) => sel.slot === 'all' || itemDef(i.defId).slot === sel.slot);
+
+/** Put the best free item into every slot of a machine that would gain from it. */
+function fitBest(uid: number): void {
+  const g = store.game!;
+  const fs = g.facilities[store.view.facility];
+  const m = fs?.machines.find((x) => x.uid === uid);
+  if (!m) return;
+  let n = 0;
+  for (const i of bestFits(m, fs, g.day, g.inventory)) if (store.act({ type: 'equip', facility: fs.id, machine: uid, item: i.uid })) n++;
+  if (n) store.toast(`Fitted ${n} item${n === 1 ? '' : 's'} to ${machineDef(m.defId).name}`, 'good');
 }
 
 export function onClick(ev: MouseEvent): void {
@@ -85,15 +100,34 @@ export function onClick(ev: MouseEvent): void {
       break;
     }
     case 'pickmode': sel.many = sel.many ? null : new Set(sel.item !== null ? [sel.item] : []); sel.item = null; store.changed(); break;
-    case 'pickall':
-      if (sel.many) sel.many = new Set(sel.many.size === g.inventory.length ? [] : g.inventory.map((i) => i.uid));
+    case 'pickall': {
+      const all = shownItems(g).map((i) => i.uid);
+      if (sel.many) sel.many = new Set(all.every((u) => sel.many!.has(u)) ? [] : all);
       store.changed();
       break;
+    }
+    case 'pickrarity':
+      if (sel.many) for (const i of shownItems(g)) if (itemDef(i.defId).rarity === t.dataset.v) sel.many.add(i.uid);
+      store.changed();
+      break;
+    case 'showslot':
+      sel.slot = t.dataset.v as typeof sel.slot;
+      sel.shown = PAGE;
+      if (sel.many) sel.many = new Set();
+      if (store.view.selected && sel.slot !== 'town' && sel.slot !== 'all') sel.sort = 'fit';
+      if (sel.item !== null && sel.slot !== 'all' && !shownItems(g).some((i) => i.uid === sel.item)) sel.item = null;
+      store.set({ tab: 'items' });
+      break;
+    case 'sortitems': sel.sort = t.dataset.v as typeof sel.sort; sel.shown = PAGE; store.changed(); break;
+    case 'moreitems': sel.shown += PAGE; store.changed(); break;
+    case 'setrelic': if (sel.item !== null && store.act({ type: 'setRelic', facility: fid, place: Number(t.dataset.place), item: sel.item })) { sel.item = null; store.toast('The relic now works for the whole settlement.', 'good'); } break;
+    case 'takerelic': store.act({ type: 'takeRelic', facility: fid, place: Number(t.dataset.place) }); break;
+    case 'fitbest': fitBest(Number(id)); break;
     case 'sellpicked': if (sel.many) sellItems([...sel.many]); sel.many = null; break;
     case 'sellall':
       // Selling everything is hard to undo, so it takes a second press.
-      if (Date.now() - sellAllArmedAt < 4000) sellItems(g.inventory.map((i) => i.uid));
-      else { sellAllArmedAt = Date.now(); store.toast(`Press again to sell all ${g.inventory.length} items`, 'bad'); }
+      if (Date.now() - sellAllArmedAt < 4000) sellItems(shownItems(g).map((i) => i.uid));
+      else { sellAllArmedAt = Date.now(); store.toast(`Press again to sell all ${shownItems(g).length} items`, 'bad'); }
       break;
     case 'equip': {
       const uid = Number(id);
@@ -103,9 +137,6 @@ export function onClick(ev: MouseEvent): void {
     }
     case 'unequip': if (store.view.selected) store.act({ type: 'unequip', facility: fid, machine: store.view.selected, slot: t.dataset.slot as Slot }); break;
     case 'sellitem': store.act({ type: 'sellItem', item: Number(id) }); sel.item = null; store.changed(); break;
-    case 'sellcommons':
-      for (const i of g.inventory.filter((x) => itemDef(x.defId).rarity === 'common')) store.act({ type: 'sellItem', item: i.uid }, true);
-      break;
     case 'selmarket': sel.market = Number(t.dataset.i); store.changed(); break;
     case 'buyitem': if (store.act({ type: 'buyItem', index: Number(t.dataset.i) })) { sel.market = null; store.toast('Bought. It waits in your items.', 'good'); } break;
     case 'site': sel.site = id!; store.changed(); break;

@@ -1,6 +1,8 @@
 // Content validation: checks every data file for broken references, duplicate ids/names,
 // out-of-range numbers and maps that cannot be played. Run with `npm run validate`.
+import { existsSync, readFileSync } from 'node:fs';
 import { content } from '../src/core/content';
+import icons from '../src/data/item-icons.json';
 import { pathOf, pointAt, pointInPoly } from '../src/core/path';
 import { RARITIES, SLOTS } from '../src/core/types';
 import { enemyCost } from '../src/core/waves';
@@ -43,9 +45,21 @@ for (const it of content.items) {
     if (typeof v !== 'number' || !Number.isFinite(v)) err(`item ${it.id}: stat ${k} is not a number`);
     else if (k !== 'chainTargets' && Math.abs(v) > 1.5) warn(`item ${it.id}: stat ${k}=${v} looks too large`);
   }
-  if (it.special && !it.effect) flavorOnly++;
+  if (it.slot === 'town' && !Object.keys(it.town ?? {}).length && !Object.keys(it.stats).length) err(`item ${it.id}: a relic that does nothing`);
+  if (it.special && !it.effect && it.slot !== 'town') flavorOnly++;
   (valueByRarity[it.rarity] ??= []).push(it.baseValue);
 }
+if (content.items.length < 1000) err(`items: only ${content.items.length}, expected at least 1000`);
+const drawn = new Set<string>();
+for (const [slot, ids] of Object.entries(icons.slots)) {
+  if (!existsSync(new URL(`../public/assets/items_${slot}.webp`, import.meta.url))) err(`items: the icon sheet of ${slot} is missing`);
+  for (const id of ids) {
+    if (drawn.has(id)) err(`item ${id}: two icons`);
+    drawn.add(id);
+    if (!itemIds.has(id) || content.items.find((i) => i.id === id)!.slot !== slot) err(`item icon ${id}: not an item for ${slot}`);
+  }
+}
+for (const it of content.items) if (!drawn.has(it.id)) err(`item ${it.id}: no icon`);
 for (let i = 1; i < RARITIES.length; i++) {
   const lo = valueByRarity[RARITIES[i - 1]] ?? [];
   const hi = valueByRarity[RARITIES[i]] ?? [];
@@ -57,7 +71,15 @@ for (const s of SLOTS) for (const r of RARITIES) if (!content.items.some((i) => 
 // Machines
 dupes('machine', content.machines);
 const families = new Set(content.machines.map((m) => m.family));
-if (content.machines.length < 60) err(`machines: only ${content.machines.length}, expected about 70`);
+if (content.machines.length <= 100) err(`machines: only ${content.machines.length}, expected more than 100`);
+const PUBLIC = new URL('../public/assets/', import.meta.url);
+const sheets = JSON.parse(readFileSync(new URL('machines.json', PUBLIC), 'utf8')) as Record<string, { file: string }>;
+for (const m of content.machines) {
+  if (!sheets[m.id]) err(`machine ${m.id}: no sprite sheet`);
+  else if (!existsSync(new URL(sheets[m.id].file, PUBLIC))) err(`machine ${m.id}: ${sheets[m.id].file} is missing`);
+  if (!existsSync(new URL(`machine_${m.id}.webp`, PUBLIC))) err(`machine ${m.id}: no portrait`);
+  if (m.plan && !['rare', 'epic', 'legendary'].includes(m.plan)) err(`machine ${m.id}: bad plan rarity ${m.plan}`);
+}
 for (const m of content.machines) {
   if (!(m.cost > 0)) err(`machine ${m.id}: cost must be positive`);
   if (!(m.buildDays >= 1)) err(`machine ${m.id}: buildDays must be at least 1`);
@@ -119,7 +141,7 @@ if (starters.length !== 3) err(`facilities: expected three starting facilities, 
 
 // Events
 dupes('event', content.events);
-const KNOWN = new Set(['gold', 'goldRange', 'item', 'loseItem', 'shopClosed', 'modifier', 'nextWaveDrops', 'nextWaveHp', 'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule', 'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders', 'log']);
+const KNOWN = new Set(['gold', 'goldRange', 'item', 'loseItem', 'shopClosed', 'modifier', 'nextWaveDrops', 'nextWaveHp', 'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule', 'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders', 'log', 'plan', 'relic']);
 const setFlags = new Set<string>();
 const eventIds = new Set(content.events.map((e) => e.id));
 for (const ev of content.events) for (const o of ev.options) for (const ef of o.effects) if (ef.type === 'flag') setFlags.add(String(ef.flag));

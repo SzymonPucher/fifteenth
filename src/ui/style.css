@@ -99,7 +99,25 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 
 .item { position: relative; width: 52px; height: 52px; flex: none; border-radius: 9px; background: var(--s800); display: grid; place-items: center; }
 .item img.slot { width: 32px; height: 32px; }
-.item img.frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.item .icon { position: absolute; inset: 1px; background-repeat: no-repeat; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.55)); }
+.item.big { width: 72px; height: 72px; }
+.item .count { position: absolute; right: 2px; bottom: 1px; min-width: 15px; padding: 0 3px; border-radius: 7px; background: rgba(22,20,26,0.85); color: var(--paper); font: bold 11px/15px sans-serif; text-align: center; }
+/* Rarity: the tile's rim and the light behind the icon */
+.item[class*='q-'] { --q: var(--r-common); border: 2px solid var(--q); background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--q) 42%, var(--s800)), var(--s900) 78%); }
+.q-uncommon { --q: var(--r-uncommon) !important; } .q-rare { --q: var(--r-rare) !important; } .q-epic { --q: var(--r-epic) !important; } .q-legendary { --q: var(--r-legendary) !important; }
+.item.q-epic { box-shadow: 0 0 5px color-mix(in srgb, var(--q) 60%, transparent); }
+.item.q-legendary { box-shadow: 0 0 8px color-mix(in srgb, var(--q) 80%, transparent); }
+.item.relic { border-radius: 50% 50% 9px 9px; }
+.item.empty.relic { border: 2px dashed var(--s400); cursor: pointer; font-size: 24px; color: var(--ochre-l); }
+.item.empty.relic.ready { border-color: var(--ochre-l); background: var(--u500); }
+.relics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 5px 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 9px; border-radius: 16px; border: 1px solid var(--ink); background: var(--s700); font-size: 12px; }
+.chip.on { background: var(--u500); outline: 2px solid var(--ochre); }
+.chip img { width: 16px; height: 16px; }
+.btn.more { width: 100%; margin-top: 8px; min-height: 42px; }
+.plan { --q: var(--r-rare); display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 8px; border: 2px solid var(--q); border-radius: 10px; background: linear-gradient(120deg, rgba(63,111,154,0.45), rgba(0,0,0,0.25)); }
+.plan img.thumb { width: 72px; height: 72px; }
 .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
 .item.sel { outline: 3px solid var(--ochre-l); }
 .picking .item.sel::after { content: '✓'; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ochre-l); color: var(--ink); font: bold 13px/20px sans-serif; text-align: center; }
