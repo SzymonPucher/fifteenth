@@ -103,11 +103,11 @@ export function pickTarget(rng: RngState, towns: string[], last?: string): strin
   return towns.find((id) => (roll -= weight(id)) < 0) ?? towns[0];
 }
 
-/** A value set for the start of each year, climbing evenly from one to the next, and by 40% a year after the last. */
+/** A value set for the start of each year, growing by the same share every month in between, and by 40% a year after the last. */
 function climb(years: number[], month: number): number {
   const at = (y: number): number => years[Math.min(y, years.length - 1)] * Math.pow(1.4, Math.max(0, y - years.length + 1));
   const y = Math.floor(month / 12);
-  return at(y) + (at(y + 1) - at(y)) * ((month % 12) / 12);
+  return at(y) * (at(y + 1) / at(y)) ** ((month % 12) / 12);
 }
 
 /** Raiders are few but carry more, so a town that is only raided still brings in about as much as one that fights. */

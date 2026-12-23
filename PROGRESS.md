@@ -58,3 +58,12 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - The top bar takes two lines on an upright phone instead of four and folds to one (▴); the choice is remembered. With one town the town row is left out; the score moved to the Log tab on phones.
 - ⛶ puts the whole game in the browser's full screen, on the title and in the top bar. It is left out where the browser does not offer it (iPhones, some embedded pages).
 - ⤢ on the map gives it everything below the top bar. On a tall screen it opens closer. A tapped machine opens over the lower part.
+
+## 2026-12-23: more towns, and machines on the road
+- One town is no longer enough for years, and sharing machines between several is the way to last. With several towns the enemy sends its main force (and its boss) to one of them each month; the others see a raid of a fifth of the size with rich loot. The scouts name the town a month ahead. README, Several towns.
+- Moving machines costs 6 gold plus 4 per field of footprint (it was 15 and 10) and takes 3 days instead of 4. The Machines tab sends many at once, time stops when they arrive, and a machine that comes back takes its old place.
+- What a town brings in levels off: drops and wave gold get rarer the more a wave has already paid. More income takes more towns.
+- Waves grow by the same share every month instead of in a straight line between the years. The first year is as before, the second starts gently and ends in a wall, later years are harder. Contracts start at half the old price and grow 6% a month and 10% a town; advanced towns got about a quarter cheaper.
+- The bots of the older tests nearly always stayed in one town (3 of 61 full runs ever had a second), so all earlier results are about one town. They now try out the coming wave in a test battle, spread gold between towns, send guns to where they are missing and clear out a town that is about to fall.
+- Months lasted at the game's real speed, middle value: one town 21 (30 runs, none past 25), several towns without moving a machine 20 (9 runs, 13 to 64), from town to town with all machines 29 (9 runs, 8 to 52), several towns that send machines to each other 55 and 54 (18 runs; 17 of them lasted 47 months or more, 11 still stood when the test was stopped).
+- `tickRate` 12 is fine for a first look at late games but not for the first two years: there it hid that a change had made the start much harder. Check those at the normal 20.
