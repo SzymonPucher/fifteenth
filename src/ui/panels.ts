@@ -106,11 +106,12 @@ function depotTab(g: Game): string {
   if (!fs) return '';
   const waiting = fs.machines.filter((m) => !m.pos);
   const placed = fs.machines.filter((m) => m.pos);
-  let html = `<h3>Waiting in the depot (${waiting.length})</h3>`;
+  const picked = (m: Machine): boolean => (sel.send ? sel.send.has(m.uid) : store.view.selected === m.uid);
+  let html = sendBar(g, fs) + `<h3>Waiting in the depot (${waiting.length})</h3>`;
   if (!waiting.length) html += `<div class="muted">Nothing waiting. Ordered machines appear here when they arrive.</div>`;
   for (const m of waiting) {
     const d = machineDef(m.defId);
-    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div><button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button></div>`;
+    html += `<div class="card click ${picked(m) ? 'sel' : ''}" data-act="${sel.send ? 'picksend' : 'select'}" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div>${sel.send ? '' : `<button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button>`}</div>`;
   }
   const transit = g.transits.filter((t) => t.to === fid);
   if (transit.length) html += `<div class="muted">${transit.length} machine(s) in transit, arriving ${transit.map((t) => formatDate(dateOf(t.arriveDay))).join(', ')}.</div>`;
@@ -120,10 +121,29 @@ function depotTab(g: Game): string {
     const st = machineStats(m, g.facilities[fid], g.day);
     const items = SLOTS.filter((s) => m.items[s]).length;
     const isBar = d.behavior === 'barricade' || d.behavior === 'decoy';
-    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div>
+    html += `<div class="card click ${picked(m) ? 'sel' : ''}" data-act="${sel.send ? 'picksend' : 'select'}" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div>
       <div class="stats">${isBar ? `${Math.round(m.hp)}/${st.hp} HP` : `${m.kills} kills`} · ${items}/${d.slots.length} items${st.rangeBonusTerrain ? ' · high ground' : ''}</div></div></div>`;
   }
   return html;
+}
+
+/** Sending several machines to another town at once. */
+function sendBar(g: Game, fs: FacilityState): string {
+  const others = ownedFacilities(g).filter((f) => f.id !== fs.id);
+  if (!others.length || g.phase !== 'planning' || !fs.machines.length) { sel.send = null; return ''; }
+  if (!sel.send) return `<button class="btn small" data-act="sendmode">Send machines to another town…</button>`;
+  const to = others.find((f) => f.id === sel.sendTo) ?? others.find((f) => f.id === g.target) ?? others[0];
+  sel.sendTo = to.id;
+  const chosen = fs.machines.filter((m) => sel.send!.has(m.uid));
+  const cost = chosen.reduce((a, m) => a + transferCost(m, fs, to), 0);
+  const there = g.day + transferDays(fs, to) + 1;
+  const late = there > nextWaveDay(g.day);
+  return `<div class="sellbar sendbar"><span class="grow">Tap machines to pick them · ${chosen.length} picked</span>
+    <button class="btn small" data-act="sendall">${chosen.length === fs.machines.length ? 'None' : 'All'}</button>
+    <select id="sendTo" class="btn small">${others.map((f) => `<option value="${f.id}" ${f === to ? 'selected' : ''}>to ${esc(facilityDef(f.id).name)}${f.id === g.target ? ' ⚔' : ''}</option>`).join('')}</select>
+    <button class="btn small primary" data-act="send" ${chosen.length && cost <= g.gold ? '' : 'disabled'}>Send ${chosen.length} (${cost}g)</button>
+    <button class="btn small" data-act="sendmode">Done</button></div>
+    <div class="${late ? 'bad' : 'muted'}">${late ? '⚠ They would come too late for the 15th.' : `There by ${formatDate(dateOf(there))}.`} A machine that comes back takes its old place again.</div>`;
 }
 
 /** The two places a settlement has for relics. */
@@ -241,7 +261,7 @@ function contractsTab(g: Game): string {
   for (const f of content.facilities) {
     const fs = g.facilities[f.id];
     const col = !fs.owned ? '#555' : fs.alive ? BIOME_COLORS[f.biome] : '#2a2a2a';
-    html += `<div class="site ${sel.site === f.id ? 'sel' : ''}" data-act="site" data-id="${f.id}" style="left:${f.mapPos[0] * 100}%;top:${f.mapPos[1] * 100}%"><div class="pin" style="background:${col}"></div>${esc(f.name)}${fs.owned && !fs.alive ? ' ✝' : ''}</div>`;
+    html += `<div class="site ${sel.site === f.id ? 'sel' : ''}" data-act="site" data-id="${f.id}" style="left:${f.mapPos[0] * 100}%;top:${f.mapPos[1] * 100}%"><div class="pin" style="background:${col}"></div>${esc(f.name)}${fs.owned && !fs.alive ? ' ✝' : g.target === f.id ? ' ⚔' : ''}</div>`;
   }
   html += `</div>`;
   const sid = sel.site ?? store.view.facility;
@@ -255,7 +275,7 @@ function contractsTab(g: Game): string {
     <div class="muted">${f.bosses.length ? `Bosses: ${f.bosses.map((x) => `${enemyDef(x).name} (${enemyDef(x).season})`).join(', ')}` : 'No seasonal boss: elite waves in boss months.'} · Threat ×${f.difficulty}</div>
     <div class="muted">Season now: ${ses.length ? esc(ses.join(', ')) : 'no effect'}</div>
     ${fs.owned ? (fs.alive ? `<div class="good">Yours since ${formatDate(dateOf(fs.contractDay ?? 1))} · ${fs.wavesSurvived} waves held · ${fs.machines.length} machines</div><button class="btn small" data-act="fac" data-id="${f.id}">View</button>` : `<div class="bad">Fell on ${formatDate(dateOf(fs.lostDay ?? 1))}. The contract is gone for this run.</div>`)
-      : `<button class="btn primary" data-act="contract" data-id="${f.id}" ${g.gold < price || g.phase !== 'planning' ? 'disabled' : ''}>Sign contract: ${price} gold</button><div class="muted">Its waves start on the next 15th. More facilities mean more drops, and more ways to lose.</div>`}</div>`;
+      : `<button class="btn primary" data-act="contract" data-id="${f.id}" ${g.gold < price || g.phase !== 'planning' ? 'disabled' : ''}>Sign contract: ${price} gold</button><div class="muted">Its waves start on the next 15th, from wave 1. Every contract costs more than the one before. With several towns the main force marches on one of them each month, and the others only see a raid.</div>`}</div>`;
   return html;
 }
 

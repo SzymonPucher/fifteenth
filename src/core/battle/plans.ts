@@ -5,7 +5,7 @@ import { nearestOnPath, pointAt, type PathGeom } from '../path';
 import { chance, type RngState } from '../rng';
 import type { EffStats } from '../stats';
 import type { MachineDef } from '../types';
-import { applyDamage } from './damage';
+import { applyDamage, earn } from './damage';
 import { damageMult, effRange, fireAt, inRange, onHitEffects, pickTarget, targetable } from './machines';
 import { fx, type BEnemy, type BMachine, type Battle, type Roller } from './model';
 import { afterHit, put, under } from './specials';
@@ -261,7 +261,7 @@ export function tollGates(bt: Battle): void {
       if (!e.alive || e.flying || e.tolled || Math.abs(e.s - m.s) > 0.35) continue;
       e.tolled = true;
       const pay = Math.max(1, enemyDef(e.defId).bounty * toll * (1 + m.st.goldPerKill));
-      bt.gold += pay;
+      earn(bt, pay);
       fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${Math.round(pay)}g`, tone: 'gold' });
     }
   }

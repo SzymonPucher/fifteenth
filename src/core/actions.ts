@@ -96,7 +96,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = timeBlocked(g);
     if (blocked) return blocked;
     const before = queuedOrders(g);
-    if (before === 0) return fail('Nothing is in production');
+    if (before === 0 && !g.transits.length) return fail('Nothing is on the way');
     advanceUntil(g, 40, () => queuedOrders(g) < before);
     return OK;
   },

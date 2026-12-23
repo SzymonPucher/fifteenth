@@ -39,6 +39,14 @@ function fitBest(uid: number): void {
   if (n) store.toast(`Fitted ${n} item${n === 1 ? '' : 's'} to ${machineDef(m.defId).name}`, 'good');
 }
 
+/** Pickers that change what the panel says. */
+export function onChange(ev: Event): void {
+  const t = ev.target as HTMLSelectElement;
+  if (t.id !== 'sendTo') return;
+  sel.sendTo = t.value;
+  store.changed();
+}
+
 export function onClick(ev: MouseEvent): void {
   const t = (ev.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
   if (!t) return;
@@ -74,7 +82,7 @@ export function onClick(ev: MouseEvent): void {
     case 'day': store.act({ type: 'advance', days: 1 }); break;
     case 'delivery': store.act({ type: 'advanceToDelivery' }); break;
     case 'towave': toWave(); break;
-    case 'fac': store.set({ facility: id!, selected: null, placing: null }); break;
+    case 'fac': sel.send = null; store.set({ facility: id!, selected: null, placing: null }); break;
     case 'tab': store.set({ tab: t.dataset.v as never }); break;
     case 'panelfull': store.set({ panelFull: !store.view.panelFull }); break;
     case 'mapfull': store.set({ mapFull: !store.view.mapFull }); break;
@@ -93,6 +101,21 @@ export function onClick(ev: MouseEvent): void {
     case 'deselect': store.set({ selected: null }); break;
     case 'move': store.act({ type: 'unplace', facility: fid, machine: Number(id) }) && store.set({ placing: Number(id), selected: null }); break;
     case 'sellmachine': store.act({ type: 'sellMachine', facility: fid, machine: Number(id) }) && store.set({ selected: null }); break;
+    case 'sendmode': sel.send = sel.send ? null : new Set(store.view.selected ? [store.view.selected] : []); store.set({ selected: null }); break;
+    case 'picksend': if (sel.send && !sel.send.delete(Number(id))) sel.send.add(Number(id)); store.changed(); break;
+    case 'sendall': {
+      const all = g?.facilities[fid].machines.map((m) => m.uid) ?? [];
+      if (sel.send) sel.send = new Set(all.every((u) => sel.send!.has(u)) ? [] : all);
+      store.changed();
+      break;
+    }
+    case 'send': {
+      const sent = [...(sel.send ?? [])].filter((u) => store.act({ type: 'transfer', from: fid, machine: u, to: sel.sendTo! }, true)).length;
+      sel.send = null;
+      if (sent) store.toast(`${sent} machine${sent === 1 ? '' : 's'} on the way to ${facilityDef(sel.sendTo!).name}.`, 'good');
+      store.changed();
+      break;
+    }
     case 'transfer': {
       const to = (document.getElementById('xferTo') as HTMLSelectElement).value;
       if (store.act({ type: 'transfer', from: fid, machine: Number(id), to })) { store.toast(`On its way to ${facilityDef(to).name}.`, 'good'); store.set({ selected: null }); }

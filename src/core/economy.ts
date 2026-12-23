@@ -19,7 +19,9 @@ export function itemSellPrice(defId: string): number {
 export function contractPrice(g: Game, facility: string): number {
   const b = balance();
   const owned = Object.values(g.facilities).filter((f) => f.owned).length;
-  return Math.round(facilityDef(facility).contractCost * b.contractCostGrowth ** (owned - 1) * (1 - g.contractDiscount));
+  // The longer the war lasts and the more towns are signed, the dearer the next one.
+  const months = monthIndex(dateOf(g.day));
+  return Math.round(facilityDef(facility).contractCost * b.contractPriceStart * b.contractCostGrowth ** (owned - 1) * b.contractMonthlyGrowth ** months * (1 - g.contractDiscount));
 }
 
 export function shopPrice(g: Game): number | null {

@@ -2,7 +2,7 @@
 import { renderModal, renderToast, onTipMove } from './dialogs';
 import { onFullscreenChange } from './fullscreen';
 import { renderFacTabs, renderHud, renderStageHud } from './hud';
-import { onClick, onKey } from './input';
+import { onChange, onClick, onKey } from './input';
 import { renderPanel } from './panels';
 import { store } from './store';
 import { renderTitle } from './title';
@@ -14,6 +14,7 @@ export function mountUI(): void {
   store.subscribe(queueRender);
   onFullscreenChange(queueRender);
   document.addEventListener('click', onClick);
+  document.addEventListener('change', onChange);
   document.addEventListener('keydown', onKey);
   document.addEventListener('mousemove', onTipMove);
   renderAll();

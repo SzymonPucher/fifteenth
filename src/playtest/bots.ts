@@ -32,17 +32,17 @@ export interface BotConfig {
 }
 
 export const BOTS: Record<string, BotConfig> = {
-  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3 },
-  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, safety: 1.2, margin: 1.2 },
+  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.05, margin: 1.3 },
+  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, safety: 1, margin: 1.2 },
   turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, safety: 99, margin: 1.15 },
-  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, safety: 2.2, margin: 1.4 },
-  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, safety: 1.5, margin: 1.5 },
-  // Balanced, but its machines stay where they are: what moving them is measured against.
-  settler: { name: 'settler', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3, settled: true },
+  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, safety: 1.3, margin: 1.4 },
+  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, safety: 1.15, margin: 1.5 },
+  // Balanced, but it never moves a machine, only sells it: what moving them is measured against.
+  settler: { name: 'settler', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.05, margin: 1.3, settled: true },
   // One town at a time: when it is lost, everything worth moving goes to the next one.
-  mover: { name: 'mover', expand: 'flee', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3 },
+  mover: { name: 'mover', expand: 'flee', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.05, margin: 1.3 },
   // Balanced, but it never upgrades: what saving up is measured against.
-  thrifty: { name: 'thrifty', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 99, ceiling: 100 },
+  thrifty: { name: 'thrifty', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.05, margin: 99, ceiling: 100 },
 };
 
 /** How much an item is worth on a specific machine at a facility. */
@@ -378,7 +378,7 @@ function tryOut(g: Game, fs: FacilityState, cfg: BotConfig): number {
   if (cfg.expand === 'never') return holds(g, fs, spare) ? spare : 1;
   if (holds(g, fs, Math.max(spare, cfg.safety))) return Math.max(spare, cfg.safety) * 1.2;
   if (cfg.safety > spare && holds(g, fs, spare)) return (spare + cfg.safety) / 2;
-  return holds(g, fs, 1) ? 1 + (spare - 1) / 2 : 0.7;
+  return holds(g, fs, 1) ? 1 + (spare - 1) / 2 : holds(g, fs, 0.8) ? 0.9 : 0.6;
 }
 
 /** What stands in a town, waits in its depot and is on order for it, in gold. */
@@ -399,7 +399,7 @@ function margin(g: Game, fs: FacilityState, cfg: BotConfig): number {
   return t.margin ? (t.margin * plannedWorth(g, fs)) / t.worth : plannedWorth(g, fs) / FIRST_GUNS;
 }
 /** Gold in machines that a new town needs for its first wave. */
-const FIRST_GUNS = 260;
+const FIRST_GUNS = 380;
 
 /** Whether every town would hold the scouted wave with enough to spare to save up for something better. */
 const canWait = (g: Game, cfg: BotConfig): boolean => heldTowns(g).every((fs) => fs.machines.length >= 10 && margin(g, fs, cfg) >= cfg.margin);
@@ -462,11 +462,11 @@ function wantsExpansion(g: Game, cfg: BotConfig): boolean {
 /** The day a shop is done with everything on order. */
 const shopFree = (g: Game, shop: number): number => orderETAs(g, shop).at(-1)?.day ?? g.day;
 
-function considerExpansion(g: Game, cfg: BotConfig): void {
+function considerExpansion(g: Game, cfg: BotConfig): boolean {
   // Only while there is time to build the new town up before its first wave, and gold to do it with.
-  if (waveDayIndex(g) - Math.min(...g.shops.map((_, i) => shopFree(g, i))) < 9 || !wantsExpansion(g, cfg)) return;
+  if (waveDayIndex(g) - Math.min(...g.shops.map((_, i) => shopFree(g, i))) < 9 || !wantsExpansion(g, cfg)) return false;
   const c = cheapestOpenContract(g);
-  if (c && g.gold >= c.price + FIRST_GUNS) dispatch(g, { type: 'buyContract', facility: c.id });
+  return !!c && g.gold >= c.price + FIRST_GUNS && dispatch(g, { type: 'buyContract', facility: c.id }).ok;
 }
 
 /** Gold to hold back for the next contract once every site is safe enough. */
@@ -482,22 +482,30 @@ function expansionReserve(g: Game, cfg: BotConfig): number {
 const lastMoveDay = (g: Game): number => waveDayIndex(g) - balance().transferDays - 1;
 
 const reinforced = new WeakMap<Game, number>();
-/** Once a month: send what the raided towns can spare to the town the main force marches on. */
+/** Once a month: send what the safe towns can spare to the one the main force marches on, and to any other that would not hold. */
 function reinforce(g: Game, cfg: BotConfig): void {
   const month = monthIndex(dateOf(waveDayIndex(g)));
-  if (cfg.settled || !g.target || givenUp(g).has(g.target) || reinforced.get(g) === month || g.day > lastMoveDay(g)) return;
+  if (cfg.settled || reinforced.get(g) === month || g.day > lastMoveDay(g)) return;
   reinforced.set(g, month);
-  const to = g.facilities[g.target];
-  const cost = (m: Machine) => machineDef(m.defId).cost;
-  for (const fs of heldTowns(g).filter((o) => o !== to).sort((a, b) => townWorth(b) - townWorth(a))) {
-    if (margin(g, to, cfg) >= Math.max(2, cfg.safety)) return;
-    const dear = fs.machines.filter((m) => cost(m) >= 130 && machineDef(m.defId).placement === 'off').sort((a, b) => cost(b) - cost(a));
-    let n = dear.length;
-    const left = () => fs.machines.filter((m) => !dear.slice(0, n).includes(m));
-    while (n > 0 && !holds(g, fs, SPARED, left())) n = Math.floor(n / 2);
-    for (const m of dear.slice(0, n)) if (g.gold >= transferCost(m, fs, to)) dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
-    if (n) trials.get(g)?.set(fs.id, { month, margin: SPARED, worth: Math.max(1, townWorth(fs)) });
+  const wanted = (fs: FacilityState) => (fs.id === g.target ? 2 : SPARED);
+  const needy = heldTowns(g).filter((fs) => margin(g, fs, cfg) < wanted(fs)).sort((a, b) => margin(g, a, cfg) - margin(g, b, cfg));
+  for (const to of needy) {
+    for (const fs of heldTowns(g).filter((o) => !needy.includes(o)).sort((a, b) => townWorth(b) - townWorth(a))) {
+      if (margin(g, to, cfg) >= wanted(to)) break;
+      sendSpare(g, fs, to, month);
+    }
   }
+}
+
+/** Send the dearest guns a town can do without. */
+function sendSpare(g: Game, fs: FacilityState, to: FacilityState, month: number): void {
+  const cost = (m: Machine) => machineDef(m.defId).cost;
+  const dear = fs.machines.filter((m) => cost(m) >= 2.5 * transferCost(m, fs, to) && machineDef(m.defId).damage > 0 && machineDef(m.defId).placement === 'off' && !helps(m)).sort((a, b) => cost(b) - cost(a));
+  let n = dear.length;
+  const left = () => fs.machines.filter((m) => !dear.slice(0, n).includes(m));
+  while (n > 0 && !holds(g, fs, SPARED, left())) n = Math.floor(n / 2);
+  for (const m of dear.slice(0, n)) if (g.gold >= transferCost(m, fs, to)) dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
+  if (n) trials.get(g)?.set(fs.id, { month, margin: SPARED, worth: Math.max(1, townWorth(fs)) });
 }
 /** How much tougher than scouted a raid may be for the machines that stay behind. */
 const SPARED = 1.3;
@@ -528,7 +536,7 @@ function abandonLost(g: Game, cfg: BotConfig): void {
     givenUp(g).add(fs.id);
     g.shops.forEach((sh, shop) => { for (const o of sh.queue.filter((x) => x.facilityId === fs.id)) dispatch(g, { type: 'cancelOrder', shop, order: o.uid }); });
     // The dearest first; small guns pay for the carts.
-    for (const m of fs.machines.slice().sort((a, b) => machineDef(b.defId).cost - machineDef(a.defId).cost)) {
+    if (!cfg.settled) for (const m of fs.machines.slice().sort((a, b) => machineDef(b.defId).cost - machineDef(a.defId).cost)) {
       const fare = transferCost(m, fs, to);
       if (!fs.machines.includes(m) || machineDef(m.defId).cost * (1 - balance().machineSellRefund) < fare) continue;
       while (g.gold < fare && fs.machines.length > 1 && sellWorst());
@@ -598,8 +606,8 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
       continue;
     }
     manageItems(g, cfg);
+    if (considerExpansion(g, cfg)) reinforced.delete(g);
     reinforce(g, cfg);
-    considerExpansion(g, cfg);
     considerShop(g, cfg);
     const reserve = expansionReserve(g, cfg);
     spendOnMachines(g, rng, cfg, reserve);

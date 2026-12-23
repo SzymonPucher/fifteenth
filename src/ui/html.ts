@@ -22,11 +22,14 @@ export const sel: {
   site: string | null;
   /** Items picked in multi-select mode (null when the mode is off). */
   many: Set<number> | null;
+  /** Machines picked to be sent to another town (null when not picking), and where to. */
+  send: Set<number> | null;
+  sendTo: string | null;
   /** Which items the inventory shows, in what order, and how many cells of them. */
   slot: ItemSlot | 'all';
   sort: 'value' | 'fit' | 'new';
   shown: number;
-} = { item: null, market: null, site: null, many: null, slot: 'all', sort: 'value', shown: PAGE };
+} = { item: null, market: null, site: null, many: null, send: null, sendTo: null, slot: 'all', sort: 'value', shown: PAGE };
 
 export const STAT_NAMES: Record<StatKey, string> = {
   damage: 'Damage', fireRate: 'Fire rate', range: 'Range', armorPiercing: 'Armor-piercing', critChance: 'Critical chance', splashRadius: 'Splash radius',

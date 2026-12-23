@@ -159,3 +159,40 @@ test('the top bar keeps its lines on a narrow phone with a lot of gold', async (
   await page.screenshot({ path: 'test-results/narrow-battle-open.png' });
   expect(await height()).toBeLessThan(100);
 });
+
+test('machines are sent to the town the main force marches on', async ({ page }, info) => {
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  // Two towns, the main force on its way to the second, and three machines in the first.
+  await page.evaluate(() => {
+    const st = (window as unknown as { fifteenth: { store: any } }).fifteenth.store;
+    const g = st.game;
+    const home = st.view.facility;
+    const other = home === 'clockwork_foundry' ? 'drowned_harbor' : 'clockwork_foundry';
+    g.pendingEvent = null;
+    g.gold = 5000;
+    st.act({ type: 'buyContract', facility: other });
+    g.pendingEvent = null;
+    g.target = other;
+    g.nextWaves[other].force = 'main';
+    g.nextWaves[home].force = 'raid';
+    for (const defId of ['cannon', 'gatling', 'long_cannon']) g.facilities[home].machines.push({ uid: g.nextUid++, defId, items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 });
+    st.set({ facility: home, tab: 'depot' });
+  });
+  await expect(page.locator('#factabs')).toContainText('main force');
+  await expect(page.locator('#stagehud')).toContainText('only a raid');
+  await page.locator('[data-act="sendmode"]').click();
+  await page.locator('[data-act="picksend"]').first().click();
+  await expect(page.locator('.sellbar')).toContainText('1 picked');
+  await page.locator('[data-act="sendall"]').click();
+  await expect(page.locator('.sellbar')).toContainText('3 picked');
+  await expect(page.locator('#sendTo')).toHaveValue(/.+/);
+  await page.screenshot({ path: `test-results/send-${info.project.name}.png` });
+  await page.locator('[data-act="send"]').click();
+  const state = await page.evaluate(() => { const g = (window as unknown as { fifteenth: { store: any } }).fifteenth.store.game; return { road: g.transits.length, to: g.transits[0]?.to === g.target }; });
+  expect(state).toEqual({ road: 3, to: true });
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over).toBeLessThanOrEqual(1);
+  expect(errs).toEqual([]);
+});

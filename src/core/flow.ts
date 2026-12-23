@@ -53,6 +53,7 @@ function planWaves(g: Game, day: number): void {
   // New towns are not worth the march yet: their first waves are the small ones they always were.
   const known = towns.filter((fs) => townWave(day, fs.contractDay) >= balance().firstMarch).map((fs) => fs.id);
   g.target = pickTarget(g.rng, known, g.target);
+  if (g.target) log(g, `The scouts are back: the main force marches on ${facilityDef(g.target).name} next.`, 'bad');
   for (const fs of towns) {
     const force = g.target && known.includes(fs.id) ? (fs.id === g.target ? 'main' : 'raid') : undefined;
     g.nextWaves[fs.id] = planWave(g.rng, fs.id, day, fs.contractDay, force);

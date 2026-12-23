@@ -27,7 +27,7 @@ export function renderHud(g: Game): void {
       ${speedBtn(0, '❚❚', '0')}${speedBtn(1, '1×', '1')}${speedBtn(2, '2×', '2')}${speedBtn(4, '4×', '3')}${speedBtn(8, '8×', '4')}
       <button class="btn small extra" data-act="skip">Skip ⏭</button>` : `
       <button class="btn small extra" data-act="day">+1 day<span class="kbd">N</span></button>
-      <button class="btn small extra" data-act="delivery" ${g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>Next delivery<span class="kbd">␣</span></button>
+      <button class="btn small extra" data-act="delivery" ${g.transits.length || g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>Next delivery<span class="kbd">␣</span></button>
       <button class="btn primary small" data-act="towave" aria-label="To the 15th"><span class="extra">To the 15th </span>⚔<span class="kbd">↵</span></button>`}</div>
     <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`;
 }
@@ -40,7 +40,7 @@ export function renderFacTabs(g: Game): void {
     const waiting = fs.machines.filter((m) => !m.pos).length;
     return `<button class="ftab ${store.view.facility === fs.id ? 'on' : ''}" data-act="fac" data-id="${fs.id}" ${fs.alive ? '' : 'disabled style="opacity:.4;text-decoration:line-through"'}>
       <span class="dot ${bt && !bt.done ? 'war' : ''}" style="${fs.alive ? '' : 'background:#555'}"></span>${esc(facilityDef(fs.id).name)}
-      ${bt && !bt.done ? `<span class="hud-sub">${left} left</span>` : ''}${waiting ? `<span class="tag warn">${waiting} to place</span>` : ''}</button>`;
+      ${bt && !bt.done ? `<span class="hud-sub">${left} left</span>` : ''}${!bt && fs.alive && g.target === fs.id ? '<span class="tag warn" title="The main force marches here this month">⚔ main force</span>' : ''}${waiting ? `<span class="tag warn">${waiting} to place</span>` : ''}</button>`;
   }).join('') + `<button class="ftab" data-act="tab" data-v="contracts">+ Contract</button>`;
 }
 
@@ -72,7 +72,7 @@ export function renderStageHud(g: Game): void {
       for (const grp of plan.groups) counts.set(grp.defId, (counts.get(grp.defId) ?? 0) + grp.count);
       const wd = nextWaveDay(g.day);
       const se = describeSeason(seasonEffects(fid, wd));
-      html += `<div class="wavebar"><span class="lbl">Scouts report for ${MONTH_NAMES[dateOf(wd).month]} 15th · wave ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? ': <b class="bad">elite wave</b>' : ''}</span>
+      html += `<div class="wavebar"><span class="lbl">Scouts report for ${MONTH_NAMES[dateOf(wd).month]} 15th · wave ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? ': <b class="bad">elite wave</b>' : ''}${plan.force === 'main' ? ' · <b class="bad">the main force comes here</b>' : plan.force === 'raid' ? ' · <b class="good">only a raid</b>' : ''}</span>
         ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}
         ${se.length ? `<span class="muted">${esc(se.join(' · '))}</span>` : ''}</div>`;
     }

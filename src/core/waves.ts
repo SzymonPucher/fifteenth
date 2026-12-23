@@ -129,7 +129,7 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   const plan: WavePlan = { facilityId, month: monthIndex(date), wave: month + 1, groups: [], hpMult, speedMult, armorAdd, label: '' };
 
   if (force) plan.force = force;
-  if (force === 'raid') budget *= b.raidShare;
+  if (force) budget *= force === 'raid' ? b.raidShare : b.mainShare;
 
   // Bosses march with the main force.
   if (isBossMonth(date.month) && month > 0 && force !== 'raid') {
