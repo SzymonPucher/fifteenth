@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { content } from '../src/core/content';
 import icons from '../src/data/item-icons.json';
 import { pathOf, pointAt, pointInPoly } from '../src/core/path';
+import { optionEffects } from '../src/core/events';
 import { RARITIES, SLOTS } from '../src/core/types';
 import { enemyCost } from '../src/core/waves';
 
@@ -141,23 +142,41 @@ if (starters.length !== 3) err(`facilities: expected three starting facilities, 
 
 // Events
 dupes('event', content.events);
-const KNOWN = new Set(['gold', 'goldRange', 'item', 'loseItem', 'shopClosed', 'modifier', 'nextWaveDrops', 'nextWaveHp', 'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule', 'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders', 'log', 'plan', 'relic']);
-const setFlags = new Set<string>();
+const KNOWN = new Set(['gold', 'goldRange', 'item', 'loseItem', 'roll', 'shopClosed', 'modifier', 'nextWaveDrops', 'nextWaveHp', 'nextWaveSpeed', 'joinWave', 'cutWave', 'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule', 'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders', 'plan', 'relic']);
 const eventIds = new Set(content.events.map((e) => e.id));
-for (const ev of content.events) for (const o of ev.options) for (const ef of o.effects) if (ef.type === 'flag') setFlags.add(String(ef.flag));
+const eventEffects = content.events.flatMap((ev) => ev.options.flatMap(optionEffects));
+const setFlags = new Set(eventEffects.filter((ef) => ef.type === 'flag').map((ef) => String(ef.flag)));
+for (const e of content.enemies) setFlags.add(`boss:${e.id}`);
+const scheduled = new Set(eventEffects.filter((ef) => ef.type === 'schedule').map((ef) => String(ef.event)));
+const usedFlags = new Set(content.events.flatMap((ev) => [...(ev.requiresFlags ?? []), ...(ev.forbidsFlags ?? []), ...ev.options.flatMap((o) => [...(o.requires ?? []), ...(o.forbids ?? [])])]));
 for (const ev of content.events) {
-  if (!ev.options.length) err(`event ${ev.id}: no options`);
-  for (const fl of ev.requiresFlags ?? []) if (!setFlags.has(fl)) err(`event ${ev.id}: requires flag ${fl} that nothing sets`);
-  for (const o of ev.options)
-    for (const ef of o.effects) {
-      if (!KNOWN.has(ef.type)) err(`event ${ev.id}: unknown effect ${ef.type}`);
-      if (ef.type === 'schedule' && !eventIds.has(String(ef.event))) err(`event ${ev.id}: schedules unknown event ${String(ef.event)}`);
-      if (ef.type === 'machine' && ef.id && !machineIds.has(String(ef.id))) err(`event ${ev.id}: unknown machine ${String(ef.id)}`);
-      if (ef.type === 'item' && ef.id && !itemIds.has(String(ef.id))) err(`event ${ev.id}: unknown item ${String(ef.id)}`);
+  const bad = (m: string) => err(`event ${ev.id}: ${m}`);
+  if (!ev.options.length) bad('no options');
+  for (const id of ev.facilities ?? []) if (!facilityIds.has(id)) bad(`unknown facility ${id}`);
+  for (const id of ev.biomes ?? []) if (!biomeIds.has(id)) bad(`unknown biome ${id}`);
+  for (const fl of ev.requiresFlags ?? []) if (!setFlags.has(fl)) bad(`requires flag ${fl} that nothing sets`);
+  // Whatever the player owns and did before, there has to be a way out of the dialog.
+  if (!ev.options.some((o) => !o.cost && !o.gives && !o.requires && !o.forbids)) bad('has no option that is always open');
+  if (ev.options.filter((o) => !o.requires).length > 3) bad('more than three options');
+  if (ev.trigger === 'chain' && !scheduled.has(ev.id)) bad('chain event that nothing schedules');
+  if (ev.trigger !== 'chain' && scheduled.has(ev.id)) bad('is scheduled, but not a chain event');
+  if (!ev.generic) {
+    if (ev.text.length < 150) warn(`event ${ev.id}: short for a story`);
+    for (const o of ev.options) if (!o.outcome && !o.effects.some((ef) => ef.type === 'roll')) bad(`option "${o.label}" does not say what happens`);
+  }
+  for (const o of ev.options) {
+    for (const fl of o.requires ?? []) if (!setFlags.has(fl)) bad(`option requires flag ${fl} that nothing sets`);
+    for (const ef of optionEffects(o)) {
+      if (!KNOWN.has(ef.type)) bad(`unknown effect ${ef.type}`);
+      if (ef.type === 'schedule' && !eventIds.has(String(ef.event))) bad(`schedules unknown event ${String(ef.event)}`);
+      if ((ef.type === 'machine' || ef.type === 'unlock') && !machineIds.has(String(ef.machine))) bad(`unknown machine ${String(ef.machine)}`);
+      if ((ef.type === 'item' || ef.type === 'relic') && ef.id && !itemIds.has(String(ef.id))) bad(`unknown item ${String(ef.id)}`);
+      if (ef.type === 'item' && !ef.id && ![...RARITIES, 'treasure'].includes(String(ef.rarity))) bad(`unknown rarity ${String(ef.rarity)}`);
+      if ((ef.type === 'joinWave' || ef.type === 'cutWave') && ef.enemy && !enemyIds.has(String(ef.enemy))) bad(`unknown enemy ${String(ef.enemy)}`);
+      if (ef.type === 'flag' && !usedFlags.has(String(ef.flag))) warn(`event ${ev.id}: flag ${String(ef.flag)} is never looked at`);
     }
-  if (ev.trigger === 'chain' && !content.events.some((x) => x.options.some((o) => o.effects.some((ef) => ef.type === 'schedule' && ef.event === ev.id)))) warn(`event ${ev.id}: chain event that nothing schedules`);
+  }
 }
-void facilityIds;
 
 console.log(`Content: ${content.items.length} items, ${content.machines.length} machines (${families.size} families), ${content.enemies.length} enemies, ${content.facilities.length} facilities, ${content.events.length} events.`);
 console.log(`${flavorOnly} item specials are flavor text only.`);

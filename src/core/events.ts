@@ -116,7 +116,8 @@ export function applyEventOption(g: Game, option: number): Result {
   if (blocked) return { ok: false, error: blocked };
   addFlag(g, `seen:${e.id}`);
   const told = [opt.outcome ?? ''];
-  g.outcome = { title: e.title, text: '', lines: [] };
+  const title = eventText(pe.facilityId, e.title);
+  g.outcome = { title, text: '', lines: [] };
   if (opt.cost) {
     const price = eventGold(g, opt.cost);
     g.gold -= price;
@@ -127,11 +128,16 @@ export function applyEventOption(g: Game, option: number): Result {
     g.inventory.splice(g.inventory.indexOf(it), 1);
     note(g, `Gave away ${itemDef(it.defId).name}.`, 'info');
   }
-  applyEffects(g, opt.effects, { facilityId: pe.facilityId, title: e.title, told });
+  applyEffects(g, opt.effects, { facilityId: pe.facilityId, title, told });
   g.outcome.text = eventText(pe.facilityId, told.filter((t) => t).join('\n\n'));
   g.pendingEvent = null;
   return { ok: true };
 }
+
+/** Every effect an option can have, those of its lucky and unlucky outcomes included. */
+export const optionEffects = (o: EventOption): EventEffect[] => flat(o.effects);
+const flat = (list: EventEffect[]): EventEffect[] =>
+  list.flatMap((fx) => (fx.type === 'roll' ? [fx, ...(fx.outcomes as { effects: EventEffect[] }[]).flatMap((x) => flat(x.effects))] : [fx]));
 
 interface Telling {
   facilityId?: string;
@@ -156,7 +162,9 @@ function addFlag(g: Game, flag: string): void {
 
 const percent = (mult: number): string => `${Math.round(Math.abs(mult - 1) * 100)}%`;
 
-function randomItem(g: Game, rarity: Rarity): string {
+/** `treasure` is the great find of a story: rare at first, epic once the run is some months old. */
+function randomItem(g: Game, wanted: Rarity | 'treasure'): string {
+  const rarity = wanted !== 'treasure' ? wanted : monthIndex(dateOf(g.day)) < balance().treasureMonth ? 'rare' : 'epic';
   const pool = itemsByRarity(rarity);
   return pool[Math.floor(rand(g.rng) * pool.length)].id;
 }
@@ -201,6 +209,8 @@ function cutWave(g: Game, facilityId: string, share: number, enemy?: string): vo
       grp.count--; total--; gone++;
       left -= cost;
     }
+    // The next kind is only touched once this one is gone.
+    if (grp.count > 0) break;
   }
   c.plan.groups = c.plan.groups.filter((x) => x.count > 0);
   if (gone) note(g, `${gone} fewer enemies in the next wave at ${facilityDef(facilityId).name}.`, 'good');
@@ -219,7 +229,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       break;
     case 'item':
       for (let i = 0; i < num('count', 1); i++) {
-        const id = str('id') || randomItem(g, str('rarity') as Rarity);
+        const id = str('id') || randomItem(g, str('rarity') as Rarity | 'treasure');
         g.inventory.push({ uid: uid(g), defId: id });
         note(g, `Received an item: ${itemDef(id).name}.`, 'good');
       }

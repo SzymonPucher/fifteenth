@@ -41,7 +41,7 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   const kind = !e.generic ? '' : e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice';
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
   const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
-  return `<div class="dialog event"><h2>${esc(e.title)}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
+  return `<div class="dialog event"><h2>${esc(eventText(pe.facilityId, e.title))}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
     ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}<div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div><div class="opts">${buttons}</div></div>`;
 }
 

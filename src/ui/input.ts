@@ -173,7 +173,7 @@ function placeNext(): void {
 export function onKey(ev: KeyboardEvent): void {
   const g = store.game;
   if (!g || (ev.target as HTMLElement).tagName === 'INPUT') return;
-  if (g.pendingEvent && g.phase === 'planning' && /^[1-4]$/.test(ev.key)) {
+  if (g.pendingEvent && g.phase === 'planning' && /^[1-6]$/.test(ev.key)) {
     // The number is the button's place in the list; options that are not offered are not counted.
     const offered = eventDef(g.pendingEvent.defId).options.flatMap((o, i) => (optionOffered(g, o) ? [i] : []));
     const option = offered[Number(ev.key) - 1];

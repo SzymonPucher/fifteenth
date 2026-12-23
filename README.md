@@ -16,7 +16,7 @@ On Windows the native Rollup binary can be blocked; package.json overrides Rollu
 
 ## Keys
 
-Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–3 answer an event · mouse wheel zoom · drag to pan
+Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
 
 ## Checks
 
