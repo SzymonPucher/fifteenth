@@ -4,7 +4,7 @@ import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/co
 import { score, type Game } from '../core/game';
 import { eventText } from '../core/events';
 import { store } from './store';
-import { $, esc, img, itemCell, itemDetail, machineLine } from './html';
+import { $, esc, img, itemCell, itemDetail, machineLine, trickLine } from './html';
 
 /** Drops shown in a wave report; a big wave leaves far more. */
 const SHOWN = 36;
@@ -19,7 +19,7 @@ function dropGrid(drops: string[]): string {
 
 function planFound(id: string): string {
   const d = machineDef(id);
-  return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">Plans found! You can now build:</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div></div>`;
+  return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">Plans found! You can now build:</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div></div>`;
 }
 
 export function renderModal(g: Game): void {
@@ -66,7 +66,7 @@ export function onTipMove(ev: MouseEvent): void {
   let html = '';
   if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);
   else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · speed ${d.speed} · armor ${Math.round(d.armor * 100)}%${d.flying ? ' · flying' : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
-  else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}<br>Footprint ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
+  else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}Footprint ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;
   tip.style.display = 'block';
   const x = Math.min(window.innerWidth - 310, ev.clientX + 14);

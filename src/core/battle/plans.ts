@@ -8,6 +8,7 @@ import type { MachineDef } from '../types';
 import { applyDamage } from './damage';
 import { damageMult, effRange, fireAt, inRange, onHitEffects, pickTarget, targetable } from './machines';
 import { fx, type BEnemy, type BMachine, type Battle, type Roller } from './model';
+import { afterHit, put, under } from './specials';
 
 /** What holding an enemy back is worth the next time: every shove, scare or grip tires the trick out a little. */
 export function grip(e: BEnemy, tire = 1): number {
@@ -77,6 +78,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     const { dmg, crit } = swing(bt, rng, m, st);
     for (const e of c.hits) {
       hit(bt, rng, m, st, e, dmg * (e.flying ? 2 : 1), { crit });
+      afterHit(bt, m, e, g);
       if (e.alive) push(e, P.push * (e.flying ? 2 : 1) * (e.boss ? 0.25 : 1 - e.armor * 0.5) * grip(e, P.push), g);
     }
     fx(bt, { k: 'cone', from: m.uid, x: m.x, y: m.y, a: c.a, arc: P.arc, r: c.r, type: 'wind' });
@@ -102,6 +104,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     const { dmg, crit } = swing(bt, rng, m, st);
     for (const e of hits) {
       hit(bt, rng, m, st, e, dmg * (P.wounded && e.hp < e.maxHp / 2 ? 1 + P.wounded : 1), { crit });
+      if (P.bleed && e.alive) put(bt, e, 'bleed', P.bleed, 3, m.uid);
       if (P.stun && e.alive && !e.boss) e.stunUntil = Math.max(e.stunUntil, bt.t + P.stun * grip(e, 0.5));
     }
     fx(bt, { k: 'bite', from: m.uid, pts: hits.slice(0, 6).map((e) => [e.x, e.y]), type: st.damageType });
@@ -127,6 +130,8 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
       const e = near.reduce((a, b) => (b.hp > a.hp ? b : a));
       hit(bt, rng, m, st, e, dmg * (e.boss ? 1.5 : 1), { crit });
     }
+    // One clean cut, and the blade is up again.
+    if (P.again && doomed.length) m.cooldown -= P.again;
     fx(bt, P.all ? { k: 'pulse', x: m.x, y: m.y, r, type: 'bell' } : { k: 'bite', from: m.uid, pts: [[(doomed[0] ?? near[0]).x, (doomed[0] ?? near[0]).y]], type: st.damageType });
     return true;
   },
@@ -184,7 +189,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     const e = pickTarget(bt, m, st);
     if (!e) return false;
     const P = d.params!;
-    bt.patches.push({ x: e.x, y: e.y, r: st.splash || 1.2, slow: st.slow, until: bt.t + P.gasTime, oil: 0, gas: st.damage * damageMult(bt, m), mark: P.gasMark ?? 0, air: st.targets === 'both', src: m.uid });
+    bt.patches.push({ x: e.x, y: e.y, r: st.splash || 1.2, slow: st.slow, until: bt.t + P.gasTime, oil: 0, gas: st.damage * damageMult(bt, m), mark: P.gasMark ?? 0, air: st.targets === 'both', src: m.uid, spread: P.spread });
     fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: e.x, y2: e.y, type: 'physical', behavior: 'cloud', to: e.id, toDef: e.defId });
     return true;
   },
@@ -309,6 +314,8 @@ export function gasAndStings(bt: Battle, rng: RngState, dt: number): void {
         if (!e.alive) break;
       }
     }
+    const bleed = under(bt, e, 'bleed');
+    if (bleed) applyDamage(bt, rng, e, bleed * dt, 'physical', bt.machines.find((o) => o.uid === e.on!.bleed!.src) ?? null, { direct: false, isBurn: true });
     if (e.alive && e.stingUntil > bt.t) applyDamage(bt, rng, e, e.sting * dt, 'physical', bt.machines.find((o) => o.uid === e.stingSrc) ?? null, { direct: false, isBurn: true });
   }
 }

@@ -179,7 +179,7 @@ function resolveWaves(g: Game): void {
         const d = machineDef(m.defId);
         if (isBlocker(d)) {
           m.hp = Math.max(0, bm.hp);
-          if (m.hp > 0) m.hp = Math.min(bm.maxHp, m.hp + bm.maxHp * (bt.town.repair ?? 0));
+          if (m.hp > 0) m.hp = Math.min(bm.maxHp, m.hp + bm.maxHp * (bt.town.repair ?? 0) + (bm.maxHp - m.hp) * (machineDef(m.defId).params?.masons ?? 0));
           if (m.hp <= 0) {
             fs.machines.splice(fs.machines.indexOf(m), 1);
             for (const it of Object.values(m.items)) if (it) g.inventory.push(it);

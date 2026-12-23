@@ -463,8 +463,17 @@ export class MapScene extends Phaser.Scene {
     if (bt) {
       for (const p of bt.patches) {
         if (p.gas) { this.gas(p, bt.t); continue; }
-        o.fillStyle(hex(p.oil > 0 ? P.umber500 : P.ink), 0.45);
-        o.fillPoints(isoCircle(p.x, p.y, p.r, 20).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
+        const ring = isoCircle(p.x, p.y, p.r, 20).map((q) => new Phaser.Math.Vector2(q.x, q.y));
+        o.fillStyle(hex(p.fire ? P.rust : p.glue ? P.paperDim : p.oil > 0 ? P.umber500 : P.ink), p.fire || p.glue ? 0.3 : 0.45);
+        o.fillPoints(ring, true);
+        if (p.fire) for (let i = 0; i < 9; i++) {
+          // Small flames, each flickering in its own time.
+          const a = i * 2.4;
+          const q = iso(p.x + Math.cos(a) * p.r * (0.25 + 0.07 * i), p.y + Math.sin(a) * p.r * (0.25 + 0.07 * i));
+          const h = 5 + 4 * Math.sin(bt.t * 9 + i * 1.7);
+          o.fillStyle(hex(i % 2 ? P.ochre : P.ochreLight), 0.75);
+          o.fillEllipse(q.x, q.y - h / 2, 5, h + 3);
+        }
       }
       const path = pathOf(facilityDef(fs.id).map);
       for (const m of bt.machines) {

@@ -2,23 +2,25 @@
 // with one more machine; the measure is how much tougher the wave can get before the town falls, told as the gold it would
 // take to get there with more small guns instead. A machine worth more than its price is a reason to save up for it.
 // Usage: npm run lab -- [ids|plans|shop] [--towns a,b] [--seeds 1] [--stage 0..2]
+//        npm run lab -- [ids|plans|shop] --purpose [--in swarm,armor]   what each machine is for: its worth against nine kinds of waves
 import { createBattle, stepBattle } from '../core/battle';
 import { dayIndexOf, WAVE_DAY } from '../core/calendar';
-import { content, itemDef, machineDef } from '../core/content';
+import { content, enemyDef, itemDef, machineDef } from '../core/content';
 import { newGame } from '../core/game';
 import { itemScore } from '../core/itemscore';
 import { candidateSpots } from '../core/placement';
 import { makeRng, rand, weightedPick } from '../core/rng';
 import { RARITIES, type FacilityState, type Machine, type Rarity } from '../core/types';
-import { planWave } from '../core/waves';
+import { enemyCost, planWave, waveBudget, type WavePlan } from '../core/waves';
 import { copiedCost } from './bots';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : d);
 const which = args[0] && !args[0].startsWith('--') ? args[0] : 'plans';
 const ids = which === 'plans' || which === 'shop' ? content.machines.filter((m) => !!m.plan === (which === 'plans')).map((m) => m.id) : which.split(',');
-const towns = opt('towns', 'drowned_harbor,frostbound_mine,clockwork_foundry').split(',');
+const towns = opt('towns', args.includes('--purpose') ? 'drowned_harbor,frostbound_mine' : 'drowned_harbor,frostbound_mine,clockwork_foundry').split(',');
 const seeds = Number(opt('seeds', '1'));
+const purpose = args.includes('--purpose');
 
 /** Three moments in a run: the month, what the town's machines are worth by then, and how many items it kept. */
 const STAGES = [{ month: 6, worth: 600, items: 30 }, { month: 13, worth: 1500, items: 80 }, { month: 21, worth: 3200, items: 150 }];
@@ -94,11 +96,36 @@ function pool(seed: number, n: number): string[] {
   }).sort((a, b) => itemDef(b).baseValue - itemDef(a).baseValue);
 }
 
+/** Kinds of waves a player meets, each mostly one trouble: which attackers, and their shares of the wave. */
+const SITUATIONS: Record<string, Record<string, number>> = {
+  swarm: { orc_raider: 0.7, corpse: 0.3 },
+  armor: { iron_sentinel: 1 },
+  fast: { elf_skirmisher: 0.8, cinder_wisp: 0.2 },
+  fliers: { ticking_gull: 0.5, gasmoth_shepherd: 0.3, orc_raider: 0.2 },
+  healers: { hollow_choir: 0.6, orc_shield: 0.4 },
+  shields: { orc_shield: 0.6, crab_hermit: 0.4 },
+  diggers: { sporecap_mite: 0.7, rust_leech: 0.3 },
+  giants: { mossback_stagbeast: 0.6, pale_ferryman: 0.4 },
+  boss: { glasshorn_serpent: 1, orc_raider: 0.3 },
+};
+let situation = '';
+
+function wave(seed: number, town: string, day: number): WavePlan {
+  const plan = planWave(makeRng(seed * 7919), town, day, 1);
+  if (!situation) return plan;
+  // The month's own strength and size, but the attackers of this kind of trouble; the boss comes with a small escort.
+  const budget = waveBudget(town, plan.wave - 1);
+  const groups = Object.entries(SITUATIONS[situation]).filter(([id]) => !enemyDef(id).boss).map(([defId, share]) => ({ defId, count: Math.max(1, Math.round((budget * share) / enemyCost(enemyDef(defId)))) }));
+  const boss = Object.keys(SITUATIONS[situation]).find((id) => enemyDef(id).boss);
+  const b = boss ? enemyDef(boss) : null;
+  return { ...plan, groups, boss, bossHp: b ? Math.round((b.hp * budget * 0.8) / enemyCost(b)) : undefined, elite: false };
+}
+
 /** Who broke through, over all towns and tries. */
 const culprits: Record<string, number> = {};
 
 function holds(fs: FacilityState, day: number, seed: number, tougher: number): boolean {
-  const plan = planWave(makeRng(seed * 7919), fs.id, day, 1);
+  const plan = wave(seed, fs.id, day);
   const bt = createBattle(makeRng(seed * 104729), fs.id, day, { ...plan, hpMult: plan.hpMult * tougher }, fs.machines, { recordFx: false, site: fs });
   const rng = makeRng(seed * 31337);
   while (!bt.done) stepBattle(bt, rng);
@@ -110,7 +137,7 @@ function holds(fs: FacilityState, day: number, seed: number, tougher: number): b
 function strength(fs: FacilityState, day: number, seed: number): number {
   let lo = Math.log(0.1);
   let hi = Math.log(30);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < (purpose ? 6 : 7); i++) {
     const mid = (lo + hi) / 2;
     if (holds(fs, day, seed, Math.exp(mid))) lo = mid;
     else hi = mid;
@@ -122,7 +149,7 @@ interface Case { t: string; seed: number; day: number; worth: number; items: str
 const casesAt = STAGES.map((st) => towns.flatMap((t) => Array.from({ length: seeds }, (_, s): Case => (
   { t, seed: s + 1, day: dayIndexOf({ year: Math.floor(st.month / 12) + 1, month: st.month % 12, day: WAVE_DAY }), worth: st.worth, items: pool(s + 1, st.items) }))));
 
-const MORE = [0, 0.35, 0.8, 1.6];
+const MORE = purpose ? [0, 0.6, 1.6] : [0, 0.35, 0.8, 1.6];
 const curves = new Map<string, number[]>();
 /** The town a machine is added to: small guns, with some of the gold in strong ones where support is measured. */
 function guns(stage: number, support: boolean, worth: number): string[] {
@@ -131,7 +158,7 @@ function guns(stage: number, support: boolean, worth: number): string[] {
 }
 /** Average strength of a stage's towns with ever more gold in small guns. */
 function curve(stage: number, support: boolean): number[] {
-  const key = `${stage}${support ? ' with strong guns' : ''}`;
+  const key = `${stage}${situation && ` ${situation}`}${support ? ' with strong guns' : ''}`;
   if (!curves.has(key)) {
     let top = 0;
     curves.set(key, MORE.map((k) => (top = Math.max(top, average(stage, (c) => guns(stage, support, c.worth * (1 + k)))))));
@@ -140,7 +167,8 @@ function curve(stage: number, support: boolean): number[] {
 }
 const average = (stage: number, machines: (c: Case) => string[]) => casesAt[stage].reduce((a, c) => a + strength(town(c.t, c.day, machines(c), c.items), c.day, c.seed), 0) / casesAt[stage].length;
 
-for (const id of ids) {
+/** Gold's worth of small guns that one of these is worth, as a share of its price. */
+function measure(id: string): { worth: number; line: string } {
   const d = machineDef(id);
   const stage = stageOf(d.cost);
   const st = STAGES[stage];
@@ -153,7 +181,13 @@ for (const id of ids) {
   while (i < MORE.length - 1 && c[i] < s) i++;
   const k = MORE[i - 1] + ((s - c[i - 1]) / Math.max(0.05, c[i] - c[i - 1])) * (MORE[i] - MORE[i - 1]);
   const worth = (k * st.worth) / n;
-  console.log(`${id.padEnd(18)} ${(d.plan ?? '').padEnd(9)} month ${st.month} ${n} x ${String(d.cost).padStart(4)}g is worth ${String(Math.round(worth)).padStart(5)}g each, ${(worth / d.cost).toFixed(2)} of its price  (x${Math.exp(s - c[0]).toFixed(2)} strength)`);
+  return { worth: worth / d.cost, line: `${id.padEnd(18)} ${(d.plan ?? '').padEnd(9)} month ${st.month} ${n} x ${String(d.cost).padStart(4)}g is worth ${String(Math.round(worth)).padStart(5)}g each, ${(worth / d.cost).toFixed(2)} of its price  (x${Math.exp(s - c[0]).toFixed(2)} strength)` };
+}
+for (const id of ids) {
+  if (!purpose) { console.log(measure(id).line); continue; }
+  const out: string[] = [];
+  for (situation of opt('in', Object.keys(SITUATIONS).join(',')).split(',')) out.push(`${situation} ${measure(id).worth.toFixed(2)}`);
+  console.log(`${id.padEnd(18)} ${String(machineDef(id).cost).padStart(4)}g  ${out.join('  ')}`);
 }
 console.log(`broken through by: ${Object.entries(culprits).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`);
 for (const [key, c] of curves) console.log(`small guns, stage ${key}: ${c.map((x, i) => `${Math.round(STAGES[Number(key[0])].worth * (1 + MORE[i]))}g holds ${Math.exp(x).toFixed(2)}`).join(', ')}`);

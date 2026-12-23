@@ -7,12 +7,14 @@ import { applyDamage, damageMachine } from './damage';
 import { damageMult } from './machines';
 import { fx, nearestMachine, type BEnemy, type Battle } from './model';
 import { spawnEnemy } from './setup';
+import { atWall, mined, tricks, under, wade } from './specials';
 
 export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number, g: PathGeom): void {
   const def = enemyDef(e.defId);
   const P = def.params ?? {};
   const abilities = def.phases ? def.phases[e.phase].abilities : def.abilities;
   const t = bt.t;
+  if (under(bt, e, 'mute')) return;
   const timer = (k: string, every: number) => {
     const v = (e.timers[k] ?? every * 0.6) - dt;
     if (v <= 0) { e.timers[k] = every; return true; }
@@ -34,7 +36,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
       case 'choirHeal':
         if (timer('heal', P.every ?? 3)) {
           for (const o of bt.enemies) {
-            if (o.alive && o !== e && o.defId === e.defId && Math.hypot(o.x - e.x, o.y - e.y) <= (P.healRange ?? 3) && o.hp < o.maxHp) {
+            if (o.alive && o !== e && o.defId === e.defId && !under(bt, o, 'chill') && Math.hypot(o.x - e.x, o.y - e.y) <= (P.healRange ?? 3) && o.hp < o.maxHp) {
               o.hp = Math.min(o.maxHp, o.hp + (P.heal ?? 10) * bt.plan.hpMult);
               fx(bt, { k: 'text', x: o.x, y: o.y, text: '+', tone: 'heal' });
             }
@@ -42,7 +44,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         }
         break;
       case 'burrow':
-        if (t >= e.nextBurrow) {
+        if (t >= e.nextBurrow && !under(bt, e, 'mired')) {
           e.burrowUntil = t + (P.burrowTime ?? 3);
           e.nextBurrow = t + (P.burrowEvery ?? 7);
         }
@@ -110,7 +112,8 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     const def = enemyDef(e.defId);
     if (e.stunUntil > t) continue;
     let slow = e.slowUntil > t ? e.slow : 0;
-    for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) slow = Math.max(slow, p.slow);
+    for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) { slow = Math.max(slow, p.slow); wade(bt, e, p); }
+    slow = Math.max(slow, under(bt, e, 'sick'));
     for (const m of fields) {
       const sf = hasEffect(m.st, 'slowField')!;
       if (Math.hypot(m.x - e.x, m.y - e.y) <= Number(sf.radius ?? 1)) slow = Math.max(slow, Number(sf.value));
@@ -134,11 +137,13 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
           // Attack the blocker
           const siegeSlow = machineDef(m.defId).params?.siegeSlow ?? 0;
           const flood = machineDef(m.defId).params?.flood ?? 0;
-          damageMachine(bt, rng, m, def.siege * bt.plan.hpMult ** 0.5 * (1 + Math.max(0, e.stuck - 20) / 20) * (1 - siegeSlow - flood * 0.5) * dt, e, true);
+          const force = atWall(bt, m, e, g);
+          ns = Math.min(ns, e.s); // thrown back: it does not step forward again at once
+          damageMachine(bt, rng, m, force * def.siege * bt.plan.hpMult ** 0.5 * (1 + Math.max(0, e.stuck - 20) / 20) * (1 - siegeSlow - flood * 0.5) * dt, e, true);
           const ts = hasEffect(m.st, 'thornSlow');
           if (ts) { e.slow = Math.max(e.slow, Number(ts.value)); e.slowUntil = t + Number(ts.time); }
           const thorns = (machineDef(m.defId).thorns ?? 0) + (bt.town.thorns ?? 0);
-          if (thorns > 0) applyDamage(bt, rng, e, thorns * dt, 'physical', m, { direct: false });
+          if (thorns > 0 && !tricks(m).sweep) applyDamage(bt, rng, e, thorns * dt, 'physical', m, { direct: false });
           const trail = machineDef(m.defId).params?.trailSlow;
           if (trail) { e.slow = Math.max(e.slow, trail); e.slowUntil = t + 2; }
           const alarm = machineDef(m.defId).params?.alarm;
@@ -164,17 +169,22 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
         if (m.dead || m.behavior !== 'mines' || m.mines.length === 0) continue;
         const idx = m.mines.findIndex((ms) => Math.abs(ms - e.s) < 0.35);
         if (idx >= 0) {
-          const ms = m.mines.splice(idx, 1)[0];
-          const mp = pointAt(g, ms);
+          // One mine, or with the right layer every other one close by too.
+          const first = m.mines[idx];
+          const set = tricks(m).rumble ? m.mines.filter((ms) => Math.abs(ms - first) <= tricks(m).rumble) : [first];
+          m.mines = m.mines.filter((ms) => !set.includes(ms));
           const st = m.st;
           const r = Math.max(0.6, st.splash || 0.9);
-          for (const o of bt.enemies) {
-            if (o.alive && !o.flying && Math.hypot(o.x - mp.x, o.y - mp.y) <= r) {
+          for (const ms of set) {
+            const mp = pointAt(g, ms);
+            for (const o of bt.enemies.slice()) {
+              if (!o.alive || o.flying || Math.hypot(o.x - mp.x, o.y - mp.y) > r) continue;
               applyDamage(bt, rng, o, st.damage * damageMult(bt, m), st.damageType, m, { direct: false });
               if (st.slow > 0) { o.slow = Math.max(o.slow, st.slow); o.slowUntil = t + st.slowDuration; }
+              mined(bt, m, o, g);
             }
+            fx(bt, { k: 'boom', x: mp.x, y: mp.y, r, type: st.damageType });
           }
-          fx(bt, { k: 'boom', x: mp.x, y: mp.y, r, type: st.damageType });
         }
       }
     }
