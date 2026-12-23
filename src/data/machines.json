@@ -14,7 +14,7 @@
   "unlockMonth": 0,
   "hp": 120,
   "armor": 0.1,
-  "damage": 36,
+  "damage": 40,
   "fireRate": 0.75,
   "range": 3.6,
   "damageType": "physical",
@@ -82,7 +82,7 @@
   "unlockMonth": 1,
   "hp": 110,
   "armor": 0.1,
-  "damage": 32,
+  "damage": 36,
   "fireRate": 0.45,
   "range": 5.2,
   "minRange": 1.4,
@@ -118,7 +118,7 @@
   "unlockMonth": 1,
   "hp": 90,
   "armor": 0.05,
-  "damage": 20,
+  "damage": 24,
   "fireRate": 0.9,
   "range": 3,
   "damageType": "electric",
@@ -159,7 +159,7 @@
   "range": 2.4,
   "damageType": "frost",
   "targets": "both",
-  "slow": 0.35,
+  "slow": 0.4,
   "slowDuration": 1.5,
   "params": {
    "chill": 1
@@ -364,7 +364,7 @@
   "range": 3.5,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.4,
+  "slow": 0.5,
   "slowDuration": 7,
   "splash": 1.2,
   "slots": [
@@ -425,11 +425,11 @@
   "armor": 0.05,
   "damage": 0,
   "fireRate": 0.25,
-  "range": 2.6,
+  "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.35,
+   "buff": 0.5,
    "buffTime": 4
   },
   "slots": [
@@ -555,7 +555,7 @@
   "unlockMonth": 2,
   "hp": 190,
   "armor": 0.1,
-  "damage": 110,
+  "damage": 120,
   "fireRate": 0.6,
   "range": 4.9,
   "damageType": "physical",
@@ -590,7 +590,7 @@
   "unlockMonth": 5,
   "hp": 360,
   "armor": 0.1,
-  "damage": 180,
+  "damage": 200,
   "fireRate": 0.98,
   "range": 4,
   "damageType": "physical",
@@ -768,7 +768,7 @@
   "unlockMonth": 4,
   "hp": 180,
   "armor": 0.1,
-  "damage": 99,
+  "damage": 90,
   "fireRate": 0.36,
   "range": 5.2,
   "minRange": 1.4,
@@ -779,7 +779,7 @@
   "critMult": 2,
   "params": {
    "deep": 1,
-   "crater": 0.4,
+   "crater": 0.3,
    "craterTime": 3
   },
   "slots": [
@@ -919,7 +919,7 @@
   "unlockMonth": 7,
   "hp": 270,
   "armor": 0.05,
-  "damage": 200,
+  "damage": 240,
   "fireRate": 0.68,
   "range": 4.1,
   "damageType": "electric",
@@ -1701,7 +1701,7 @@
    "w": 1.2,
    "h": 1
   },
-  "cost": 350,
+  "cost": 420,
   "buildDays": 3,
   "unlockMonth": 9,
   "hp": 270,
@@ -1727,7 +1727,7 @@
   "family": "tar",
   "params": {
    "oil": 1.5,
-   "blaze": 40
+   "blaze": 30
   }
  },
  {
@@ -1737,7 +1737,7 @@
    "w": 1.2,
    "h": 1
   },
-  "cost": 1300,
+  "cost": 1500,
   "buildDays": 5,
   "unlockMonth": 13,
   "hp": 720,
@@ -1747,7 +1747,7 @@
   "range": 6.6,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.65,
+  "slow": 0.55,
   "slowDuration": 7,
   "splash": 2.2,
   "slots": [
@@ -1762,7 +1762,7 @@
   "name": "Glue Mortar",
   "family": "tar",
   "params": {
-   "glue": 1.5
+   "glue": 1.2
   },
   "minRange": 1.5
  },
@@ -1778,7 +1778,7 @@
   "unlockMonth": 8,
   "hp": 220,
   "armor": 0.15,
-  "damage": 160,
+  "damage": 200,
   "fireRate": 0.45,
   "range": 3.2,
   "damageType": "physical",
@@ -1839,19 +1839,19 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 2380,
+  "cost": 2130,
   "buildDays": 7,
   "unlockMonth": 16,
   "hp": 1260,
   "armor": 0.15,
-  "damage": 1600,
+  "damage": 2200,
   "fireRate": 0.6,
   "range": 3.8,
   "damageType": "physical",
   "targets": "both",
   "params": {
    "pull": 3,
-   "squeeze": 0.12
+   "squeeze": 0.15
   },
   "slots": [
    "weapon",
@@ -1863,7 +1863,8 @@
   "flavor": "Lifts, squeezes, drops.",
   "id": "crusher_crane",
   "name": "Crusher Crane",
-  "family": "magnet"
+  "family": "magnet",
+  "splash": 1.5
  },
  {
   "behavior": "bell",
@@ -1879,11 +1880,11 @@
   "armor": 0.05,
   "damage": 0,
   "fireRate": 0.38,
-  "range": 4.2,
+  "range": 4.3,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.35,
+   "buff": 0.4,
    "buffTime": 3,
    "rouse": 1
   },
@@ -1913,11 +1914,11 @@
   "armor": 0.05,
   "damage": 0,
   "fireRate": 0.3,
-  "range": 3.4,
+  "range": 3.5,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.35,
+   "buff": 0.4,
    "buffTime": 3.5,
    "dmgBuff": 0.5
   },
@@ -2783,7 +2784,7 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 360,
+  "cost": 400,
   "buildDays": 4,
   "hp": 360,
   "damage": 210,
@@ -3218,17 +3219,17 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 480,
+  "cost": 420,
   "buildDays": 5,
   "hp": 280,
   "damage": 0,
-  "fireRate": 0.5,
+  "fireRate": 0.8,
   "range": 3.8,
   "params": {
    "fear": 2.8,
    "one": 1,
    "mark": 1,
-   "markTime": 5
+   "markTime": 6
   },
   "flavor": "It calls the biggest one by name. He would rather it did not."
  },
@@ -3291,10 +3292,10 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 480,
+  "cost": 560,
   "buildDays": 5,
   "hp": 210,
-  "damage": 90,
+  "damage": 80,
   "fireRate": 0.22,
   "range": 3.5,
   "splash": 1.2,

@@ -183,6 +183,10 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
         target.x = p.x; target.y = p.y;
         if (P.rip) target.armor = Math.max(0, target.armor - P.rip);
         const squeeze = P.squeeze ? P.squeeze * target.maxHp * (target.boss ? 0.3 : 1) : 0;
+        // A crusher swings its catch into those around it.
+        if (st.damage > 0 && st.splash > 0) for (const e of bt.enemies) {
+          if (e !== target && targetable(bt, st, e) && Math.hypot(e.x - target.x, e.y - target.y) <= st.splash) applyDamage(bt, rng, e, st.damage * damageMult(bt, m) * 0.75, 'physical', m, { direct: false });
+        }
         if (st.damage > 0) applyDamage(bt, rng, target, st.damage * damageMult(bt, m) + squeeze, 'physical', m, { direct: true });
       }
       break;

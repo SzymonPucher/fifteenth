@@ -6,6 +6,7 @@ import { under } from '../src/core/battle/specials';
 import { content, facilityDef, machineDef } from '../src/core/content';
 import { pathOf, pointAt } from '../src/core/path';
 import { makeRng, type RngState } from '../src/core/rng';
+import { dispatch, newGame } from '../src/core/game';
 import type { Machine } from '../src/core/types';
 import type { WavePlan } from '../src/core/waves';
 import { machineLine, machineTrick } from '../src/ui/html';
@@ -142,6 +143,39 @@ describe('machine tricks', () => {
     const s = e.s;
     f.run(12);
     expect(e.s).toBeGreaterThan(s + 2);
+  });
+
+  it('anything burning sets oil alight, and tar slows on top of cold', () => {
+    const f = new Fight(machine('oil_sprayer', 12, 1, 2.2));
+    const e = f.add('orc_raider', 9);
+    f.run(0.3);
+    expect(f.bt.patches.some((p) => p.fire)).toBe(false);
+    e.burnDps = 1; e.burnUntil = f.bt.t + 5;
+    f.run(1);
+    expect(f.bt.patches.some((p) => p.fire)).toBe(true);
+    const pace = (...ids: string[]) => { const g = new Fight(...ids.map((id, i) => machine(id, 12, i + 1, i ? -1.2 : 2))); const o = g.add('orc_raider', 11.5); g.run(1.2); const s = o.s; g.run(1); return o.s - s; };
+    expect(pace('tar', 'frost')).toBeLessThan(pace('frost') * 0.85);
+  });
+
+  it('a crusher finishes the giant it started on', () => {
+    const f = new Fight(machine('crusher_crane', 12));
+    const a = f.add('mossback_stagbeast', 11.8);
+    const b = f.add('mossback_stagbeast', 11.5);
+    f.run(9);
+    expect(Math.min(lost(a), lost(b))).toBe(0);
+  });
+
+  it('a repair crane mends the walls near it after the wave', () => {
+    const left = (crane: boolean) => {
+      const g = newGame(3, TOWN);
+      const fs = g.facilities[TOWN];
+      fs.machines = [{ ...machine('stone_wall', 12), hp: 300 }, ...(crane ? [machine('repair_crane', 12, 2, 1.8)] : [])];
+      while (g.phase !== 'battle') dispatch(g, g.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' });
+      g.battles[TOWN].spawns = []; // nobody comes: the wave is won at once
+      dispatch(g, { type: 'finishBattle' });
+      return g.facilities[TOWN].machines.find((m) => m.uid === 1)!.hp;
+    };
+    expect(left(true)).toBeGreaterThan(left(false) + 400);
   });
 
   it('mines set each other off, and a perfect mirror copies the trick with the gun', () => {

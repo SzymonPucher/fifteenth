@@ -12,7 +12,7 @@ import { candidateSpots } from '../core/placement';
 import { makeRng, rand, weightedPick } from '../core/rng';
 import { RARITIES, type FacilityState, type Machine, type Rarity } from '../core/types';
 import { enemyCost, planWave, waveBudget, type WavePlan } from '../core/waves';
-import { copiedCost } from './bots';
+import { helpedWorth } from './bots';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : d);
@@ -26,7 +26,7 @@ const purpose = args.includes('--purpose');
 const STAGES = [{ month: 6, worth: 600, items: 30 }, { month: 13, worth: 1500, items: 80 }, { month: 21, worth: 3200, items: 150 }];
 const stageOf = (cost: number) => (args.includes('--stage') ? Number(opt('stage', '0')) : cost < 230 ? 0 : cost < 800 ? 1 : 2);
 /** The small guns a town is made of, over and over. */
-const SMALL = ['gatling', 'cannon', 'frost', 'antiair', 'gatling', 'mortar', 'cannon', 'arc', 'gatling', 'sniper', 'wall', 'wall'];
+const SMALL = ['gatling', 'cannon', 'wall', 'frost', 'antiair', 'gatling', 'mortar', 'wall', 'cannon', 'arc', 'gatling', 'sniper'];
 const DROPS: Record<Rarity, number> = { common: 60, uncommon: 28, rare: 9, epic: 2.5, legendary: 0.5 };
 
 /** Machines that make the guns around them count for more: measured in a town that already has a strong gun or two. */
@@ -35,6 +35,8 @@ const STRONG = [['rotary_gun'], ['heavy_gatling', 'twin_cannon'], ['siege_bombar
 
 // Coarser steps: the comparison is what counts here.
 if (purpose) balance().tickRate = 12;
+
+const HELPS = new Set(['bell', 'mender', 'mirror', 'magnet', 'tar', 'fear']);
 
 let uid = 1;
 const cost = (m: Machine) => machineDef(m.defId).cost;
@@ -60,15 +62,13 @@ function place(fs: FacilityState, id: string, day: number, nth: number): void {
   const around = (reach: (o: Machine) => number) => (p: { x: number; y: number }) => others.reduce((a, o) => a + (Math.hypot(o.pos!.x - p.x, o.pos!.y - p.y) <= reach(o) ? cost(o) : 0), 0);
   const best = (value: (p: { x: number; y: number }) => number, skip = 0) => spots.map((p) => ({ p, v: value(p) })).sort((a, b) => b.v - a.v)[Math.min(skip, spots.length - 1)].p;
   const blocks = d.behavior === 'barricade' || d.behavior === 'decoy';
-  const s = d.behavior === 'bell' || d.behavior === 'mender' ? best(around(() => d.range))
-    : d.behavior === 'mirror' ? best((p) => copiedCost(others, p, d.params!.copyRange))
+  const s = HELPS.has(d.behavior) ? best((p) => helpedWorth(others, m, p))
     : d.placement === 'on' ? best(around((o) => (machineDef(o.defId).placement === 'off' ? machineDef(o.defId).range : 0)), blocks ? (nth % 4) * 5 : 0)
     : spots[0];
   m.pos = { x: s.x, y: s.y };
   m.pathS = (s as { pathS?: number }).pathS;
 }
 
-const HELPS = new Set(['bell', 'mender', 'mirror']);
 /** The dearest machines get the best spots; helpers and whatever stands on the road follow the guns they work with. */
 const built = new Map<string, FacilityState>();
 function town(id: string, day: number, machines: string[], items: string[]): FacilityState {
@@ -80,7 +80,7 @@ function town(id: string, day: number, machines: string[], items: string[]): Fac
 function build(id: string, day: number, machines: string[], items: string[]): FacilityState {
   const fs = newGame(1, id).facilities[id];
   fs.machines = [];
-  const guns = (m: string) => { const d = machineDef(m); return HELPS.has(d.behavior) || d.placement === 'on' ? 0 : d.targets === 'air' || !d.damage ? 1 : 2; };
+  const guns = (m: string) => { const d = machineDef(m); return d.params?.mends ? -1 : HELPS.has(d.behavior) || d.placement === 'on' ? 0 : d.targets === 'air' || !d.damage ? 1 : 2; };
   machines.slice().sort((a, b) => guns(b) - guns(a) || machineDef(b).cost - machineDef(a).cost).forEach((m, i) => place(fs, m, day, i));
   // Every item goes where it does most, as in the bots and the "best fit" button.
   for (const defId of items) {
@@ -191,7 +191,7 @@ function measure(id: string): { worth: number; line: string } {
   const d = machineDef(id);
   const stage = stageOf(d.cost);
   const st = STAGES[stage];
-  const support = SUPPORT.has(d.behavior);
+  const support = SUPPORT.has(d.behavior) && !(d.behavior === 'magnet' && d.damage > 0);
   const c = curve(stage, support);
   const n = Math.max(1, Math.round((st.worth * 0.35) / d.cost));
   const s = average(stage, (k) => [...guns(stage, support, k.worth), ...Array(n).fill(id)]);

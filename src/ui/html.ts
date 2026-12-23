@@ -104,7 +104,7 @@ const TRICKS: Record<string, (p: Record<string, number>) => string> = {
   glue: (p) => `Whoever steps in it sticks for ${p.glue} s.`,
   rip: (p) => `Tears off ${share(p.rip)} armor with every pull.`,
   haul: () => 'Everyone close to its catch comes along.',
-  squeeze: (p) => `Crushes for another ${share(p.squeeze)} of its victim's full HP.`,
+  squeeze: (p) => `Swings its catch into those around it and crushes it for another ${share(p.squeeze)} of its full HP.`,
   rouse: () => 'Its song wakes stunned and blinded machines.',
   dmgBuff: (p) => (p.heal ? '' : `Machines around it hit ${share(p.dmgBuff)} harder too.`),
   reload: () => 'Each ring puts half a shot into the guns around it: best for slow ones.',

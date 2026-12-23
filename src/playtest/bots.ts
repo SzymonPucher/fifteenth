@@ -179,7 +179,23 @@ export function copiedCost(machines: Machine[], p: { x: number; y: number }, rea
 }
 
 /** Machines that work through the ones beside them. */
-const helps = (m: Machine): boolean => ['bell', 'mender', 'mirror'].includes(machineDef(m.defId).behavior);
+const helps = (m: Machine): boolean => ['bell', 'mender', 'mirror', 'magnet', 'tar', 'fear'].includes(machineDef(m.defId).behavior);
+
+/** What a helper does standing here, as the gold's worth of machines it helps: those another one like it reaches already do not count. */
+export function helpedWorth(machines: Machine[], m: Machine, p: { x: number; y: number }): number {
+  const d = machineDef(m.defId);
+  if (d.behavior === 'mirror') return copiedCost(machines, p, d.params!.copyRange);
+  const reach = (o: Machine, q: { x: number; y: number }, r: number) => !!o.pos && Math.hypot(o.pos.x - q.x, o.pos.y - q.y) <= r;
+  const same = machines.filter((o) => o !== m && o.pos && machineDef(o.defId).behavior === d.behavior);
+  let v = 0;
+  for (const o of machines) {
+    const od = machineDef(o.defId);
+    if (o === m || !reach(o, p, d.range) || same.some((h) => reach(o, h.pos!, machineDef(h.defId).range))) continue;
+    if (d.params?.mends) v += od.placement === 'on' ? od.hp : 0;
+    else if (od.damage > 0) v += od.cost;
+  }
+  return v;
+}
 
 /** The dearest machine still waiting, guns before the helpers and walls that go by them. */
 function nextToPlace(fs: FacilityState, skip: Set<number>): Machine | undefined {
@@ -223,8 +239,7 @@ function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
         const sorted = spots.map((sp) => ({ sp, v: scoreRoadSpot(guns, sp) })).sort((a, b) => b.v - a.v).map((x) => x.sp);
         pick = sorted[Math.min(sorted.length - 1, Math.floor(rand(rng) * Math.min(3, sorted.length)))];
       } else if (helps(m)) {
-        const near = (sp: { x: number; y: number }) => d.behavior === 'mirror' ? copiedCost(fs.machines, sp, d.params!.copyRange) : fs.machines.reduce((a, o) => a + (o.pos && Math.hypot(o.pos.x - sp.x, o.pos.y - sp.y) <= d.range ? machineDef(o.defId).cost : 0), 0);
-        pick = spots.map((sp) => ({ sp, v: near(sp) })).sort((a, b) => b.v - a.v)[0].sp;
+        pick = spots.map((sp) => ({ sp, v: helpedWorth(fs.machines, m!, sp) })).sort((a, b) => b.v - a.v)[0].sp;
       } else {
         // Diversity: avoid stacking the exact best spot every time
         const top = spots.slice(0, Math.max(1, Math.min(spots.length, cfg.randomness > 0 ? 40 : d.cost >= 130 ? 1 : 6)));
