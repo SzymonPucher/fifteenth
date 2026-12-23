@@ -34,7 +34,14 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - 1,062 items: the first 500 come from the design CSV (`scripts/import-items.ts`), the rest from the lists in `scripts/item-lists.ts` (`scripts/gen-items.ts`); `npm run items` writes them all. Each has a picture of its own, rendered in Blender.
 - 52 of them are **relics** (slot `town`): very rare, they go into one of a settlement's two relic places and work for the whole settlement. `src/core/town.ts` adds up what they do.
 - 36 of the 104 buildings need a **plan**, which tougher enemies and bosses sometimes drop. They are listed in `scripts/plan-buildings.ts`; how they fight is in `src/core/battle/plans.ts`, and which plan turns up when in `src/core/plans.ts`. The chances are in `src/data/balance.json`.
-- `npm run lab -- plans` measures how much stronger each of these buildings makes a town for its price, to keep them in line.
+
+## Upgrades
+
+- Every machine family is a ladder: the first step up costs about 3 times the base machine, the next about 10 times, the last 25 to 40 times. Power grows more slowly than price (a twin cannon does 5 times the damage of a cannon for 10 times the gold), but it takes one good spot and one set of items where ten small guns would share the poor spots, so it is worth saving for.
+- The numbers are in `scripts/gen-machines.ts` (multiples of the base machine) and `scripts/plan-buildings.ts`; `npx tsx scripts/gen-machines.ts` writes `src/data/machines.json`.
+- Every shop machine has a trick of its own, so none is just a stronger copy: a siege bombard hits harder on attackers held at a wall, a static net silences healers, a flak battery's victims crash on those below. The tricks are numbers in `params`; what they do is in `src/core/battle/specials.ts`, what the shop says about them is `TRICKS` in `src/ui/html.ts`, and `tests/tricks.test.ts` checks both.
+- `npm run lab -- all --purpose` shows what each machine is for: its worth against nine kinds of waves (swarm, armor, fast, fliers, healers, shields, diggers, giants, boss).
+- `npm run lab -- shop` or `-- plans` (or a list of ids) tells what a machine is worth in play, as the gold it would take to get as strong with small guns instead. The `thrifty` bot never upgrades; `npm run playtest` shows how much longer the others last.
 
 ## Events
 

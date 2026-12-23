@@ -1,10 +1,11 @@
 // Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
-import { balance, content, enemyDef, itemDef, machineDef } from '../content';
+import { balance, content, enemyDef, itemDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
 import { hasEffect, type EffStats } from '../stats';
 import { RARITIES, type DamageType, type ItemDef, type Rarity } from '../types';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { swarmOn, tollOnDeath } from './plans';
+import { hitBonus, lastBreath, tricks, under } from './specials';
 import { spawnEnemy } from './setup';
 
 export function applyDamage(
@@ -15,12 +16,13 @@ export function applyDamage(
   const t = bt.t;
   const def = enemyDef(e.defId);
   const st = src ? (src.copied ?? src.st) : null;
-  if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn) return false;
-  if (opts.direct && def.abilities.includes('dodge') && chance(rng, def.params?.dodge ?? 0.2)) {
+  const P: Record<string, number> = src ? tricks(src) : {};
+  if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn && !P.deep) return false;
+  if (opts.direct && def.abilities.includes('dodge') && !P.sure && !under(bt, e, 'mired') && !under(bt, e, 'mute') && chance(rng, def.params?.dodge ?? 0.2)) {
     fx(bt, { k: 'text', x: e.x, y: e.y, text: 'dodge', tone: 'info' });
     return false;
   }
-  if (src && opts.direct && def.abilities.includes('shieldFirstHit') && !e.shieldHit.includes(src.uid)) {
+  if (src && opts.direct && def.abilities.includes('shieldFirstHit') && !P.breach && !e.shieldHit.includes(src.uid)) {
     if (!(opts.crit && st && hasEffect(st, 'critPierceShield'))) {
       e.shieldHit.push(src.uid);
       fx(bt, { k: 'text', x: e.x, y: e.y, text: 'block', tone: 'info' });
@@ -58,7 +60,7 @@ export function applyDamage(
     if (sb && e.slowUntil > t) amount *= 1 + Number(sb.value);
     const fb = hasEffect(st, 'flyingBonus');
     if (fb && e.flying) amount *= 1 + Number(fb.value);
-    amount *= 1 + aimedBonus(e, src!, st);
+    amount *= 1 + aimedBonus(e, src!, st) + (opts.isBurn ? 0 : hitBonus(bt, src!, st, e));
     if (e.flying && bt.town.air) amount *= 1 + bt.town.air;
     if (e.boss && bt.town.boss) amount *= 1 + bt.town.boss;
   }
@@ -145,6 +147,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   const near = tollOnDeath(bt, e);
   bt.gold += def.bounty * (near.bounty + (bt.town.bounty ?? 0));
   swarmOn(bt, e);
+  lastBreath(bt, rng, e, src);
 
   // Drops
   let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
@@ -251,6 +254,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
   if (m.dead || amount <= 0) return;
   const t = bt.t;
   const st = m.st;
+  if (from) amount *= 1 - under(bt, from, 'numb');
   const ws = hasEffect(st, 'waveStartShield');
   if (ws && t < Number(ws.time)) return;
   const sh = hasEffect(st, 'shieldHits');
@@ -275,10 +279,10 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
   if (ba && from?.alive) { from.burnDps = Math.max(from.burnUntil > t ? from.burnDps : 0, Number(ba.value)); from.burnUntil = t + 3; from.burnSrc = m.uid; }
   if (!siege) fx(bt, { k: 'hitMachine', uid: m.uid });
   if (m.hp <= 0) {
-    if (hasEffect(st, 'reviveOnce') && !m.revived) {
+    if ((hasEffect(st, 'reviveOnce') || tricks(m).rises) && !m.revived) {
       m.revived = true;
       m.hp = m.maxHp * 0.5;
-      fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Restart!', tone: 'heal' });
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: tricks(m).rises ? 'Up again!' : 'Restart!', tone: 'heal' });
       return;
     }
     const blocks = m.behavior === 'barricade' || m.behavior === 'decoy';
@@ -292,7 +296,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
     m.hp = 0;
     m.dead = true;
     fx(bt, { k: 'boom', x: m.x, y: m.y, r: 0.8, type: 'explosive' });
-    const blast = machineDef(m.defId).params?.deathBlast;
+    const blast = tricks(m).deathBlast;
     if (blast) {
       for (const e of bt.enemies) if (e.alive && Math.hypot(e.x - m.x, e.y - m.y) <= 1.3) applyDamage(bt, rng, e, blast, 'explosive', m, { direct: false });
       fx(bt, { k: 'boom', x: m.x, y: m.y, r: 1.3, type: 'fire' });

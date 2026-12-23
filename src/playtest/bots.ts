@@ -4,6 +4,7 @@ import { content, enemyDef, facilityDef, itemDef, machineDef } from '../core/con
 import {
   contractPrice, dispatch, itemBuyPrice, itemSellPrice, machineUnlocked, newGame, orderETAs, orderPrice, ownedFacilities, score, shopPrice, type Game,
 } from '../core/game';
+import { createBattle, stepBattle } from '../core/battle';
 import { candidateSpots } from '../core/placement';
 import { makeRng, rand, type RngState } from '../core/rng';
 import { itemScore as scoreItem } from '../core/itemscore';
@@ -12,6 +13,7 @@ import { eventDef } from '../core/content';
 import { optionBlocked, optionOffered } from '../core/events';
 import type { FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
+import worth from './worth.json';
 
 export interface BotConfig {
   name: string;
@@ -24,14 +26,18 @@ export interface BotConfig {
   shops: boolean;
   safety: number; // power/threat ratio wanted before expanding
   comfort: number; // stop buying machines once every facility is this safe
+  margin: number; // it saves up for a dearer machine while it could hold a wave this many times tougher
+  ceiling?: number; // never buys a machine dearer than this
 }
 
 export const BOTS: Record<string, BotConfig> = {
-  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25 },
-  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 0.95 },
-  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, comfort: 99, safety: 99 },
-  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.35 },
-  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.1 },
+  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25, margin: 1.3 },
+  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 0.95, margin: 1.2 },
+  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, comfort: 99, safety: 99, margin: 1.15 },
+  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.35, margin: 1.4 },
+  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.1, margin: 1.5 },
+  // Balanced, but it never upgrades: what saving up is measured against.
+  thrifty: { name: 'thrifty', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25, margin: 99, ceiling: 100 },
 };
 
 /** How much an item is worth on a specific machine at a facility. */
@@ -57,17 +63,21 @@ function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain:
 }
 
 /**
- * How much stronger 100 gold of each building from plans makes a mixed town, in percent, measured with
- * `npm run lab` (a gatling: 16, a cannon: 10). Their tricks are too different for one formula.
+ * What every machine is worth against nine kinds of waves, as a share of its price in small guns: measured with
+ * `npm run lab -- all --purpose`. Their tricks are too different for one formula.
  */
-const MEASURED: Record<string, number> = {
-  dragon_furnace: 14, naphtha_hose: 14, phoenix_brazier: 21, sun_lens: 17, rime_lance: 15, ghost_lantern: 16,
-  great_bellows: 9, storm_fan: 13, whirlwind_jar: 15, boulder_chute: 13, barrel_rack: 13, clockwork_ram: 18,
-  road_saw: 14, trip_hammer: 14, thresher: 17, road_guillotine: 16, headsman: 18, reaper_clock: 18,
-  toll_house: 0, salvage_yard: 0, field_mint: 0, repair_crane: 8, field_forge: 6, mender_shrine: 7,
-  fog_horn: 8, wailing_siren: 9, pipe_organ: 15, spore_house: 13, choking_stack: 14, miasma_still: 16,
-  firework_cart: 17, rocket_rack: 16, star_battery: 18, wasp_hive: 14, bomb_dovecote: 16, clockwork_kennel: 14,
+const WORTH = worth as Record<string, Record<string, number>>;
+const KIND: Record<string, string> = {
+  orc_raider: 'swarm', corpse: 'swarm', iron_sentinel: 'armor', elf_skirmisher: 'fast', cinder_wisp: 'fast', ticking_gull: 'fliers', gasmoth_shepherd: 'fliers',
+  hollow_choir: 'healers', orc_shield: 'shields', crab_hermit: 'shields', sporecap_mite: 'diggers', rust_leech: 'diggers', mossback_stagbeast: 'giants', pale_ferryman: 'giants',
 };
+/** Its worth against any wave at all; money makers have none. */
+const usual = (id: string): number => {
+  const v = Object.values(WORTH[id] ?? {}).map((x) => Math.max(0, x));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+};
+/** The damage a second of one gun that would be worth as much. */
+const asPower = (id: string): number => 25 * ((usual(id) * machineDef(id).cost) / 50) ** (2 / 3);
 
 /** Rough defensive power of a facility: damage per second weighted by road coverage. */
 export function facilityPower(g: Game, fs: FacilityState): number {
@@ -80,7 +90,7 @@ export function facilityPower(g: Game, fs: FacilityState): number {
     else if (d.behavior === 'pulse') p += st.slow * 60 + st.damage * 3;
     else if (d.behavior === 'bell' || d.behavior === 'tar' || d.behavior === 'magnet') p += 18;
     else if (d.behavior === 'rot') p += 6;
-    else if (d.plan) p += MEASURED[d.id] * (d.cost / 100) * 3.6 * (d.damage ? (st.damage / d.damage) * (st.fireRate / d.fireRate) * (1 + st.crit * (st.critMult - 1)) : 1);
+    else if (d.plan) p += asPower(d.id) * (d.damage ? (st.damage / d.damage) * (st.fireRate / d.fireRate) * (1 + st.crit * (st.critMult - 1)) : 1);
     else p += st.damage * st.fireRate * (1 + st.crit * (st.critMult - 1)) * (1 + (st.splash > 0 ? 1.2 : 0) + st.chain * 0.4) * Math.min(1.6, st.range / 3.5);
   }
   return p;
@@ -98,40 +108,34 @@ export function facilityThreat(g: Game, fid: string): number {
 }
 
 
-/** Expected effectiveness of a machine type against the scouted wave, per gold. */
-export function machineValue(g: Game, fid: string, id: string): number {
-  const d = machineDef(id);
-  const plan = g.nextWaves[fid];
-  if (!plan || d.damage <= 0) return 0;
-  let tot = 0;
-  let w = 0;
-  for (const grp of plan.groups) {
-    const e = enemyDef(grp.defId);
-    const weight = grp.count * e.hp * (e.boss ? 0.7 : 1);
-    w += weight;
-    const canHit = d.targets === 'both' || (d.targets === 'air') === !!e.flying;
-    if (!canHit) continue;
-    const typeArmor = d.damageType === 'fire' || d.damageType === 'frost' ? 0.5 : d.damageType === 'electric' ? 0.75 : 1;
-    const perHit = d.damage * (1 - (e.armor + plan.armorAdd) * typeArmor) + (d.burn ?? 0) * 3;
-    let mult = 1 + (d.crit ?? 0) * ((d.critMult ?? 2) - 1);
-    if (d.plan) {
-      const armor = d.params?.pierceArmor ? 0 : (e.armor + plan.armorAdd) * typeArmor;
-      tot += weight * MEASURED[d.id] * 0.033 * d.cost * (1 - armor) / 0.85;
-      continue;
-    }
-    const pack = Math.min(e.group, 8);
-    if (d.splash && pack >= 3) mult *= 1 + Math.min(pack - 1, d.splash * 3) * 0.45;
-    if (d.chain && pack >= 2) mult *= 1 + Math.min(pack - 1, d.chain) * 0.55;
-    if (d.params?.pierce) mult *= 1.6;
-    tot += weight * Math.max(0, perHit) * d.fireRate * mult;
+/** How badly a town needs help against each kind of attacker scouted: their share of the wave against what it has for them already. */
+function needs(g: Game, fid: string, owned: string[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const grp of g.nextWaves[fid]?.groups ?? []) {
+    const kind = KIND[grp.defId] ?? 'boss';
+    out.set(kind, (out.get(kind) ?? 0) + enemyCost(enemyDef(grp.defId)) * grp.count);
   }
-  if (w <= 0) return 0;
-  const range = d.plan ? 1 : Math.sqrt(d.range / 3.5);
-  return (tot / w) * range / d.cost;
+  let all = 0;
+  for (const [kind, share] of out) {
+    const has = owned.reduce((a, id) => a + machineDef(id).cost * Math.max(0, WORTH[id]?.[kind] ?? 0), 0);
+    out.set(kind, share / (has + 60));
+    all += out.get(kind)!;
+  }
+  for (const [kind, v] of out) out.set(kind, v / all);
+  return out;
 }
 
+/** What a machine is worth for its price: in the long run, and against what the next wave asks for. */
+function machineValue(id: string, need: Map<string, number>): number {
+  let now = 0;
+  for (const [kind, share] of need) now += share * Math.max(0, WORTH[id]?.[kind] ?? 0);
+  return 0.4 * usual(id) + 0.6 * (need.size ? now : usual(id));
+}
+
+const townWorth = (fs: FacilityState): number => fs.machines.reduce((a, m) => a + machineDef(m.defId).cost, 0);
+
 function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold: number): string | null {
-  const unlocked = content.machines.filter((m) => machineUnlocked(g, m.id) && orderPrice(g, m.id, fid) <= gold);
+  const unlocked = content.machines.filter((m) => machineUnlocked(g, m.id) && m.cost <= (cfg.ceiling ?? Infinity) && orderPrice(g, m.id, fid) <= gold);
   if (!unlocked.length) return null;
   if (cfg.randomness > 0 && rand(rng) < cfg.randomness) return unlocked[Math.floor(rand(rng) * unlocked.length)].id;
   const fs = g.facilities[fid];
@@ -139,10 +143,14 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   const owned = [...fs.machines.map((m) => m.defId), ...g.shops.flatMap((sh) => sh.queue.filter((o) => o.facilityId === fid).map((o) => o.defId))];
   const count = (pred: (id: string) => boolean) => owned.filter((id) => pred(id)).length;
   const total = owned.length;
-  const attackers = count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade');
-  // Support quotas
+  // Walls and decoys only hold attackers up: useless without guns, whatever they are worth beside them.
+  const stands = (id: string) => ['barricade', 'decoy'].includes(machineDef(id).behavior);
+  const attackers = count((id) => machineDef(id).damage > 0 && !stands(id));
+  const flyers = g.nextWaves[fid]?.groups.some((grp) => enemyDef(grp.defId).flying);
+  const need = needs(g, fid, owned);
   const quota: [string, (id: string) => boolean, number][] = [
-    ['barricade', (id) => machineDef(id).behavior === 'barricade', Math.max(1, Math.round(total * cfg.barricades))],
+    ['air', (id) => machineDef(id).damage > 0 && machineDef(id).targets !== 'ground', flyers ? 1 + Math.floor(attackers / 10) : 0],
+    ['barricade', stands, Math.max(1, Math.round(total * cfg.barricades))],
     ['frost', (id) => fam(id) === 'frost', Math.floor(attackers / 6)],
     ['bell', (id) => fam(id) === 'bell', Math.floor(attackers / 10)],
     ['tar', (id) => fam(id) === 'tar', Math.floor(attackers / 12)],
@@ -155,16 +163,18 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   for (const [, pred, n] of quota) {
     const have = count(pred);
     if (have < n) {
-      const opts = unlocked.filter((m) => pred(m.id));
-      if (opts.length) return opts.sort((a, b) => b.unlockMonth - a.unlockMonth)[Math.floor(rand(rng) * Math.min(2, opts.length))].id;
+      // Helpers and walls stay a modest part of what a town is worth.
+      const opts = unlocked.filter((m) => pred(m.id) && m.cost <= Math.max(120, townWorth(fs) * 0.25));
+      if (opts.length) return opts.map((m) => ({ id: m.id, v: machineValue(m.id, need) * (0.75 + rand(rng) * 0.5) })).sort((a, b) => b.v - a.v)[0].id;
     }
   }
   // Mixed damage types beat reflectors and armour; a sensible player spreads out.
-  const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade' && machineDef(id).damageType === t) / attackers : 0);
+  const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && !stands(id) && machineDef(id).damageType === t) / attackers : 0);
   const famShare = (f: string) => (attackers ? count((id) => fam(id) === f) / attackers : 0);
   const scored = unlocked
-    .filter((m) => m.damage > 0 && m.behavior !== 'barricade')
-    .map((m) => ({ id: m.id, v: machineValue(g, fid, m.id) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.85 + rand(rng) * 0.3) }));
+    // Cold slows them for the guns, so it takes guns first: four for every frost machine.
+    .filter((m) => m.damage > 0 && !stands(m.id) && (m.behavior !== 'pulse' || count((id) => machineDef(id).behavior === 'pulse') < Math.floor(attackers / 5)))
+    .map((m) => ({ id: m.id, v: machineValue(m.id, need) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.75 + rand(rng) * 0.5) }));
   scored.sort((a, b) => b.v - a.v);
   return scored[0]?.id ?? unlocked[0].id;
 }
@@ -176,9 +186,65 @@ function waveDayIndex(g: Game): number {
   return dayIndexOf({ ...nm, day: WAVE_DAY });
 }
 
+/** Price of the gun a mirror standing here would copy: the nearest one that attacks. */
+export function copiedCost(machines: Machine[], p: { x: number; y: number }, reach: number): number {
+  const guns = machines.filter((o) => o.pos && machineDef(o.defId).damage > 0 && machineDef(o.defId).behavior !== 'mirror');
+  const far = (o: Machine) => Math.hypot(o.pos!.x - p.x, o.pos!.y - p.y);
+  const near = guns.sort((a, b) => far(a) - far(b))[0];
+  return near && far(near) <= reach ? machineDef(near.defId).cost : 0;
+}
+
+/** Machines that work through the ones beside them. */
+const helps = (m: Machine): boolean => ['bell', 'mender', 'mirror', 'magnet', 'tar', 'fear'].includes(machineDef(m.defId).behavior);
+
+/** What a helper does standing here, as the gold's worth of machines it helps: those another one like it reaches already do not count. */
+export function helpedWorth(machines: Machine[], m: Machine, p: { x: number; y: number }): number {
+  const d = machineDef(m.defId);
+  if (d.behavior === 'mirror') return copiedCost(machines, p, d.params!.copyRange);
+  const reach = (o: Machine, q: { x: number; y: number }, r: number) => !!o.pos && Math.hypot(o.pos.x - q.x, o.pos.y - q.y) <= r;
+  const same = machines.filter((o) => o !== m && o.pos && machineDef(o.defId).behavior === d.behavior);
+  let v = 0;
+  for (const o of machines) {
+    const od = machineDef(o.defId);
+    if (o === m || !reach(o, p, d.range) || same.some((h) => reach(o, h.pos!, machineDef(h.defId).range))) continue;
+    if (d.params?.mends) v += od.placement === 'on' ? od.hp : 0;
+    else if (od.damage > 0) v += od.cost;
+  }
+  return v;
+}
+
+/** The dearest machine still waiting, guns before the helpers and walls that go by them. */
+function nextToPlace(fs: FacilityState, skip: Set<number>): Machine | undefined {
+  const gun = (m: Machine) => (helps(m) || machineDef(m.defId).placement === 'on' ? 0 : 1);
+  return fs.machines.filter((m) => !m.pos && !skip.has(m.uid)).sort((a, b) => gun(b) - gun(a) || machineDef(b.defId).cost - machineDef(a.defId).cost)[0];
+}
+
+/** Take small guns off the best ground when a much dearer one arrives; they are put back wherever there is room. */
+function makeRoom(g: Game, fs: FacilityState, m: Machine, skip: Set<number>): void {
+  const d = machineDef(m.defId);
+  if (d.placement === 'on' || helps(m) || d.cost < 130) return;
+  const small = fs.machines.filter((o) => o.pos && machineDef(o.defId).placement === 'off' && machineDef(o.defId).cost < d.cost / 2.5);
+  const at = small.map((o) => o.pos);
+  const now = candidateSpots(fs, m, g.day, 0.5)[0]?.cover ?? 0;
+  for (const o of small) o.pos = null;
+  const best = candidateSpots(fs, m, g.day, 0.5)[0];
+  small.forEach((o, i) => { o.pos = at[i]; });
+  if (!best || best.cover < now * 1.15) return;
+  for (const o of small) {
+    const f = machineDef(o.defId).footprint;
+    if (Math.abs(o.pos!.x - best.x) >= (f.w + d.footprint.w) / 2 || Math.abs(o.pos!.y - best.y) >= (f.h + d.footprint.h) / 2) continue;
+    if (dispatch(g, { type: 'unplace', facility: fs.id, machine: o.uid }).ok) skip.delete(o.uid);
+  }
+}
+
 function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
   for (const fs of ownedFacilities(g)) {
-    for (const m of fs.machines.filter((x) => !x.pos)) {
+    const skip = new Set<number>();
+    // The dearest first, and they may push small guns off the best ground.
+    let guard = 0;
+    for (let m = nextToPlace(fs, skip); m && guard++ < 300; m = nextToPlace(fs, skip)) {
+      skip.add(m.uid);
+      makeRoom(g, fs, m, skip);
       const spots = candidateSpots(fs, m, g.day, 0.5);
       if (!spots.length) continue;
       const d = machineDef(m.defId);
@@ -188,9 +254,11 @@ function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
         const guns = gunCover(g, fs);
         const sorted = spots.map((sp) => ({ sp, v: scoreRoadSpot(guns, sp) })).sort((a, b) => b.v - a.v).map((x) => x.sp);
         pick = sorted[Math.min(sorted.length - 1, Math.floor(rand(rng) * Math.min(3, sorted.length)))];
+      } else if (helps(m)) {
+        pick = spots.map((sp) => ({ sp, v: helpedWorth(fs.machines, m!, sp) })).sort((a, b) => b.v - a.v)[0].sp;
       } else {
         // Diversity: avoid stacking the exact best spot every time
-        const top = spots.slice(0, Math.max(1, Math.min(spots.length, cfg.randomness > 0 ? 40 : 6)));
+        const top = spots.slice(0, Math.max(1, Math.min(spots.length, cfg.randomness > 0 ? 40 : d.cost >= 130 ? 1 : 6)));
         pick = top[Math.floor(rand(rng) * top.length)];
       }
       dispatch(g, { type: 'place', facility: fs.id, machine: m.uid, x: pick.x, y: pick.y });
@@ -205,7 +273,7 @@ function gunCover(g: Game, fs: FacilityState): { x: number; y: number; r: number
     if (!m.pos) continue;
     const d = machineDef(m.defId);
     if (d.placement === 'on') continue;
-    out.push({ x: m.pos.x, y: m.pos.y, r: machineStats(m, fs, g.day).range, w: d.splash ? 2 : 1 });
+    out.push({ x: m.pos.x, y: m.pos.y, r: machineStats(m, fs, g.day).range, w: (d.splash ? 2 : 1) * d.cost / 60 });
   }
   return out;
 }
@@ -278,6 +346,27 @@ function buyFromItemShop(g: Game, cfg: BotConfig, reserve: number): void {
   });
 }
 
+const waits = new WeakMap<Game, { month: number; ok: boolean }>();
+/** Whether every town would hold the scouted wave as it stands, with some to spare: looked at once a month. */
+function canWait(g: Game, cfg: BotConfig): boolean {
+  const month = monthIndex(dateOf(waveDayIndex(g)));
+  const seen = waits.get(g);
+  if (seen?.month === month) return seen.ok;
+  const ok = ownedFacilities(g).every((fs) => {
+    const plan = g.nextWaves[fs.id];
+    if (!plan || fs.machines.length < 10) return false;
+    const bt = createBattle(makeRng(g.day), fs.id, waveDayIndex(g), { ...plan, hpMult: plan.hpMult * cfg.margin }, fs.machines, { recordFx: false, site: fs });
+    const rng = makeRng(g.day + 1);
+    while (!bt.done) stepBattle(bt, rng);
+    return !bt.fell;
+  });
+  waits.set(g, { month, ok });
+  return ok;
+}
+
+/** Gold a month so far, mostly from selling what nobody needs. */
+const monthlyIncome = (g: Game): number => (g.stats.goldEarned + g.stats.goldFromSales) / Math.max(1, g.stats.wavesSurvived);
+
 function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number): void {
   const wave = waveDayIndex(g);
   let guard = 0;
@@ -297,13 +386,16 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
     const spare = g.gold - reserve;
     if (spare <= 0) return;
     if (facs[0].ratio >= cfg.comfort) return;
-    const id = chooseMachine(g, target.id, cfg, rng, spare);
+    // Safe enough for now? Then look at what a few months of saving would buy, and hold out for it if it is better.
+    const reach = canWait(g, cfg) ? spare + monthlyIncome(g) * 5 : spare;
+    let id = chooseMachine(g, target.id, cfg, rng, reach);
+    if (id && orderPrice(g, id, target.id) > spare) return;
     if (!id) return;
     const d = machineDef(id);
     // Only order if it lands before the wave (or the wave is near anyway and nothing better to do)
     if (bestEta + Math.ceil(d.buildDays) > wave && dateOf(g.day).day < WAVE_DAY) {
       // Try cheaper/faster machine
-      const fast = content.machines.filter((m) => machineUnlocked(g, m.id) && m.buildDays <= Math.max(0, wave - bestEta) && orderPrice(g, m.id, target.id) <= spare);
+      const fast = content.machines.filter((m) => machineUnlocked(g, m.id) && m.cost <= (cfg.ceiling ?? Infinity) && m.buildDays <= Math.max(0, wave - bestEta) && orderPrice(g, m.id, target.id) <= spare);
       if (!fast.length) return;
       fast.sort((a, b) => b.damage * b.fireRate + (b.behavior === 'barricade' ? 20 : 0) - (a.damage * a.fireRate + (a.behavior === 'barricade' ? 20 : 0)));
       const r = dispatch(g, { type: 'order', shop: bestShop, machine: fast[0].id, facility: target.id });

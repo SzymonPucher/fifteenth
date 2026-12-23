@@ -90,6 +90,13 @@ export function townWave(day: number, contractDay = 1): number {
   return Math.max(0, monthIndex(dateOf(day)) - monthIndex(dateOf(nextWaveDay(contractDay))));
 }
 
+/** A value set for the start of each year, climbing evenly from one to the next, and by 40% a year after the last. */
+function climb(years: number[], month: number): number {
+  const at = (y: number): number => years[Math.min(y, years.length - 1)] * Math.pow(1.4, Math.max(0, y - years.length + 1));
+  const y = Math.floor(month / 12);
+  return at(y) + (at(y + 1) - at(y)) * ((month % 12) / 12);
+}
+
 export function planWave(rng: RngState, facilityId: string, day: number, contractDay = 1): WavePlan {
   const b = balance();
   const date = dateOf(day);
@@ -101,8 +108,7 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   const year = Math.floor(month / 12) + 1;
   const monthOfYear = month % 12;
   // Enemy HP climbs smoothly through each year towards the next year's value, so there is no cliff in January.
-  const hpAt = (y: number) => b.yearHpMult[Math.min(y - 1, b.yearHpMult.length - 1)] * (y > b.yearHpMult.length ? Math.pow(1.4, y - b.yearHpMult.length) : 1);
-  const hpMult = hpAt(year) + (hpAt(year + 1) - hpAt(year)) * (monthOfYear / 12);
+  const hpMult = climb(b.yearHpMult, month);
   const speedMult = b.enemySpeedMult * (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
   const armorAdd = 0.03 * (year - 1);
 
@@ -114,9 +120,8 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
     if (boss) {
       plan.boss = boss;
       const bd = enemyDef(boss);
-      // The boss is worth a share of the wave budget, so an April boss is beatable and a year-3 one is not a pushover.
-      const share = (b.bossBudgetShare ?? 0.8) * budget;
-      plan.bossHp = Math.round(Math.max(bd.hp * 0.25, Math.min(bd.hp * 4, (bd.hp * share) / enemyCost(bd))));
+      // Splash and gas reach a whole crowd, but a boss has to be shot down alone: its health climbs on a slower curve of its own.
+      plan.bossHp = Math.round((bd.hp * climb(b.yearBossHp, month) * fac.difficulty) / hpMult);
       budget *= b.bossEscortBudget;
     } else {
       plan.elite = true;

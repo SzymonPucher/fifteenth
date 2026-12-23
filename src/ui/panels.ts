@@ -7,7 +7,7 @@ import { machineStats } from '../core/stats';
 import { bestFits, itemScore } from '../core/itemscore';
 import { SLOTS, type FacilityState, type ItemInstance, type ItemSlot, type Machine, type MachineDef, type Slot } from '../core/types';
 import { store } from './store';
-import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, itemStats, machineLine, PAGE, pct, sel } from './html';
+import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, itemStats, machineLine, trickLine, PAGE, pct, sel } from './html';
 
 export function renderPanel(g: Game): void {
   const v = store.view;
@@ -86,7 +86,7 @@ function buildTab(g: Game): string {
       const arrive = Math.max(g.day, bestEnd + 1) + Math.ceil(d.buildDays / rate) - 1;
       const late = arrive > wd;
       html += `<div class="card click ${g.gold < price ? 'dim' : ''}" data-act="order" data-id="${d.id}" data-shop="${best}" data-tip="machine:${d.id}">
-        ${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name ${d.plan ? `r-${d.plan}` : ''}">${esc(d.name)} ${d.placement === 'on' ? '<span class="tag">road</span>' : ''}</div><div class="stats">${esc(machineLine(d))}</div>
+        ${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name ${d.plan ? `r-${d.plan}` : ''}">${esc(d.name)} ${d.placement === 'on' ? '<span class="tag">road</span>' : ''}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}
         <div class="stats">${d.buildDays} days · ${late ? `<span class="bad">arrives after the wave</span>` : `arrives ${formatDate(dateOf(arrive)).replace(/, Y\d+/, '')}`}</div></div><div class="price">${price}g</div></div>`;
     }
     if (locked.length && open.length && !list[0].plan) {
@@ -109,7 +109,7 @@ function depotTab(g: Game): string {
   if (!waiting.length) html += `<div class="muted">Nothing waiting. Ordered machines appear here when they arrive.</div>`;
   for (const m of waiting) {
     const d = machineDef(m.defId);
-    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div><button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button></div>`;
+    html += `<div class="card click ${store.view.selected === m.uid ? 'sel' : ''}" data-act="select" data-id="${m.uid}">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div><button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button></div>`;
   }
   const transit = g.transits.filter((t) => t.to === fid);
   if (transit.length) html += `<div class="muted">${transit.length} machine(s) in transit, arriving ${transit.map((t) => formatDate(dateOf(t.arriveDay))).join(', ')}.</div>`;
@@ -283,7 +283,7 @@ function inspector(g: Game): string {
   const fits = g.phase === 'planning' ? bestFits(m, g.facilities[fid], g.day, g.inventory).length : 0;
   const others = ownedFacilities(g).filter((f) => f.id !== fid);
   const selInv = sel.item !== null ? g.inventory.find((i) => i.uid === sel.item) : null;
-  return `<div class="inspector ${store.view.tab === 'items' ? 'brief' : ''}"><div class="row">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="muted flavor">${esc(d.flavor)}</div></div>${fits ? `<button class="btn small primary" data-act="fitbest" data-id="${m.uid}">Fit best items (${fits})</button>` : ''}<button class="btn small" data-act="deselect">✕</button></div>
+  return `<div class="inspector ${store.view.tab === 'items' ? 'brief' : ''}"><div class="row">${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name">${esc(d.name)}</div><div class="muted flavor">${esc(d.flavor)}</div>${trickLine(d)}</div>${fits ? `<button class="btn small primary" data-act="fitbest" data-id="${m.uid}">Fit best items (${fits})</button>` : ''}<button class="btn small" data-act="deselect">✕</button></div>
     <div class="stats" style="font-size:12px">HP ${hp}/${st.hp} · armor ${Math.round(st.armor * 100)}% · ${m.kills} kills · ${m.wavesFought} waves<br>${lines.join(' · ')}</div>
     <div class="slotrow">${d.slots.map((s: Slot) => {
       const it = m.items[s];

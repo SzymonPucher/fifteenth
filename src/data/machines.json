@@ -14,13 +14,16 @@
   "unlockMonth": 0,
   "hp": 120,
   "armor": 0.1,
-  "damage": 34,
+  "damage": 40,
   "fireRate": 0.75,
   "range": 3.6,
   "damageType": "physical",
   "targets": "ground",
   "crit": 0.05,
   "critMult": 2,
+  "params": {
+   "breach": 1
+  },
   "slots": [
    "weapon",
    "core",
@@ -52,6 +55,9 @@
   "targets": "both",
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "sure": 1
+  },
   "slots": [
    "weapon",
    "core",
@@ -76,7 +82,7 @@
   "unlockMonth": 1,
   "hp": 110,
   "armor": 0.1,
-  "damage": 26,
+  "damage": 36,
   "fireRate": 0.45,
   "range": 5.2,
   "minRange": 1.4,
@@ -85,6 +91,9 @@
   "splash": 1.1,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "deep": 1
+  },
   "slots": [
    "weapon",
    "core",
@@ -109,7 +118,7 @@
   "unlockMonth": 1,
   "hp": 90,
   "armor": 0.05,
-  "damage": 16,
+  "damage": 24,
   "fireRate": 0.9,
   "range": 3,
   "damageType": "electric",
@@ -118,6 +127,9 @@
   "chainRange": 1.8,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "conduct": 0.6
+  },
   "slots": [
    "weapon",
    "core",
@@ -147,8 +159,11 @@
   "range": 2.4,
   "damageType": "frost",
   "targets": "both",
-  "slow": 0.35,
+  "slow": 0.4,
   "slowDuration": 1.5,
+  "params": {
+   "chill": 1
+  },
   "slots": [
    "weapon",
    "core",
@@ -349,8 +364,8 @@
   "range": 3.5,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.4,
-  "slowDuration": 5,
+  "slow": 0.5,
+  "slowDuration": 7,
   "splash": 1.2,
   "slots": [
    "weapon",
@@ -377,12 +392,12 @@
   "hp": 140,
   "armor": 0.15,
   "damage": 0,
-  "fireRate": 0.15,
+  "fireRate": 0.25,
   "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "pull": 2.5
+   "pull": 3
   },
   "slots": [
    "weapon",
@@ -410,12 +425,12 @@
   "armor": 0.05,
   "damage": 0,
   "fireRate": 0.25,
-  "range": 2.6,
+  "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.35,
-   "buffTime": 2.5
+   "buff": 0.5,
+   "buffTime": 4
   },
   "slots": [
    "weapon",
@@ -441,14 +456,14 @@
   "unlockMonth": 5,
   "hp": 100,
   "armor": 0.1,
-  "damage": 55,
+  "damage": 70,
   "fireRate": 0.25,
   "range": 2.5,
   "damageType": "explosive",
   "targets": "ground",
   "splash": 0.9,
   "params": {
-   "maxMines": 5,
+   "maxMines": 6,
    "passable": 1
   },
   "slots": [
@@ -482,7 +497,8 @@
   "targets": "both",
   "params": {
    "copyRange": 1.8,
-   "copyPower": 0.7
+   "copyPower": 0.7,
+   "copyMax": 55
   },
   "slots": [
    "weapon",
@@ -534,18 +550,22 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 75,
+  "cost": 200,
   "buildDays": 4,
   "unlockMonth": 2,
-  "hp": 120,
+  "hp": 190,
   "armor": 0.1,
-  "damage": 34,
+  "damage": 120,
   "fireRate": 0.6,
-  "range": 4.86,
+  "range": 4.9,
   "damageType": "physical",
   "targets": "ground",
   "crit": 0.05,
   "critMult": 2,
+  "params": {
+   "breach": 1,
+   "far": 0.6
+  },
   "slots": [
    "weapon",
    "core",
@@ -565,18 +585,22 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 81,
-  "buildDays": 3,
+  "cost": 600,
+  "buildDays": 5,
   "unlockMonth": 5,
-  "hp": 120,
+  "hp": 360,
   "armor": 0.1,
-  "damage": 20.4,
-  "fireRate": 1.425,
-  "range": 3.6,
+  "damage": 200,
+  "fireRate": 0.98,
+  "range": 4,
   "damageType": "physical",
   "targets": "ground",
   "crit": 0.05,
   "critMult": 2,
+  "params": {
+   "breach": 1,
+   "both": 3
+  },
   "slots": [
    "weapon",
    "core",
@@ -584,7 +608,7 @@
    "sensor",
    "power"
   ],
-  "flavor": "Two bores, half the bite, twice the noise.",
+  "flavor": "Two bores, five times the bite, all of the noise.",
   "id": "twin_cannon",
   "name": "Twin Cannon",
   "family": "cannon"
@@ -596,18 +620,22 @@
    "w": 1.6,
    "h": 1.6
   },
-  "cost": 96,
-  "buildDays": 5,
+  "cost": 2400,
+  "buildDays": 7,
   "unlockMonth": 10,
-  "hp": 156,
+  "hp": 1200,
   "armor": 0.1,
-  "damage": 78.2,
-  "fireRate": 0.375,
-  "range": 3.6,
+  "damage": 800,
+  "fireRate": 0.38,
+  "range": 4.9,
   "damageType": "physical",
   "targets": "ground",
   "crit": 0.05,
   "critMult": 2,
+  "params": {
+   "breach": 1,
+   "held": 0.6
+  },
   "slots": [
    "weapon",
    "core",
@@ -615,11 +643,11 @@
    "sensor",
    "power"
   ],
-  "flavor": "Built for castle walls. Works on brutes too.",
+  "flavor": "Built for castle walls. Best aimed at a crowd in front of yours.",
   "id": "siege_bombard",
   "name": "Siege Bombard",
   "family": "cannon",
-  "splash": 0.6
+  "splash": 1.7
  },
  {
   "behavior": "projectile",
@@ -628,18 +656,23 @@
    "w": 1,
    "h": 1
   },
-  "cost": 50,
-  "buildDays": 2,
+  "cost": 140,
+  "buildDays": 3,
   "unlockMonth": 2,
-  "hp": 90,
+  "hp": 140,
   "armor": 0.05,
-  "damage": 5,
-  "fireRate": 8.4,
-  "range": 2.55,
+  "damage": 11,
+  "fireRate": 8.1,
+  "range": 2.8,
   "damageType": "physical",
   "targets": "both",
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "sure": 1,
+   "spin": 0.8,
+   "spinTime": 6
+  },
   "slots": [
    "weapon",
    "core",
@@ -647,7 +680,7 @@
    "sensor",
    "power"
   ],
-  "flavor": "Faster spin, shorter reach.",
+  "flavor": "Faster spin, heavier belt, shorter reach.",
   "id": "rotary_gun",
   "name": "Rotary Gun",
   "family": "gatling"
@@ -659,18 +692,22 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 63,
-  "buildDays": 3,
+  "cost": 470,
+  "buildDays": 5,
   "unlockMonth": 5,
-  "hp": 117,
+  "hp": 320,
   "armor": 0.05,
-  "damage": 8.5,
-  "fireRate": 4.5,
-  "range": 3,
+  "damage": 18,
+  "fireRate": 6,
+  "range": 3.6,
   "damageType": "physical",
   "targets": "both",
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "sure": 1,
+   "crack": 0.01
+  },
   "slots": [
    "weapon",
    "core",
@@ -690,18 +727,22 @@
    "w": 1,
    "h": 1
   },
-  "cost": 59,
-  "buildDays": 2,
+  "cost": 720,
+  "buildDays": 5,
   "unlockMonth": 8,
-  "hp": 90,
+  "hp": 450,
   "armor": 0.05,
-  "damage": 6,
+  "damage": 60,
   "fireRate": 6,
-  "range": 3.3,
+  "range": 4.5,
   "damageType": "physical",
   "targets": "air",
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "sure": 1,
+   "wings": 0.5
+  },
   "slots": [
    "weapon",
    "core",
@@ -713,7 +754,7 @@
   "id": "flak_gatling",
   "name": "Flak Gatling",
   "family": "gatling",
-  "splash": 0.35
+  "splash": 0.8
  },
  {
   "behavior": "projectile",
@@ -722,20 +763,25 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 101,
+  "cost": 260,
   "buildDays": 5,
   "unlockMonth": 4,
-  "hp": 110,
+  "hp": 180,
   "armor": 0.1,
-  "damage": 41.6,
-  "fireRate": 0.315,
+  "damage": 90,
+  "fireRate": 0.36,
   "range": 5.2,
   "minRange": 1.4,
   "damageType": "explosive",
   "targets": "ground",
-  "splash": 1.32,
+  "splash": 1.4,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "deep": 1,
+   "crater": 0.3,
+   "craterTime": 3
+  },
   "slots": [
    "weapon",
    "core",
@@ -755,20 +801,24 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 90,
-  "buildDays": 4,
+  "cost": 750,
+  "buildDays": 6,
   "unlockMonth": 7,
-  "hp": 110,
+  "hp": 330,
   "armor": 0.1,
-  "damage": 14.3,
-  "fireRate": 0.9,
+  "damage": 33,
+  "fireRate": 1.01,
   "range": 5.2,
   "minRange": 1.4,
   "damageType": "explosive",
   "targets": "ground",
-  "splash": 0.88,
+  "splash": 1,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "deep": 1,
+   "shells": 3
+  },
   "slots": [
    "weapon",
    "core",
@@ -788,20 +838,25 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 101,
-  "buildDays": 4,
+  "cost": 2400,
+  "buildDays": 7,
   "unlockMonth": 10,
-  "hp": 110,
+  "hp": 880,
   "armor": 0.1,
-  "damage": 18.2,
+  "damage": 290,
   "fireRate": 0.45,
-  "range": 5.2,
+  "range": 5.7,
   "minRange": 1.4,
   "damageType": "fire",
   "targets": "ground",
-  "splash": 1.1,
+  "splash": 1.7,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "deep": 1,
+   "pyre": 120,
+   "pyreTime": 5
+  },
   "slots": [
    "weapon",
    "core",
@@ -813,7 +868,7 @@
   "id": "incendiary_mortar",
   "name": "Incendiary Mortar",
   "family": "mortar",
-  "burn": 9
+  "burn": 120
  },
  {
   "behavior": "chain",
@@ -822,20 +877,24 @@
    "w": 1,
    "h": 1
   },
-  "cost": 88,
+  "cost": 290,
   "buildDays": 3,
   "unlockMonth": 4,
-  "hp": 90,
+  "hp": 140,
   "armor": 0.05,
-  "damage": 12.8,
+  "damage": 30,
   "fireRate": 0.9,
-  "range": 3,
+  "range": 3.3,
   "damageType": "electric",
   "targets": "both",
   "chain": 5,
   "chainRange": 2.2,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "conduct": 0.6,
+   "surge": 0.15
+  },
   "slots": [
    "weapon",
    "core",
@@ -855,20 +914,25 @@
    "w": 1,
    "h": 1
   },
-  "cost": 95,
-  "buildDays": 3,
+  "cost": 700,
+  "buildDays": 5,
   "unlockMonth": 7,
-  "hp": 90,
+  "hp": 270,
   "armor": 0.05,
-  "damage": 35.2,
-  "fireRate": 0.675,
-  "range": 3.45,
+  "damage": 290,
+  "fireRate": 0.68,
+  "range": 4.1,
   "damageType": "electric",
   "targets": "both",
   "chain": 1,
   "chainRange": 1.8,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "conduct": 0.6,
+   "charge": 3,
+   "chargeTime": 5
+  },
   "slots": [
    "weapon",
    "core",
@@ -888,20 +952,24 @@
    "w": 1,
    "h": 1
   },
-  "cost": 91,
-  "buildDays": 3,
+  "cost": 2380,
+  "buildDays": 7,
   "unlockMonth": 11,
-  "hp": 90,
+  "hp": 810,
   "armor": 0.05,
-  "damage": 11.2,
-  "fireRate": 0.9,
-  "range": 3,
+  "damage": 180,
+  "fireRate": 1.08,
+  "range": 3.9,
   "damageType": "electric",
   "targets": "both",
-  "chain": 3,
-  "chainRange": 1.8,
+  "chain": 6,
+  "chainRange": 2.2,
   "crit": 0.03,
   "critMult": 2,
+  "params": {
+   "conduct": 0.6,
+   "mute": 2
+  },
   "slots": [
    "weapon",
    "core",
@@ -913,8 +981,8 @@
   "id": "static_net",
   "name": "Static Net",
   "family": "arc",
-  "slow": 0.25,
-  "slowDuration": 1
+  "slow": 0.35,
+  "slowDuration": 1.2
  },
  {
   "behavior": "pulse",
@@ -923,18 +991,23 @@
    "w": 1,
    "h": 1
   },
-  "cost": 63,
+  "cost": 150,
   "buildDays": 3,
   "unlockMonth": 3,
-  "hp": 100,
+  "hp": 160,
   "armor": 0.05,
-  "damage": 3,
+  "damage": 12,
   "fireRate": 1,
-  "range": 1.92,
+  "range": 2.2,
   "damageType": "frost",
   "targets": "both",
-  "slow": 0.49,
+  "slow": 0.5,
   "slowDuration": 1.5,
+  "params": {
+   "chill": 1,
+   "freeze": 5,
+   "freezeTime": 0.8
+  },
   "slots": [
    "weapon",
    "core",
@@ -954,18 +1027,22 @@
    "w": 1.5,
    "h": 1.5
   },
-  "cost": 83,
-  "buildDays": 4,
+  "cost": 580,
+  "buildDays": 5,
   "unlockMonth": 6,
-  "hp": 140,
+  "hp": 400,
   "armor": 0.05,
-  "damage": 3,
+  "damage": 24,
   "fireRate": 1,
-  "range": 3.36,
+  "range": 3.6,
   "damageType": "frost",
   "targets": "both",
-  "slow": 0.35,
+  "slow": 0.45,
   "slowDuration": 1.5,
+  "params": {
+   "chill": 1,
+   "numb": 0.4
+  },
   "slots": [
    "weapon",
    "core",
@@ -985,18 +1062,23 @@
    "w": 1,
    "h": 1
   },
-  "cost": 72,
-  "buildDays": 3,
+  "cost": 1870,
+  "buildDays": 7,
   "unlockMonth": 9,
-  "hp": 100,
+  "hp": 900,
   "armor": 0.05,
-  "damage": 15,
+  "damage": 72,
   "fireRate": 1,
-  "range": 2.4,
+  "range": 3,
   "damageType": "frost",
   "targets": "both",
-  "slow": 0.24,
+  "slow": 0.4,
   "slowDuration": 1.5,
+  "params": {
+   "chill": 1,
+   "brittle": 0.25,
+   "crack": 0.02
+  },
   "slots": [
    "weapon",
    "core",
@@ -1016,13 +1098,13 @@
    "w": 0.9,
    "h": 0.9
   },
-  "cost": 95,
+  "cost": 300,
   "buildDays": 5,
   "unlockMonth": 6,
-  "hp": 70,
+  "hp": 110,
   "armor": 0,
-  "damage": 51,
-  "fireRate": 0.512,
+  "damage": 140,
+  "fireRate": 0.51,
   "range": 7.5,
   "damageType": "physical",
   "targets": "both",
@@ -1035,10 +1117,13 @@
    "sensor",
    "power"
   ],
-  "flavor": "Quicker hands, lighter rounds.",
+  "flavor": "Quicker hands, heavier rounds.",
   "id": "marksman_nest",
   "name": "Marksman Nest",
-  "family": "sniper"
+  "family": "sniper",
+  "params": {
+   "prey": 0.5
+  }
  },
  {
   "behavior": "projectile",
@@ -1047,13 +1132,13 @@
    "w": 0.9,
    "h": 0.9
   },
-  "cost": 152,
-  "buildDays": 6,
+  "cost": 1050,
+  "buildDays": 7,
   "unlockMonth": 10,
-  "hp": 70,
+  "hp": 210,
   "armor": 0,
-  "damage": 170,
-  "fireRate": 0.192,
+  "damage": 1000,
+  "fireRate": 0.22,
   "range": 7.5,
   "damageType": "physical",
   "targets": "both",
@@ -1071,7 +1156,7 @@
   "name": "Railgun",
   "family": "sniper",
   "params": {
-   "pierce": 3
+   "pierce": 4
   }
  },
  {
@@ -1081,14 +1166,14 @@
    "w": 0.9,
    "h": 0.9
   },
-  "cost": 105,
-  "buildDays": 5,
+  "cost": 2000,
+  "buildDays": 7,
   "unlockMonth": 14,
-  "hp": 70,
+  "hp": 560,
   "armor": 0,
-  "damage": 42.5,
-  "fireRate": 0.32,
-  "range": 7.5,
+  "damage": 1050,
+  "fireRate": 0.64,
+  "range": 8.3,
   "damageType": "physical",
   "targets": "both",
   "crit": 0.3,
@@ -1105,7 +1190,7 @@
   "name": "Spotter Tower",
   "family": "sniper",
   "params": {
-   "mark": 0.2,
+   "mark": 0.5,
    "markTime": 4
   }
  },
@@ -1116,14 +1201,14 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 66,
+  "cost": 170,
   "buildDays": 3,
   "unlockMonth": 3,
-  "hp": 100,
+  "hp": 160,
   "armor": 0.1,
-  "damage": 52.8,
-  "fireRate": 0.99,
-  "range": 5.52,
+  "damage": 200,
+  "fireRate": 0.88,
+  "range": 5.5,
   "damageType": "physical",
   "targets": "air",
   "crit": 0.05,
@@ -1138,7 +1223,10 @@
   "flavor": "A harpoon gun for the big fliers.",
   "id": "skyhook",
   "name": "Skyhook",
-  "family": "antiair"
+  "family": "antiair",
+  "params": {
+   "reel": 2
+  }
  },
  {
   "behavior": "projectile",
@@ -1147,12 +1235,12 @@
    "w": 1.5,
    "h": 1.2
   },
-  "cost": 74,
-  "buildDays": 3,
+  "cost": 500,
+  "buildDays": 5,
   "unlockMonth": 7,
-  "hp": 100,
+  "hp": 350,
   "armor": 0.1,
-  "damage": 17.6,
+  "damage": 120,
   "fireRate": 2.2,
   "range": 4.6,
   "damageType": "physical",
@@ -1170,7 +1258,10 @@
   "id": "flak_battery",
   "name": "Flak Battery",
   "family": "antiair",
-  "splash": 0.7
+  "params": {
+   "crash": 260
+  },
+  "splash": 1
  },
  {
   "behavior": "projectile",
@@ -1179,14 +1270,14 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 66,
-  "buildDays": 3,
+  "cost": 1980,
+  "buildDays": 7,
   "unlockMonth": 10,
-  "hp": 100,
+  "hp": 800,
   "armor": 0.1,
-  "damage": 16.5,
+  "damage": 240,
   "fireRate": 2.2,
-  "range": 4.6,
+  "range": 5.1,
   "damageType": "physical",
   "targets": "both",
   "crit": 0.05,
@@ -1198,10 +1289,13 @@
    "sensor",
    "power"
   ],
-  "flavor": "Looks up and down. Best at neither.",
+  "flavor": "Looks up and down, and means it both ways.",
   "id": "dual_purpose",
   "name": "Dual-purpose Gun",
-  "family": "antiair"
+  "family": "antiair",
+  "params": {
+   "swap": 0.6
+  }
  },
  {
   "behavior": "barricade",
@@ -1210,10 +1304,10 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 40,
+  "cost": 100,
   "buildDays": 2,
   "unlockMonth": 3,
-  "hp": 576,
+  "hp": 1280,
   "armor": 0.3,
   "damage": 0,
   "fireRate": 0,
@@ -1227,7 +1321,10 @@
   "flavor": "Proper masonry. Takes a week of hammering.",
   "id": "stone_wall",
   "name": "Stone Wall",
-  "family": "wall"
+  "family": "wall",
+  "params": {
+   "masons": 0.5
+  }
  },
  {
   "behavior": "barricade",
@@ -1239,7 +1336,7 @@
   "cost": 10,
   "buildDays": 1,
   "unlockMonth": 0,
-  "hp": 176,
+  "hp": 160,
   "armor": 0.2,
   "damage": 0,
   "fireRate": 0,
@@ -1253,7 +1350,10 @@
   "flavor": "Sharpened logs. Cheap, quick, flimsy.",
   "id": "palisade",
   "name": "Palisade",
-  "family": "wall"
+  "family": "wall",
+  "params": {
+   "deathBlast": 40
+  }
  },
  {
   "behavior": "barricade",
@@ -1262,11 +1362,11 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 70,
-  "buildDays": 3,
+  "cost": 700,
+  "buildDays": 4,
   "unlockMonth": 12,
-  "hp": 960,
-  "armor": 0.4,
+  "hp": 8960,
+  "armor": 0.45,
   "damage": 0,
   "fireRate": 0,
   "range": 0.8,
@@ -1279,90 +1379,9 @@
   "flavor": "Riveted plate across the road.",
   "id": "iron_bulwark",
   "name": "Iron Bulwark",
-  "family": "wall"
- },
- {
-  "behavior": "barricade",
-  "placement": "on",
-  "footprint": {
-   "w": 0.7,
-   "h": 0.7
-  },
-  "cost": 39,
-  "buildDays": 2,
-  "unlockMonth": 4,
-  "hp": 154,
-  "armor": 0.15,
-  "damage": 0,
-  "fireRate": 0,
-  "range": 0.8,
-  "damageType": "physical",
-  "targets": "ground",
-  "thorns": 18,
-  "slots": [
-   "plating",
-   "core"
-  ],
-  "flavor": "More spikes than wall.",
-  "id": "thornrow",
-  "name": "Thornrow",
-  "family": "spiked"
- },
- {
-  "behavior": "barricade",
-  "placement": "on",
-  "footprint": {
-   "w": 0.7,
-   "h": 0.7
-  },
-  "cost": 70,
-  "buildDays": 3,
-  "unlockMonth": 9,
-  "hp": 264,
-  "armor": 0.15,
-  "damage": 0,
-  "fireRate": 0,
-  "range": 0.8,
-  "damageType": "physical",
-  "targets": "ground",
-  "thorns": 25,
-  "slots": [
-   "plating",
-   "core"
-  ],
-  "flavor": "A spinning wheel of hooks across the road.",
-  "id": "blade_wheel",
-  "name": "Blade Wheel",
-  "family": "spiked"
- },
- {
-  "behavior": "barricade",
-  "placement": "on",
-  "footprint": {
-   "w": 0.7,
-   "h": 0.7
-  },
-  "cost": 35,
-  "buildDays": 2,
-  "unlockMonth": 6,
-  "hp": 176,
-  "armor": 0.15,
-  "damage": 0,
-  "fireRate": 0,
-  "range": 0.8,
-  "damageType": "physical",
-  "targets": "ground",
-  "thorns": 6,
-  "slots": [
-   "plating",
-   "core"
-  ],
-  "flavor": "Those who pass it limp for a while.",
-  "id": "caltrop_fence",
-  "name": "Caltrop Fence",
-  "family": "spiked",
+  "family": "wall",
   "params": {
-   "trailSlow": 0.3
+   "plated": 0.6
   }
  },
  {
@@ -1372,18 +1391,110 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 60,
+  "cost": 110,
+  "buildDays": 2,
+  "unlockMonth": 4,
+  "hp": 330,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 35,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "More spikes than wall.",
+  "id": "thornrow",
+  "name": "Thornrow",
+  "family": "spiked",
+  "params": {
+   "bleed": 15
+  }
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 250,
+  "buildDays": 3,
+  "unlockMonth": 6,
+  "hp": 880,
+  "armor": 0.15,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 45,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "Those who pass it limp for a while.",
+  "id": "caltrop_fence",
+  "name": "Caltrop Fence",
+  "family": "spiked",
+  "params": {
+   "trailSlow": 0.45
+  }
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 840,
+  "buildDays": 4,
+  "unlockMonth": 9,
+  "hp": 2420,
+  "armor": 0.3,
+  "damage": 0,
+  "fireRate": 0,
+  "range": 0.8,
+  "damageType": "physical",
+  "targets": "ground",
+  "thorns": 180,
+  "slots": [
+   "plating",
+   "core"
+  ],
+  "flavor": "A spinning wheel of hooks across the road.",
+  "id": "blade_wheel",
+  "name": "Blade Wheel",
+  "family": "spiked",
+  "params": {
+   "sweep": 1.1
+  }
+ },
+ {
+  "behavior": "barricade",
+  "placement": "on",
+  "footprint": {
+   "w": 0.7,
+   "h": 0.7
+  },
+  "cost": 200,
   "buildDays": 3,
   "unlockMonth": 5,
-  "hp": 390,
-  "armor": 0.2,
+  "hp": 1040,
+  "armor": 0.3,
   "damage": 0,
   "fireRate": 0,
   "range": 0.8,
   "damageType": "physical",
   "targets": "ground",
   "params": {
-   "siegeSlow": 0.6
+   "siegeSlow": 0.6,
+   "slam": 2,
+   "slamEvery": 20
   },
   "slots": [
    "plating",
@@ -1401,10 +1512,10 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 52,
-  "buildDays": 2,
+  "cost": 480,
+  "buildDays": 3,
   "unlockMonth": 8,
-  "hp": 234,
+  "hp": 2340,
   "armor": 0.2,
   "damage": 0,
   "fireRate": 0,
@@ -1413,7 +1524,9 @@
   "targets": "ground",
   "params": {
    "siegeSlow": 0.5,
-   "flood": 0.35
+   "wash": 3,
+   "washEvery": 12,
+   "flood": 0.5
   },
   "slots": [
    "plating",
@@ -1431,19 +1544,19 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 64,
-  "buildDays": 2,
+  "cost": 1120,
+  "buildDays": 4,
   "unlockMonth": 12,
-  "hp": 286,
-  "armor": 0.2,
+  "hp": 5200,
+  "armor": 0.35,
   "damage": 0,
   "fireRate": 0,
   "range": 0.8,
   "damageType": "physical",
   "targets": "ground",
   "params": {
-   "siegeSlow": 0.5,
-   "alarm": 0.25
+   "siegeSlow": 0.6,
+   "alarm": 0.6
   },
   "slots": [
    "plating",
@@ -1461,12 +1574,12 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 42,
+  "cost": 140,
   "buildDays": 2,
   "unlockMonth": 3,
-  "hp": 252,
-  "armor": 0,
-  "damage": 4,
+  "hp": 700,
+  "armor": 0.2,
+  "damage": 16,
   "fireRate": 1.5,
   "range": 2,
   "damageType": "physical",
@@ -1479,7 +1592,10 @@
   "flavor": "A scarecrow in a dented breastplate.",
   "id": "straw_knight",
   "name": "Straw Knight",
-  "family": "scarecrow"
+  "family": "scarecrow",
+  "params": {
+   "rises": 1
+  }
  },
  {
   "behavior": "decoy",
@@ -1488,12 +1604,12 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 39,
+  "cost": 240,
   "buildDays": 2,
   "unlockMonth": 6,
-  "hp": 112,
+  "hp": 980,
   "armor": 0,
-  "damage": 4,
+  "damage": 16,
   "fireRate": 1.5,
   "range": 2,
   "damageType": "physical",
@@ -1508,7 +1624,7 @@
   "name": "Powder Dummy",
   "family": "scarecrow",
   "params": {
-   "deathBlast": 80
+   "deathBlast": 1200
   }
  },
  {
@@ -1518,14 +1634,14 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 45,
-  "buildDays": 2,
+  "cost": 840,
+  "buildDays": 4,
   "unlockMonth": 9,
-  "hp": 140,
-  "armor": 0,
-  "damage": 12,
+  "hp": 3640,
+  "armor": 0.2,
+  "damage": 160,
   "fireRate": 1.5,
-  "range": 2,
+  "range": 2.6,
   "damageType": "physical",
   "targets": "ground",
   "slots": [
@@ -1538,6 +1654,8 @@
   "name": "Hanged Jester",
   "family": "scarecrow",
   "params": {
+   "laugh": 1.8,
+   "laughEvery": 6,
    "taunt": 2
   }
  },
@@ -1548,19 +1666,19 @@
    "w": 1.2,
    "h": 1
   },
-  "cost": 60,
+  "cost": 140,
   "buildDays": 3,
   "unlockMonth": 6,
-  "hp": 90,
+  "hp": 140,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.262,
+  "fireRate": 0.52,
   "range": 3.5,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.52,
-  "slowDuration": 5,
-  "splash": 1.2,
+  "slow": 0.55,
+  "slowDuration": 7,
+  "splash": 1.4,
   "slots": [
    "weapon",
    "core",
@@ -1568,10 +1686,13 @@
    "sensor",
    "power"
   ],
-  "flavor": "Thicker tar, fewer barrels.",
+  "flavor": "Thicker tar, bigger barrels.",
   "id": "pitch_cannon",
   "name": "Pitch Cannon",
-  "family": "tar"
+  "family": "tar",
+  "params": {
+   "mire": 1
+  }
  },
  {
   "behavior": "tar",
@@ -1580,19 +1701,19 @@
    "w": 1.2,
    "h": 1
   },
-  "cost": 55,
+  "cost": 420,
   "buildDays": 3,
   "unlockMonth": 9,
-  "hp": 90,
+  "hp": 270,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.35,
-  "range": 3.5,
+  "fireRate": 0.63,
+  "range": 4.2,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.24,
-  "slowDuration": 5,
-  "splash": 1.2,
+  "slow": 0.55,
+  "slowDuration": 7,
+  "splash": 1.7,
   "slots": [
    "weapon",
    "core",
@@ -1605,7 +1726,8 @@
   "name": "Oil Sprayer",
   "family": "tar",
   "params": {
-   "oil": 0.5
+   "oil": 1.5,
+   "blaze": 30
   }
  },
  {
@@ -1615,19 +1737,19 @@
    "w": 1.2,
    "h": 1
   },
-  "cost": 70,
-  "buildDays": 3,
+  "cost": 1500,
+  "buildDays": 5,
   "unlockMonth": 13,
-  "hp": 90,
+  "hp": 720,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.35,
-  "range": 5.25,
+  "fireRate": 0.28,
+  "range": 6.6,
   "damageType": "physical",
   "targets": "ground",
-  "slow": 0.4,
-  "slowDuration": 5,
-  "splash": 1.2,
+  "slow": 0.55,
+  "slowDuration": 7,
+  "splash": 2.2,
   "slots": [
    "weapon",
    "core",
@@ -1639,6 +1761,9 @@
   "id": "glue_mortar",
   "name": "Glue Mortar",
   "family": "tar",
+  "params": {
+   "glue": 1.2
+  },
   "minRange": 1.5
  },
  {
@@ -1648,18 +1773,19 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 94,
+  "cost": 240,
   "buildDays": 4,
   "unlockMonth": 8,
-  "hp": 140,
+  "hp": 220,
   "armor": 0.15,
-  "damage": 0,
-  "fireRate": 0.24,
+  "damage": 200,
+  "fireRate": 0.45,
   "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "pull": 1.6
+   "pull": 2.5,
+   "rip": 0.12
   },
   "slots": [
    "weapon",
@@ -1668,7 +1794,7 @@
    "sensor",
    "power"
   ],
-  "flavor": "Shorter hauls, more often.",
+  "flavor": "The same haul, twice as often, and none too gently.",
   "id": "grapple_crane",
   "name": "Grapple Crane",
   "family": "magnet"
@@ -1680,18 +1806,19 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 128,
-  "buildDays": 5,
+  "cost": 770,
+  "buildDays": 6,
   "unlockMonth": 13,
-  "hp": 140,
+  "hp": 560,
   "armor": 0.15,
-  "damage": 0,
-  "fireRate": 0.15,
-  "range": 3.84,
+  "damage": 420,
+  "fireRate": 0.42,
+  "range": 4.5,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "pull": 4
+   "pull": 7,
+   "haul": 1.3
   },
   "slots": [
    "weapon",
@@ -1712,18 +1839,19 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 119,
-  "buildDays": 4,
+  "cost": 2130,
+  "buildDays": 7,
   "unlockMonth": 16,
-  "hp": 140,
+  "hp": 1260,
   "armor": 0.15,
-  "damage": 120,
-  "fireRate": 0.15,
-  "range": 3.2,
+  "damage": 2200,
+  "fireRate": 0.6,
+  "range": 3.8,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "pull": 1.5
+   "pull": 3,
+   "squeeze": 0.2
   },
   "slots": [
    "weapon",
@@ -1735,7 +1863,8 @@
   "flavor": "Lifts, squeezes, drops.",
   "id": "crusher_crane",
   "name": "Crusher Crane",
-  "family": "magnet"
+  "family": "magnet",
+  "splash": 1.5
  },
  {
   "behavior": "bell",
@@ -1744,19 +1873,20 @@
    "w": 1,
    "h": 1
   },
-  "cost": 91,
+  "cost": 230,
   "buildDays": 3,
   "unlockMonth": 7,
-  "hp": 90,
+  "hp": 140,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.25,
-  "range": 3.64,
+  "fireRate": 0.38,
+  "range": 4.3,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.25,
-   "buffTime": 2.5
+   "buff": 0.6,
+   "buffTime": 3,
+   "rouse": 1
   },
   "slots": [
    "weapon",
@@ -1777,20 +1907,20 @@
    "w": 1,
    "h": 1
   },
-  "cost": 78,
-  "buildDays": 3,
+  "cost": 780,
+  "buildDays": 5,
   "unlockMonth": 10,
-  "hp": 90,
+  "hp": 270,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.25,
-  "range": 2.6,
+  "fireRate": 0.3,
+  "range": 3.5,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.2,
-   "buffTime": 3,
-   "dmgBuff": 0.2
+   "buff": 0.5,
+   "buffTime": 3.5,
+   "dmgBuff": 0.5
   },
   "slots": [
    "weapon",
@@ -1811,19 +1941,20 @@
    "w": 1,
    "h": 1
   },
-  "cost": 85,
-  "buildDays": 3,
+  "cost": 2080,
+  "buildDays": 6,
   "unlockMonth": 13,
-  "hp": 90,
+  "hp": 720,
   "armor": 0.05,
   "damage": 0,
   "fireRate": 0.5,
-  "range": 2.08,
+  "range": 3.3,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.3,
-   "buffTime": 1.5
+   "buff": 1,
+   "buffTime": 2.1,
+   "reload": 0.5
   },
   "slots": [
    "weapon",
@@ -1844,20 +1975,21 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 78,
+  "cost": 210,
   "buildDays": 3,
   "unlockMonth": 9,
-  "hp": 100,
+  "hp": 160,
   "armor": 0.1,
-  "damage": 99,
-  "fireRate": 0.15,
+  "damage": 280,
+  "fireRate": 0.25,
   "range": 2.5,
   "damageType": "explosive",
   "targets": "ground",
-  "splash": 0.9,
+  "splash": 1.1,
   "params": {
-   "maxMines": 3,
-   "passable": 1
+   "maxMines": 5,
+   "passable": 1,
+   "knock": 0.8
   },
   "slots": [
    "weapon",
@@ -1878,20 +2010,21 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 72,
-  "buildDays": 3,
+  "cost": 660,
+  "buildDays": 5,
   "unlockMonth": 12,
-  "hp": 100,
+  "hp": 300,
   "armor": 0.1,
-  "damage": 27.5,
-  "fireRate": 0.25,
+  "damage": 440,
+  "fireRate": 0.38,
   "range": 2.5,
   "damageType": "frost",
   "targets": "ground",
-  "splash": 0.9,
+  "splash": 1.2,
   "params": {
-   "maxMines": 6,
-   "passable": 1
+   "maxMines": 8,
+   "passable": 1,
+   "freezeTime": 0.7
   },
   "slots": [
    "weapon",
@@ -1900,12 +2033,12 @@
    "sensor",
    "power"
   ],
-  "flavor": "Mines that freeze rather than burst.",
+  "flavor": "Mines that freeze whatever they do not burst.",
   "id": "frost_mine_layer",
   "name": "Frost Mine Layer",
   "family": "mines",
-  "slow": 0.5,
-  "slowDuration": 3
+  "slow": 0.6,
+  "slowDuration": 4
  },
  {
   "behavior": "mines",
@@ -1914,20 +2047,21 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 84,
-  "buildDays": 3,
+  "cost": 2040,
+  "buildDays": 7,
   "unlockMonth": 15,
-  "hp": 100,
+  "hp": 800,
   "armor": 0.1,
-  "damage": 44,
-  "fireRate": 0.4,
+  "damage": 1190,
+  "fireRate": 0.5,
   "range": 2.5,
   "damageType": "explosive",
   "targets": "ground",
-  "splash": 0.9,
+  "splash": 1.4,
   "params": {
-   "maxMines": 8,
-   "passable": 1
+   "maxMines": 12,
+   "passable": 1,
+   "rumble": 2.5
   },
   "slots": [
    "weapon",
@@ -1936,7 +2070,7 @@
    "sensor",
    "power"
   ],
-  "flavor": "A string of small charges along the road.",
+  "flavor": "A string of charges along the road that shakes the hills.",
   "id": "tremor_layer",
   "name": "Tremor Layer",
   "family": "mines"
@@ -1948,19 +2082,21 @@
    "w": 1,
    "h": 1
   },
-  "cost": 91,
-  "buildDays": 3,
+  "cost": 560,
+  "buildDays": 5,
   "unlockMonth": 10,
-  "hp": 90,
+  "hp": 270,
   "armor": 0.05,
-  "damage": 14,
+  "damage": 70,
   "fireRate": 1,
   "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "copyRange": 2.6,
-   "copyPower": 0.6
+   "copyRange": 2.8,
+   "copyPower": 0.55,
+   "copyMax": 130,
+   "shells": 2
   },
   "slots": [
    "weapon",
@@ -1969,7 +2105,7 @@
    "sensor",
    "power"
   ],
-  "flavor": "Copies from farther away, but dimmer.",
+  "flavor": "Copies from farther away, and brighter.",
   "id": "prism_array",
   "name": "Prism Array",
   "family": "mirror"
@@ -1981,19 +2117,21 @@
    "w": 1,
    "h": 1
   },
-  "cost": 112,
-  "buildDays": 3,
+  "cost": 2240,
+  "buildDays": 7,
   "unlockMonth": 14,
-  "hp": 90,
+  "hp": 720,
   "armor": 0.05,
-  "damage": 14,
+  "damage": 170,
   "fireRate": 1.3,
   "range": 3.2,
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "copyRange": 1.8,
-   "copyPower": 0.9
+   "copyRange": 2.2,
+   "copyPower": 1,
+   "copyMax": 1200,
+   "whole": 1
   },
   "slots": [
    "weapon",
@@ -2014,7 +2152,7 @@
    "w": 1,
    "h": 1
   },
-  "cost": 49,
+  "cost": 50,
   "buildDays": 3,
   "unlockMonth": 8,
   "hp": 90,
@@ -2026,7 +2164,9 @@
   "targets": "both",
   "params": {
    "copyRange": 1.5,
-   "copyPower": 0.45
+   "copyPower": 0.45,
+   "copyMax": 25,
+   "glint": 0.2
   },
   "slots": [
    "weapon",
@@ -2047,20 +2187,21 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 66,
+  "cost": 170,
   "buildDays": 3,
   "unlockMonth": 8,
-  "hp": 100,
+  "hp": 160,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.561,
+  "fireRate": 0.66,
   "range": 4.2,
   "damageType": "physical",
   "targets": "ground",
-  "splash": 0.6,
+  "splash": 1,
   "params": {
    "rotTime": 8,
-   "rotDrop": 0.6
+   "rotDrop": 0.8,
+   "sick": 0.25
   },
   "slots": [
    "weapon",
@@ -2081,20 +2222,21 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 83,
-  "buildDays": 4,
+  "cost": 600,
+  "buildDays": 5,
   "unlockMonth": 12,
-  "hp": 100,
+  "hp": 300,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.33,
-  "range": 6.3,
+  "fireRate": 0.43,
+  "range": 6.7,
   "damageType": "physical",
   "targets": "ground",
-  "splash": 1.6,
+  "splash": 2.4,
   "params": {
-   "rotTime": 10,
-   "rotDrop": 0.8
+   "rotTime": 14,
+   "rotDrop": 1.3,
+   "rotJump": 1.5
   },
   "slots": [
    "weapon",
@@ -2115,21 +2257,21 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 88,
-  "buildDays": 3,
+  "cost": 1430,
+  "buildDays": 6,
   "unlockMonth": 16,
-  "hp": 100,
+  "hp": 600,
   "armor": 0.05,
   "damage": 0,
-  "fireRate": 0.33,
-  "range": 4.2,
+  "fireRate": 0.46,
+  "range": 5.5,
   "damageType": "physical",
   "targets": "ground",
-  "splash": 1.2,
+  "splash": 1.8,
   "params": {
-   "rotTime": 8,
-   "rotDrop": 0.6,
-   "rotGold": 3
+   "rotTime": 12,
+   "rotDrop": 1,
+   "rotGold": 8
   },
   "slots": [
    "weapon",
@@ -2167,13 +2309,13 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 95,
+  "cost": 300,
   "buildDays": 4,
-  "hp": 140,
-  "damage": 5,
+  "hp": 260,
+  "damage": 14,
   "fireRate": 4,
   "range": 2.5,
-  "burn": 7,
+  "burn": 22,
   "params": {
    "arc": 0.95
   },
@@ -2203,13 +2345,13 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 105,
+  "cost": 420,
   "buildDays": 4,
-  "hp": 110,
-  "damage": 5,
+  "hp": 210,
+  "damage": 8,
   "fireRate": 4,
   "range": 3.7,
-  "burn": 10,
+  "burn": 17,
   "params": {
    "arc": 0.36
   },
@@ -2239,14 +2381,15 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 150,
-  "buildDays": 5,
-  "hp": 150,
-  "damage": 5,
+  "cost": 1500,
+  "buildDays": 6,
+  "hp": 700,
+  "damage": 14,
   "fireRate": 3,
   "range": 2.8,
-  "burn": 12,
+  "burn": 32,
   "params": {
+   "rises": 1,
    "arc": 6.3
   },
   "flavor": "Wings of brass and fire that burn on every side at once."
@@ -2275,10 +2418,10 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 115,
+  "cost": 350,
   "buildDays": 4,
-  "hp": 90,
-  "damage": 10,
+  "hp": 170,
+  "damage": 19,
   "fireRate": 4,
   "range": 4.2,
   "params": {
@@ -2311,10 +2454,10 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 110,
-  "buildDays": 4,
-  "hp": 100,
-  "damage": 7.5,
+  "cost": 450,
+  "buildDays": 5,
+  "hp": 200,
+  "damage": 17,
   "fireRate": 4,
   "range": 3.8,
   "slow": 0.45,
@@ -2349,10 +2492,10 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 170,
-  "buildDays": 5,
-  "hp": 90,
-  "damage": 13,
+  "cost": 1300,
+  "buildDays": 6,
+  "hp": 420,
+  "damage": 54,
   "fireRate": 4,
   "range": 4.6,
   "params": {
@@ -2386,15 +2529,15 @@
    "w": 1.4,
    "h": 1.2
   },
-  "cost": 90,
+  "cost": 270,
   "buildDays": 4,
-  "hp": 120,
-  "damage": 55,
+  "hp": 220,
+  "damage": 280,
   "fireRate": 0.3,
   "range": 3,
   "params": {
    "arc": 1.1,
-   "push": 1.4
+   "push": 1.9
   },
   "flavor": "Leather lungs the size of a barn door. It only breathes out."
  },
@@ -2422,15 +2565,16 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 115,
-  "buildDays": 4,
-  "hp": 130,
-  "damage": 21,
+  "cost": 560,
+  "buildDays": 5,
+  "hp": 300,
+  "damage": 125,
   "fireRate": 0.9,
   "range": 4.4,
   "params": {
    "arc": 0.6,
-   "push": 0.4
+   "push": 0.55,
+   "wings": 0.4
   },
   "flavor": "Four brass blades and a grudge against moths."
  },
@@ -2458,15 +2602,15 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 150,
-  "buildDays": 5,
-  "hp": 100,
-  "damage": 65,
+  "cost": 1600,
+  "buildDays": 6,
+  "hp": 480,
+  "damage": 520,
   "fireRate": 0.35,
   "range": 2.8,
   "params": {
    "arc": 6.3,
-   "push": 0.8
+   "push": 1.3
   },
   "flavor": "Someone bottled a storm. Someone else drew the cork."
  },
@@ -2494,10 +2638,10 @@
    "w": 1.5,
    "h": 1.3
   },
-  "cost": 100,
+  "cost": 300,
   "buildDays": 4,
-  "hp": 130,
-  "damage": 70,
+  "hp": 240,
+  "damage": 250,
   "fireRate": 0.15,
   "range": 2.6,
   "params": {
@@ -2530,11 +2674,11 @@
    "w": 1.4,
    "h": 1.2
   },
-  "cost": 110,
-  "buildDays": 4,
-  "hp": 90,
-  "damage": 260,
-  "fireRate": 0.18,
+  "cost": 600,
+  "buildDays": 5,
+  "hp": 240,
+  "damage": 1200,
+  "fireRate": 0.28,
   "range": 2.6,
   "splash": 1.3,
   "params": {
@@ -2568,16 +2712,16 @@
    "w": 1.6,
    "h": 1.2
   },
-  "cost": 230,
-  "buildDays": 6,
-  "hp": 200,
-  "damage": 150,
+  "cost": 3200,
+  "buildDays": 7,
+  "hp": 1900,
+  "damage": 1600,
   "fireRate": 0.12,
   "range": 2.8,
   "params": {
    "roll": 14,
    "speed": 3.5,
-   "shove": 1.6
+   "shove": 2.4
   },
   "flavor": "Winds itself, lowers its head, and takes the road back."
  },
@@ -2605,13 +2749,15 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 85,
+  "cost": 260,
   "buildDays": 3,
-  "hp": 160,
-  "damage": 11.5,
+  "hp": 300,
+  "damage": 11,
   "fireRate": 5,
   "range": 1.7,
-  "params": {},
+  "params": {
+   "bleed": 9
+  },
   "flavor": "It was made for oak. Orcs are softer."
  },
  {
@@ -2638,14 +2784,14 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 105,
+  "cost": 400,
   "buildDays": 4,
-  "hp": 180,
-  "damage": 86,
+  "hp": 360,
+  "damage": 210,
   "fireRate": 0.55,
   "range": 1.8,
   "params": {
-   "stun": 0.35
+   "stun": 0.5
   },
   "flavor": "A forge hammer that has run out of iron to hit."
  },
@@ -2673,10 +2819,10 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 150,
-  "buildDays": 5,
-  "hp": 180,
-  "damage": 10.5,
+  "cost": 1200,
+  "buildDays": 6,
+  "hp": 800,
+  "damage": 18,
   "fireRate": 5,
   "range": 1.8,
   "params": {
@@ -2708,14 +2854,14 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 110,
+  "cost": 420,
   "buildDays": 4,
-  "hp": 160,
-  "damage": 120,
-  "fireRate": 0.8,
+  "hp": 640,
+  "damage": 700,
+  "fireRate": 0.9,
   "range": 1.3,
   "params": {
-   "threshold": 0.45
+   "threshold": 0.5
   },
   "flavor": "Mind the step. Mind the blade."
  },
@@ -2743,14 +2889,15 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 150,
-  "buildDays": 5,
-  "hp": 170,
-  "damage": 130,
-  "fireRate": 0.75,
-  "range": 2.4,
+  "cost": 1500,
+  "buildDays": 6,
+  "hp": 760,
+  "damage": 1300,
+  "fireRate": 1,
+  "range": 2.8,
   "params": {
-   "threshold": 0.4
+   "threshold": 0.5,
+   "again": 0.4
   },
   "flavor": "He bows first. He was built polite."
  },
@@ -2778,14 +2925,14 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 240,
-  "buildDays": 6,
-  "hp": 130,
-  "damage": 120,
+  "cost": 3400,
+  "buildDays": 7,
+  "hp": 1200,
+  "damage": 1200,
   "fireRate": 0.25,
   "range": 4.5,
   "params": {
-   "threshold": 0.33,
+   "threshold": 0.4,
    "all": 1,
    "dropBonus": 0.5
   },
@@ -2815,14 +2962,14 @@
    "w": 0.7,
    "h": 0.7
   },
-  "cost": 95,
+  "cost": 280,
   "buildDays": 4,
-  "hp": 180,
+  "hp": 600,
   "damage": 0,
   "fireRate": 0,
   "range": 1,
   "params": {
-   "toll": 0.1
+   "toll": 0.35
   },
   "flavor": "Everyone pays to pass. Even them. Especially them."
  },
@@ -2850,14 +2997,14 @@
    "w": 1.5,
    "h": 1.5
   },
-  "cost": 130,
+  "cost": 520,
   "buildDays": 4,
-  "hp": 130,
+  "hp": 400,
   "damage": 0,
   "fireRate": 0,
   "range": 3,
   "params": {
-   "salvage": 0.3
+   "salvage": 1.4
   },
   "flavor": "What falls near it is picked clean before it stops rolling."
  },
@@ -2885,14 +3032,14 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 150,
+  "cost": 900,
   "buildDays": 5,
-  "hp": 130,
+  "hp": 500,
   "damage": 0,
   "fireRate": 0,
   "range": 3,
   "params": {
-   "bounty": 0.16
+   "bounty": 1.1
   },
   "flavor": "Presses bad teeth into good coins."
  },
@@ -2920,17 +3067,18 @@
    "w": 1.4,
    "h": 1.2
   },
-  "cost": 90,
+  "cost": 220,
   "buildDays": 4,
-  "hp": 150,
+  "hp": 280,
   "damage": 0,
-  "fireRate": 0.5,
+  "fireRate": 0.6,
   "range": 3.4,
   "params": {
-   "heal": 24,
-   "healShare": 0.03,
+   "mends": 1,
+   "heal": 300,
+   "healShare": 0.08,
    "one": 1,
-   "over": 0.5
+   "over": 1
   },
   "flavor": "Lifts a new plate into place while the old one is still falling off."
  },
@@ -2958,16 +3106,16 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 120,
-  "buildDays": 4,
-  "hp": 150,
+  "cost": 650,
+  "buildDays": 5,
+  "hp": 420,
   "damage": 0,
   "fireRate": 0.33,
   "range": 3.2,
   "params": {
-   "heal": 6,
-   "healShare": 0.01,
-   "dmgBuff": 0.4,
+   "heal": 30,
+   "healShare": 0.015,
+   "dmgBuff": 0.8,
    "buffTime": 3.5
   },
   "flavor": "Sharpens, straightens and swears, all at once."
@@ -2996,18 +3144,18 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 170,
-  "buildDays": 5,
-  "hp": 140,
+  "cost": 1500,
+  "buildDays": 6,
+  "hp": 640,
   "damage": 0,
   "fireRate": 0.33,
   "range": 4,
   "params": {
-   "heal": 5,
-   "healShare": 0.02,
+   "heal": 90,
+   "healShare": 0.04,
    "wake": 1,
    "revive": 1,
-   "dmgBuff": 0.22,
+   "dmgBuff": 1.3,
    "buffTime": 3.5
   },
   "flavor": "Leave a cog in the bowl. Something will come and fit it."
@@ -3036,14 +3184,14 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 100,
+  "cost": 320,
   "buildDays": 4,
-  "hp": 110,
+  "hp": 200,
   "damage": 0,
   "fireRate": 0.2,
   "range": 3.4,
   "params": {
-   "fear": 2.8
+   "fear": 4.6
   },
   "flavor": "Built to keep ships off the rocks. Works on boots as well."
  },
@@ -3071,17 +3219,17 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 110,
-  "buildDays": 4,
-  "hp": 100,
+  "cost": 420,
+  "buildDays": 5,
+  "hp": 280,
   "damage": 0,
-  "fireRate": 0.4,
+  "fireRate": 0.8,
   "range": 3.8,
   "params": {
-   "fear": 2.2,
+   "fear": 2.8,
    "one": 1,
-   "mark": 0.35,
-   "markTime": 5
+   "mark": 1,
+   "markTime": 6
   },
   "flavor": "It calls the biggest one by name. He would rather it did not."
  },
@@ -3109,14 +3257,14 @@
    "w": 1.6,
    "h": 1.3
   },
-  "cost": 190,
-  "buildDays": 6,
-  "hp": 160,
-  "damage": 150,
+  "cost": 1900,
+  "buildDays": 7,
+  "hp": 800,
+  "damage": 1000,
   "fireRate": 0.16,
   "range": 3.6,
   "params": {
-   "fear": 1.5
+   "fear": 2.2
   },
   "flavor": "The low notes loosen teeth. The high ones loosen resolve."
  },
@@ -3144,14 +3292,15 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 105,
-  "buildDays": 4,
-  "hp": 100,
-  "damage": 38,
+  "cost": 640,
+  "buildDays": 5,
+  "hp": 210,
+  "damage": 80,
   "fireRate": 0.22,
   "range": 3.5,
   "splash": 1.2,
   "params": {
+   "spread": 3,
    "gasTime": 6
   },
   "flavor": "A glass house of glowing caps, with one pane left open."
@@ -3180,10 +3329,10 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 125,
+  "cost": 680,
   "buildDays": 5,
-  "hp": 150,
-  "damage": 22,
+  "hp": 420,
+  "damage": 75,
   "fireRate": 0.18,
   "range": 5.5,
   "splash": 1.8,
@@ -3216,10 +3365,10 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 155,
-  "buildDays": 5,
-  "hp": 100,
-  "damage": 35,
+  "cost": 1450,
+  "buildDays": 6,
+  "hp": 460,
+  "damage": 150,
   "fireRate": 0.22,
   "range": 3.8,
   "splash": 1.3,
@@ -3227,7 +3376,7 @@
   "slowDuration": 0.6,
   "params": {
    "gasTime": 6,
-   "gasMark": 0.15
+   "gasMark": 0.3
   },
   "flavor": "Distilled twice. Once would have been plenty."
  },
@@ -3255,14 +3404,14 @@
    "w": 1.3,
    "h": 1.1
   },
-  "cost": 95,
+  "cost": 320,
   "buildDays": 4,
-  "hp": 80,
-  "damage": 9,
+  "hp": 160,
+  "damage": 29,
   "fireRate": 0.35,
   "range": 4.4,
   "splash": 0.4,
-  "burn": 4,
+  "burn": 14,
   "params": {
    "salvo": 7
   },
@@ -3292,10 +3441,10 @@
    "w": 1.4,
    "h": 1.4
   },
-  "cost": 135,
+  "cost": 680,
   "buildDays": 5,
-  "hp": 110,
-  "damage": 26,
+  "hp": 300,
+  "damage": 90,
   "fireRate": 0.25,
   "range": 5.2,
   "minRange": 1.2,
@@ -3329,10 +3478,10 @@
    "w": 1.6,
    "h": 1.6
   },
-  "cost": 250,
-  "buildDays": 6,
-  "hp": 150,
-  "damage": 165,
+  "cost": 3600,
+  "buildDays": 7,
+  "hp": 1300,
+  "damage": 3300,
   "fireRate": 0.15,
   "range": 7,
   "minRange": 1.5,
@@ -3367,10 +3516,10 @@
    "w": 1.1,
    "h": 1.1
   },
-  "cost": 100,
+  "cost": 300,
   "buildDays": 4,
-  "hp": 90,
-  "damage": 19,
+  "hp": 180,
+  "damage": 85,
   "fireRate": 0.35,
   "range": 3.6,
   "params": {
@@ -3402,10 +3551,10 @@
    "w": 1.2,
    "h": 1.2
   },
-  "cost": 150,
-  "buildDays": 5,
-  "hp": 90,
-  "damage": 68,
+  "cost": 1200,
+  "buildDays": 6,
+  "hp": 380,
+  "damage": 320,
   "fireRate": 0.45,
   "range": 11,
   "splash": 0.8,
@@ -3438,14 +3587,14 @@
    "w": 1.3,
    "h": 1.3
   },
-  "cost": 160,
-  "buildDays": 5,
-  "hp": 140,
-  "damage": 140,
-  "fireRate": 0.4,
+  "cost": 1700,
+  "buildDays": 6,
+  "hp": 620,
+  "damage": 1000,
+  "fireRate": 1.2,
   "range": 3.4,
   "params": {
-   "hold": 1.8
+   "hold": 2.4
   },
   "flavor": "Good dogs. Wind them every morning."
  }

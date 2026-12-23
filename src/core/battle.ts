@@ -54,8 +54,9 @@ export function stepBattle(bt: Battle, rng: RngState): void {
     if (enemyDef(e.defId).abilities.includes('burnImmune')) continue;
     const src = bt.machines.find((m) => m.uid === e.burnSrc);
     let dmg = e.burnDps * dt;
-    const inOil = bt.patches.some((p) => p.oil > 0 && p.until > bt.t && Math.hypot(p.x - e.x, p.y - e.y) <= p.r);
-    if (inOil) dmg *= 1.5;
+    let oil = 0;
+    for (const p of bt.patches) if (p.oil > oil && p.until > bt.t && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) oil = p.oil;
+    dmg *= 1 + oil;
     applyDamage(bt, rng, e, dmg, 'fire', src ?? null, { direct: false, isBurn: true });
   }
 

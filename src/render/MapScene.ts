@@ -389,6 +389,29 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
+  /** Burning ground: a scorched glow with small flames, each flickering in its own time. */
+  private fire(p: Patch, t: number): void {
+    const thin = Math.min(1, (p.until - t) / 1.2);
+    if (thin <= 0) return;
+    for (const [share, color, alpha] of [[1, p.oil > 0 ? P.umber500 : P.ink, 0.22], [0.86, P.rust, 0.14], [0.55, P.ochre, 0.14]] as [number, string, number][]) {
+      this.overlay.fillStyle(hex(color), alpha * thin);
+      this.overlay.fillPoints(isoCircle(p.x, p.y, p.r * share, 24).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
+    }
+    const n = Math.round(9 + p.r * 6);
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4 + p.x;
+      const d = p.r * 0.85 * Math.sqrt((i + 0.5) / n);
+      const q = iso(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d);
+      const h = (9 + 5 * Math.sin(t * 8 + i * 1.9) + (i % 3) * 3) * (1 - 0.35 * (d / p.r)) * thin;
+      const lean = 2 * Math.sin(t * 5 + i);
+      for (const [w, tall, color, alpha] of [[4.2, h, P.rust, 0.7], [2.6, h * 0.68, P.ochre, 0.85], [1.3, h * 0.38, P.ochreLight, 0.95]] as [number, number, string, number][]) {
+        this.overlay.fillStyle(hex(color), alpha * thin);
+        this.overlay.fillEllipse(q.x, q.y - w * 0.4, w * 2, w * 1.4);
+        this.overlay.fillTriangle(q.x - w, q.y - w * 0.4, q.x + w, q.y - w * 0.4, q.x + lean, q.y - tall);
+      }
+    }
+  }
+
   /** A cloud lying on the road: slow puffs drifting round its middle, thinning out at the end. */
   private gas(p: Patch, t: number): void {
     const thin = Math.min(1, (p.until - t) / 1.2);
@@ -463,7 +486,8 @@ export class MapScene extends Phaser.Scene {
     if (bt) {
       for (const p of bt.patches) {
         if (p.gas) { this.gas(p, bt.t); continue; }
-        o.fillStyle(hex(p.oil > 0 ? P.umber500 : P.ink), 0.45);
+        if (p.fire) { this.fire(p, bt.t); continue; }
+        o.fillStyle(hex(p.glue ? P.paperDim : p.oil > 0 ? P.umber500 : P.ink), p.glue ? 0.3 : 0.45);
         o.fillPoints(isoCircle(p.x, p.y, p.r, 20).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
       }
       const path = pathOf(facilityDef(fs.id).map);

@@ -1,12 +1,13 @@
 // Machine behaviour: targeting, firing, the strange machines, and on-hit item effects.
-import { balance, machineDef } from '../content';
-import { pointAt, type PathGeom } from '../path';
+import { balance, facilityDef, machineDef } from '../content';
+import { pathOf, pointAt, type PathGeom } from '../path';
 import { chance, rand, type RngState } from '../rng';
 import { seasonEffects } from '../season';
 import { hasEffect, type EffStats } from '../stats';
 import { applyDamage } from './damage';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { grip, isPlanBehavior, planMachine } from './plans';
+import { afterHit, chillWith, afterShot, preference, put, shotBonus, shove, spin, standing, tricks, volley } from './specials';
 
 export function damageMult(bt: Battle, m: BMachine): number {
   const t = bt.t;
@@ -32,7 +33,7 @@ function fireRateMult(bt: Battle, m: BMachine): number {
   const t = bt.t;
   let mult = 1 + (m.buffUntil > t ? m.buff : 0) - m.machineSlow;
   if (m.critBoostUntil > t) mult += Number(hasEffect(m.st, 'critHaste')?.value ?? 0);
-  mult += m.killHaste;
+  mult += m.killHaste + spin(m);
   if (bt.town.opening && t < 20) mult += bt.town.opening;
   if (bt.town.veteran) mult += Math.min(bt.town.veteranMax ?? 0.2, bt.town.veteran * bt.wavesHeld);
   m.shotStacks = m.shotStacks.filter((x) => x > t);
@@ -62,8 +63,10 @@ export function effRange(bt: Battle, m: BMachine, st: EffStats): number {
 }
 
 export function inRange(m: BMachine, st: EffStats, e: BEnemy, range: number): boolean {
-  const d = Math.hypot(e.x - m.x, e.y - m.y);
-  return d <= range + 0.15 && d >= st.minRange;
+  const dx = e.x - m.x;
+  const dy = e.y - m.y;
+  const d2 = dx * dx + dy * dy;
+  return d2 <= (range + 0.15) ** 2 && d2 >= st.minRange ** 2;
 }
 
 export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
@@ -81,6 +84,7 @@ export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null
     else if (biggest) score = e.hp + (e.boss ? 1e6 : 0);
     else if (weakest) score = -e.hp;
     else score = e.s;
+    score += preference(m, e);
     if (score > bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -111,6 +115,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
   if (fa) {
     for (const e of bt.enemies) if (e.alive && !e.flying && Math.hypot(e.x - m.x, e.y - m.y) <= Number(fa.radius)) applyDamage(bt, rng, e, Number(fa.dps) * dt, 'frost', m, { direct: false });
   }
+  if (m.behavior === 'barricade' || m.behavior === 'decoy') standing(bt, rng, m, dt);
   if (m.behavior === 'barricade') return;
   if (m.stunUntil > t || m.blindUntil > t) return;
   const oh = hasEffect(st, 'overheat');
@@ -132,7 +137,9 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       const target = pickTarget(bt, m, st);
       if (target) {
         fired = true;
+        const more = volley(bt, m, st, target, effRange(bt, m, st));
         fireAt(bt, rng, m, st, target, behavior === 'chain');
+        for (const e of more) if (e.alive) fireAt(bt, rng, m, st, e, behavior === 'chain');
         const nd = hasEffect(st, 'nthDouble');
         const again = nd && (m.shots + 1) % Number(nd.n) === 0 ? pickTarget(bt, m, st) : null;
         if (again) fireAt(bt, rng, m, st, again, behavior === 'chain');
@@ -145,6 +152,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       if (hits.length) {
         fired = true;
         for (const e of hits) {
+          chillWith(bt, m, e);
           applyDamage(bt, rng, e, st.damage * damageMult(bt, m), st.damageType, m, { direct: false });
           applySlow(bt, st, e);
         }
@@ -157,7 +165,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       if (target) {
         fired = true;
         const d = machineDef(m.defId);
-        bt.patches.push({ x: target.x, y: target.y, r: st.splash || 1.2, slow: st.slow || 0.4, until: t + (d.slowDuration ?? 5), oil: d.params?.oil ?? 0 });
+        bt.patches.push({ x: target.x, y: target.y, r: st.splash || 1.2, slow: st.slow || 0.4, until: t + (d.slowDuration ?? 5), oil: d.params?.oil ?? 0, blaze: d.params?.blaze, mire: d.params?.mire, glue: d.params?.glue });
         fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'tar', to: target.id, toDef: target.defId });
       }
       break;
@@ -166,12 +174,20 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       const target = pickTarget(bt, m, st);
       if (target) {
         fired = true;
-        const pull = (machineDef(m.defId).params?.pull ?? 2.5) * (target.boss ? 0.4 : 1);
+        const P = tricks(m);
+        const pull = (P.pull ?? 2.5) * (target.boss ? 0.4 : 1);
+        if (P.haul) for (const e of bt.enemies) if (e !== target && e.alive && e.flying === target.flying && Math.hypot(e.x - target.x, e.y - target.y) <= P.haul) shove(bt, e, pull, g);
         target.s = Math.max(0, target.s - pull);
         const p = pointAt(g, target.s);
         fx(bt, { k: 'chain', from: m.uid, pts: [[m.x, m.y], [target.x, target.y], [p.x, p.y]] });
         target.x = p.x; target.y = p.y;
-        if (st.damage > 0) applyDamage(bt, rng, target, st.damage * damageMult(bt, m), 'physical', m, { direct: true });
+        if (P.rip) target.armor = Math.max(0, target.armor - P.rip);
+        const squeeze = P.squeeze ? P.squeeze * target.maxHp * (target.boss ? 0.3 : 1) : 0;
+        // A crusher swings its catch into those around it.
+        if (st.damage > 0 && st.splash > 0) for (const e of bt.enemies) {
+          if (e !== target && targetable(bt, st, e) && Math.hypot(e.x - target.x, e.y - target.y) <= st.splash) applyDamage(bt, rng, e, st.damage * damageMult(bt, m) * 0.75, 'physical', m, { direct: false });
+        }
+        if (st.damage > 0) applyDamage(bt, rng, target, st.damage * damageMult(bt, m) + squeeze, 'physical', m, { direct: true });
       }
       break;
     }
@@ -189,6 +205,8 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
           o.buff = Math.max(o.buffUntil > t ? o.buff : 0, buff);
           o.buffUntil = t + time;
           if (dmgBuff) { o.dmgBuff = dmgBuff; o.dmgBuffUntil = t + time; }
+          if (d.params?.rouse) { o.stunUntil = 0; o.blindUntil = 0; }
+          if (d.params?.reload) o.cooldown = Math.max(0, o.cooldown - d.params.reload);
         }
         fx(bt, { k: 'pulse', x: m.x, y: m.y, r: range, type: 'bell' });
       }
@@ -223,6 +241,8 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
             e.rotUntil = t + (d.params?.rotTime ?? 8);
             e.rotDrop = Math.max(e.rotDrop, d.params?.rotDrop ?? 0.6);
             if (d.params?.rotGold) e.timers.rotGold = d.params.rotGold;
+            if (d.params?.rotJump) e.rotJump = d.params.rotJump;
+            if (d.params?.sick) put(bt, e, 'sick', d.params.sick, d.params.rotTime);
           }
         }
         fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'rot', to: target.id, toDef: target.defId });
@@ -261,6 +281,7 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
   const nc = hasEffect(st, 'nthCrit');
   if (nc && (m.shots + 1) % Number(nc.n) === 0) crit = true;
   if (crit) dmg *= st.critMult;
+  dmg *= shotBonus(bt, rng, m, target);
   if (m.charged) {
     dmg *= Number(hasEffect(st, 'storeCharge')?.mult ?? 2);
     m.charged = false;
@@ -281,7 +302,9 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
   if (crit) fx(bt, { k: 'text', x: target.x, y: target.y, text: 'CRIT', tone: 'crit' });
 
   const hit = applyDamage(bt, rng, target, dmg, st.damageType, m, { direct: true, crit });
-  if (hit) onHitEffects(bt, m, st, target);
+  const g = pathOf(facilityDef(bt.facilityId).map);
+  if (hit) { onHitEffects(bt, m, st, target); afterHit(bt, m, target, g); }
+  afterShot(bt, m, st, target);
   if (crit) {
     if (hasEffect(st, 'critHaste') || hasEffect(st, 'critCharge')) m.critBoostUntil = t + Number(hasEffect(st, 'critHaste')?.time ?? 2);
     if (hasEffect(st, 'critRange')) m.critRangeUntil = t + Number(hasEffect(st, 'critRange')!.time);
@@ -293,8 +316,8 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
     if (cs) { target.slow = Math.max(target.slow, Number(cs.value)); target.slowUntil = t + Number(cs.time); }
   }
   // Spotter marks
-  const mark = machineDef(m.defId).params?.mark;
-  if (mark) { target.mark = Math.max(target.mark, mark); target.markUntil = t + (machineDef(m.defId).params?.markTime ?? 4); }
+  const P = tricks(m);
+  if (P.mark) { target.mark = Math.max(target.mark, P.mark); target.markUntil = t + (P.markTime ?? 4); }
 
   // Splash
   let splash = st.splash;
@@ -302,13 +325,16 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
   if (ns && m.shots % Number(ns.n) === 0) splash = Math.max(splash, Number(ns.radius));
   if (splash > 0) {
     for (const e of bt.enemies) {
-      if (e === target || !targetable(bt, st, e)) continue;
-      if (Math.hypot(e.x - target.x, e.y - target.y) <= splash) applyDamage(bt, rng, e, dmg * (st.splashDamage || 0.5), st.damageType, m, { direct: false });
+      // A mortar's shock reaches those who have dug in.
+      if (e === target || !(targetable(bt, st, e) || (P.deep && e.alive && !e.flying))) continue;
+      if (Math.hypot(e.x - target.x, e.y - target.y) > splash) continue;
+      applyDamage(bt, rng, e, dmg * (st.splashDamage || 0.5), st.damageType, m, { direct: false });
+      afterHit(bt, m, e, g);
     }
     fx(bt, { k: 'boom', x: target.x, y: target.y, r: splash, type: st.damageType });
   }
   // Pierce (railgun, Thornbrand)
-  let pierce = machineDef(m.defId).params?.pierce ?? 0;
+  let pierce = P.pierce ?? 0;
   const np = hasEffect(st, 'nthPierce');
   if (np && m.shots % Number(np.n) === 0) pierce = Math.max(pierce, Number(np.value));
   if (pierce > 0) {
@@ -325,7 +351,7 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
   const ec = hasEffect(st, 'extraChain');
   if (ec) chainN += Number(ec.value);
   if (chainN > 0) {
-    let falloff = st.chainFalloff;
+    let falloff = P.surge ? -P.surge : st.chainFalloff;
     const cf = hasEffect(st, 'chainFalloff');
     if (cf) falloff = Number(cf.value);
     const hitIds = new Set([target.id]);
@@ -344,6 +370,7 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
       if (!(i === 0 && hasEffect(st, 'firstChainFull'))) cd *= 1 - falloff;
       hitIds.add(next.id);
       applyDamage(bt, rng, next, cd, st.damageType, m, { direct: false });
+      afterHit(bt, m, next, g);
       const stun = hasEffect(st, 'chainStun');
       if (stun) next.stunUntil = Math.max(next.stunUntil, t + Number(stun.value));
       if (st.slow > 0 && behavior === 'chain') applySlow(bt, st, next);

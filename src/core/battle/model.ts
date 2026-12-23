@@ -3,6 +3,7 @@ import { balance } from '../content';
 import type { DamageType, Rarity, TownBonus } from '../types';
 import type { EffStats } from '../stats';
 import type { WavePlan } from '../waves';
+import type { Condition } from './specials';
 
 export interface BEnemy {
   id: number;
@@ -51,6 +52,9 @@ export interface BEnemy {
   stingSrc: number;
   tolled: boolean;
   dropBonus: number;
+  /** What machines did to it, see specials.ts; and how far its rot jumps when it dies. */
+  on?: Partial<Record<Condition, { v: number; until: number; src: number }>>;
+  rotJump?: number;
 }
 
 export interface BMachine {
@@ -107,6 +111,10 @@ export interface BMachine {
   hits: number;
   placeDamage: number;
   copied?: EffStats;
+  /** Tricks other than its own (a perfect mirror), when its next one is due, and whether its last shot went up. */
+  tricks?: Record<string, number>;
+  nextTrick?: number;
+  lastAir?: boolean;
 }
 
 export interface Patch {
@@ -121,6 +129,13 @@ export interface Patch {
   mark?: number;
   air?: boolean;
   src?: number;
+  /** Sets alight whoever stands in it, holds whoever steps in, keeps them from dodging and digging, and gas that the dying pass on. */
+  fire?: number;
+  /** Oil: how hot it burns once something burning walks into it. */
+  blaze?: number;
+  glue?: number;
+  mire?: number;
+  spread?: number;
 }
 
 /** Something rolling up the road: where it is, how far it still goes, and whom it has hit. */

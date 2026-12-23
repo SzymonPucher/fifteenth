@@ -63,9 +63,12 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
       if (dist <= cr && dist < bd) { bd = dist; best = o; }
     }
     if (best) {
-      const p = d.params?.copyPower ?? 0.7;
+      // A small pane cannot throw back a big gun whole: copyMax caps the damage a second it shows.
+      const rate = best.st.fireRate * (d.fireRate / 1.0);
+      const p = Math.min(d.params?.copyPower ?? 0.7, (d.params?.copyMax ?? Infinity) / Math.max(1, best.st.damage * rate));
       mm.mirrorOf = best.uid;
-      mm.copied = { ...best.st, damage: best.st.damage * p * (mm.st.damage / d.damage), burn: best.st.burn * p, fireRate: best.st.fireRate * (d.fireRate / 1.0), range: Math.max(mm.st.range, best.st.range * 0.9), effects: mm.st.effects, hp: mm.st.hp, armor: mm.st.armor };
+      mm.copied = { ...best.st, damage: best.st.damage * p * (mm.st.damage / d.damage), burn: best.st.burn * p, fireRate: rate, range: Math.max(mm.st.range, best.st.range * 0.9), effects: d.params?.whole ? [...mm.st.effects, ...best.st.effects] : mm.st.effects, hp: mm.st.hp, armor: mm.st.armor };
+      if (d.params?.whole) mm.tricks = { ...machineDef(best.defId).params, ...d.params };
     }
   }
 

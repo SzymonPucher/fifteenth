@@ -92,6 +92,7 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .inspector img.thumb { width: 56px; height: 56px; }
 .name { font-size: 14px; }
 .price { color: var(--gold); font-size: 13px; white-space: nowrap; }
+.trick { font-size: 11px; color: var(--ochre-l); line-height: 1.35; }
 .stats { font-size: 11px; color: var(--paper-dim); line-height: 1.35; }
 .tag { display: inline-block; font-size: 10px; padding: 0 5px; border-radius: 6px; background: var(--s600); margin-right: 3px; }
 .tag.warn { background: var(--rust); }

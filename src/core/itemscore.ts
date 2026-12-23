@@ -27,6 +27,9 @@ function weight(d: MachineDef, k: StatKey): number {
   return WEIGHTS[k];
 }
 
+/** Machines that hurt attackers on the ground, the ones a town leans on. */
+const fights = (d: MachineDef): boolean => d.damage * d.fireRate > 0 && d.targets !== 'air' && d.behavior !== 'barricade' && d.behavior !== 'decoy' && d.behavior !== 'magnet';
+
 /** What an item is worth on this machine; -1 when it doesn't go on it at all. */
 export function itemScore(defId: string, m: Machine, site: FacilityState, day: number): number {
   const it = itemDef(defId);
@@ -36,8 +39,8 @@ export function itemScore(defId: string, m: Machine, site: FacilityState, day: n
   let s = 0;
   for (const [k, v] of Object.entries(it.stats) as [StatKey, number][]) s += weight(d, k) * (k === 'chainTargets' ? v : v * mult) * 100;
   if (it.effect) s += 4 + (it.rarity === 'legendary' ? 8 : 3);
-  // Value machines that matter: weight by their price.
-  return s * (0.5 + d.cost / 120);
+  // Items do most on the machines that matter: weight the ones that do the killing by their price.
+  return s * (0.5 + (fights(d) ? d.cost : Math.min(d.cost, 60)) / 120);
 }
 
 /** The free items that would improve a machine, the best one for each of its slots. */
