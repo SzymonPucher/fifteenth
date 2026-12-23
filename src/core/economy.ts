@@ -19,7 +19,7 @@ export function itemSellPrice(defId: string): number {
 export function contractPrice(g: Game, facility: string): number {
   const b = balance();
   const owned = Object.values(g.facilities).filter((f) => f.owned).length;
-  return Math.round(facilityDef(facility).contractCost * (1 + b.contractCostGrowth * (owned - 1)) * (1 - g.contractDiscount));
+  return Math.round(facilityDef(facility).contractCost * b.contractCostGrowth ** (owned - 1) * (1 - g.contractDiscount));
 }
 
 export function shopPrice(g: Game): number | null {

@@ -1,8 +1,8 @@
 // Bot strategies that play full runs through the same action interface as the player.
 import { dateOf, dayIndexOf, monthIndex, WAVE_DAY } from '../core/calendar';
-import { content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
+import { balance, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
 import {
-  contractPrice, dispatch, itemBuyPrice, itemSellPrice, machineUnlocked, newGame, orderETAs, orderPrice, ownedFacilities, score, shopPrice, type Game,
+  contractPrice, dispatch, itemBuyPrice, itemSellPrice, machineUnlocked, newGame, orderETAs, orderPrice, ownedFacilities, score, shopPrice, transferCost, type Game,
 } from '../core/game';
 import { createBattle, stepBattle } from '../core/battle';
 import { candidateSpots } from '../core/placement';
@@ -17,27 +17,32 @@ import worth from './worth.json';
 
 export interface BotConfig {
   name: string;
-  expand: 'never' | 'early' | 'measured' | 'greedy';
+  /** 'flee' holds one town at a time and signs the next contract only when that one is lost. */
+  expand: 'never' | 'flee' | 'measured' | 'greedy';
   maxFacilities: number;
   sellItems: 'never' | 'weak' | 'most';
   buyItems: boolean;
   barricades: number; // share of spending on barricades
   randomness: number; // 0..1 chance of random choices
   shops: boolean;
-  safety: number; // power/threat ratio wanted before expanding
-  comfort: number; // stop buying machines once every facility is this safe
+  safety: number; // it signs another contract once every town could hold a wave this many times tougher
   margin: number; // it saves up for a dearer machine while it could hold a wave this many times tougher
+  settled?: boolean; // machines stay in the town they were bought for
   ceiling?: number; // never buys a machine dearer than this
 }
 
 export const BOTS: Record<string, BotConfig> = {
-  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25, margin: 1.3 },
-  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, comfort: 1.5, safety: 0.95, margin: 1.2 },
-  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, comfort: 99, safety: 99, margin: 1.15 },
-  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, comfort: 2.4, safety: 1.35, margin: 1.4 },
-  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, comfort: 3, safety: 1.1, margin: 1.5 },
+  balanced: { name: 'balanced', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3 },
+  expansion: { name: 'expansion', expand: 'greedy', maxFacilities: 10, sellItems: 'most', buyItems: false, barricades: 0.12, randomness: 0, shops: true, safety: 1.2, margin: 1.2 },
+  turtle: { name: 'turtle', expand: 'never', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.25, randomness: 0, shops: true, safety: 99, margin: 1.15 },
+  hoarder: { name: 'hoarder', expand: 'measured', maxFacilities: 3, sellItems: 'never', buyItems: false, barricades: 0.18, randomness: 0, shops: true, safety: 2.2, margin: 1.4 },
+  random: { name: 'random', expand: 'measured', maxFacilities: 5, sellItems: 'weak', buyItems: true, barricades: 0.2, randomness: 0.6, shops: true, safety: 1.5, margin: 1.5 },
+  // Balanced, but its machines stay where they are: what moving them is measured against.
+  settler: { name: 'settler', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3, settled: true },
+  // One town at a time: when it is lost, everything worth moving goes to the next one.
+  mover: { name: 'mover', expand: 'flee', maxFacilities: 1, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 1.3 },
   // Balanced, but it never upgrades: what saving up is measured against.
-  thrifty: { name: 'thrifty', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, comfort: 2.2, safety: 1.25, margin: 99, ceiling: 100 },
+  thrifty: { name: 'thrifty', expand: 'measured', maxFacilities: 4, sellItems: 'weak', buyItems: true, barricades: 0.18, randomness: 0, shops: true, safety: 1.8, margin: 99, ceiling: 100 },
 };
 
 /** How much an item is worth on a specific machine at a facility. */
@@ -48,10 +53,19 @@ function currentItemScore(g: Game, m: Machine, slot: string, facility: string): 
   return inst ? itemScore(g, inst.defId, m, facility) : 0;
 }
 
+/** Towns the bot has given up on: whatever was worth moving is gone, and it spends nothing more there. */
+const abandoned = new WeakMap<Game, Set<string>>();
+const givenUp = (g: Game): Set<string> => {
+  if (!abandoned.has(g)) abandoned.set(g, new Set());
+  return abandoned.get(g)!;
+};
+/** The towns it still defends. */
+const heldTowns = (g: Game): FacilityState[] => ownedFacilities(g).filter((fs) => !givenUp(g).has(fs.id));
+
 function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain: number } | null {
   let best: { fac: string; m: Machine; gain: number } | null = null;
   const slot = itemDef(inst.defId).slot;
-  for (const fs of ownedFacilities(g)) {
+  for (const fs of heldTowns(g)) {
     for (const m of fs.machines) {
       const sc = itemScore(g, inst.defId, m, fs.id);
       if (sc < 0) continue;
@@ -150,7 +164,7 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   const need = needs(g, fid, owned);
   const quota: [string, (id: string) => boolean, number][] = [
     ['air', (id) => machineDef(id).damage > 0 && machineDef(id).targets !== 'ground', flyers ? 1 + Math.floor(attackers / 10) : 0],
-    ['barricade', stands, Math.max(1, Math.round(total * cfg.barricades))],
+    ['barricade', stands, attackers < 3 ? 0 : Math.max(1, Math.round(total * cfg.barricades))],
     ['frost', (id) => fam(id) === 'frost', Math.floor(attackers / 6)],
     ['bell', (id) => fam(id) === 'bell', Math.floor(attackers / 10)],
     ['tar', (id) => fam(id) === 'tar', Math.floor(attackers / 12)],
@@ -238,7 +252,7 @@ function makeRoom(g: Game, fs: FacilityState, m: Machine, skip: Set<number>): vo
 }
 
 function placeDepot(g: Game, rng: RngState, cfg: BotConfig): void {
-  for (const fs of ownedFacilities(g)) {
+  for (const fs of heldTowns(g)) {
     const skip = new Set<number>();
     // The dearest first, and they may push small guns off the best ground.
     let guard = 0;
@@ -302,7 +316,7 @@ const RELIC_FLAT: Partial<Record<keyof TownBonus, number>> = { income: 10, inter
 function manageRelics(g: Game): void {
   for (const inst of g.inventory.filter((i) => itemDef(i.defId).slot === 'town')) {
     let best: { fac: string; place: number; gain: number } | null = null;
-    for (const fs of ownedFacilities(g)) {
+    for (const fs of heldTowns(g)) {
       if (fs.relics.some((r) => r?.defId === inst.defId)) continue;
       const v = relicScore(g, inst.defId, fs);
       fs.relics.forEach((r, place) => {
@@ -346,23 +360,49 @@ function buyFromItemShop(g: Game, cfg: BotConfig, reserve: number): void {
   });
 }
 
-const waits = new WeakMap<Game, { month: number; ok: boolean }>();
-/** Whether every town would hold the scouted wave as it stands, with some to spare: looked at once a month. */
-function canWait(g: Game, cfg: BotConfig): boolean {
-  const month = monthIndex(dateOf(waveDayIndex(g)));
-  const seen = waits.get(g);
-  if (seen?.month === month) return seen.ok;
-  const ok = ownedFacilities(g).every((fs) => {
-    const plan = g.nextWaves[fs.id];
-    if (!plan || fs.machines.length < 10) return false;
-    const bt = createBattle(makeRng(g.day), fs.id, waveDayIndex(g), { ...plan, hpMult: plan.hpMult * cfg.margin }, fs.machines, { recordFx: false, site: fs });
-    const rng = makeRng(g.day + 1);
-    while (!bt.done) stepBattle(bt, rng);
-    return !bt.fell;
-  });
-  waits.set(g, { month, ok });
-  return ok;
+interface Trial { month: number; margin: number; worth: number }
+const trials = new WeakMap<Game, Map<string, Trial>>();
+
+/** Whether a town as it stands would hold the scouted wave if that were this many times tougher. */
+function holds(g: Game, fs: FacilityState, tougher: number, machines = fs.machines): boolean {
+  const plan = g.nextWaves[fs.id];
+  const bt = createBattle(makeRng(g.day), fs.id, waveDayIndex(g), { ...plan, hpMult: plan.hpMult * tougher }, machines, { recordFx: false, site: fs, wavesHeld: fs.wavesSurvived });
+  const rng = makeRng(g.day + 1);
+  while (!bt.done && !bt.fell) stepBattle(bt, rng);
+  return !bt.fell;
 }
+
+/** Roughly how much tougher the scouted wave could be before the town falls: below 1 it falls to the wave as it is. */
+function tryOut(g: Game, fs: FacilityState, cfg: BotConfig): number {
+  const spare = Math.min(1.5, cfg.margin);
+  if (cfg.expand === 'never') return holds(g, fs, spare) ? spare : 1;
+  if (holds(g, fs, Math.max(spare, cfg.safety))) return Math.max(spare, cfg.safety) * 1.2;
+  if (cfg.safety > spare && holds(g, fs, spare)) return (spare + cfg.safety) / 2;
+  return holds(g, fs, 1) ? 1 + (spare - 1) / 2 : 0.7;
+}
+
+/** What stands in a town, waits in its depot and is on order for it, in gold. */
+const plannedWorth = (g: Game, fs: FacilityState): number => townWorth(fs)
+  + g.shops.reduce((a, sh) => a + sh.queue.filter((o) => o.facilityId === fs.id).reduce((b, o) => b + machineDef(o.defId).cost, 0), 0)
+  + g.transits.filter((t) => t.to === fs.id).reduce((a, t) => a + machineDef(t.machine.defId).cost, 0);
+
+/** The same, tried out in test battles once a month and scaled by what was bought since. */
+function margin(g: Game, fs: FacilityState, cfg: BotConfig): number {
+  const month = monthIndex(dateOf(waveDayIndex(g)));
+  if (!trials.has(g)) trials.set(g, new Map());
+  let t = trials.get(g)!.get(fs.id);
+  if (t?.month !== month) {
+    const worth = townWorth(fs);
+    t = { month, worth, margin: worth < 150 ? 0 : tryOut(g, fs, cfg) };
+    trials.get(g)!.set(fs.id, t);
+  }
+  return t.margin ? (t.margin * plannedWorth(g, fs)) / t.worth : plannedWorth(g, fs) / FIRST_GUNS;
+}
+/** Gold in machines that a new town needs for its first wave. */
+const FIRST_GUNS = 260;
+
+/** Whether every town would hold the scouted wave with enough to spare to save up for something better. */
+const canWait = (g: Game, cfg: BotConfig): boolean => heldTowns(g).every((fs) => fs.machines.length >= 10 && margin(g, fs, cfg) >= cfg.margin);
 
 /** Gold a month so far, mostly from selling what nobody needs. */
 const monthlyIncome = (g: Game): number => (g.stats.goldEarned + g.stats.goldFromSales) / Math.max(1, g.stats.wavesSurvived);
@@ -372,20 +412,18 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
   let guard = 0;
   while (guard++ < 40) {
     // Weakest facility first
-    const facs = ownedFacilities(g).map((fs) => ({ fs, ratio: facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id)) })).sort((a, b) => a.ratio - b.ratio);
-    if (!facs.length) return;
-    const target = facs[0].fs;
+    const towns = heldTowns(g);
+    if (!towns.length) return;
+    const target = towns.length === 1 ? towns[0] : towns.map((fs) => ({ fs, m: margin(g, fs, cfg) })).sort((a, b) => a.m - b.m)[0].fs;
     // Pick the shop that will finish soonest
     let bestShop = 0;
     let bestEta = Infinity;
-    g.shops.forEach((s, i) => {
-      const etas = orderETAs(g, i);
-      const end = etas.length ? etas[etas.length - 1].day : g.day;
+    g.shops.forEach((_, i) => {
+      const end = shopFree(g, i);
       if (end < bestEta) { bestEta = end; bestShop = i; }
     });
     const spare = g.gold - reserve;
     if (spare <= 0) return;
-    if (facs[0].ratio >= cfg.comfort) return;
     // Safe enough for now? Then look at what a few months of saving would buy, and hold out for it if it is better.
     const reach = canWait(g, cfg) ? spare + monthlyIncome(g) * 5 : spare;
     let id = chooseMachine(g, target.id, cfg, rng, reach);
@@ -407,11 +445,6 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
   }
 }
 
-/** Weakest power-to-threat ratio across the sites the bot still holds. */
-export function weakestRatio(g: Game): number {
-  return Math.min(...ownedFacilities(g).map((fs) => facilityPower(g, fs) / Math.max(1, facilityThreat(g, fs.id))));
-}
-
 function cheapestOpenContract(g: Game): { id: string; price: number } | null {
   const open = content.facilities.filter((f) => !g.facilities[f.id].owned).map((f) => ({ id: f.id, price: contractPrice(g, f.id) }));
   open.sort((a, b) => a.price - b.price);
@@ -421,16 +454,19 @@ function cheapestOpenContract(g: Game): { id: string; price: number } | null {
 /** True when the bot's strategy allows another contract right now (ignoring gold). */
 function wantsExpansion(g: Game, cfg: BotConfig): boolean {
   if (cfg.expand === 'never') return false;
-  if (ownedFacilities(g).length >= cfg.maxFacilities) return false;
+  if (heldTowns(g).length >= cfg.maxFacilities) return false;
   if (monthIndex(dateOf(g.day)) < (cfg.expand === 'greedy' ? 1 : 3)) return false;
-  return weakestRatio(g) >= cfg.safety;
+  return heldTowns(g).every((fs) => margin(g, fs, cfg) >= cfg.safety);
 }
 
+/** The day a shop is done with everything on order. */
+const shopFree = (g: Game, shop: number): number => orderETAs(g, shop).at(-1)?.day ?? g.day;
+
 function considerExpansion(g: Game, cfg: BotConfig): void {
-  // Only expand early in the month so the new site can be built up before its first wave.
-  if (dateOf(g.day).day > 6 || !wantsExpansion(g, cfg)) return;
+  // Only while there is time to build the new town up before its first wave, and gold to do it with.
+  if (waveDayIndex(g) - Math.min(...g.shops.map((_, i) => shopFree(g, i))) < 9 || !wantsExpansion(g, cfg)) return;
   const c = cheapestOpenContract(g);
-  if (c && g.gold >= c.price) dispatch(g, { type: 'buyContract', facility: c.id });
+  if (c && g.gold >= c.price + FIRST_GUNS) dispatch(g, { type: 'buyContract', facility: c.id });
 }
 
 /** Gold to hold back for the next contract once every site is safe enough. */
@@ -439,7 +475,67 @@ function expansionReserve(g: Game, cfg: BotConfig): number {
   const c = cheapestOpenContract(g);
   // Only start saving once the contract is within reach, so savings are not dead gold for months.
   // A greedy expander saves from the start; the others wait until it is within reach.
-  return c && (cfg.expand === 'greedy' || g.gold >= c.price * 0.5) ? c.price : 0;
+  return c && (cfg.expand === 'greedy' || g.gold >= c.price * 0.5) ? c.price + FIRST_GUNS : 0;
+}
+
+/** The last day on which a machine sent to another town still gets there with a day to spare before the wave. */
+const lastMoveDay = (g: Game): number => waveDayIndex(g) - balance().transferDays - 1;
+
+const reinforced = new WeakMap<Game, number>();
+/** Once a month: send what the raided towns can spare to the town the main force marches on. */
+function reinforce(g: Game, cfg: BotConfig): void {
+  const month = monthIndex(dateOf(waveDayIndex(g)));
+  if (cfg.settled || !g.target || givenUp(g).has(g.target) || reinforced.get(g) === month || g.day > lastMoveDay(g)) return;
+  reinforced.set(g, month);
+  const to = g.facilities[g.target];
+  const cost = (m: Machine) => machineDef(m.defId).cost;
+  for (const fs of heldTowns(g).filter((o) => o !== to).sort((a, b) => townWorth(b) - townWorth(a))) {
+    if (margin(g, to, cfg) >= Math.max(2, cfg.safety)) return;
+    const dear = fs.machines.filter((m) => cost(m) >= 130 && machineDef(m.defId).placement === 'off').sort((a, b) => cost(b) - cost(a));
+    let n = dear.length;
+    const left = () => fs.machines.filter((m) => !dear.slice(0, n).includes(m));
+    while (n > 0 && !holds(g, fs, SPARED, left())) n = Math.floor(n / 2);
+    for (const m of dear.slice(0, n)) if (g.gold >= transferCost(m, fs, to)) dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
+    if (n) trials.get(g)?.set(fs.id, { month, margin: SPARED, worth: Math.max(1, townWorth(fs)) });
+  }
+}
+/** How much tougher than scouted a raid may be for the machines that stay behind. */
+const SPARED = 1.3;
+
+/**
+ * A town that would fall to its next wave is given up: its dear machines move to the town with the longest future, a new one
+ * if need be, and the rest is sold.
+ */
+function abandonLost(g: Game, cfg: BotConfig): void {
+  if (cfg.expand === 'never' || g.day !== lastMoveDay(g)) return;
+  for (const fs of heldTowns(g)) {
+    // A new town is still being built up.
+    if (g.nextWaves[fs.id].wave === 1) continue;
+    const t = trials.get(g)?.get(fs.id);
+    if ((t && t.margin >= Math.min(1.5, cfg.margin)) || holds(g, fs, 1)) continue;
+    const sellWorst = (): boolean => {
+      const m = fs.machines.slice().sort((a, b) => machineDef(a.defId).cost - machineDef(b.defId).cost)[0];
+      return !!m && dispatch(g, { type: 'sellMachine', facility: fs.id, machine: m.uid }).ok;
+    };
+    let to = heldTowns(g).filter((o) => o !== fs).sort((a, b) => (b.contractDay ?? 1) - (a.contractDay ?? 1))[0];
+    if (!to) {
+      const c = cheapestOpenContract(g);
+      if (!c || g.gold + townWorth(fs) * balance().machineSellRefund < c.price + FIRST_GUNS) continue;
+      while (g.gold < c.price && sellWorst());
+      if (!dispatch(g, { type: 'buyContract', facility: c.id }).ok) continue;
+      to = g.facilities[c.id];
+    }
+    givenUp(g).add(fs.id);
+    g.shops.forEach((sh, shop) => { for (const o of sh.queue.filter((x) => x.facilityId === fs.id)) dispatch(g, { type: 'cancelOrder', shop, order: o.uid }); });
+    // The dearest first; small guns pay for the carts.
+    for (const m of fs.machines.slice().sort((a, b) => machineDef(b.defId).cost - machineDef(a.defId).cost)) {
+      const fare = transferCost(m, fs, to);
+      if (!fs.machines.includes(m) || machineDef(m.defId).cost * (1 - balance().machineSellRefund) < fare) continue;
+      while (g.gold < fare && fs.machines.length > 1 && sellWorst());
+      dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
+    }
+    while (sellWorst());
+  }
 }
 
 function considerShop(g: Game, cfg: BotConfig): void {
@@ -450,8 +546,9 @@ function considerShop(g: Game, cfg: BotConfig): void {
     const e = orderETAs(g, i);
     return e.length > 0 && e[e.length - 1].day >= waveDayIndex(g) - 1;
   });
-  const facs = ownedFacilities(g).length;
-  if (g.gold >= p * 1.6 && (busy || g.shops.length < Math.ceil(facs / 2))) dispatch(g, { type: 'buyShop' });
+  const facs = heldTowns(g).length;
+  const unarmed = heldTowns(g).some((fs) => plannedWorth(g, fs) < FIRST_GUNS) ? FIRST_GUNS : 0;
+  if (g.gold >= p * 1.6 + unarmed && (busy || g.shops.length < Math.ceil(facs / 2))) dispatch(g, { type: 'buyShop' });
 }
 
 function answerEvent(g: Game, rng: RngState, cfg: BotConfig): void {
@@ -493,7 +590,7 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
     while (planMonths.length < g.stats.plansFound.length) planMonths.push(monthIndex(dateOf(g.day)) + 1);
     if (g.pendingEvent) { answerEvent(g, rng, cfg); continue; }
     if (g.phase === 'battle') {
-      const before = ownedFacilities(g).map((f) => f.id);
+      const before = heldTowns(g).map((f) => f.id);
       hooks.beforeWave?.(g);
       dispatch(g, { type: 'finishBattle' });
       hooks.afterWave?.(g);
@@ -501,22 +598,28 @@ export function playRun(seed: number, start: string, cfgName: string, maxMonths 
       continue;
     }
     manageItems(g, cfg);
+    reinforce(g, cfg);
     considerExpansion(g, cfg);
     considerShop(g, cfg);
     const reserve = expansionReserve(g, cfg);
     spendOnMachines(g, rng, cfg, reserve);
     buyFromItemShop(g, cfg, 60);
     placeDepot(g, rng, cfg);
-    facMax = Math.max(facMax, ownedFacilities(g).length);
-    const anyOrders = g.shops.some((s) => s.queue.length);
-    const r = anyOrders ? dispatch(g, { type: 'advanceToDelivery' }) : dispatch(g, { type: 'advanceToWave' });
+    abandonLost(g, cfg);
+    if (g.pendingEvent) continue;
+    facMax = Math.max(facMax, heldTowns(g).length);
+    // On to the next delivery, but not past the last day a lost town can be cleared out.
+    const last = cfg.expand === 'never' ? 0 : lastMoveDay(g) - g.day;
+    const delivery = Math.min(...g.shops.map((_, k) => orderETAs(g, k)[0]?.day ?? Infinity)) - g.day;
+    const r = last > 0 && last < delivery ? dispatch(g, { type: 'advance', days: last })
+      : delivery < Infinity ? dispatch(g, { type: 'advanceToDelivery' }) : dispatch(g, { type: 'advanceToWave' });
     if (!r.ok) dispatch(g, { type: 'advance' });
   }
   const sc = score(g);
   return {
     seed, bot: cfgName, start, months: g.phase === 'gameover' ? sc.months : maxMonths + 1, waves: sc.waves, facilitiesMax: facMax,
     goldTimeline: g.stats.goldTimeline, stats: g.stats, placed: g.stats.machinesPlaced, endGold: g.gold,
-    machinesAtEnd: ownedFacilities(g).reduce((a, f) => a + f.machines.length, 0), shops: g.shops.length, lostOrder, planMonths,
+    machinesAtEnd: heldTowns(g).reduce((a, f) => a + f.machines.length, 0), shops: g.shops.length, lostOrder, planMonths,
   };
 }
 

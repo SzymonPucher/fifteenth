@@ -294,6 +294,8 @@ export interface Machine {
   pos: { x: number; y: number } | null;
   /** Distance along the path for on-path machines. */
   pathS?: number;
+  /** Where it last stood in each town it was sent away from: it goes back there by itself. */
+  spots?: Record<string, { x: number; y: number }>;
   kills: number;
   wavesFought: number;
   destroyed?: boolean;

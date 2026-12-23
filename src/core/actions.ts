@@ -77,7 +77,8 @@ const queuedOrders = (g: Game): number => g.shops.reduce((n, s) => n + s.queue.l
 function advanceUntil(g: Game, maxDays: number, stop: () => boolean = () => false): void {
   g.outcome = null;
   for (let i = 0; i < maxDays; i++) {
-    if (processDay(g) || g.pendingEvent || stop()) break;
+    const onTheRoad = g.transits.length;
+    if (processDay(g) || g.pendingEvent || stop() || g.transits.length < onTheRoad) break;
   }
 }
 
@@ -316,6 +317,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (g.gold < cost) return fail('Not enough gold');
     g.gold -= cost;
     from.machines.splice(from.machines.indexOf(m), 1);
+    if (m.pos) m.spots = { ...m.spots, [from.id]: m.pos };
     m.pos = null;
     m.pathS = undefined;
     g.transits.push({ machine: m, to: a.to, arriveDay: g.day + transferDays(from, to) });

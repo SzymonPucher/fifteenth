@@ -22,6 +22,8 @@ export interface WavePlan {
   /** Boss HP before the wave HP multiplier; scales with the facility's wave budget. */
   bossHp?: number;
   elite?: boolean;
+  /** Where the enemy sends most of what it has this month, and the towns that only get a small part of it. */
+  force?: 'main' | 'raid';
   hpMult: number;
   speedMult: number;
   armorAdd: number;
@@ -90,6 +92,17 @@ export function townWave(day: number, contractDay = 1): number {
   return Math.max(0, monthIndex(dateOf(day)) - monthIndex(dateOf(nextWaveDay(contractDay))));
 }
 
+/**
+ * The town the main force marches on this month, when there is a choice: any town past its first few waves, and seldom
+ * the same one twice in a row.
+ */
+export function pickTarget(rng: RngState, towns: string[], last?: string): string | undefined {
+  if (towns.length < 2) return undefined;
+  const weight = (id: string): number => (id === last ? balance().sameTargetChance : 1);
+  let roll = rand(rng) * towns.reduce((a, id) => a + weight(id), 0);
+  return towns.find((id) => (roll -= weight(id)) < 0) ?? towns[0];
+}
+
 /** A value set for the start of each year, climbing evenly from one to the next, and by 40% a year after the last. */
 function climb(years: number[], month: number): number {
   const at = (y: number): number => years[Math.min(y, years.length - 1)] * Math.pow(1.4, Math.max(0, y - years.length + 1));
@@ -97,7 +110,7 @@ function climb(years: number[], month: number): number {
   return at(y) + (at(y + 1) - at(y)) * ((month % 12) / 12);
 }
 
-export function planWave(rng: RngState, facilityId: string, day: number, contractDay = 1): WavePlan {
+export function planWave(rng: RngState, facilityId: string, day: number, contractDay = 1, force?: WavePlan['force']): WavePlan {
   const b = balance();
   const date = dateOf(day);
   const fac = facilityDef(facilityId);
@@ -115,7 +128,11 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   let budget = waveBudget(facilityId, month);
   const plan: WavePlan = { facilityId, month: monthIndex(date), wave: month + 1, groups: [], hpMult, speedMult, armorAdd, label: '' };
 
-  if (isBossMonth(date.month) && month > 0) {
+  if (force) plan.force = force;
+  if (force === 'raid') budget *= b.raidShare;
+
+  // Bosses march with the main force.
+  if (isBossMonth(date.month) && month > 0 && force !== 'raid') {
     const boss = fac.bosses.find((id) => enemyDef(id).season === season);
     if (boss) {
       plan.boss = boss;

@@ -7,10 +7,10 @@
   "itemShopSize": 15,
   "shopCosts": [0, 300, 650, 1200, 2000],
   "shopNames": ["Brassworks Yard", "Tallow & Sons", "The Iron Choir", "Greywater Arsenal", "Spire Foundry"],
-  "transferGoldPerMachine": 15,
-  "transferGoldPerFootprint": 10,
-  "transferDays": 4,
-  "contractCostGrowth": 0.15,
+  "transferGoldPerMachine": 6,
+  "transferGoldPerFootprint": 4,
+  "transferDays": 3,
+  "contractCostGrowth": 1.15,
   "facilityIntegrity": 1,
 
   "tickRate": 20,
@@ -31,6 +31,9 @@
   "speedPerYear": 0.05,
   "armorCap": 0.6,
   "firstWaveCount": 10,
+  "raidShare": 0.4,
+  "firstMarch": 3,
+  "sameTargetChance": 0.35,
 
   "dropTierWeights": {
     "1": { "common": 80, "uncommon": 18, "rare": 2, "epic": 0, "legendary": 0 },

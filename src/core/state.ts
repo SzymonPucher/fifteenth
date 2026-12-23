@@ -20,6 +20,8 @@ export interface ScheduledEvent {
 
 export interface GameExtras {
   nextWaves: Record<string, WavePlan>;
+  /** The town the main force marches on this month, if there are several to choose from. */
+  target?: string;
   scheduled: ScheduledEvent[];
   /** Title of the event that set each story flag, and the day each event last came up. */
   flagFrom: Record<string, string>;

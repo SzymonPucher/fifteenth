@@ -5,12 +5,13 @@ import { createBattle, itemsByRarity, randomRelic, stepBattle, type Battle, type
 import { deliver, runProduction } from './economy';
 import { nextScheduled, rollEvent } from './events';
 import { rand, weightedPick } from './rng';
+import { checkPlacement } from './placement';
 import { findPlan, openPlans } from './plans';
 import { isBlocker, log, ownedFacilities, uid, type Game } from './state';
 import { machineStats, sumItemStats } from './stats';
 import { townBonus } from './town';
-import type { FacilityState, Rarity, WaveReport } from './types';
-import { planWave } from './waves';
+import type { FacilityState, Machine, Rarity, WaveReport } from './types';
+import { pickTarget, planWave, townWave } from './waves';
 
 /** How often each rarity shows up in the monthly item market. */
 const MARKET_RARITY_WEIGHTS: Record<Rarity, number> = { common: 38, uncommon: 34, rare: 19, epic: 7, legendary: 2 };
@@ -43,11 +44,29 @@ export function startMonth(g: Game): void {
   rollItemShop(g);
   const date = dateOf(g.day);
   const waveDay = dayIndexOf({ ...date, day: WAVE_DAY });
-  for (const fs of ownedFacilities(g)) {
-    if (!g.nextWaves[fs.id] || g.nextWaves[fs.id].month !== monthIndex(date)) {
-      g.nextWaves[fs.id] = planWave(g.rng, fs.id, waveDay, fs.contractDay);
-    }
+  if (ownedFacilities(g).some((fs) => g.nextWaves[fs.id]?.month !== monthIndex(date))) planWaves(g, waveDay);
+}
+
+/** Plan the next wave of every town. With several of them the enemy picks one for its main force and only raids the rest. */
+function planWaves(g: Game, day: number): void {
+  const towns = ownedFacilities(g);
+  // New towns are not worth the march yet: their first waves are the small ones they always were.
+  const known = towns.filter((fs) => townWave(day, fs.contractDay) >= balance().firstMarch).map((fs) => fs.id);
+  g.target = pickTarget(g.rng, known, g.target);
+  for (const fs of towns) {
+    const force = g.target && known.includes(fs.id) ? (fs.id === g.target ? 'main' : 'raid') : undefined;
+    g.nextWaves[fs.id] = planWave(g.rng, fs.id, day, fs.contractDay, force);
   }
+}
+
+/** A machine that comes back to a town takes the place it had there, if that is still free. */
+function backToSpot(g: Game, fs: FacilityState, m: Machine): void {
+  const spot = m.spots?.[fs.id];
+  if (!spot) return;
+  const c = checkPlacement(fs, m, spot.x, spot.y, g.day);
+  if (!c.ok) return;
+  m.pos = { x: c.x, y: c.y };
+  m.pathS = c.pathS;
 }
 
 /** Process the current day. Returns true if a wave started. */
@@ -59,9 +78,9 @@ export function processDay(g: Game): boolean {
       g.transits.splice(g.transits.indexOf(tr), 1);
       const fs = g.facilities[tr.to];
       if (fs && fs.owned && fs.alive) {
-        tr.machine.pos = null;
         fs.machines.push(tr.machine);
-        log(g, `${machineDef(tr.machine.defId).name} arrived at ${facilityDef(tr.to).name}.`, 'good');
+        backToSpot(g, fs, tr.machine);
+        log(g, `${machineDef(tr.machine.defId).name} arrived at ${facilityDef(tr.to).name}${tr.machine.pos ? ' and took its old place' : ''}.`, 'good');
       } else {
         for (const it of Object.values(tr.machine.items)) if (it) g.inventory.push(it);
         log(g, `A transfer had nowhere to go. Its items were returned.`, 'bad');
@@ -209,7 +228,7 @@ function resolveWaves(g: Game): void {
   if (dateOf(g.day).day === 1) startMonth(g);
   // Plan next month's waves now so the player can scout them.
   const nd = nextWaveDay(g.day);
-  for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd, fs.contractDay);
+  planWaves(g, nd);
 }
 
 /** Gold a settlement's relics bring in after a wave held. */
