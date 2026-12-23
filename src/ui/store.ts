@@ -10,6 +10,8 @@ export interface ViewState {
   tab: 'build' | 'depot' | 'items' | 'market' | 'contracts' | 'log';
   toast: { text: string; tone: 'good' | 'bad' | 'info'; at: number } | null;
   showReport: boolean;
+  /** What came of the last event is on screen. */
+  showOutcome: boolean;
   hover: { kind: 'enemy' | 'machine'; id: number } | null;
   /** The side panel covers the whole screen (handy on phones). */
   panelFull: boolean;
@@ -28,14 +30,14 @@ export interface HighScore {
 
 export class Store {
   game: Game | null = null;
-  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, hover: null, panelFull: false };
+  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, showOutcome: false, hover: null, panelFull: false };
   private listeners: Listener[] = [];
   private pending = false;
   version = 0;
 
   start(seed: number, facility: string): void {
     this.game = newGame(seed, facility, { recordFx: true });
-    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false };
+    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false, showOutcome: false };
     this.changed();
   }
 
@@ -48,6 +50,12 @@ export class Store {
       this.view.showReport = true;
       this.view.speed = Math.max(1, this.view.speed);
       if (this.game.phase === 'gameover') this.saveHighScore();
+    }
+    if (a.type === 'chooseEvent' && r.ok) {
+      // A story tells what happened; an everyday event only says what it brought.
+      const o = this.game.outcome;
+      this.view.showOutcome = !!o?.text;
+      if (o && !o.text && o.lines.length) this.toast(o.lines.map((l) => l.text).join(' '), o.lines.some((l) => l.tone === 'bad') ? 'bad' : 'good');
     }
     // Keep the view on a living facility
     if (this.game.facilities[this.view.facility] && !this.game.facilities[this.view.facility].alive) {

@@ -284,7 +284,8 @@ Random events add variety to each run. A run can go differently each time it sta
 
 ### Decisions and open questions
 
-- Choice events offer two or three options each, so play stays quick on a phone. How often events fire is still open.
+- Choice events offer two or three options each, sometimes more when earlier choices have earned them, so play stays quick on a phone.
+- Decided in December 2026: most events are stories told once per run, with longer texts and choices that come back later. Everyday events (a storm, a sale) stay, but are about one in five.
 - Events are drawn from a pool and rolled fresh each run. Chains can link an early choice to a later event, but each chain is rolled again in every run.
 
 ## Wave schedule (single-facility draft, to rework)

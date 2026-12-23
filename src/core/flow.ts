@@ -3,7 +3,7 @@ import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } fro
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle, itemsByRarity, randomRelic, stepBattle, type Battle, type BMachine } from './battle';
 import { deliver, runProduction } from './economy';
-import { rollEvent } from './events';
+import { nextScheduled, rollEvent } from './events';
 import { rand, weightedPick } from './rng';
 import { findPlan, openPlans } from './plans';
 import { isBlocker, log, ownedFacilities, uid, type Game } from './state';
@@ -76,14 +76,8 @@ export function processDay(g: Game): boolean {
   }
   g.day++;
   if (dateOf(g.day).day === 1) startMonth(g);
-  // Scheduled chain events
-  const due = g.scheduled.find((s) => s.day <= g.day);
-  if (due && !g.pendingEvent) {
-    g.scheduled.splice(g.scheduled.indexOf(due), 1);
-    g.pendingEvent = { defId: due.eventId };
-    g.stats.eventsSeen++;
-    g.stats.eventCounts[due.eventId] = (g.stats.eventCounts[due.eventId] ?? 0) + 1;
-  } else if (!g.pendingEvent && g.day - g.lastEventDay >= balance().eventEveryDays && dateOf(g.day).day !== WAVE_DAY) {
+  // What earlier choices set in motion comes first.
+  if (!nextScheduled(g) && !g.pendingEvent && g.day - g.lastEventDay >= balance().eventEveryDays && dateOf(g.day).day !== WAVE_DAY) {
     g.lastEventDay = g.day;
     if (rand(g.rng) < balance().eventChance) rollEvent(g, 'periodic');
   }
@@ -117,12 +111,13 @@ function startWaves(g: Game): void {
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
     if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);
-    if (g.enemyHpNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext };
+    if (g.enemyHpNext !== 1 || g.enemySpeedNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext, speedMult: plan.speedMult * g.enemySpeedNext };
     g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult, relicMult });
     for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
   }
   g.dropMultNext = 1;
   g.enemyHpNext = 1;
+  g.enemySpeedNext = 1;
   log(g, `The 15th: ${Object.keys(g.battles).length} wave${Object.keys(g.battles).length === 1 ? '' : 's'} incoming.`, 'bad');
 }
 

@@ -75,5 +75,11 @@
 
   "eventEveryDays": 6,
   "eventChance": 0.55,
+  "genericEventShare": 0.18,
+  "genericEventRest": 150,
+  "findMonth": 8,
+  "treasureMonth": 12,
+  "eventGoldGrowth": 1.05,
+  "eventGoldCap": 12,
   "expansionEventChance": 0.8
 }

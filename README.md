@@ -16,7 +16,7 @@ On Windows the native Rollup binary can be blocked; package.json overrides Rollu
 
 ## Keys
 
-Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–3 answer an event · mouse wheel zoom · drag to pan
+Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
 
 ## Checks
 
@@ -42,6 +42,15 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - Every shop machine has a trick of its own, so none is just a stronger copy: a siege bombard hits harder on attackers held at a wall, a static net silences healers, a flak battery's victims crash on those below. The tricks are numbers in `params`; what they do is in `src/core/battle/specials.ts`, what the shop says about them is `TRICKS` in `src/ui/html.ts`, and `tests/tricks.test.ts` checks both.
 - `npm run lab -- all --purpose` shows what each machine is for: its worth against nine kinds of waves (swarm, armor, fast, fliers, healers, shields, diggers, giants, boss).
 - `npm run lab -- shop` or `-- plans` (or a list of ids) tells what a machine is worth in play, as the gold it would take to get as strong with small guns instead. The `thrifty` bot never upgrades; `npm run playtest` shows how much longer the others last.
+
+## Events
+
+- `src/data/events.json` holds the 38 everyday events, which may come again. `src/data/stories/*.json` holds 194 stories, each told once per run; 86 of them only follow from an earlier choice.
+- A story has a `trigger` (`periodic`, `expansion` for a new settlement, `chain` for one that only an earlier choice brings), optional limits (`minMonth`, `months`, `seasons`, `biomes`, `facilities`) and options. An option has a label, an `outcome` to read, `effects`, and maybe a `cost` in gold or an item it `gives` away.
+- To let a choice matter later: `{ "type": "schedule", "event": "...", "days": 30, "spread": 10 }` brings a chain event, and `{ "type": "flag", "flag": "..." }` is remembered. Events (`requiresFlags`, `forbidsFlags`) and single options (`requires`, `forbids`) can depend on flags.
+- Gold is written as for the first month and grows with the run. A `find` is an uncommon item at first and a rare one later, a `treasure` rare and then epic (`findMonth`, `treasureMonth`).
+- In `src/data/balance.json`: `genericEventShare` is how often an everyday event comes instead of a story, `genericEventRest` how many days one stays away after it came.
+- Events that could weaken the defence do not come up in the first month. `npm run validate` checks that every story can be reached and every flag is used.
 
 ## Layout
 

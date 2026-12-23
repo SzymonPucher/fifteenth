@@ -1,180 +1,374 @@
-// Random events: periodic, on expansion, and chained follow-ups from earlier choices.
-import { dateOf, monthIndex } from './calendar';
-import { content, eventDef, facilityDef, itemDef, machineDef } from './content';
+// Events: everyday ones that may come again, stories told once per run, and what earlier choices set in motion.
+import { dateOf, monthIndex, nextWaveDay, seasonOf } from './calendar';
+import { balance, content, enemyDef, eventDef, facilityDef, itemDef, machineDef } from './content';
 import { rand, weightedPick } from './rng';
-import type { EventDef, EventEffect, Rarity } from './types';
+import { RARITIES, type EventDef, type EventEffect, type EventOption, type FacilityState, type ItemInstance, type Rarity } from './types';
 import type { Game, Result } from './game';
-import { log, ownedFacilities, uid } from './game';
+import { isBlocker, log, ownedFacilities, uid } from './game';
 import { itemsByRarity, randomRelic } from './battle';
 import { findPlan, learnPlan } from './plans';
+import { enemyCost } from './waves';
 
-export function eventCanFire(g: Game, e: EventDef, trigger: EventDef['trigger']): boolean {
+type Tone = 'good' | 'bad' | 'info';
+
+const DEFAULT_WEIGHT = 5;
+
+// ---------- Which event comes up ----------
+
+const fitsPlace = (e: EventDef, id: string): boolean => (!e.facilities || e.facilities.includes(id)) && (!e.biomes || e.biomes.includes(facilityDef(id).biome));
+
+/** The settlements an event could happen at. */
+function placesFor(g: Game, e: EventDef): FacilityState[] {
+  return ownedFacilities(g).filter((f) => fitsPlace(e, f.id));
+}
+
+/** Whether an answer could weaken the defence. The first wave is met with a few machines, and one lost order can decide it. */
+const isRisky = (e: EventDef): boolean => e.options.some((o) => optionEffects(o).some((fx) => {
+  const n = (k: string) => Number(fx[k] ?? 0);
+  switch (fx.type) {
+    case 'shopClosed': case 'joinWave': case 'damageBarricades': return true;
+    case 'nextWaveHp': case 'nextWaveSpeed': return n('mult') > 1;
+    case 'modifier': return n('value') < 0;
+    case 'gold': return n('amount') < 0;
+    case 'goldRange': return n('min') < 0;
+    default: return false;
+  }
+}));
+
+export function eventCanFire(g: Game, e: EventDef, trigger: EventDef['trigger'], facilityId?: string): boolean {
   if (e.trigger !== trigger) return false;
-  const m = monthIndex(dateOf(g.day));
+  const date = dateOf(g.day);
+  const m = monthIndex(date);
+  if (m === 0 && trigger === 'periodic' && isRisky(e)) return false;
   if (e.minMonth !== undefined && m < e.minMonth) return false;
+  if (e.maxMonth !== undefined && m > e.maxMonth) return false;
+  if (e.months && !e.months.includes(date.month)) return false;
+  if (e.seasons && !e.seasons.includes(seasonOf(date.month))) return false;
+  if (e.minFacilities && ownedFacilities(g).length < e.minFacilities) return false;
   if (e.requiresFlags?.some((f) => !g.flags.includes(f))) return false;
   if (e.forbidsFlags?.some((f) => g.flags.includes(f))) return false;
-  if (e.once && g.flags.includes(`seen:${e.id}`)) return false;
-  return true;
+  if ((e.once || !e.generic) && g.flags.includes(`seen:${e.id}`)) return false;
+  return facilityId ? fitsPlace(e, facilityId) : placesFor(g, e).length > 0;
 }
 
 export function rollEvent(g: Game, trigger: 'periodic' | 'expansion', facilityId?: string): void {
-  const pool = content.events.filter((e) => eventCanFire(g, e, trigger));
-  if (pool.length === 0) return;
-  const e = weightedPick(g.rng, pool, (x) => x.weight);
-  const fac = facilityId ?? pickFacility(g);
-  g.pendingEvent = { defId: e.id, facilityId: fac };
+  const pool = content.events.filter((e) => eventCanFire(g, e, trigger, facilityId));
+  const stories = pool.filter((e) => !e.generic);
+  let everyday = pool.filter((e) => e.generic);
+  // The same everyday event does not come back for some months, as long as there is another.
+  const rested = everyday.filter((e) => g.day - (g.eventDays[e.id] ?? -Infinity) >= balance().genericEventRest);
+  if (rested.length) everyday = rested;
+  const useEveryday = !stories.length || (everyday.length > 0 && rand(g.rng) < balance().genericEventShare);
+  const from = useEveryday ? everyday : stories;
+  if (from.length === 0) return;
+  const e = weightedPick(g.rng, from, (x) => x.weight ?? DEFAULT_WEIGHT);
+  const flag = e.requiresFlags?.find((f) => g.flagFrom[f]);
+  openEvent(g, e, facilityId, flag && g.flagFrom[flag]);
+}
+
+/** Bring up the next event an earlier choice has set in motion, if its day has come. */
+export function nextScheduled(g: Game): boolean {
+  if (g.pendingEvent) return false;
+  const i = g.scheduled.findIndex((s) => s.day <= g.day);
+  if (i < 0) return false;
+  const [due] = g.scheduled.splice(i, 1);
+  openEvent(g, eventDef(due.eventId), due.facilityId, due.from);
+  return true;
+}
+
+function openEvent(g: Game, e: EventDef, facilityId?: string, from?: string): void {
+  const own = placesFor(g, e);
+  const places = own.length ? own : ownedFacilities(g);
+  const stays = facilityId && g.facilities[facilityId]?.owned && g.facilities[facilityId].alive;
+  g.pendingEvent = { defId: e.id, facilityId: stays ? facilityId : places[Math.floor(rand(g.rng) * places.length)]?.id, from };
+  g.outcome = null;
+  g.eventDays[e.id] = g.day;
   g.stats.eventsSeen++;
   g.stats.eventCounts[e.id] = (g.stats.eventCounts[e.id] ?? 0) + 1;
 }
 
-function pickFacility(g: Game): string | undefined {
-  const own = ownedFacilities(g);
-  if (own.length === 0) return undefined;
-  return own[Math.floor(rand(g.rng) * own.length)].id;
+// ---------- Prices and options ----------
+
+/** Event prices and rewards are written for the first month and grow with the run, so that they keep mattering. */
+export function eventGold(g: Game, amount: number): number {
+  const b = balance();
+  const v = amount * Math.min(b.eventGoldCap, Math.pow(b.eventGoldGrowth, monthIndex(dateOf(g.day))));
+  return Math.abs(v) < 20 ? Math.round(v) : Math.round(v / 5) * 5;
+}
+
+/** Some options exist only because of an earlier choice. */
+export const optionOffered = (g: Game, o: EventOption): boolean =>
+  !o.requires?.some((f) => !g.flags.includes(f)) && !o.forbids?.some((f) => g.flags.includes(f));
+
+/** The item an option would take: the least valuable one of at least the asked rarity, never a relic. */
+export function itemToGive(g: Game, min: Rarity): ItemInstance | undefined {
+  return g.inventory
+    .filter((i) => itemDef(i.defId).slot !== 'town' && RARITIES.indexOf(itemDef(i.defId).rarity) >= RARITIES.indexOf(min))
+    .sort((a, b) => itemDef(a.defId).baseValue - itemDef(b.defId).baseValue)[0];
+}
+
+/** Why an offered option cannot be picked right now, or null. */
+export function optionBlocked(g: Game, o: EventOption): string | null {
+  if (o.cost && g.gold < eventGold(g, o.cost)) return 'Not enough gold';
+  if (o.gives && !itemToGive(g, o.gives)) return 'You have no such item to spare';
+  return null;
 }
 
 /** Text with {facility} filled in. */
-export function eventText(g: Game, s: string): string {
-  const fid = g.pendingEvent?.facilityId;
-  return s.replace(/\{facility\}/g, fid ? facilityDef(fid).name : 'your facility');
+export function eventText(facilityId: string | undefined, s: string): string {
+  return s.replace(/\{facility\}/g, facilityId ? facilityDef(facilityId).name : 'your settlement');
 }
+
+// ---------- Answering ----------
 
 export function applyEventOption(g: Game, option: number): Result {
   const pe = g.pendingEvent!;
   const e = eventDef(pe.defId);
   const opt = e.options[option];
-  if (!opt) return { ok: false, error: 'No such option' };
-  if (opt.requiresGold && g.gold < opt.requiresGold) return { ok: false, error: 'Not enough gold' };
-  g.flags.push(`seen:${e.id}`);
-  for (const fx of opt.effects) applyEffect(g, fx, pe.facilityId);
+  if (!opt || !optionOffered(g, opt)) return { ok: false, error: 'No such option' };
+  const blocked = optionBlocked(g, opt);
+  if (blocked) return { ok: false, error: blocked };
+  addFlag(g, `seen:${e.id}`);
+  const told = [opt.outcome ?? ''];
+  const title = eventText(pe.facilityId, e.title);
+  g.outcome = { title, text: '', lines: [] };
+  if (opt.cost) {
+    const price = eventGold(g, opt.cost);
+    g.gold -= price;
+    note(g, `Paid ${price} gold.`, 'info');
+  }
+  if (opt.gives) {
+    const it = itemToGive(g, opt.gives)!;
+    g.inventory.splice(g.inventory.indexOf(it), 1);
+    note(g, `Gave away ${itemDef(it.defId).name}.`, 'info');
+  }
+  applyEffects(g, opt.effects, { facilityId: pe.facilityId, title, told });
+  g.outcome.text = eventText(pe.facilityId, told.filter((t) => t).join('\n\n'));
   g.pendingEvent = null;
   return { ok: true };
 }
 
-function randomItem(g: Game, rarity: Rarity): string {
+/** Every effect an option can have, those of its lucky and unlucky outcomes included. */
+export const optionEffects = (o: EventOption): EventEffect[] => flat(o.effects);
+const flat = (list: EventEffect[]): EventEffect[] =>
+  list.flatMap((fx) => (fx.type === 'roll' ? [fx, ...(fx.outcomes as { effects: EventEffect[] }[]).flatMap((x) => flat(x.effects))] : [fx]));
+
+interface Telling {
+  facilityId?: string;
+  title: string;
+  /** Paragraphs of what happened. */
+  told: string[];
+}
+
+function applyEffects(g: Game, effects: EventEffect[], t: Telling): void {
+  for (const fx of effects) applyEffect(g, fx, t);
+}
+
+/** One line for the log and for the outcome the player reads. */
+function note(g: Game, text: string, tone: Tone): void {
+  log(g, text, tone);
+  g.outcome?.lines.push({ text, tone });
+}
+
+function addFlag(g: Game, flag: string): void {
+  if (!g.flags.includes(flag)) g.flags.push(flag);
+}
+
+const percent = (mult: number): string => `${Math.round(Math.abs(mult - 1) * 100)}%`;
+
+/** What stories give grows with the run: a `find` is uncommon at first and rare later, a `treasure` rare and then epic. */
+function randomItem(g: Game, wanted: Rarity | 'find' | 'treasure'): string {
+  const month = monthIndex(dateOf(g.day));
+  const rarity = wanted === 'find' ? (month < balance().findMonth ? 'uncommon' : 'rare')
+    : wanted === 'treasure' ? (month < balance().treasureMonth ? 'rare' : 'epic') : wanted;
   const pool = itemsByRarity(rarity);
   return pool[Math.floor(rand(g.rng) * pool.length)].id;
 }
 
-function applyEffect(g: Game, fx: EventEffect, facilityId: string | undefined): void {
+function changeGold(g: Game, v: number): void {
+  const before = g.gold;
+  g.gold = Math.max(0, g.gold + v);
+  if (v > 0) g.stats.goldEarned += v;
+  const real = g.gold - before;
+  if (real) note(g, `${real > 0 ? '+' : ''}${real} gold.`, real > 0 ? 'good' : 'bad');
+}
+
+/** Threat of a settlement's next wave without its boss, and its groups. */
+function coming(g: Game, facilityId: string) {
+  const plan = g.nextWaves[facilityId];
+  if (!plan) return null;
+  const groups = plan.groups.filter((x) => !enemyDef(x.defId).boss);
+  return { plan, groups, threat: groups.reduce((a, x) => a + x.count * enemyCost(enemyDef(x.defId)), 0) };
+}
+
+/** More enemies of one kind in the next wave, worth a share of its threat. */
+function joinWave(g: Game, facilityId: string, enemy: string, share: number): void {
+  const c = coming(g, facilityId);
+  if (!c) return;
+  const d = enemyDef(enemy);
+  const count = Math.max(1, Math.round((c.threat * share) / enemyCost(d)));
+  for (let left = count; left > 0; left -= d.group) c.plan.groups.push({ defId: enemy, count: Math.min(d.group, left) });
+  note(g, `${count} more will join the next wave at ${facilityDef(facilityId).name}: ${d.name}.`, 'bad');
+}
+
+/** Fewer enemies in the next wave, by a share of its threat; those of `enemy` stay away first. Someone always comes. */
+function cutWave(g: Game, facilityId: string, share: number, enemy?: string): void {
+  const c = coming(g, facilityId);
+  if (!c) return;
+  let left = c.threat * share;
+  let gone = 0;
+  const order = [...c.groups].sort((a, b) => Number(b.defId === enemy) - Number(a.defId === enemy));
+  let total = c.groups.reduce((a, x) => a + x.count, 0);
+  for (const grp of order) {
+    const cost = enemyCost(enemyDef(grp.defId));
+    while (grp.count > 0 && total > 1 && left >= cost / 2) {
+      grp.count--; total--; gone++;
+      left -= cost;
+    }
+    // The next kind is only touched once this one is gone.
+    if (grp.count > 0) break;
+  }
+  c.plan.groups = c.plan.groups.filter((x) => x.count > 0);
+  if (gone) note(g, `${gone} fewer enemies in the next wave at ${facilityDef(facilityId).name}.`, 'good');
+}
+
+function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
   const num = (k: string, d = 0) => (typeof fx[k] === 'number' ? (fx[k] as number) : d);
   const str = (k: string) => (typeof fx[k] === 'string' ? (fx[k] as string) : '');
+  const fid = t.facilityId && g.facilities[t.facilityId]?.alive ? t.facilityId : ownedFacilities(g)[0]?.id;
   switch (fx.type) {
-    case 'gold': {
-      const v = num('amount');
-      g.gold = Math.max(0, g.gold + v);
-      if (v > 0) g.stats.goldEarned += v;
-      log(g, v >= 0 ? `+${v} gold.` : `${v} gold.`, v >= 0 ? 'good' : 'bad');
+    case 'gold':
+      changeGold(g, eventGold(g, num('amount')));
       break;
-    }
-    case 'goldRange': {
-      const v = Math.round(num('min') + rand(g.rng) * (num('max') - num('min')));
-      g.gold = Math.max(0, g.gold + v);
-      log(g, v >= 0 ? `+${v} gold.` : `${v} gold.`, v >= 0 ? 'good' : 'bad');
+    case 'goldRange':
+      changeGold(g, eventGold(g, num('min') + rand(g.rng) * (num('max') - num('min'))));
       break;
-    }
-    case 'item': {
-      const count = num('count', 1);
-      for (let i = 0; i < count; i++) {
-        const id = randomItem(g, str('rarity') as Rarity);
+    case 'item':
+      for (let i = 0; i < num('count', 1); i++) {
+        const id = str('id') || randomItem(g, str('rarity') as Rarity | 'find' | 'treasure');
         g.inventory.push({ uid: uid(g), defId: id });
-        log(g, `Received an item: ${content.items.find((x) => x.id === id)!.name}.`, 'good');
+        note(g, `Received an item: ${itemDef(id).name}.`, 'good');
       }
       break;
-    }
     case 'loseItem': {
-      if (g.inventory.length) {
-        const i = Math.floor(rand(g.rng) * g.inventory.length);
-        const it = g.inventory.splice(i, 1)[0];
-        log(g, `Lost ${content.items.find((x) => x.id === it.defId)!.name}.`, 'bad');
-      }
+      // Whoever helps themselves to your stores misses the relics; those are too heavy.
+      const loose = g.inventory.filter((i) => itemDef(i.defId).slot !== 'town');
+      if (!loose.length) break;
+      const it = loose[Math.floor(rand(g.rng) * loose.length)];
+      g.inventory.splice(g.inventory.indexOf(it), 1);
+      note(g, `Lost ${itemDef(it.defId).name}.`, 'bad');
+      break;
+    }
+    case 'roll': {
+      // Luck decides: one of several outcomes, each with its own telling.
+      const o = weightedPick(g.rng, fx.outcomes as { weight: number; text: string; effects: EventEffect[] }[], (x) => x.weight);
+      t.told.push(o.text);
+      applyEffects(g, o.effects, t);
       break;
     }
     case 'shopClosed': {
-      if (g.shops.length) {
-        const shop = g.shops[Math.floor(rand(g.rng) * g.shops.length)];
-        shop.closedUntil = Math.max(shop.closedUntil, g.day + num('days', 2));
-        log(g, `${shop.name} is shut for ${num('days', 2)} days. Its orders are delayed.`, 'bad');
-      }
+      const shop = g.shops[Math.floor(rand(g.rng) * g.shops.length)];
+      shop.closedUntil = Math.max(shop.closedUntil, g.day + num('days', 2));
+      note(g, `${shop.name} is shut for ${num('days', 2)} days. Its orders are delayed.`, 'bad');
       break;
     }
     case 'modifier': {
-      g.modifiers.push({ id: `m${uid(g)}`, kind: str('kind'), value: num('value'), untilDay: g.day + num('days', 30) });
+      const v = num('value');
+      const days = num('days', 30);
+      g.modifiers.push({ id: `m${uid(g)}`, kind: str('kind'), value: v, untilDay: g.day + days });
+      if (str('kind') === 'production') note(g, `Production ${v > 0 ? '+' : ''}${Math.round(v * 100)}% for ${days} days.`, v > 0 ? 'good' : 'bad');
+      else note(g, `Machine orders cost ${Math.round(Math.abs(v) * 100)}% ${v > 0 ? 'less' : 'more'} for ${days} days.`, v > 0 ? 'good' : 'bad');
       break;
     }
     case 'nextWaveDrops':
       g.dropMultNext *= num('mult', 1);
+      note(g, `Drops from the next wave: ${num('mult') > 1 ? '+' : '-'}${percent(num('mult', 1))}.`, num('mult') > 1 ? 'good' : 'bad');
       break;
     case 'nextWaveHp':
       g.enemyHpNext *= num('mult', 1);
+      note(g, `Enemies of the next wave have ${percent(num('mult', 1))} ${num('mult') > 1 ? 'more' : 'less'} HP.`, num('mult') > 1 ? 'bad' : 'good');
+      break;
+    case 'nextWaveSpeed':
+      g.enemySpeedNext *= num('mult', 1);
+      note(g, `Enemies of the next wave are ${percent(num('mult', 1))} ${num('mult') > 1 ? 'faster' : 'slower'}.`, num('mult') > 1 ? 'bad' : 'good');
+      break;
+    case 'joinWave':
+      if (fid) joinWave(g, fid, str('enemy'), num('share', 0.1));
+      break;
+    case 'cutWave':
+      if (fid) cutWave(g, fid, num('share', 0.1), str('enemy'));
       break;
     case 'contractDiscount':
       g.contractDiscount = Math.max(g.contractDiscount, num('value'));
+      note(g, `Your next contract costs ${Math.round(num('value') * 100)}% less.`, 'good');
       break;
     case 'itemShopDiscount':
       g.itemShopDiscount = Math.max(g.itemShopDiscount, num('value'));
+      note(g, `Everything in the item market is ${Math.round(num('value') * 100)}% cheaper this month.`, 'good');
       break;
     case 'flag':
-      if (!g.flags.includes(str('flag'))) g.flags.push(str('flag'));
+      addFlag(g, str('flag'));
+      g.flagFrom[str('flag')] = t.title;
       break;
     case 'unflag':
       g.flags = g.flags.filter((f) => f !== str('flag'));
       break;
-    case 'schedule':
-      g.scheduled.push({ day: g.day + num('days', 10), eventId: str('event') });
+    case 'schedule': {
+      // `afterWaves: 1` waits for the next wave to pass before the days are counted.
+      let start = g.day;
+      for (let i = 0; i < num('afterWaves'); i++) start = nextWaveDay(start) + 1;
+      const days = Math.round(num('days', num('afterWaves') ? 2 : 10) + rand(g.rng) * num('spread'));
+      g.scheduled.push({ day: start + days, eventId: str('event'), facilityId: t.facilityId, from: t.title });
       break;
+    }
     case 'machine': {
-      const fid = facilityId && g.facilities[facilityId]?.alive ? facilityId : ownedFacilities(g)[0]?.id;
       if (!fid) break;
       const d = machineDef(str('machine'));
-      g.facilities[fid].machines.push({ uid: uid(g), defId: d.id, items: {}, hp: d.hp, pos: null, kills: 0, wavesFought: 0 });
-      log(g, `A ${d.name} waits in the depot at ${facilityDef(fid).name}.`, 'good');
+      for (let i = 0; i < num('count', 1); i++) g.facilities[fid].machines.push({ uid: uid(g), defId: d.id, items: {}, hp: d.hp, pos: null, kills: 0, wavesFought: 0 });
+      note(g, `In the depot at ${facilityDef(fid).name}: ${num('count', 1) > 1 ? `${num('count')} × ` : ''}${d.name}.`, 'good');
       break;
     }
     case 'plan':
       // A plan someone brings along. With none left to find, its worth in gold.
-      for (let i = 0; i < num('count', 1); i++) if (!findPlan(g)) { g.gold += 80; log(g, 'The plans were for something you already build. You sold them on for 80 gold.', 'info'); }
+      for (let i = 0; i < num('count', 1); i++) {
+        const p = findPlan(g);
+        if (p) g.outcome?.lines.push({ text: `Found the plans for a building: ${machineDef(p).name}. It can now be ordered.`, tone: 'good' });
+        else {
+          note(g, 'The plans were for something you already build. You sold them on.', 'info');
+          changeGold(g, eventGold(g, 80));
+        }
+      }
       break;
     case 'relic': {
-      const id = randomRelic(g.rng);
+      const id = str('id') || randomRelic(g.rng);
       g.inventory.push({ uid: uid(g), defId: id });
       g.stats.relicsFound.push(id);
-      log(g, `A relic for a settlement: ${itemDef(id).name}.`, 'good');
+      note(g, `A relic for a settlement: ${itemDef(id).name}.`, 'good');
       break;
     }
-    case 'unlock': {
+    case 'unlock':
+      if (g.flags.includes(`unlock:${str('machine')}`)) break;
       learnPlan(g, str('machine'));
-      log(g, `${machineDef(str('machine')).name} can now be ordered.`, 'good');
+      note(g, `${machineDef(str('machine')).name} can now be ordered.`, 'good');
       break;
-    }
-    case 'damageBarricades': {
-      const fid = facilityId;
-      if (!fid) break;
-      for (const m of g.facilities[fid]?.machines ?? []) {
-        const d = machineDef(m.defId);
-        if (d.behavior === 'barricade' || d.behavior === 'decoy') m.hp = Math.max(1, Math.round(m.hp * (1 - num('frac', 0.25))));
-      }
-      log(g, `Barricades at ${facilityDef(fid).name} were damaged.`, 'bad');
-      break;
-    }
+    case 'damageBarricades':
     case 'repairBarricades': {
-      const fid = facilityId;
       if (!fid) break;
-      for (const m of g.facilities[fid]?.machines ?? []) {
+      const harm = fx.type === 'damageBarricades';
+      let n = 0;
+      for (const m of g.facilities[fid].machines) {
         const d = machineDef(m.defId);
-        if (d.behavior === 'barricade' || d.behavior === 'decoy') m.hp = Math.min(d.hp, Math.round(m.hp + d.hp * num('frac', 0.3)));
+        if (!isBlocker(d)) continue;
+        n++;
+        if (harm) m.hp = Math.max(1, Math.round(m.hp * (1 - num('frac', 0.25))));
+        else m.hp = Math.max(m.hp, Math.min(d.hp, Math.round(m.hp + d.hp * num('frac', 0.3))));
       }
-      log(g, `Barricades at ${facilityDef(fid).name} were patched.`, 'good');
+      if (n) note(g, `Barricades at ${facilityDef(fid).name} were ${harm ? 'damaged' : 'patched'}.`, harm ? 'bad' : 'good');
       break;
     }
-    case 'speedOrders': {
+    case 'speedOrders':
       for (const s of g.shops) if (s.queue.length) s.progress += num('days', 1);
-      log(g, `Every shop jumps ahead ${num('days', 1)} day(s).`, 'good');
-      break;
-    }
-    case 'log':
-      log(g, str('text'), 'info');
+      note(g, g.shops.some((s) => s.queue.length) ? `Every shop jumps ahead ${num('days', 1)} day(s).` : 'The shops had no orders to hurry along.', 'good');
       break;
   }
 }
