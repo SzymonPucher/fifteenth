@@ -93,11 +93,11 @@ const variants: Variant[] = [
   // Magnet
   { id: 'grapple_crane', name: 'Grapple Crane', family: 'magnet', delay: 3, mul: { fireRate: 1.8, hp: 1.6, cost: 2.8 }, set: { damage: 200, params: { rip: 0.12, pull: 2.5 } }, flavor: 'The same haul, twice as often, and none too gently.' },
   { id: 'lodestone_engine', name: 'Lodestone Engine', family: 'magnet', delay: 8, mul: { fireRate: 1.7, range: 1.4, hp: 4, cost: 9 }, set: { damage: 420, params: { haul: 1.3, pull: 7 }, buildDays: 6 }, flavor: 'Drags a giant halfway back to its lair.' },
-  { id: 'crusher_crane', name: 'Crusher Crane', family: 'magnet', delay: 11, mul: { fireRate: 2.4, range: 1.2, hp: 9, cost: 25 }, set: { damage: 2200, splash: 1.5, params: { squeeze: .15, pull: 3 }, buildDays: 7 }, flavor: 'Lifts, squeezes, drops.' },
+  { id: 'crusher_crane', name: 'Crusher Crane', family: 'magnet', delay: 11, mul: { fireRate: 2.4, range: 1.2, hp: 9, cost: 25 }, set: { damage: 2200, splash: 1.5, params: { squeeze: .2, pull: 3 }, buildDays: 7 }, flavor: 'Lifts, squeezes, drops.' },
   // Bell
-  { id: 'carillon', name: 'Carillon', family: 'bell', delay: 4, mul: { range: 1.35, fireRate: 1.5, hp: 1.6, cost: 3.6 }, set: { params: { rouse: 1, buff: 0.4, buffTime: 3 } }, flavor: 'Many bells, a wider song.' },
-  { id: 'war_drum', name: 'War Drum', family: 'bell', delay: 7, mul: { range: 1.1, fireRate: 1.2, hp: 3, cost: 12 }, set: { params: { buff: 0.4, buffTime: 3.5, dmgBuff: 0.5 }, buildDays: 5 }, flavor: 'Drums that make every gunner hit harder.' },
-  { id: 'chime_of_haste', name: 'Chime of Haste', family: 'bell', delay: 10, mul: { range: 1.03, fireRate: 2, hp: 8, cost: 32 }, set: { params: { reload: 0.5, buff: 0.8, buffTime: 2.1 }, buildDays: 6 }, flavor: 'A quick bright chime for close neighbors.' },
+  { id: 'carillon', name: 'Carillon', family: 'bell', delay: 4, mul: { range: 1.35, fireRate: 1.5, hp: 1.6, cost: 3.6 }, set: { params: { rouse: 1, buff: 0.6, buffTime: 3 } }, flavor: 'Many bells, a wider song.' },
+  { id: 'war_drum', name: 'War Drum', family: 'bell', delay: 7, mul: { range: 1.1, fireRate: 1.2, hp: 3, cost: 12 }, set: { params: { buff: 0.5, buffTime: 3.5, dmgBuff: 0.5 }, buildDays: 5 }, flavor: 'Drums that make every gunner hit harder.' },
+  { id: 'chime_of_haste', name: 'Chime of Haste', family: 'bell', delay: 10, mul: { range: 1.03, fireRate: 2, hp: 8, cost: 32 }, set: { params: { reload: 0.5, buff: 1, buffTime: 2.1 }, buildDays: 6 }, flavor: 'A quick bright chime for close neighbors.' },
   // Mines
   { id: 'claymore_layer', name: 'Claymore Layer', family: 'mines', delay: 4, mul: { damage: 4, fireRate: 1, splash: 1.2, hp: 1.6, cost: 3.5 }, set: { params: { knock: 0.8, maxMines: 5, passable: 1 } }, flavor: 'Fewer mines, bigger bangs.' },
   { id: 'frost_mine_layer', name: 'Frost Mine Layer', family: 'mines', delay: 7, mul: { damage: 6.3, fireRate: 1.5, splash: 1.3, hp: 3, cost: 11 }, set: { damageType: 'frost', slow: 0.6, slowDuration: 4, params: { freezeTime: 0.7, maxMines: 8, passable: 1 }, buildDays: 5 }, flavor: 'Mines that freeze whatever they do not burst.' },

@@ -1851,7 +1851,7 @@
   "targets": "both",
   "params": {
    "pull": 3,
-   "squeeze": 0.15
+   "squeeze": 0.2
   },
   "slots": [
    "weapon",
@@ -1884,7 +1884,7 @@
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.4,
+   "buff": 0.6,
    "buffTime": 3,
    "rouse": 1
   },
@@ -1918,7 +1918,7 @@
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.4,
+   "buff": 0.5,
    "buffTime": 3.5,
    "dmgBuff": 0.5
   },
@@ -1952,7 +1952,7 @@
   "damageType": "physical",
   "targets": "both",
   "params": {
-   "buff": 0.8,
+   "buff": 1,
    "buffTime": 2.1,
    "reload": 0.5
   },
