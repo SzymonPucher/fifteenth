@@ -943,7 +943,7 @@
     "bosses": [
       "glasshorn_serpent"
     ],
-    "contractCost": 520,
+    "contractCost": 390,
     "difficulty": 1.15,
     "mapPos": [
       0.82,
@@ -1250,7 +1250,7 @@
       "gasmoth_shepherd"
     ],
     "bosses": [],
-    "contractCost": 480,
+    "contractCost": 360,
     "difficulty": 1.1,
     "mapPos": [
       0.36,
@@ -1536,7 +1536,7 @@
     "bosses": [
       "hollow_bellwether"
     ],
-    "contractCost": 500,
+    "contractCost": 380,
     "difficulty": 1.15,
     "mapPos": [
       0.78,
@@ -1795,7 +1795,7 @@
       "ticking_gull"
     ],
     "bosses": [],
-    "contractCost": 560,
+    "contractCost": 420,
     "difficulty": 1.2,
     "mapPos": [
       0.3,
@@ -2071,7 +2071,7 @@
     "bosses": [
       "thornmantle_oktal"
     ],
-    "contractCost": 540,
+    "contractCost": 410,
     "difficulty": 1.2,
     "mapPos": [
       0.62,
@@ -2344,7 +2344,7 @@
       "crab_hermit"
     ],
     "bosses": [],
-    "contractCost": 600,
+    "contractCost": 450,
     "difficulty": 1.25,
     "mapPos": [
       0.1,
@@ -2668,7 +2668,7 @@
       "hollow_bellwether",
       "frostbound_stag_king"
     ],
-    "contractCost": 1100,
+    "contractCost": 800,
     "difficulty": 1.45,
     "mapPos": [
       0.92,

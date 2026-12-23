@@ -525,14 +525,16 @@ function abandonLost(g: Game, cfg: BotConfig): void {
       const m = fs.machines.slice().sort((a, b) => machineDef(a.defId).cost - machineDef(b.defId).cost)[0];
       return !!m && dispatch(g, { type: 'sellMachine', facility: fs.id, machine: m.uid }).ok;
     };
-    let to = heldTowns(g).filter((o) => o !== fs).sort((a, b) => (b.contractDay ?? 1) - (a.contractDay ?? 1))[0];
-    if (!to) {
-      const c = cheapestOpenContract(g);
-      if (!c || g.gold + townWorth(fs) * balance().machineSellRefund < c.price + FIRST_GUNS) continue;
+    // Another town takes its place if there is gold for it; the guns go to the youngest town.
+    const others = heldTowns(g).filter((o) => o !== fs).sort((a, b) => (b.contractDay ?? 1) - (a.contractDay ?? 1));
+    let to = others[0];
+    const c = cheapestOpenContract(g);
+    const spare = others.length ? 0.6 : 1;
+    if (c && g.gold + townWorth(fs) * balance().machineSellRefund * spare >= c.price + FIRST_GUNS) {
       while (g.gold < c.price && sellWorst());
-      if (!dispatch(g, { type: 'buyContract', facility: c.id }).ok) continue;
-      to = g.facilities[c.id];
+      if (dispatch(g, { type: 'buyContract', facility: c.id }).ok) to = g.facilities[c.id];
     }
+    if (!to) continue;
     givenUp(g).add(fs.id);
     g.shops.forEach((sh, shop) => { for (const o of sh.queue.filter((x) => x.facilityId === fs.id)) dispatch(g, { type: 'cancelOrder', shop, order: o.uid }); });
     // The dearest first; small guns pay for the carts.

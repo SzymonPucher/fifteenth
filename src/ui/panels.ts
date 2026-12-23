@@ -333,7 +333,7 @@ function contractsTab(g: Game): string {
     <div class="muted">${f.bosses.length ? `Bosses: ${f.bosses.map((x) => `${enemyDef(x).name} (${enemyDef(x).season})`).join(', ')}` : 'No seasonal boss: elite waves in boss months.'} · Threat ×${f.difficulty}</div>
     <div class="muted">Season now: ${ses.length ? esc(ses.join(', ')) : 'no effect'}</div>
     ${fs.owned ? (fs.alive ? `<div class="good">Yours since ${formatDate(dateOf(fs.contractDay ?? 1))} · ${fs.wavesSurvived} waves held · ${fs.machines.length} machines</div><button class="btn small" data-act="fac" data-id="${f.id}">View</button>` : `<div class="bad">Fell on ${formatDate(dateOf(fs.lostDay ?? 1))}. The contract is gone for this run.</div>`)
-      : `<button class="btn primary" data-act="contract" data-id="${f.id}" ${g.gold < price || g.phase !== 'planning' ? 'disabled' : ''}>Sign contract: ${price} gold</button><div class="muted">Its waves start on the next 15th, from wave 1. Every contract costs more than the one before. With several towns the main force marches on one of them each month, and the others only see a raid.</div>`}</div>`;
+      : `<button class="btn primary" data-act="contract" data-id="${f.id}" ${g.gold < price || g.phase !== 'planning' ? 'disabled' : ''}>Sign contract: ${price} gold</button><div class="muted">Its waves start on the next 15th, from wave 1. Contracts get dearer with every month and every town. With several towns the main force marches on one of them each month; the others only see a small raid with rich loot.</div>`}</div>`;
   return html;
 }
 

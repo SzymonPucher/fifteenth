@@ -40,7 +40,7 @@ export function renderTitle(): void {
       <b>Between waves</b> you order machines from your shops. Each shop builds one machine at a time, so an order only helps if it lands before the 15th. Time moves only when you say so.<br>
       <b>There is no income.</b> Enemies drop items. Equip them on machines for power, or sell them for gold to buy more machines, shops and contracts.<br>
       <b>Contracts</b> add towns: more waves, more drops, more risk. No town holds forever, so you need the next one before the first is lost. The score is the number of months you survive.<br>
-      <b>The main force</b> marches on one of your towns each month, and the others only see a raid. The scouts say where a month ahead: send your best machines there, and they take their old places when they come back.<br>
+      <b>The main force</b> marches on one of your towns each month, and the others only see a small raid with rich loot. One town alone won't hold for long. The scouts say where a month ahead: send your best machines there, and they take their old places when they come back.<br>
       <b>Keys:</b> Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q/E switch facility · 1-4 battle speed · Esc cancel · Del sell machine.
     </div>
   </div>`;

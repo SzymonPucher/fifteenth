@@ -72,7 +72,7 @@ export function renderStageHud(g: Game): void {
       for (const grp of plan.groups) counts.set(grp.defId, (counts.get(grp.defId) ?? 0) + grp.count);
       const wd = nextWaveDay(g.day);
       const se = describeSeason(seasonEffects(fid, wd));
-      html += `<div class="wavebar"><span class="lbl">Scouts report for ${MONTH_NAMES[dateOf(wd).month]} 15th · wave ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? ': <b class="bad">elite wave</b>' : ''}${plan.force === 'main' ? ' · <b class="bad">the main force comes here</b>' : plan.force === 'raid' ? ' · <b class="good">only a raid</b>' : ''}</span>
+      html += `<div class="wavebar"><span class="lbl">Scouts report for ${MONTH_NAMES[dateOf(wd).month]} 15th · wave ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? ': <b class="bad">elite wave</b>' : ''}${plan.force === 'main' ? ' · <b class="bad">the main force comes here</b>' : plan.force === 'raid' ? ' · <b class="good">a raid with rich loot</b>' : ''}</span>
         ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}
         ${se.length ? `<span class="muted">${esc(se.join(' · '))}</span>` : ''}</div>`;
     }

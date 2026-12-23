@@ -7,10 +7,11 @@ import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { swarmOn, tollOnDeath } from './plans';
 import { hitBonus, lastBreath, tricks, under } from './specials';
 import { spawnEnemy } from './setup';
+import { loot } from '../waves';
 
 /** Gold won in a wave. Every payment makes the next one a little smaller, so what a town pays levels off like its drops do. */
 export function earn(bt: Battle, gold: number): void {
-  bt.gold += gold / (1 + bt.gold / balance().waveGoldSoftCap);
+  bt.gold += (gold * loot(bt.plan)) / (1 + bt.gold / balance().waveGoldSoftCap);
 }
 
 export function applyDamage(

@@ -7,7 +7,7 @@ import { isFireEnemy, seasonEffects } from '../season';
 import { hasEffect, machineStats } from '../stats';
 import { townBonus, type Site } from '../town';
 import type { Machine } from '../types';
-import type { WavePlan } from '../waves';
+import { loot, type WavePlan } from '../waves';
 import type { BEnemy, BMachine, Battle } from './model';
 
 export interface BattleOptions {
@@ -88,7 +88,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
   return {
     facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], rollers: [], fx: [], recordFx: opts.recordFx,
     done: false, fell: false, leaked: 0, leakedBy: {}, kills: 0, spawned: 0, total: spawns.length + extraSpawnEstimate(plan),
-    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
+    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: (opts.dropMult ?? 1) * loot(plan),
     town, wavesHeld: opts.wavesHeld ?? 0, secondChances: town.secondChance ?? 0, revives: town.revive ?? 0, blockerRevives: town.blockerRevive ?? 0,
     stomped: false, nextStorm: town.storm ? 60 / town.storm : Infinity, nextToll: town.toll ? 30 / town.toll : Infinity,
     planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0, relicMult: opts.relicMult ?? 1,

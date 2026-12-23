@@ -1,5 +1,7 @@
 // Several towns: the main force and the raids, moving machines between towns, and what contracts cost.
 import { describe, expect, it } from 'vitest';
+import { earn } from '../src/core/battle/damage';
+import type { Battle } from '../src/core/battle/model';
 import { dayIndexOf, isBossMonth } from '../src/core/calendar';
 import { balance, enemyDef } from '../src/core/content';
 import { contractPrice, dispatch, newGame, type Game } from '../src/core/game';
@@ -69,6 +71,24 @@ describe('main force', () => {
     expect(bosses('main')).toBe(bosses());
     expect(bosses('main')).toBeGreaterThan(0);
     expect(bosses('raid')).toBe(0);
+  });
+});
+
+describe('what a town brings in', () => {
+  const won = (payments: number, force?: 'raid'): number => {
+    const bt = { gold: 0, plan: { force } } as Battle;
+    for (let i = 0; i < payments; i++) earn(bt, 1);
+    return bt.gold;
+  };
+
+  it('levels off, so a wave ten times as big pays far less than ten times as much', () => {
+    expect(won(20)).toBeGreaterThan(17);
+    expect(won(1000)).toBeGreaterThan(won(100));
+    expect(won(1000)).toBeLessThan(won(100) * 6);
+  });
+
+  it('comes from rich loot when a town only sees a raid', () => {
+    expect(won(5, 'raid') / won(5)).toBeGreaterThan(balance().raidLoot * 0.85);
   });
 });
 

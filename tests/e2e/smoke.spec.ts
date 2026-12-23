@@ -181,7 +181,7 @@ test('machines are sent to the town the main force marches on', async ({ page },
     st.set({ facility: home, tab: 'depot' });
   });
   await expect(page.locator('#factabs')).toContainText('main force');
-  await expect(page.locator('#stagehud')).toContainText('only a raid');
+  await expect(page.locator('#stagehud')).toContainText('a raid with rich loot');
   await page.locator('[data-act="sendmode"]').click();
   await page.locator('[data-act="picksend"]').first().click();
   await expect(page.locator('.sellbar')).toContainText('1 picked');

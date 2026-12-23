@@ -110,6 +110,9 @@ function climb(years: number[], month: number): number {
   return at(y) + (at(y + 1) - at(y)) * ((month % 12) / 12);
 }
 
+/** Raiders are few but carry more, so a town that is only raided still brings in about as much as one that fights. */
+export const loot = (plan: WavePlan): number => (plan.force === 'raid' ? balance().raidLoot : 1);
+
 export function planWave(rng: RngState, facilityId: string, day: number, contractDay = 1, force?: WavePlan['force']): WavePlan {
   const b = balance();
   const date = dateOf(day);

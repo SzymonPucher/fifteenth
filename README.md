@@ -43,6 +43,14 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - `npm run lab -- all --purpose` shows what each machine is for: its worth against nine kinds of waves (swarm, armor, fast, fliers, healers, shields, diggers, giants, boss).
 - `npm run lab -- shop` or `-- plans` (or a list of ids) tells what a machine is worth in play, as the gold it would take to get as strong with small guns instead. The `thrifty` bot never upgrades; `npm run playtest` shows how much longer the others last.
 
+## Several towns
+
+- One town alone is not meant to last: what its waves bring in levels off (`dropSoftCap`, `dropFalloff`, `waveGoldSoftCap`), while they get tougher every month. More towns bring in more, and sharing machines makes them count twice.
+- With several towns the enemy picks one each month for its **main force**, bosses included; the others only see a **raid**: few attackers (`raidShare`) with rich loot (`raidLoot`). The scouts name the town as soon as the last wave is over. A new town is left alone for its first waves (`firstMarch`), and the same town is seldom picked twice in a row (`sameTargetChance`). See `pickTarget` and `planWave` in `src/core/waves.ts`.
+- Every town counts its own waves from 1, however late its contract is signed. Contracts get dearer with every month and every town (`contractMonthlyGrowth`, `contractCostGrowth`).
+- Machines travel for a few gold and `transferDays` days. The Machines tab sends many at once, and a machine that comes back takes its old place by itself.
+- Bots to compare ways to play: `turtle` stays in one town, `mover` goes from town to town and takes its machines along, `balanced` and `expansion` hold several towns and send machines to where the main force goes, `settler` holds several but never moves a machine.
+
 ## Events
 
 - `src/data/events.json` holds the 38 everyday events, which may come again. `src/data/stories/*.json` holds 194 stories, each told once per run; 86 of them only follow from an earlier choice.
