@@ -1,7 +1,7 @@
 // The calendar loop: months, days, events, the waves on the 15th and what a wave leaves behind.
 import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
-import { createBattle, itemsByRarity, randomRelic, stepBattle } from './battle';
+import { createBattle, itemsByRarity, randomRelic, stepBattle, type Battle, type BMachine } from './battle';
 import { deliver, runProduction } from './economy';
 import { rollEvent } from './events';
 import { rand, weightedPick } from './rng';
@@ -138,6 +138,12 @@ export function stepBattles(g: Game, n: number): void {
   }
 }
 
+/** Share of a wall's damage made good after the wave: by its own masons, or by a crane that still stands near it. */
+function upkeep(bt: Battle, wall: BMachine): number {
+  const crane = bt.machines.some((o) => !o.dead && machineDef(o.defId).params?.mends && Math.hypot(o.x - wall.x, o.y - wall.y) <= o.st.range);
+  return crane ? 1 : machineDef(wall.defId).params?.masons ?? 0;
+}
+
 function resolveWaves(g: Game): void {
   const reports: WaveReport[] = [];
   g.dry.plan++;
@@ -179,7 +185,7 @@ function resolveWaves(g: Game): void {
         const d = machineDef(m.defId);
         if (isBlocker(d)) {
           m.hp = Math.max(0, bm.hp);
-          if (m.hp > 0) m.hp = Math.min(bm.maxHp, m.hp + bm.maxHp * (bt.town.repair ?? 0) + (bm.maxHp - m.hp) * (machineDef(m.defId).params?.masons ?? 0));
+          if (m.hp > 0) m.hp = Math.min(bm.maxHp, m.hp + bm.maxHp * (bt.town.repair ?? 0) + (bm.maxHp - m.hp) * upkeep(bt, bm));
           if (m.hp <= 0) {
             fs.machines.splice(fs.machines.indexOf(m), 1);
             for (const it of Object.values(m.items)) if (it) g.inventory.push(it);

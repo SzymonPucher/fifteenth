@@ -63,8 +63,10 @@ export function effRange(bt: Battle, m: BMachine, st: EffStats): number {
 }
 
 export function inRange(m: BMachine, st: EffStats, e: BEnemy, range: number): boolean {
-  const d = Math.hypot(e.x - m.x, e.y - m.y);
-  return d <= range + 0.15 && d >= st.minRange;
+  const dx = e.x - m.x;
+  const dy = e.y - m.y;
+  const d2 = dx * dx + dy * dy;
+  return d2 <= (range + 0.15) ** 2 && d2 >= st.minRange ** 2;
 }
 
 export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
@@ -163,7 +165,7 @@ export function machineTick(bt: Battle, rng: RngState, m: BMachine, dt: number, 
       if (target) {
         fired = true;
         const d = machineDef(m.defId);
-        bt.patches.push({ x: target.x, y: target.y, r: st.splash || 1.2, slow: st.slow || 0.4, until: t + (d.slowDuration ?? 5), oil: d.params?.oil ?? 0, mire: d.params?.mire, glue: d.params?.glue });
+        bt.patches.push({ x: target.x, y: target.y, r: st.splash || 1.2, slow: st.slow || 0.4, until: t + (d.slowDuration ?? 5), oil: d.params?.oil ?? 0, blaze: d.params?.blaze, mire: d.params?.mire, glue: d.params?.glue });
         fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: 'physical', behavior: 'tar', to: target.id, toDef: target.defId });
       }
       break;

@@ -131,6 +131,8 @@ export interface Patch {
   src?: number;
   /** Sets alight whoever stands in it, holds whoever steps in, keeps them from dodging and digging, and gas that the dying pass on. */
   fire?: number;
+  /** Oil: how hot it burns once something burning walks into it. */
+  blaze?: number;
   glue?: number;
   mire?: number;
   spread?: number;

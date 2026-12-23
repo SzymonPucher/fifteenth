@@ -105,6 +105,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
   // On-path blockers, sorted by s
   const blockers = bt.machines.filter((m) => m.onPath && !m.dead && (m.behavior === 'barricade' || m.behavior === 'decoy'));
   const fields = bt.machines.filter((m) => !m.dead && hasEffect(m.st, 'slowField'));
+  const layers = bt.machines.filter((m) => m.behavior === 'mines');
   let front = 0;
   for (const e of bt.enemies) {
     if (!e.alive) continue;
@@ -112,8 +113,11 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     const def = enemyDef(e.defId);
     if (e.stunUntil > t) continue;
     let slow = e.slowUntil > t ? e.slow : 0;
-    for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) { slow = Math.max(slow, p.slow); wade(bt, e, p); }
+    let mud = 0;
+    for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) { mud = Math.max(mud, p.slow); wade(bt, e, p); }
     slow = Math.max(slow, under(bt, e, 'sick'));
+    // What lies on the road slows on top of cold and shocks.
+    slow = 1 - (1 - slow) * (1 - mud);
     for (const m of fields) {
       const sf = hasEffect(m.st, 'slowField')!;
       if (Math.hypot(m.x - e.x, m.y - e.y) <= Number(sf.radius ?? 1)) slow = Math.max(slow, Number(sf.value));
@@ -165,8 +169,8 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     }
     // Mines
     if (!e.flying) {
-      for (const m of bt.machines) {
-        if (m.dead || m.behavior !== 'mines' || m.mines.length === 0) continue;
+      for (const m of layers) {
+        if (m.dead || m.mines.length === 0) continue;
         const idx = m.mines.findIndex((ms) => Math.abs(ms - e.s) < 0.35);
         if (idx >= 0) {
           // One mine, or with the right layer every other one close by too.

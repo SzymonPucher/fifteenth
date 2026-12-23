@@ -57,6 +57,8 @@ export function hitBonus(bt: Battle, m: BMachine, st: EffStats, e: BEnemy): numb
 export function preference(m: BMachine, e: BEnemy): number {
   const P = tricks(m);
   if (P.prey && isPrey(e)) return 1e5;
+  // A crusher finishes the giant it started on.
+  if (P.squeeze) return e.maxHp * 1e3 - e.hp * 2;
   if (P.swap && m.lastAir !== undefined && m.lastAir !== e.flying) return 1e5;
   return 0;
 }
@@ -124,6 +126,8 @@ export function wade(bt: Battle, e: BEnemy, p: Patch): void {
     put(bt, e, 'glued', 1, 6);
     e.stunUntil = Math.max(e.stunUntil, bt.t + p.glue * grip(e) * (e.boss ? 0.3 : 1));
   }
+  // Whoever comes in burning sets the oil alight.
+  if (p.blaze && !p.fire && e.burnUntil > bt.t) p.fire = p.blaze;
   if (p.fire) {
     e.burnDps = Math.max(e.burnUntil > bt.t ? e.burnDps : 0, p.fire);
     e.burnUntil = Math.max(e.burnUntil, bt.t + 0.6);

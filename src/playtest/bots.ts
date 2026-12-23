@@ -12,6 +12,7 @@ import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
 import type { FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
+import worth from './worth.json';
 
 export interface BotConfig {
   name: string;
@@ -61,19 +62,21 @@ function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain:
 }
 
 /**
- * What each building from plans is worth in play, as gold spent on small guns, measured with `npm run lab`.
- * Their tricks are too different for one formula.
+ * What every machine is worth against nine kinds of waves, as a share of its price in small guns: measured with
+ * `npm run lab -- all --purpose`. Their tricks are too different for one formula.
  */
-const WORTH: Record<string, number> = {
-  dragon_furnace: 750, naphtha_hose: 1200, phoenix_brazier: 5000, sun_lens: 1100, rime_lance: 1600, ghost_lantern: 5400,
-  great_bellows: 390, storm_fan: 1040, whirlwind_jar: 2240, boulder_chute: 900, barrel_rack: 800, clockwork_ram: 8000,
-  road_saw: 550, trip_hammer: 650, thresher: 4500, road_guillotine: 1100, headsman: 2000, reaper_clock: 8000,
-  toll_house: 0, salvage_yard: 0, field_mint: 0, repair_crane: 100, field_forge: 700, mender_shrine: 1200,
-  fog_horn: 160, wailing_siren: 250, pipe_organ: 3500, spore_house: 1300, choking_stack: 1800, miasma_still: 4500,
-  firework_cart: 1200, rocket_rack: 2000, star_battery: 9000, wasp_hive: 600, bomb_dovecote: 4500, clockwork_kennel: 2000,
+const WORTH = worth as Record<string, Record<string, number>>;
+const KIND: Record<string, string> = {
+  orc_raider: 'swarm', corpse: 'swarm', iron_sentinel: 'armor', elf_skirmisher: 'fast', cinder_wisp: 'fast', ticking_gull: 'fliers', gasmoth_shepherd: 'fliers',
+  hollow_choir: 'healers', orc_shield: 'shields', crab_hermit: 'shields', sporecap_mite: 'diggers', rust_leech: 'diggers', mossback_stagbeast: 'giants', pale_ferryman: 'giants',
 };
-/** The damage a second of one gun that would be worth as much: the inverse of machineValue in a full town. */
-const asPower = (id: string): number => 25 * (WORTH[id] / 50) ** (2 / 3);
+/** Its worth against any wave at all; money makers have none. */
+const usual = (id: string): number => {
+  const v = Object.values(WORTH[id] ?? {}).map((x) => Math.max(0, x));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+};
+/** The damage a second of one gun that would be worth as much. */
+const asPower = (id: string): number => 25 * ((usual(id) * machineDef(id).cost) / 50) ** (2 / 3);
 
 /** Rough defensive power of a facility: damage per second weighted by road coverage. */
 export function facilityPower(g: Game, fs: FacilityState): number {
@@ -104,44 +107,17 @@ export function facilityThreat(g: Game, fid: string): number {
 }
 
 
-/** Expected damage a second of a machine type against the scouted wave, counting what its splash and chains reach. */
-export function machinePower(g: Game, fid: string, id: string): number {
-  const d = machineDef(id);
+/** What a machine is worth for its price: in the long run, and against the attackers scouted for the next wave. */
+export function machineValue(g: Game, fid: string, id: string): number {
   const plan = g.nextWaves[fid];
-  if (!plan || d.damage <= 0) return 0;
-  let tot = 0;
-  let w = 0;
-  for (const grp of plan.groups) {
-    const e = enemyDef(grp.defId);
-    const weight = grp.count * e.hp * (e.boss ? 0.7 : 1);
-    w += weight;
-    const canHit = d.targets === 'both' || (d.targets === 'air') === !!e.flying;
-    if (!canHit) continue;
-    const typeArmor = d.damageType === 'fire' || d.damageType === 'frost' ? 0.5 : d.damageType === 'electric' ? 0.75 : 1;
-    const perHit = d.damage * (1 - (e.armor + plan.armorAdd) * typeArmor) + (d.burn ?? 0) * 3;
-    let mult = 1 + (d.crit ?? 0) * ((d.critMult ?? 2) - 1);
-    if (d.plan) {
-      const armor = d.params?.pierceArmor ? 0 : (e.armor + plan.armorAdd) * typeArmor;
-      tot += weight * asPower(d.id) * (1 - armor) / 0.85;
-      continue;
-    }
-    const pack = Math.min(e.group, 8);
-    if (d.splash && pack >= 3) mult *= 1 + Math.min(pack - 1, d.splash * 3) * 0.45;
-    if (d.chain && pack >= 2) mult *= 1 + Math.min(pack - 1, d.chain) * 0.55;
-    if (d.params?.pierce) mult *= 1.6;
-    tot += weight * Math.max(0, perHit) * d.fireRate * mult;
+  let now = 0;
+  let all = 0;
+  for (const grp of plan?.groups ?? []) {
+    const share = enemyCost(enemyDef(grp.defId)) * grp.count;
+    all += share;
+    now += share * Math.max(0, WORTH[id]?.[KIND[grp.defId] ?? 'boss'] ?? 0);
   }
-  if (w <= 0) return 0;
-  const range = d.plan ? 1 : Math.sqrt(d.range / 3.5);
-  return (tot / w) * range;
-}
-
-/**
- * What a machine is worth for its price. The more a town already has, the more a strong machine is worth: it takes one
- * good spot and one set of items where a dozen small ones would share the poor spots that are left.
- */
-function machineValue(g: Game, fid: string, id: string, crowd: number): number {
-  return (machinePower(g, fid, id) / 25) ** (1 + 0.5 * Math.min(1, crowd / 15)) / machineDef(id).cost;
+  return 0.6 * usual(id) + 0.4 * (all ? now / all : usual(id));
 }
 
 const townWorth = (fs: FacilityState): number => fs.machines.reduce((a, m) => a + machineDef(m.defId).cost, 0);
@@ -182,7 +158,7 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   const famShare = (f: string) => (attackers ? count((id) => fam(id) === f) / attackers : 0);
   const scored = unlocked
     .filter((m) => m.damage > 0 && m.behavior !== 'barricade')
-    .map((m) => ({ id: m.id, v: machineValue(g, fid, m.id, fs.machines.length) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.85 + rand(rng) * 0.3) }));
+    .map((m) => ({ id: m.id, v: machineValue(g, fid, m.id) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.75 + rand(rng) * 0.5) }));
   scored.sort((a, b) => b.v - a.v);
   return scored[0]?.id ?? unlocked[0].id;
 }

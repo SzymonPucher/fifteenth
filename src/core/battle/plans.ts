@@ -170,7 +170,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
   fear(bt, rng, m, st, d) {
     const P = d.params!;
     const r = effRange(bt, m, st);
-    let near = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r) && (!e.boss || st.damage > 0));
+    let near = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r) && (!e.boss || st.damage > 0 || !!P.mark));
     if (P.one) near = near.filter((e) => e.fearUntil <= bt.t).sort((a, b) => b.hp - a.hp).slice(0, 1);
     if (!near.length) return false;
     const dmg = st.damage * damageMult(bt, m);
