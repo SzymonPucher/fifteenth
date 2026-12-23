@@ -38,3 +38,9 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - Found on the way: a barricade that was mended faster than it was hit stalled the battle until the 900 second limit, which counts as a loss. Enemies now swing harder after 20 seconds at the same barricade.
 - Plans: the odds grow with every month without one. The first turns up around month 4, about five in the first year. Relics work the same way and stay rare: roughly one a year.
 - Late waves grew a little (HP in year 3 and later) to pay for relics, tolls and mints. Median months, before and after, five or six runs per strategy: balanced 13 and 12, turtle 13 and 13, hoarder 6 and 13. The strongest runs pass month 40 in both versions.
+
+## 2026-12-23: event stories
+- 194 stories next to the 38 everyday events, which now come about one time in five. 86 stories only follow from an earlier choice, and some options have to be earned. The README says how to write one.
+- An answer now tells what happened, and a story names the one it follows from. On a sideways phone the choices stand beside the text.
+- Rewards were cut four times. Small gifts add up at two or three stories a month: the first version nearly ended early losses. Now one clear gift per choice, finds that grow with the run, and no harmful event before the first wave.
+- Balanced bot, 48 runs each, lost before month 13: old game 20, no events at all 27, stories 14. Over 26 months (30 runs each) half the runs reach the end, against a fifth before, so long runs are still somewhat easier.

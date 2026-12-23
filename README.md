@@ -36,6 +36,15 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - 36 of the 104 buildings need a **plan**, which tougher enemies and bosses sometimes drop. They are listed in `scripts/plan-buildings.ts`; how they fight is in `src/core/battle/plans.ts`, and which plan turns up when in `src/core/plans.ts`. The chances are in `src/data/balance.json`.
 - `npm run lab -- plans` measures how much stronger each of these buildings makes a town for its price, to keep them in line.
 
+## Events
+
+- `src/data/events.json` holds the 38 everyday events, which may come again. `src/data/stories/*.json` holds 194 stories, each told once per run; 86 of them only follow from an earlier choice.
+- A story has a `trigger` (`periodic`, `expansion` for a new settlement, `chain` for one that only an earlier choice brings), optional limits (`minMonth`, `months`, `seasons`, `biomes`, `facilities`) and options. An option has a label, an `outcome` to read, `effects`, and maybe a `cost` in gold or an item it `gives` away.
+- To let a choice matter later: `{ "type": "schedule", "event": "...", "days": 30, "spread": 10 }` brings a chain event, and `{ "type": "flag", "flag": "..." }` is remembered. Events (`requiresFlags`, `forbidsFlags`) and single options (`requires`, `forbids`) can depend on flags.
+- Gold is written as for the first month and grows with the run. A `find` is an uncommon item at first and a rare one later, a `treasure` rare and then epic (`findMonth`, `treasureMonth`).
+- In `src/data/balance.json`: `genericEventShare` is how often an everyday event comes instead of a story, `genericEventRest` how many days one stays away after it came.
+- Events that could weaken the defence do not come up in the first month. `npm run validate` checks that every story can be reached and every flag is used.
+
 ## Layout
 
 - `src/core` game rules, pure TypeScript and deterministic (seed + action log replays a run)

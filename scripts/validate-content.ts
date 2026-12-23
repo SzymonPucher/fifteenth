@@ -171,7 +171,7 @@ for (const ev of content.events) {
       if (ef.type === 'schedule' && !eventIds.has(String(ef.event))) bad(`schedules unknown event ${String(ef.event)}`);
       if ((ef.type === 'machine' || ef.type === 'unlock') && !machineIds.has(String(ef.machine))) bad(`unknown machine ${String(ef.machine)}`);
       if ((ef.type === 'item' || ef.type === 'relic') && ef.id && !itemIds.has(String(ef.id))) bad(`unknown item ${String(ef.id)}`);
-      if (ef.type === 'item' && !ef.id && ![...RARITIES, 'treasure'].includes(String(ef.rarity))) bad(`unknown rarity ${String(ef.rarity)}`);
+      if (ef.type === 'item' && !ef.id && ![...RARITIES, 'find', 'treasure'].includes(String(ef.rarity))) bad(`unknown rarity ${String(ef.rarity)}`);
       if ((ef.type === 'joinWave' || ef.type === 'cutWave') && ef.enemy && !enemyIds.has(String(ef.enemy))) bad(`unknown enemy ${String(ef.enemy)}`);
       if (ef.type === 'flag' && !usedFlags.has(String(ef.flag))) warn(`event ${ev.id}: flag ${String(ef.flag)} is never looked at`);
     }

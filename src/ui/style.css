@@ -159,6 +159,7 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .opts .btn { text-align: left; }
 /* Events: a long story scrolls, its choices stay on screen */
 .dialog.event { display: flex; flex-direction: column; overflow: hidden; }
+.dialog.event .tale { display: flex; flex-direction: column; min-height: 0; }
 .dialog.event .story { overflow-y: auto; min-height: 60px; }
 .dialog.event .story p { margin: 10px 0; }
 .dialog.event .opts { flex-shrink: 0; }
@@ -196,6 +197,11 @@ img.thumb { width: 44px; height: 44px; flex: none; }
   .btn { min-height: 32px; padding: 4px 8px; }
   .hud-sub { display: none; }
   .tabs button { padding: 7px 2px; font-size: 12px; }
+  /* A story beside its choices, so that both have room */
+  .dialog.event { flex-direction: row; gap: 18px; max-width: 820px; }
+  .dialog.event .tale { flex: 3; }
+  .dialog.event .opts { flex: 2; margin: 0; align-self: center; }
+  .dialog.event .opts .btn { min-height: 38px; }
 }
 /* Phone portrait */
 @media (orientation: portrait) and (max-width: 820px) {

@@ -24,6 +24,22 @@ function bring(g: Game, id: string, facilityId = START): void {
 
 const threat = (g: Game): number => g.nextWaves[START].groups.reduce((a, x) => a + x.count * enemyCost(enemyDef(x.defId)), 0);
 
+describe('the first month', () => {
+  it('brings no event that could cost the first wave', () => {
+    const g = newGame(1, START);
+    g.day = 5;
+    expect(eventCanFire(g, eventDef('harbor_pilot'), 'periodic')).toBe(false);
+    for (const e of content.events.filter((x) => eventCanFire(g, x, 'periodic'))) {
+      for (const fx of e.options.flatMap(optionEffects)) {
+        expect(['shopClosed', 'joinWave', 'damageBarricades'], e.id).not.toContain(fx.type);
+        if (fx.type === 'nextWaveHp' || fx.type === 'nextWaveSpeed') expect(fx.mult, e.id).toBeLessThanOrEqual(1);
+      }
+    }
+    g.day = 40;
+    expect(eventCanFire(g, eventDef('harbor_pilot'), 'periodic')).toBe(true);
+  });
+});
+
 describe('stories', () => {
   it('there are over a hundred, and dozens follow from an earlier choice', () => {
     expect(stories.length).toBeGreaterThanOrEqual(100);
@@ -133,7 +149,7 @@ describe('prices and waves', () => {
     const g = newGame(1, START);
     expect(eventGold(g, 40)).toBe(40);
     g.day = 400;
-    expect(eventGold(g, 40)).toBeGreaterThan(80);
+    expect(eventGold(g, 40)).toBeGreaterThan(60);
   });
 
   it('takes the least valuable item that will do, never a relic', () => {

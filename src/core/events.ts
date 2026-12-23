@@ -22,10 +22,24 @@ function placesFor(g: Game, e: EventDef): FacilityState[] {
   return ownedFacilities(g).filter((f) => fitsPlace(e, f.id));
 }
 
+/** Whether an answer could weaken the defence. The first wave is met with a few machines, and one lost order can decide it. */
+const isRisky = (e: EventDef): boolean => e.options.some((o) => optionEffects(o).some((fx) => {
+  const n = (k: string) => Number(fx[k] ?? 0);
+  switch (fx.type) {
+    case 'shopClosed': case 'joinWave': case 'damageBarricades': return true;
+    case 'nextWaveHp': case 'nextWaveSpeed': return n('mult') > 1;
+    case 'modifier': return n('value') < 0;
+    case 'gold': return n('amount') < 0;
+    case 'goldRange': return n('min') < 0;
+    default: return false;
+  }
+}));
+
 export function eventCanFire(g: Game, e: EventDef, trigger: EventDef['trigger'], facilityId?: string): boolean {
   if (e.trigger !== trigger) return false;
   const date = dateOf(g.day);
   const m = monthIndex(date);
+  if (m === 0 && trigger === 'periodic' && isRisky(e)) return false;
   if (e.minMonth !== undefined && m < e.minMonth) return false;
   if (e.maxMonth !== undefined && m > e.maxMonth) return false;
   if (e.months && !e.months.includes(date.month)) return false;
@@ -162,9 +176,11 @@ function addFlag(g: Game, flag: string): void {
 
 const percent = (mult: number): string => `${Math.round(Math.abs(mult - 1) * 100)}%`;
 
-/** `treasure` is the great find of a story: rare at first, epic once the run is some months old. */
-function randomItem(g: Game, wanted: Rarity | 'treasure'): string {
-  const rarity = wanted !== 'treasure' ? wanted : monthIndex(dateOf(g.day)) < balance().treasureMonth ? 'rare' : 'epic';
+/** What stories give grows with the run: a `find` is uncommon at first and rare later, a `treasure` rare and then epic. */
+function randomItem(g: Game, wanted: Rarity | 'find' | 'treasure'): string {
+  const month = monthIndex(dateOf(g.day));
+  const rarity = wanted === 'find' ? (month < balance().findMonth ? 'uncommon' : 'rare')
+    : wanted === 'treasure' ? (month < balance().treasureMonth ? 'rare' : 'epic') : wanted;
   const pool = itemsByRarity(rarity);
   return pool[Math.floor(rand(g.rng) * pool.length)].id;
 }
@@ -229,7 +245,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       break;
     case 'item':
       for (let i = 0; i < num('count', 1); i++) {
-        const id = str('id') || randomItem(g, str('rarity') as Rarity | 'treasure');
+        const id = str('id') || randomItem(g, str('rarity') as Rarity | 'find' | 'treasure');
         g.inventory.push({ uid: uid(g), defId: id });
         note(g, `Received an item: ${itemDef(id).name}.`, 'good');
       }
