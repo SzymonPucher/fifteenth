@@ -36,8 +36,17 @@ export const STAT_NAMES: Record<StatKey, string> = {
 export const BIOME_COLORS: Record<string, string> = { frostmarch: '#9fc4c9', ashlands: '#c9803f', drowned: '#6c9a92', deepwood: '#8aa05a', clockwork: '#c4a464', gloam: '#9c86b8' };
 
 const share = (v: number): string => `${Math.round(v * 100)}%`;
-/** What the buildings from plans do besides shooting, in a few words. */
+/** What a machine does besides shooting, in a few words. */
 const ABOUT: Record<string, (p: Record<string, number>) => string> = {
+  bell: (p) => `machines around it fire ${share(p.buff)} faster${p.dmgBuff ? ` and hit ${share(p.dmgBuff)} harder` : ''} for ${p.buffTime} s`,
+  magnet: (p) => `drags the biggest attacker ${p.pull} tiles back`,
+  mirror: (p) => `copies the nearest gun at ${share(p.copyPower)}, up to ${p.copyMax} dmg/s`,
+  mines: (p) => `up to ${p.maxMines} mines on the road`,
+  tar: (p) => `puddles on the road${p.oil ? `, burns hurt ${share(p.oil)} more in them` : ''}`,
+  rot: (p) => `rot for ${p.rotTime} s: ${share(p.rotDrop)} more drops${p.rotGold ? ` and ${p.rotGold} gold a kill` : ''}`,
+  projectile: (p) => [p.pierce ? `goes through ${p.pierce} attackers` : '', p.mark ? `those it hits take ${share(p.mark)} more for ${p.markTime} s` : ''].filter(Boolean).join(', '),
+  barricade: (p) => [p.trailSlow ? `those who pass it limp (${share(p.trailSlow)} slower)` : '', p.flood ? 'floods the road when hit' : '', p.alarm ? `machines nearby fire ${share(p.alarm)} faster when it is hit` : ''].filter(Boolean).join(', '),
+  decoy: (p) => (p.deathBlast ? `blows up for ${p.deathBlast} when destroyed` : 'draws attackers to itself'),
   flame: (p) => (p.arc > 5 ? 'burns everything around it' : p.arc < 0.5 ? 'burns everything in a long jet' : 'burns everything in front of it'),
   beam: (p) => `steady beam, up to ${share(p.rampMax)} stronger on one target${p.pierceArmor ? ', ignores armor' : ''}`,
   gust: (p) => `blows attackers ${p.push} tiles back${p.arc > 5 ? ', all around' : ''}`,
@@ -56,17 +65,18 @@ export function machineLine(d: MachineDef): string {
   const parts: string[] = [];
   if (d.behavior === 'barricade') parts.push(`${d.hp} HP wall${d.thorns ? `, ${d.thorns} thorns` : ''}${d.params?.siegeSlow ? ', slows attackers' : ''}`);
   else if (d.damage > 0) parts.push(`${d.damage} dmg${d.behavior === 'cloud' || d.params?.sting ? '/s' : ''}${d.params?.salvo ? ` × ${d.params.salvo}` : ''} × ${d.fireRate}/s`);
+  if (d.armor >= 0.2 && (d.behavior === 'barricade' || d.behavior === 'decoy')) parts.push(`${share(d.armor)} armor`);
   if (d.range && d.behavior !== 'barricade') parts.push(`range ${d.range}`);
   if (d.splash) parts.push(`splash ${d.splash}`);
   if (d.chain) parts.push(`chains ${d.chain}`);
   if (d.slow) parts.push(`slow ${Math.round(d.slow * 100)}%`);
   if (d.burn) parts.push(`burn ${d.burn}/s`);
-  if (d.crit) parts.push(`crit ${Math.round(d.crit * 100)}%`);
+  if (d.crit && d.damage > 0) parts.push(`crit ${Math.round(d.crit * 100)}%`);
   const p = d.params ?? {};
   const about = ABOUT[d.behavior]?.(p);
   if (about) parts.push(about);
   if (d.behavior === 'toll' || d.behavior === 'mender') return parts.join(' · ');
-  parts.push(d.targets === 'air' ? 'air only' : d.targets === 'ground' ? 'ground only' : 'ground & air');
+  if (d.behavior !== 'barricade') parts.push(d.targets === 'air' ? 'air only' : d.targets === 'ground' ? 'ground only' : 'ground & air');
   return parts.join(' · ');
 }
 
