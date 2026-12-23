@@ -957,7 +957,7 @@
   "unlockMonth": 11,
   "hp": 810,
   "armor": 0.05,
-  "damage": 160,
+  "damage": 180,
   "fireRate": 1.08,
   "range": 3.9,
   "damageType": "electric",

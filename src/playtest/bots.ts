@@ -107,17 +107,28 @@ export function facilityThreat(g: Game, fid: string): number {
 }
 
 
-/** What a machine is worth for its price: in the long run, and against the attackers scouted for the next wave. */
-export function machineValue(g: Game, fid: string, id: string): number {
-  const plan = g.nextWaves[fid];
-  let now = 0;
-  let all = 0;
-  for (const grp of plan?.groups ?? []) {
-    const share = enemyCost(enemyDef(grp.defId)) * grp.count;
-    all += share;
-    now += share * Math.max(0, WORTH[id]?.[KIND[grp.defId] ?? 'boss'] ?? 0);
+/** How badly a town needs help against each kind of attacker scouted: their share of the wave against what it has for them already. */
+function needs(g: Game, fid: string, owned: string[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const grp of g.nextWaves[fid]?.groups ?? []) {
+    const kind = KIND[grp.defId] ?? 'boss';
+    out.set(kind, (out.get(kind) ?? 0) + enemyCost(enemyDef(grp.defId)) * grp.count);
   }
-  return 0.6 * usual(id) + 0.4 * (all ? now / all : usual(id));
+  let all = 0;
+  for (const [kind, share] of out) {
+    const has = owned.reduce((a, id) => a + machineDef(id).cost * Math.max(0, WORTH[id]?.[kind] ?? 0), 0);
+    out.set(kind, share / (has + 60));
+    all += out.get(kind)!;
+  }
+  for (const [kind, v] of out) out.set(kind, v / all);
+  return out;
+}
+
+/** What a machine is worth for its price: in the long run, and against what the next wave asks for. */
+function machineValue(id: string, need: Map<string, number>): number {
+  let now = 0;
+  for (const [kind, share] of need) now += share * Math.max(0, WORTH[id]?.[kind] ?? 0);
+  return 0.4 * usual(id) + 0.6 * (need.size ? now : usual(id));
 }
 
 const townWorth = (fs: FacilityState): number => fs.machines.reduce((a, m) => a + machineDef(m.defId).cost, 0);
@@ -131,11 +142,14 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
   const owned = [...fs.machines.map((m) => m.defId), ...g.shops.flatMap((sh) => sh.queue.filter((o) => o.facilityId === fid).map((o) => o.defId))];
   const count = (pred: (id: string) => boolean) => owned.filter((id) => pred(id)).length;
   const total = owned.length;
-  const attackers = count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade');
+  // Walls and decoys only hold attackers up: useless without guns, whatever they are worth beside them.
+  const stands = (id: string) => ['barricade', 'decoy'].includes(machineDef(id).behavior);
+  const attackers = count((id) => machineDef(id).damage > 0 && !stands(id));
   const flyers = g.nextWaves[fid]?.groups.some((grp) => enemyDef(grp.defId).flying);
+  const need = needs(g, fid, owned);
   const quota: [string, (id: string) => boolean, number][] = [
     ['air', (id) => machineDef(id).damage > 0 && machineDef(id).targets !== 'ground', flyers ? 1 + Math.floor(attackers / 10) : 0],
-    ['barricade', (id) => machineDef(id).behavior === 'barricade', Math.max(1, Math.round(total * cfg.barricades))],
+    ['barricade', stands, Math.max(1, Math.round(total * cfg.barricades))],
     ['frost', (id) => fam(id) === 'frost', Math.floor(attackers / 6)],
     ['bell', (id) => fam(id) === 'bell', Math.floor(attackers / 10)],
     ['tar', (id) => fam(id) === 'tar', Math.floor(attackers / 12)],
@@ -150,15 +164,16 @@ function chooseMachine(g: Game, fid: string, cfg: BotConfig, rng: RngState, gold
     if (have < n) {
       // Helpers and walls stay a modest part of what a town is worth.
       const opts = unlocked.filter((m) => pred(m.id) && m.cost <= Math.max(120, townWorth(fs) * 0.25));
-      if (opts.length) return opts.sort((a, b) => b.unlockMonth - a.unlockMonth)[Math.floor(rand(rng) * Math.min(2, opts.length))].id;
+      if (opts.length) return opts.map((m) => ({ id: m.id, v: machineValue(m.id, need) * (0.75 + rand(rng) * 0.5) })).sort((a, b) => b.v - a.v)[0].id;
     }
   }
   // Mixed damage types beat reflectors and armour; a sensible player spreads out.
-  const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && machineDef(id).behavior !== 'barricade' && machineDef(id).damageType === t) / attackers : 0);
+  const typeShare = (t: string) => (attackers ? count((id) => machineDef(id).damage > 0 && !stands(id) && machineDef(id).damageType === t) / attackers : 0);
   const famShare = (f: string) => (attackers ? count((id) => fam(id) === f) / attackers : 0);
   const scored = unlocked
-    .filter((m) => m.damage > 0 && m.behavior !== 'barricade')
-    .map((m) => ({ id: m.id, v: machineValue(g, fid, m.id) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.75 + rand(rng) * 0.5) }));
+    // Cold slows them for the guns, so it takes guns first: four for every frost machine.
+    .filter((m) => m.damage > 0 && !stands(m.id) && (m.behavior !== 'pulse' || count((id) => machineDef(id).behavior === 'pulse') < Math.floor(attackers / 5)))
+    .map((m) => ({ id: m.id, v: machineValue(m.id, need) * (1.2 - 0.5 * typeShare(m.damageType)) * (1.1 - 0.4 * famShare(m.family)) * (0.75 + rand(rng) * 0.5) }));
   scored.sort((a, b) => b.v - a.v);
   return scored[0]?.id ?? unlocked[0].id;
 }
