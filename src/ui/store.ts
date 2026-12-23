@@ -15,11 +15,24 @@ export interface ViewState {
   hover: { kind: 'enemy' | 'machine'; id: number } | null;
   /** The side panel covers the whole screen (handy on phones). */
   panelFull: boolean;
+  /** The map covers everything below the top bar. */
+  mapFull: boolean;
+  /** Phones: the top bar is folded to one line. */
+  barFolded: boolean;
 }
 
 type Listener = () => void;
 
 const HS_KEY = 'fifteenth.highscore';
+const BAR_KEY = 'fifteenth.barFolded';
+
+function barWasFolded(): boolean {
+  try {
+    return localStorage.getItem(BAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export interface HighScore {
   months: number;
@@ -30,14 +43,14 @@ export interface HighScore {
 
 export class Store {
   game: Game | null = null;
-  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, showOutcome: false, hover: null, panelFull: false };
+  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, showOutcome: false, hover: null, panelFull: false, mapFull: false, barFolded: barWasFolded() };
   private listeners: Listener[] = [];
   private pending = false;
   version = 0;
 
   start(seed: number, facility: string): void {
     this.game = newGame(seed, facility, { recordFx: true });
-    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false, showOutcome: false };
+    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false, showOutcome: false, panelFull: false, mapFull: false };
     this.changed();
   }
 
@@ -75,8 +88,20 @@ export class Store {
   set(v: Partial<ViewState>): void {
     // Placing a machine happens on the map, so a full-screen panel steps aside.
     if (v.placing != null) v = { ...v, panelFull: false };
+    // The map and the panel cannot both be full screen, and opening a tab brings the panel back.
+    if (v.panelFull || v.tab) v = { ...v, mapFull: false };
+    else if (v.mapFull) v = { ...v, panelFull: false };
     Object.assign(this.view, v);
     this.changed();
+  }
+
+  foldBar(folded: boolean): void {
+    try {
+      localStorage.setItem(BAR_KEY, folded ? '1' : '0');
+    } catch {
+      /* storage unavailable */
+    }
+    this.set({ barFolded: folded });
   }
 
   subscribe(l: Listener): () => void {
