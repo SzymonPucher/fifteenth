@@ -1,5 +1,6 @@
 // DOM user interface entry: wires input, subscribes to the store and renders every view.
 import { renderModal, renderToast, onTipMove } from './dialogs';
+import { onFullscreenChange } from './fullscreen';
 import { renderFacTabs, renderHud, renderStageHud } from './hud';
 import { onClick, onKey } from './input';
 import { renderPanel } from './panels';
@@ -11,6 +12,7 @@ let renderQueued = false;
 
 export function mountUI(): void {
   store.subscribe(queueRender);
+  onFullscreenChange(queueRender);
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   document.addEventListener('mousemove', onTipMove);
@@ -43,14 +45,24 @@ function renderAll(): void {
   }
   renderModal(g);
   renderToast();
-  fitFullPanel();
+  fitLayout();
 }
 
-/** A full-screen panel still leaves the top bar (date, gold, wave buttons) visible; long item lists get more of a small screen. */
-function fitFullPanel(): void {
-  const full = store.view.panelFull;
-  document.getElementById('app')?.classList.toggle('panel-full', full);
-  document.getElementById('app')?.classList.toggle('browsing', store.view.tab === 'items' || store.view.tab === 'market');
-  const panel = document.getElementById('panel');
-  if (panel) panel.style.top = full ? `${document.getElementById('hud')?.getBoundingClientRect().bottom ?? 0}px` : '';
+/** What is full screen or folded. A full-screen panel or map still leaves the top bar (date, gold, wave buttons) visible. */
+function fitLayout(): void {
+  const { panelFull, mapFull, barFolded, tab, selected } = store.view;
+  const app = document.getElementById('app')!;
+  app.classList.toggle('panel-full', panelFull);
+  app.classList.toggle('map-full', mapFull);
+  app.classList.toggle('inspecting', selected !== null);
+  app.classList.toggle('bar-folded', barFolded);
+  app.classList.toggle('one-town', document.querySelectorAll('#factabs [data-act="fac"]').length < 2);
+  // Long item lists get more of a small screen
+  app.classList.toggle('browsing', tab === 'items' || tab === 'market');
+  document.getElementById('panel')!.style.top = panelFull ? `${document.getElementById('hud')!.getBoundingClientRect().bottom}px` : '';
+  const btn = document.getElementById('mapfull')!;
+  const label = mapFull ? 'Back to the panels' : 'Full screen map';
+  btn.textContent = mapFull ? '✕' : '⤢';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
 }

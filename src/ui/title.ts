@@ -1,11 +1,18 @@
 // Title screen: pick a starting contract and seed.
 import { biomeDef, content, enemyDef, facilityDef } from '../core/content';
 import { introducedTypes } from '../core/waves';
+import { fullscreenButton } from './fullscreen';
 import { store } from './store';
 import { esc, img } from './html';
 
 export function renderTitle(): void {
-  if (document.querySelector('.title')) return;
+  const shown = document.querySelector('.title');
+  if (shown) {
+    // Only the full screen button changes while the title is up; the seed being typed stays.
+    const fs = shown.querySelector('.fsbtn');
+    if (fs) fs.outerHTML = fullscreenButton(true);
+    return;
+  }
   const hs = store.highScore();
   const starts = content.facilities.filter((f) => f.tier === 'starting');
   const el = document.createElement('div');
@@ -14,6 +21,7 @@ export function renderTitle(): void {
     <h1>FIFTEENTH</h1>
     <div class="tagline">They come on the fifteenth of every month. You are the contractor who makes sure the facilities are still standing on the sixteenth.</div>
     ${hs ? `<div class="detail">Best run: <b>${hs.months} months</b> survived, ${hs.waves} waves, starting at ${esc(facilityDef(hs.facility).name)} (${hs.date}).</div>` : ''}
+    ${fullscreenButton(true)}
     <h3>Choose your first contract</h3>
     <div class="starts">${starts.map((f) => {
       const b = biomeDef(f.biome);

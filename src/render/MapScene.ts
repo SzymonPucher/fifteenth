@@ -107,6 +107,19 @@ export class MapScene extends Phaser.Scene {
     this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10 * this.px);
   }
 
+  private wasFull = false;
+
+  /** A wide map in a tall full-screen view would leave most of it empty, so it opens closer; dragging and pinching show the rest. */
+  private followMapFull(): void {
+    const full = store.view.mapFull;
+    if (full === this.wasFull) return;
+    this.wasFull = full;
+    const stage = this.game.canvas.parentElement!;
+    this.pan = { x: 0, y: 0 };
+    this.userZoom = full ? Phaser.Math.Clamp(stage.clientHeight / stage.clientWidth, 1, 1.8) : 1;
+    this.layout();
+  }
+
   /** Zoom by `k` keeping the world point under (sx, sy) on screen still. */
   private zoomAt(sx: number, sy: number, k: number): void {
     const z0 = this.world.scaleX;
@@ -223,6 +236,7 @@ export class MapScene extends Phaser.Scene {
     const g = store.game;
     if (!g) return;
     if (this.drawnFacility !== store.view.facility) this.drawTerrain();
+    this.followMapFull();
     // Advance battles in real time
     if (g.phase === 'battle' && store.view.speed > 0) {
       this.tickAcc += (deltaMs / 1000) * store.view.speed * balance().tickRate;

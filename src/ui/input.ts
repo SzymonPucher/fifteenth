@@ -4,6 +4,7 @@ import { optionOffered } from '../core/events';
 import { ownedFacilities, type Game } from '../core/game';
 import { bestFits } from '../core/itemscore';
 import { type ItemInstance, type Machine, type Slot } from '../core/types';
+import { toggleFullscreen } from './fullscreen';
 import { store } from './store';
 import { $, PAGE, sel } from './html';
 
@@ -57,6 +58,9 @@ export function onClick(ev: MouseEvent): void {
       $('modal').innerHTML = '';
       store.changed();
       return;
+    case 'fullscreen':
+      toggleFullscreen().catch(() => store.toast('This browser does not allow full screen here', 'bad'));
+      return;
     case 'menu':
       // Two clicks instead of confirm(), which embedded pages may not show.
       if (Date.now() - menuArmedAt < 4000) { store.saveHighScore(); store.game = null; store.changed(); }
@@ -73,6 +77,8 @@ export function onClick(ev: MouseEvent): void {
     case 'fac': store.set({ facility: id!, selected: null, placing: null }); break;
     case 'tab': store.set({ tab: t.dataset.v as never }); break;
     case 'panelfull': store.set({ panelFull: !store.view.panelFull }); break;
+    case 'mapfull': store.set({ mapFull: !store.view.mapFull }); break;
+    case 'foldbar': store.foldBar(!store.view.barFolded); break;
     case 'order': {
       const ok = store.act({ type: 'order', shop: Number(t.dataset.shop), machine: id!, facility: fid });
       if (ok) store.toast(`Ordered ${machineDef(id!).name}.`, 'good');
@@ -195,7 +201,7 @@ export function onKey(ev: KeyboardEvent): void {
     case 'Enter': if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
     case 'n': case 'N': if (!battle) store.act({ type: 'advance', days: 1 }); break;
     case 'p': case 'P': placeNext(); break;
-    case 'Escape': store.set({ placing: null, selected: null, panelFull: false }); break;
+    case 'Escape': store.set({ placing: null, selected: null, panelFull: false, mapFull: false }); break;
     case 'Delete': if (store.view.selected && !battle) store.act({ type: 'sellMachine', facility: store.view.facility, machine: store.view.selected }) && store.set({ selected: null }); break;
     case '0': case '1': case '2': case '3': case '4': if (battle) store.set({ speed: [0, 1, 2, 4, 8][Number(ev.key)] }); break;
     case 'q': case 'Q': case 'e': case 'E': {

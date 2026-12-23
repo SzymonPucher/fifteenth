@@ -1,7 +1,7 @@
 // Side panel tabs (build, machines, items, market, map, log) and the machine inspector.
 import { dateOf, formatDate, MONTH_NAMES, monthIndex, nextWaveDay } from '../core/calendar';
 import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
-import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, shopPrice, transferCost, transferDays, type Game } from '../core/game';
+import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { machineStats } from '../core/stats';
 import { bestFits, itemScore } from '../core/itemscore';
@@ -12,6 +12,7 @@ import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, itemStats, machineLine
 export function renderPanel(g: Game): void {
   const v = store.view;
   const fs = g.facilities[v.facility];
+  const sc = score(g);
   const waiting = fs?.machines.filter((m) => !m.pos).length ?? 0;
   const tab = (id: typeof v.tab, label: string, badge?: number) => `<button class="${v.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}">${label}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
   let body = '';
@@ -21,7 +22,7 @@ export function renderPanel(g: Game): void {
     case 'items': body = itemsTab(g); break;
     case 'market': body = marketTab(g); break;
     case 'contracts': body = contractsTab(g); break;
-    case 'log': body = `<div class="loglist">${g.log.slice().reverse().slice(0, 120).map((l) => `<div class="${l.tone === 'good' ? 'good' : l.tone === 'bad' ? 'bad' : ''}"><span class="muted">${formatDate(dateOf(l.day))}</span> ${esc(l.text)}</div>`).join('')}</div>`; break;
+    case 'log': body = `<h3>Score: ${sc.months} month${sc.months === 1 ? '' : 's'} · ${sc.waves} waves</h3><div class="loglist">${g.log.slice().reverse().slice(0, 120).map((l) => `<div class="${l.tone === 'good' ? 'good' : l.tone === 'bad' ? 'bad' : ''}"><span class="muted">${formatDate(dateOf(l.day))}</span> ${esc(l.text)}</div>`).join('')}</div>`; break;
   }
   const scroll = document.querySelector('#panel .pbody')?.scrollTop ?? 0;
   const queueScroll = [...document.querySelectorAll<HTMLElement>('#panel .queue')].map((q) => [q.dataset.shop, q.scrollTop] as const);

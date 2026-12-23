@@ -48,6 +48,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #stagehud > * { pointer-events: auto; }
 #panel { grid-area: panel; background: linear-gradient(180deg, var(--s800), var(--s900)); border-left: 2px solid var(--ink); display: flex; flex-direction: column; min-height: 0; }
 
+#mapfull { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; background: rgba(22,20,26,0.82); }
+/* The map takes the panel's place; a machine tapped on it opens over its lower part */
+#app.map-full { grid-template-columns: 1fr; grid-template-areas: 'hud' 'tabs' 'stage'; }
+#app.map-full #panel { display: none; }
+#app.map-full.inspecting #panel { display: block; position: fixed; inset: auto 0 0 auto; width: min(100%, 460px); z-index: 30; border: none; }
+#app.map-full.inspecting #panel > :not(.inspector) { display: none; }
+#app.map-full.inspecting .inspector { max-height: 45dvh; }
+
 .hud-block { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,0.22); }
 .hud-block img { width: 22px; height: 22px; }
 .hud-date { font-size: 17px; letter-spacing: 0.02em; }
@@ -61,6 +69,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.danger { background: linear-gradient(180deg, var(--rust), #7d3b22); }
 .btn.small { min-height: 28px; padding: 3px 8px; font-size: 13px; }
 .btn.active { outline: 2px solid var(--ochre-l); }
+.hud-actions, .hud-tools { display: flex; align-items: center; gap: 10px; }
+.foldbtn { display: none; }
+.fsbtn { font-size: 17px; line-height: 1; }
+.title .fsbtn { min-height: 40px; padding: 6px 14px; margin-bottom: 8px; }
 .kbd { font-size: 10px; opacity: 0.6; margin-left: 4px; font-family: monospace; }
 
 .ftab { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--s700); border: 1px solid var(--ink); font-size: 14px; white-space: nowrap; }
@@ -191,9 +203,20 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .region .biome { position: absolute; font-size: 10px; color: rgba(217,207,189,0.35); letter-spacing: 0.15em; text-transform: uppercase; transform: translate(-50%, -50%); }
 .loglist div { font-size: 12px; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,0.3); }
 
+/* No keyboard, no key hints */
+@media (hover: none) and (pointer: coarse) { .kbd { display: none; } }
+/* Phones: the top bar can fold to one line, and with a single town there is nothing to switch between */
+@media (orientation: portrait) and (max-width: 820px), (max-height: 520px) and (orientation: landscape) {
+  .foldbtn { display: block; }
+  .hud-score, .hud-season { display: none; }
+  .hud-actions, .hud-tools { gap: 6px; }
+  .hud-tools .btn { min-width: 38px; }
+  .hud-actions .btn { min-width: 44px; }
+  #app.one-town #factabs, #app.bar-folded #factabs, #app.bar-folded #hud .extra { display: none; }
+}
 /* Phone landscape */
 @media (max-height: 520px) and (orientation: landscape) {
-  :root { --panel-w: 300px; --hud-h: 42px; --tabs-h: 34px; }
+  :root { --panel-w: 300px; --hud-h: 42px; --tabs-h: auto; }
   .hud-date { font-size: 14px; }
   .btn { min-height: 32px; padding: 4px 8px; }
   .hud-sub { display: none; }
@@ -206,14 +229,27 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 }
 /* Phone portrait */
 @media (orientation: portrait) and (max-width: 820px) {
-  :root { --hud-h: auto; }
+  :root { --hud-h: auto; --tabs-h: auto; }
   #app {
     grid-template-columns: 1fr;
     grid-template-rows: auto var(--tabs-h) 46dvh 1fr;
     grid-template-areas: 'hud' 'tabs' 'stage' 'panel';
   }
   #app.browsing { grid-template-rows: auto var(--tabs-h) 30dvh 1fr; }
-  #hud { flex-wrap: wrap; padding: 6px; gap: 6px; white-space: normal; }
+  #app.map-full { grid-template-rows: auto auto 1fr; grid-template-areas: 'hud' 'tabs' 'stage'; }
+  #hud { flex-wrap: wrap; padding: 4px 6px; gap: 5px 6px; }
+  .hud-block { padding: 1px 5px; min-height: 36px; gap: 5px; }
+  .hud-spacer { display: none; }
+  .hud-tools, #app.bar-folded .hud-actions { margin-left: auto; }
+  #app.bar-folded .hud-tools { margin-left: 0; }
+  .hud-tools { gap: 4px; }
+  .hud-date { font-size: 14px; line-height: 1.15; }
+  .hud-sub { font-size: 11px; line-height: 1.15; }
+  .hud-gold { font-size: 15px; }
+  #hud .btn { min-height: 36px; }
+  /* Time buttons on a line of their own, sharing its width */
+  #app:not(.bar-folded) .hud-actions { order: 1; flex: 1 0 100%; }
+  #app:not(.bar-folded) .hud-actions .btn { flex: 1 1 auto; }
   #panel { border-left: none; border-top: 2px solid var(--ink); }
   .title h1 { font-size: 40px; }
   .chip .lbl { display: none; }

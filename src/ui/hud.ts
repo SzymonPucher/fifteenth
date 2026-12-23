@@ -3,6 +3,7 @@ import { dateOf, formatDate, MONTH_NAMES, nextWaveDay, seasonOf } from '../core/
 import { enemyDef, facilityDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
+import { fullscreenButton } from './fullscreen';
 import { store } from './store';
 import { $, esc, img } from './html';
 
@@ -14,19 +15,21 @@ export function renderHud(g: Game): void {
   const sc = score(g);
   const battle = g.phase === 'battle';
   const v = store.view;
-  const speedBtn = (s: number, l: string, k: string) => `<button class="btn small ${v.speed === s ? 'active' : ''}" data-act="speed" data-v="${s}">${l}<span class="kbd">${k}</span></button>`;
+  // Buttons marked `extra` leave the bar when it is folded on a phone; in a battle, pause or resume stays.
+  const speedBtn = (s: number, l: string, k: string) => `<button class="btn small ${v.speed === s ? 'active' : ''} ${s === (v.speed === 0 ? 1 : 0) ? '' : 'extra'}" data-act="speed" data-v="${s}">${l}<span class="kbd">${k}</span></button>`;
+  const fold = v.barFolded ? 'Show the whole top bar' : 'Fold the top bar';
   $('hud').innerHTML = `
-    <div class="hud-block">${img(`icon_${season}`)}<div><div class="hud-date">${formatDate(date)}</div><div class="hud-sub">${season[0].toUpperCase() + season.slice(1)} · ${battle ? 'WAVE IN PROGRESS' : daysTo === 0 ? 'Wave today' : `Wave in ${daysTo} day${daysTo === 1 ? '' : 's'}`}</div></div></div>
+    <div class="hud-block">${img(`icon_${season}`)}<div><div class="hud-date">${formatDate(date)}</div><div class="hud-sub"><span class="hud-season">${season[0].toUpperCase() + season.slice(1)} · </span>${battle ? 'Wave now' : daysTo === 0 ? 'Wave today' : `Wave in ${daysTo} day${daysTo === 1 ? '' : 's'}`}</div></div></div>
     <div class="hud-block">${img('icon_gold')}<span class="hud-gold">${Math.floor(g.gold)}</span></div>
-    <div class="hud-block" title="Score: months survived"><span class="hud-sub">Score</span><b>${sc.months}</b><span class="hud-sub">months · ${sc.waves} waves</span></div>
+    <div class="hud-block hud-score" title="Score: months survived"><span class="hud-sub">Score</span><b>${sc.months}</b><span class="hud-sub">months · ${sc.waves} waves</span></div>
     <div class="hud-spacer"></div>
-    ${g.phase === 'gameover' ? `<button class="btn primary" data-act="newrun">New run</button>` : battle ? `
+    <div class="hud-actions">${g.phase === 'gameover' ? `<button class="btn primary small" data-act="newrun">New run</button>` : battle ? `
       ${speedBtn(0, '❚❚', '0')}${speedBtn(1, '1×', '1')}${speedBtn(2, '2×', '2')}${speedBtn(4, '4×', '3')}${speedBtn(8, '8×', '4')}
-      <button class="btn small" data-act="skip">Skip ⏭</button>` : `
-      <button class="btn small" data-act="day">+1 day<span class="kbd">N</span></button>
-      <button class="btn small" data-act="delivery" ${g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>Next delivery<span class="kbd">␣</span></button>
-      <button class="btn primary small" data-act="towave">To the 15th ⚔<span class="kbd">↵</span></button>`}
-    <button class="btn small" data-act="menu" title="Menu">☰</button>`;
+      <button class="btn small extra" data-act="skip">Skip ⏭</button>` : `
+      <button class="btn small extra" data-act="day">+1 day<span class="kbd">N</span></button>
+      <button class="btn small extra" data-act="delivery" ${g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>Next delivery<span class="kbd">␣</span></button>
+      <button class="btn primary small" data-act="towave" aria-label="To the 15th"><span class="extra">To the 15th </span>⚔<span class="kbd">↵</span></button>`}</div>
+    <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`;
 }
 
 export function renderFacTabs(g: Game): void {

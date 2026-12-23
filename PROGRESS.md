@@ -53,3 +53,8 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - Slowing puddles (tar, pitch, glue) now add to cold instead of the stronger one counting alone. A mirror throws back no more than its own limit.
 - Bots with the final numbers: 20 of 24 short runs of the balanced bot get through the first year. In full runs from the three starting towns the bot that never upgrades fell in months 22 to 29. Of ten runs that do upgrade, two fell early (months 4 and 21), two in months 42 and 46, and six were still standing in months 49 to 51, where the test was stopped. No bot has bought a twin cannon or a siege bombard in these runs: they prefer cheaper steps, so those two are proven only in the lab.
 - The late game is the slow part of a playtest: a run past month 40 takes minutes. `tickRate` 12 in `balance.json` makes it several times faster and hardly changes the result.
+
+## 2026-12-23: more room on phones
+- The top bar takes two lines on an upright phone instead of four and folds to one (▴); the choice is remembered. With one town the town row is left out; the score moved to the Log tab on phones.
+- ⛶ puts the whole game in the browser's full screen, on the title and in the top bar. It is left out where the browser does not offer it (iPhones, some embedded pages).
+- ⤢ on the map gives it everything below the top bar. On a tall screen it opens closer. A tapped machine opens over the lower part.
