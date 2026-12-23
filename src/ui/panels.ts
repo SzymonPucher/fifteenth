@@ -235,16 +235,74 @@ function marketTab(g: Game): string {
 }
 
 function contractsTab(g: Game): string {
-  let html = `<h3>The Greywater Reach</h3><div class="region">`;
-  const biomePos: Record<string, [number, number]> = { frostmarch: [0.4, 0.05], ashlands: [0.88, 0.55], drowned: [0.08, 0.64], deepwood: [0.5, 0.95], clockwork: [0.5, 0.38], gloam: [0.8, 0.05] };
-  for (const [b, [x, y]] of Object.entries(biomePos)) html += `<div class="biome" style="left:${x * 100}%;top:${y * 100}%">${esc(biomeDef(b as never).name)}</div>`;
+  const sid = sel.site ?? store.view.facility;
+  const hub = facilityDef('clockwork_foundry');
+  const [hx, hy] = [hub.mapPos[0] * 100, hub.mapPos[1] * 100];
+
+  const routePaths = content.facilities
+    .filter((fac) => fac.id !== hub.id)
+    .map((fac, idx) => {
+      const fState = g.facilities[fac.id];
+      const [fx, fy] = [fac.mapPos[0] * 100, fac.mapPos[1] * 100];
+      const dx = fx - hx;
+      const dy = fy - hy;
+      const len = Math.hypot(dx, dy) || 1;
+      const bend = (idx % 2 === 0 ? 1 : -1) * Math.min(7, len * 0.14);
+      const cx = (hx + fx) / 2 - (dy / len) * bend;
+      const cy = (hy + fy) / 2 + (dx / len) * bend;
+      const d = `M${hx.toFixed(1)} ${hy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`;
+      const isOwned = fState.owned && fState.alive;
+      const isFallen = fState.owned && !fState.alive;
+      const isSel = sid === fac.id;
+      const cls = `route ${isOwned ? 'owned' : isFallen ? 'fallen' : 'avail'} ${isSel ? 'sel' : ''}`;
+      return `${isOwned ? `<path class="route-glow" d="${d}"/>` : ''}<path class="${cls}" d="${d}"/>`;
+    })
+    .join('');
+
+  let html = `<h3>The Greywater Reach</h3><div class="region">
+    <img class="region-bg" src="assets/region_map.png" alt="Map of The Greywater Reach" draggable="false"/>
+    <div class="region-vignette" aria-hidden="true"></div>
+    <svg class="region-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <circle class="route-hub-ring" cx="${hx}" cy="${hy}" r="5.5"/>
+      <circle class="route-outer-ring" cx="${hx}" cy="${hy}" r="39"/>
+      ${routePaths}
+    </svg>`;
+  const biomePos: Record<string, [number, number]> = {
+    frostmarch: [0.42, 0.23],
+    ashlands: [0.81, 0.57],
+    drowned: [0.16, 0.64],
+    deepwood: [0.49, 0.74],
+    clockwork: [0.5, 0.39],
+    gloam: [0.79, 0.06],
+  };
+  for (const [b, [x, y]] of Object.entries(biomePos)) {
+    html += `<div class="biome" style="left:${x * 100}%;top:${y * 100}%">${esc(biomeDef(b as never).name)}</div>`;
+  }
   for (const f of content.facilities) {
     const fs = g.facilities[f.id];
-    const col = !fs.owned ? '#555' : fs.alive ? BIOME_COLORS[f.biome] : '#2a2a2a';
-    html += `<div class="site ${sel.site === f.id ? 'sel' : ''}" data-act="site" data-id="${f.id}" style="left:${f.mapPos[0] * 100}%;top:${f.mapPos[1] * 100}%"><div class="pin" style="background:${col}"></div>${esc(f.name)}${fs.owned && !fs.alive ? ' ✝' : ''}</div>`;
+    const isOwned = fs.owned && fs.alive;
+    const isFallen = fs.owned && !fs.alive;
+    const isSel = sid === f.id;
+    const hasBoss = f.bosses.length > 0;
+    const col = BIOME_COLORS[f.biome];
+    const alignCls = f.mapPos[0] < 0.2 ? 'align-left' : f.mapPos[0] > 0.82 ? 'align-right' : '';
+    const stateCls = isOwned ? 'owned' : isFallen ? 'fallen' : 'avail';
+    html += `<button type="button" class="site ${stateCls} ${isSel ? 'sel' : ''} ${alignCls}" data-act="site" data-id="${f.id}" style="left:${f.mapPos[0] * 100}%;top:${f.mapPos[1] * 100}%;--pin-col:${col}">
+      <span class="pin-wrap">
+        ${isOwned ? '<span class="pin-pulse" aria-hidden="true"></span>' : ''}
+        <span class="pin">${isFallen ? '<span class="pin-cross" aria-hidden="true">✕</span>' : isOwned ? '<span class="pin-core" aria-hidden="true"></span>' : '<span class="pin-dot" aria-hidden="true"></span>'}</span>
+        ${hasBoss && !isFallen ? '<span class="pin-boss" aria-hidden="true">☠</span>' : ''}
+      </span>
+      <span class="site-lbl">${esc(f.name)}${isFallen ? ' ✝' : ''}</span>
+    </button>`;
   }
-  html += `</div>`;
-  const sid = sel.site ?? store.view.facility;
+  html += `</div>
+  <div class="region-legend" aria-hidden="true">
+    <span><i class="lg-dot lg-owned"></i>Owned</span>
+    <span><i class="lg-dot lg-avail"></i>Contract</span>
+    <span><i class="lg-dot lg-boss">☠</i>Boss</span>
+    <span><i class="lg-dot lg-fallen">✕</i>Fallen</span>
+  </div>`;
   const f = facilityDef(sid);
   const fs = g.facilities[sid];
   const b = biomeDef(f.biome);
