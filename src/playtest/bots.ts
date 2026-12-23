@@ -9,6 +9,7 @@ import { makeRng, rand, type RngState } from '../core/rng';
 import { itemScore as scoreItem } from '../core/itemscore';
 import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
+import { optionBlocked, optionOffered } from '../core/events';
 import type { FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
 
@@ -364,11 +365,10 @@ function considerShop(g: Game, cfg: BotConfig): void {
 function answerEvent(g: Game, rng: RngState, cfg: BotConfig): void {
   const pe = g.pendingEvent!;
   const e = eventDef(pe.defId);
-  const affordable = e.options.map((o, i) => ({ o, i })).filter(({ o }) => !o.requiresGold || g.gold >= o.requiresGold);
+  const affordable = e.options.map((o, i) => ({ o, i })).filter(({ o }) => optionOffered(g, o) && !optionBlocked(g, o));
   let choice = affordable[0]?.i ?? 0;
   if (cfg.randomness > 0 || rand(rng) < 0.5) choice = affordable[Math.floor(rand(rng) * affordable.length)]?.i ?? 0;
-  const r = dispatch(g, { type: 'chooseEvent', option: choice });
-  if (!r.ok) dispatch(g, { type: 'chooseEvent', option: e.options.length - 1 });
+  dispatch(g, { type: 'chooseEvent', option: choice });
 }
 
 export interface RunResult {

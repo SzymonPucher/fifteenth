@@ -75,5 +75,9 @@
 
   "eventEveryDays": 6,
   "eventChance": 0.55,
+  "genericEventShare": 0.18,
+  "genericEventRest": 150,
+  "eventGoldGrowth": 1.08,
+  "eventGoldCap": 12,
   "expansionEventChance": 0.8
 }

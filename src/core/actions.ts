@@ -75,6 +75,7 @@ const queuedOrders = (g: Game): number => g.shops.reduce((n, s) => n + s.queue.l
 
 /** Advance day by day until a wave starts, an event pops up, or `stop` says so. */
 function advanceUntil(g: Game, maxDays: number, stop: () => boolean = () => false): void {
+  g.outcome = null;
   for (let i = 0; i < maxDays; i++) {
     if (processDay(g) || g.pendingEvent || stop()) break;
   }

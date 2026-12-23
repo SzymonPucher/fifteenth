@@ -229,8 +229,16 @@ export interface BiomeDef {
 
 export interface EventOption {
   label: string;
+  /** Gold it costs in the first month; the price grows with the run, see core/events.ts. */
+  cost?: number;
+  /** An item handed over: the least valuable one you have of at least this rarity. */
+  gives?: Rarity;
+  /** Only offered to a player who has all of `requires` and none of `forbids` (flags set by earlier choices). */
+  requires?: string[];
+  forbids?: string[];
+  /** What happens next, told once the option is picked. */
+  outcome?: string;
   effects: EventEffect[];
-  requiresGold?: number;
 }
 
 export interface EventEffect {
@@ -241,15 +249,33 @@ export interface EventEffect {
 export interface EventDef {
   id: string;
   title: string;
+  /** Paragraphs are separated by a blank line. {facility} is the settlement it happens at. */
   text: string;
-  kind: 'positive' | 'negative' | 'choice';
+  kind?: 'positive' | 'negative' | 'choice';
   trigger: 'periodic' | 'expansion' | 'chain';
-  weight: number;
+  weight?: number;
   minMonth?: number;
+  maxMonth?: number;
+  /** Calendar months (0 = January) and seasons it can happen in. */
+  months?: number[];
+  seasons?: Season[];
+  /** Only at one of your settlements in these biomes, or at these settlements. */
+  biomes?: BiomeId[];
+  facilities?: string[];
+  minFacilities?: number;
   requiresFlags?: string[];
   forbidsFlags?: string[];
   once?: boolean;
+  /** Set on load for data/events.json: short everyday events that may come again. All others are stories, told once per run. */
+  generic?: boolean;
   options: EventOption[];
+}
+
+/** What came of an answered event, for the UI to show. */
+export interface EventOutcome {
+  title: string;
+  text: string;
+  lines: { text: string; tone: 'good' | 'bad' | 'info' }[];
 }
 
 // ---------- Runtime state ----------
@@ -323,6 +349,8 @@ export interface WaveReport {
 export interface PendingEvent {
   defId: string;
   facilityId?: string;
+  /** Title of the earlier event whose choice led to this one. */
+  from?: string;
 }
 
 export interface Modifier {

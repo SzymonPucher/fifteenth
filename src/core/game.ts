@@ -26,8 +26,8 @@ export function newGame(seed: number, startFacility: string, opts: { recordFx?: 
     shops: [{ id: 0, name: b.shopNames[0], queue: [], progress: 0, closedUntil: 0 }],
     transits: [], itemShop: { month: -1, offer: [] }, flags: [], modifiers: [], pendingEvent: null, lastEventDay: 1,
     phase: 'planning', battles: {}, log: [], stats: emptyStats(), startFacility, lastReports: [],
-    nextWaves: {}, scheduled: [], speedupMonth: {}, wheelYear: {}, dry: { plan: 0, relic: 0 }, recordFx: !!opts.recordFx, actions: [],
-    dropMultNext: 1, enemyHpNext: 1, contractDiscount: 0, itemShopDiscount: 0,
+    nextWaves: {}, scheduled: [], flagFrom: {}, eventDays: {}, outcome: null, speedupMonth: {}, wheelYear: {}, dry: { plan: 0, relic: 0 }, recordFx: !!opts.recordFx, actions: [],
+    dropMultNext: 1, enemyHpNext: 1, enemySpeedNext: 1, contractDiscount: 0, itemShopDiscount: 0,
   };
   log(g, `You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, 'info');
   startMonth(g);

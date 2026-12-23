@@ -157,6 +157,15 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .dialog p { line-height: 1.5; }
 .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .opts .btn { text-align: left; }
+/* Events: a long story scrolls, its choices stay on screen */
+.dialog.event { display: flex; flex-direction: column; overflow: hidden; }
+.dialog.event .story { overflow-y: auto; min-height: 60px; }
+.dialog.event .story p { margin: 10px 0; }
+.dialog.event .opts { flex-shrink: 0; }
+.dialog.event .opts .btn { display: flex; align-items: center; gap: 10px; }
+.dialog.event .price { color: var(--ochre-l); font-size: 13px; text-align: right; }
+.follows { font-size: 13px; font-style: italic; color: var(--ochre-l); margin-top: 4px; }
+.came { flex-shrink: 0; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.25); font-size: 14px; line-height: 1.5; max-height: 30dvh; overflow-y: auto; }
 
 .title { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: radial-gradient(ellipse at 30% 10%, #3b3128, var(--s900) 70%); padding: 24px 16px; }
 .title-inner { max-width: 980px; margin: 0 auto; }

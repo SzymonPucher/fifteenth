@@ -5,6 +5,14 @@ import itemsJson from '../data/items.json';
 import facilitiesJson from '../data/facilities.json';
 import biomesJson from '../data/biomes.json';
 import eventsJson from '../data/events.json';
+import arrivalStories from '../data/stories/arrivals.json';
+import machineStories from '../data/stories/machines.json';
+import omenStories from '../data/stories/omens.json';
+import placeStories from '../data/stories/places.json';
+import roadStories from '../data/stories/road.json';
+import seasonStories from '../data/stories/seasons.json';
+import townStories from '../data/stories/town.json';
+import tradeStories from '../data/stories/trade.json';
 import balanceJson from '../data/balance.json';
 import type { BiomeDef, EnemyDef, EventDef, FacilityDef, ItemDef, MachineDef } from './types';
 
@@ -18,7 +26,10 @@ export const content = {
   items: itemsJson as unknown as ItemDef[],
   facilities: facilitiesJson as unknown as FacilityDef[],
   biomes: biomesJson as unknown as BiomeDef[],
-  events: eventsJson as unknown as EventDef[],
+  events: [
+    ...(eventsJson as unknown as EventDef[]).map((e) => ({ ...e, generic: true })),
+    ...([arrivalStories, machineStories, omenStories, placeStories, roadStories, seasonStories, townStories, tradeStories].flat() as unknown as EventDef[]),
+  ],
   balance: JSON.parse(JSON.stringify(balanceJson)) as Balance,
 };
 

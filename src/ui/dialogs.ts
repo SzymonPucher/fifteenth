@@ -2,7 +2,8 @@
 import { dateOf, formatDate } from '../core/calendar';
 import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
-import { eventText } from '../core/events';
+import { eventGold, eventText, itemToGive, optionBlocked, optionOffered } from '../core/events';
+import type { EventOption, EventOutcome, PendingEvent } from '../core/types';
 import { store } from './store';
 import { $, esc, img, itemCell, itemDetail, machineLine } from './html';
 
@@ -22,13 +23,41 @@ function planFound(id: string): string {
   return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">Plans found! You can now build:</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div></div></div>`;
 }
 
+const paragraphs = (text: string): string => text.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
+
+/** What an option asks for, on its button. */
+function optionPrice(g: Game, o: EventOption): string {
+  const parts: string[] = [];
+  if (o.cost) parts.push(`${eventGold(g, o.cost)} gold`);
+  if (o.gives) {
+    const it = itemToGive(g, o.gives);
+    parts.push(it ? `gives away ${itemDef(it.defId).name}` : `needs ${o.gives === 'uncommon' ? 'an' : 'a'} ${o.gives} item`);
+  }
+  return parts.length ? `<span class="price">${esc(parts.join(', '))}</span>` : '';
+}
+
+function eventDialog(g: Game, pe: PendingEvent): string {
+  const e = eventDef(pe.defId);
+  const kind = !e.generic ? '' : e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice';
+  const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
+  const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
+  return `<div class="dialog event"><h2>${esc(e.title)}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
+    ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}<div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div><div class="opts">${buttons}</div></div>`;
+}
+
+function outcomeDialog(o: EventOutcome): string {
+  return `<div class="dialog event"><h2>${esc(o.title)}</h2><div class="story">${paragraphs(o.text)}</div>
+    ${o.lines.length ? `<div class="came">${o.lines.map((l) => `<div class="${l.tone === 'info' ? 'muted' : l.tone}">${esc(l.text)}</div>`).join('')}</div>` : ''}
+    <div class="opts"><button class="btn primary" data-act="closeoutcome">Carry on</button></div></div>`;
+}
+
 export function renderModal(g: Game): void {
   const el = $('modal');
   let html = '';
   if (g.pendingEvent && g.phase === 'planning') {
-    const e = eventDef(g.pendingEvent.defId);
-    html = `<div class="dialog"><h2>${esc(e.title)}</h2><div class="muted">${e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice'} · ${formatDate(dateOf(g.day))}</div><p>${esc(eventText(g, e.text))}</p>
-      <div class="opts">${e.options.map((o, i) => `<button class="btn ${i === 0 ? 'primary' : ''}" data-act="event" data-i="${i}" ${o.requiresGold && g.gold < o.requiresGold ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div></div>`;
+    html = eventDialog(g, g.pendingEvent);
+  } else if (g.outcome && store.view.showOutcome && g.phase === 'planning') {
+    html = outcomeDialog(g.outcome);
   } else if (store.view.showReport && g.lastReports.length) {
     const over = g.phase === 'gameover';
     const sc = score(g);

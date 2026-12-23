@@ -1,5 +1,6 @@
 // Mouse and keyboard input for the DOM UI.
-import { facilityDef, itemDef, machineDef } from '../core/content';
+import { eventDef, facilityDef, itemDef, machineDef } from '../core/content';
+import { optionOffered } from '../core/events';
 import { ownedFacilities, type Game } from '../core/game';
 import { bestFits } from '../core/itemscore';
 import { type ItemInstance, type Machine, type Slot } from '../core/types';
@@ -143,6 +144,7 @@ export function onClick(ev: MouseEvent): void {
     case 'site': sel.site = id!; store.changed(); break;
     case 'contract': if (store.act({ type: 'buyContract', facility: id! })) store.set({ facility: id!, tab: 'build' }); break;
     case 'event': store.act({ type: 'chooseEvent', option: Number(t.dataset.i) }); break;
+    case 'closeoutcome': store.set({ showOutcome: false }); break;
     case 'closereport': store.set({ showReport: false }); break;
   }
 }
@@ -171,7 +173,17 @@ function placeNext(): void {
 export function onKey(ev: KeyboardEvent): void {
   const g = store.game;
   if (!g || (ev.target as HTMLElement).tagName === 'INPUT') return;
-  if (g.pendingEvent && /^[1-3]$/.test(ev.key) && g.phase === 'planning') { store.act({ type: 'chooseEvent', option: Number(ev.key) - 1 }); return; }
+  if (g.pendingEvent && g.phase === 'planning' && /^[1-4]$/.test(ev.key)) {
+    // The number is the button's place in the list; options that are not offered are not counted.
+    const offered = eventDef(g.pendingEvent.defId).options.flatMap((o, i) => (optionOffered(g, o) ? [i] : []));
+    const option = offered[Number(ev.key) - 1];
+    if (option !== undefined) store.act({ type: 'chooseEvent', option });
+    return;
+  }
+  if (g.outcome && store.view.showOutcome && g.phase === 'planning') {
+    if (['Enter', ' ', 'Escape'].includes(ev.key)) { ev.preventDefault(); store.set({ showOutcome: false }); }
+    return;
+  }
   const battle = g.phase === 'battle';
   switch (ev.key) {
     case ' ':

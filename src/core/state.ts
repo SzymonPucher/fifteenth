@@ -1,5 +1,5 @@
 // Game state shape and the small helpers every part of the reducer shares.
-import type { FacilityState, GameState, Machine, MachineDef, RunStats } from './types';
+import type { EventOutcome, FacilityState, GameState, Machine, MachineDef, RunStats } from './types';
 import type { WavePlan } from './waves';
 import type { Action } from './actions';
 
@@ -11,15 +11,27 @@ export interface Result {
 export const OK: Result = { ok: true };
 export const fail = (error: string): Result => ({ ok: false, error });
 
+export interface ScheduledEvent {
+  day: number;
+  eventId: string;
+  facilityId?: string;
+  from?: string;
+}
+
 export interface GameExtras {
   nextWaves: Record<string, WavePlan>;
-  scheduled: { day: number; eventId: string }[];
+  scheduled: ScheduledEvent[];
+  /** Title of the event that set each story flag, and the day each event last came up. */
+  flagFrom: Record<string, string>;
+  eventDays: Record<string, number>;
+  outcome: EventOutcome | null;
   speedupMonth: Record<string, number>;
   wheelYear: Record<string, number>;
   recordFx: boolean;
   actions: Action[];
   dropMultNext: number;
   enemyHpNext: number;
+  enemySpeedNext: number;
   contractDiscount: number;
   itemShopDiscount: number;
   /** Months since the last plan and the last relic: the longer, the better the odds, so that luck evens out. */
