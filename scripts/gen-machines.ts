@@ -47,7 +47,7 @@ const variants: Variant[] = [
   { id: 'twin_cannon', name: 'Twin Cannon', family: 'cannon', delay: 5, mul: { damage: 5, fireRate: 1.3, range: 1.1, hp: 3, cost: 10 }, set: { params: { both: 3 }, buildDays: 5, footprint: { w: 1.6, h: 1.2 } }, flavor: 'Two bores, five times the bite, all of the noise.' },
   { id: 'siege_bombard', name: 'Siege Bombard', family: 'cannon', delay: 10, mul: { fireRate: 0.5, range: 1.35, hp: 10, cost: 40 }, set: { params: { held: 0.6 }, damage: 800, splash: 1.7, buildDays: 7, footprint: { w: 1.6, h: 1.6 } }, flavor: 'Built for castle walls. Best aimed at a crowd in front of yours.' },
   // Gatling
-  { id: 'rotary_gun', name: 'Rotary Gun', family: 'gatling', delay: 2, mul: { damage: 1.7, fireRate: 1.35, range: 0.95, hp: 1.5, cost: 3.2 }, set: { params: { spin: 0.8, spinTime: 6 }, buildDays: 3 }, flavor: 'Faster spin, heavier belt, shorter reach.' },
+  { id: 'rotary_gun', name: 'Rotary Gun', family: 'gatling', delay: 2, mul: { damage: 2.2, fireRate: 1.35, range: 0.95, hp: 1.5, cost: 3.2 }, set: { params: { spin: 0.8, spinTime: 6 }, buildDays: 3 }, flavor: 'Faster spin, heavier belt, shorter reach.' },
   { id: 'heavy_gatling', name: 'Heavy Gatling', family: 'gatling', delay: 5, mul: { damage: 3.6, range: 1.2, hp: 3.5, cost: 10.5 }, set: { params: { crack: 0.01 }, footprint: { w: 1.3, h: 1.3 }, buildDays: 5 }, flavor: 'Bigger rounds that chew through plate.' },
   { id: 'flak_gatling', name: 'Flak Gatling', family: 'gatling', delay: 8, mul: { damage: 12, range: 1.5, hp: 5, cost: 16 }, set: { params: { wings: 0.5 }, splash: 0.8, targets: 'air', buildDays: 5 }, flavor: 'Bursting rounds for the sky only.' },
   // Mortar
@@ -55,8 +55,8 @@ const variants: Variant[] = [
   { id: 'scatter_mortar', name: 'Scatter Mortar', family: 'mortar', delay: 6, mul: { damage: 0.92, fireRate: 2.25, splash: 0.9, hp: 3, cost: 10 }, set: { params: { shells: 3 }, buildDays: 6 }, flavor: 'Small shells, many of them.' },
   { id: 'incendiary_mortar', name: 'Incendiary Mortar', family: 'mortar', delay: 9, mul: { damage: 8.1, splash: 1.5, range: 1.1, hp: 8, cost: 32 }, set: { params: { pyre: 120, pyreTime: 5 }, burn: 120, damageType: 'fire', buildDays: 7 }, flavor: 'Shells full of oil. The road burns after.' },
   // Arc
-  { id: 'storm_coil', name: 'Storm Coil', family: 'arc', delay: 3, mul: { damage: 1.25, range: 1.1, hp: 1.6, cost: 3.4 }, set: { params: { surge: 0.15 }, chain: 5, chainRange: 2.2 }, flavor: 'Lightning that leaps far and spreads thin.' },
-  { id: 'lance_coil', name: 'Lance Coil', family: 'arc', delay: 6, mul: { damage: 10, fireRate: 0.75, range: 1.35, hp: 3, cost: 10 }, set: { params: { charge: 3, chargeTime: 5 }, chain: 1, buildDays: 5 }, flavor: 'One focused bolt. Barely jumps.' },
+  { id: 'storm_coil', name: 'Storm Coil', family: 'arc', delay: 3, mul: { damage: 1.25, range: 1.1, hp: 1.6, cost: 4.1 }, set: { params: { surge: 0.15 }, chain: 5, chainRange: 2.2 }, flavor: 'Lightning that leaps far and spreads thin.' },
+  { id: 'lance_coil', name: 'Lance Coil', family: 'arc', delay: 6, mul: { damage: 12, fireRate: 0.75, range: 1.35, hp: 3, cost: 10 }, set: { params: { charge: 3, chargeTime: 5 }, chain: 1, buildDays: 5 }, flavor: 'One focused bolt. Barely jumps.' },
   { id: 'static_net', name: 'Static Net', family: 'arc', delay: 10, mul: { damage: 7.5, fireRate: 1.2, range: 1.3, hp: 9, cost: 34 }, set: { params: { mute: 2 }, slow: 0.35, slowDuration: 1.2, chain: 6, chainRange: 2.2, buildDays: 7 }, flavor: 'Leaves its victims twitching and slow.' },
   // Frost
   { id: 'cold_snap', name: 'Cold Snap', family: 'frost', delay: 3, mul: { damage: 4, slow: 1.25, range: 0.9, hp: 1.6, cost: 2.8 }, set: { params: { freeze: 5, freezeTime: 0.8 } }, flavor: 'Deeper cold over a smaller patch.' },
@@ -64,7 +64,7 @@ const variants: Variant[] = [
   { id: 'shatter_emitter', name: 'Shatter Emitter', family: 'frost', delay: 9, mul: { damage: 24, slow: 1, range: 1.25, hp: 9, cost: 34 }, set: { params: { brittle: 0.25, crack: 0.02 }, buildDays: 7 }, flavor: 'Cold enough to crack armor plates.' },
   // Sniper
   { id: 'marksman_nest', name: 'Marksman Nest', family: 'sniper', delay: 3, mul: { damage: 1.7, fireRate: 1.6, hp: 1.6, cost: 3.2 }, set: { params: { prey: 0.5 }, crit: 0.4 }, flavor: 'Quicker hands, heavier rounds.' },
-  { id: 'railgun', name: 'Railgun', family: 'sniper', delay: 7, mul: { damage: 10, fireRate: 0.7, hp: 3, cost: 11 }, set: { params: { pierce: 4 }, buildDays: 7 }, flavor: 'A slug that goes through a whole column.' },
+  { id: 'railgun', name: 'Railgun', family: 'sniper', delay: 7, mul: { damage: 11.8, fireRate: 0.7, hp: 3, cost: 11 }, set: { params: { pierce: 4 }, buildDays: 7 }, flavor: 'A slug that goes through a whole column.' },
   { id: 'spotter_tower', name: 'Spotter Tower', family: 'sniper', delay: 11, mul: { range: 1.1, fireRate: 2, damage: 12.3, hp: 8, cost: 21 }, set: { params: { mark: 0.5, markTime: 4 }, buildDays: 7 }, flavor: 'Marks targets so everyone else hits harder.' },
   // Anti-air
   { id: 'skyhook', name: 'Skyhook', family: 'antiair', delay: 3, mul: { damage: 9, fireRate: 0.4, range: 1.2, hp: 1.6, cost: 3 }, set: { params: { reel: 2 } }, flavor: 'A harpoon gun for the big fliers.' },
@@ -101,7 +101,7 @@ const variants: Variant[] = [
   // Mines
   { id: 'claymore_layer', name: 'Claymore Layer', family: 'mines', delay: 4, mul: { damage: 4, fireRate: 1, splash: 1.2, hp: 1.6, cost: 3.5 }, set: { params: { knock: 0.8, maxMines: 5, passable: 1 } }, flavor: 'Fewer mines, bigger bangs.' },
   { id: 'frost_mine_layer', name: 'Frost Mine Layer', family: 'mines', delay: 7, mul: { damage: 6.3, fireRate: 1.5, splash: 1.3, hp: 3, cost: 11 }, set: { damageType: 'frost', slow: 0.6, slowDuration: 4, params: { freezeTime: 0.7, maxMines: 8, passable: 1 }, buildDays: 5 }, flavor: 'Mines that freeze whatever they do not burst.' },
-  { id: 'tremor_layer', name: 'Tremor Layer', family: 'mines', delay: 10, mul: { damage: 14.2, fireRate: 2, splash: 1.5, hp: 8, cost: 34 }, set: { params: { rumble: 2.5, maxMines: 12, passable: 1 }, buildDays: 7 }, flavor: 'A string of charges along the road that shakes the hills.' },
+  { id: 'tremor_layer', name: 'Tremor Layer', family: 'mines', delay: 10, mul: { damage: 17, fireRate: 2, splash: 1.5, hp: 8, cost: 34 }, set: { params: { rumble: 2.5, maxMines: 12, passable: 1 }, buildDays: 7 }, flavor: 'A string of charges along the road that shakes the hills.' },
   // Mirror: copyMax is the most damage a second it can throw back.
   { id: 'prism_array', name: 'Prism Array', family: 'mirror', delay: 4, mul: { damage: 5, hp: 3, cost: 8 }, set: { params: { shells: 2, copyRange: 2.8, copyPower: 0.55, copyMax: 130 }, buildDays: 5 }, flavor: 'Copies from farther away, and brighter.' },
   { id: 'twin_mirror', name: 'Twin Mirror', family: 'mirror', delay: 8, mul: { damage: 12, fireRate: 1.3, hp: 8, cost: 32 }, set: { params: { whole: 1, copyRange: 2.2, copyPower: 1, copyMax: 1200 }, buildDays: 7 }, flavor: 'A near-perfect copy, at a price.' },
