@@ -1,4 +1,5 @@
 // Building plans: enemies drop them, and each one opens a building that cannot be ordered otherwise.
+import { L } from '../i18n';
 import { dateOf, monthIndex } from './calendar';
 import { content, machineDef } from './content';
 import { weightedPick } from './rng';
@@ -28,6 +29,6 @@ export function findPlan(g: Game): string | null {
   if (!open.length) return null;
   const d = weightedPick(g.rng, open, (x) => PLAN_WEIGHTS[x.plan!] ?? 1);
   learnPlan(g, d.id);
-  log(g, `Found the plans for a building: ${machineDef(d.id).name}. It can now be ordered.`, 'good');
+  log(g, L(`Found the plans for a building: ${machineDef(d.id).name}. It can now be ordered.`, `Znaleziono plany budowli: ${machineDef(d.id).name}. Można ją teraz zamawiać.`), 'good');
   return d.id;
 }

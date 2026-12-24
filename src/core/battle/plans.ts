@@ -1,5 +1,7 @@
 // How the buildings that need a plan fight: flame, beams, wind, things that roll, saws, executioners, tolls, menders,
 // horns, gas, rockets and swarms. Called from machineTick when such a machine is ready to act.
+import { L } from '../../i18n';
+import { coin } from '../../i18n/words';
 import { enemyDef, machineDef } from '../content';
 import { nearestOnPath, pointAt, type PathGeom } from '../path';
 import { chance, type RngState } from '../rng';
@@ -147,7 +149,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
         m.revived = did = true;
         o.dead = false;
         o.hp = o.maxHp * 0.5;
-        fx(bt, { k: 'text', x: o.x, y: o.y, text: 'Rebuilt!', tone: 'heal' });
+        fx(bt, { k: 'text', x: o.x, y: o.y, text: L('Rebuilt!', 'Odbudowana!'), tone: 'heal' });
       }
     }
     const full = 1 + (P.over ?? 0); // a crane bolts spare plates on top of a sound wall
@@ -262,7 +264,7 @@ export function tollGates(bt: Battle): void {
       e.tolled = true;
       const pay = Math.max(1, enemyDef(e.defId).bounty * toll * (1 + m.st.goldPerKill));
       earn(bt, pay);
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${Math.round(pay)}g`, tone: 'gold' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${Math.round(pay)}${coin()}`, tone: 'gold' });
     }
   }
 }

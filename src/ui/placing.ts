@@ -1,5 +1,6 @@
 // Placing a machine by touch: a tap only shows it there, four arrows move it step by step, a button puts it down.
 // A mouse still places with one click, since the machine follows the pointer and nothing covers it.
+import { L } from '../i18n';
 import { facilityDef, machineDef } from '../core/content';
 import { checkPlacement, type PlaceCheck } from '../core/placement';
 import type { Machine } from '../core/types';
@@ -8,10 +9,10 @@ import { esc } from './html';
 
 /** The arrows follow the map's own axes, so a machine slides along its neighbours and along the road. */
 const ARROWS = [
-  { dx: -1, dy: 0, sign: '↖', name: 'up left' },
-  { dx: 0, dy: -1, sign: '↗', name: 'up right' },
-  { dx: 0, dy: 1, sign: '↙', name: 'down left' },
-  { dx: 1, dy: 0, sign: '↘', name: 'down right' },
+  { dx: -1, dy: 0, sign: '↖', name: ['up left', 'w lewo w górę'] },
+  { dx: 0, dy: -1, sign: '↗', name: ['up right', 'w prawo w górę'] },
+  { dx: 0, dy: 1, sign: '↙', name: ['down left', 'w lewo w dół'] },
+  { dx: 1, dy: 0, sign: '↘', name: ['down right', 'w prawo w dół'] },
 ];
 const HOLD_AFTER = 350;
 const HOLD_EVERY = 80;
@@ -68,7 +69,7 @@ export function confirmPlace(): void {
 /** The arrow buttons stay in the page between renders, so that one can be held down. */
 export function mountArrows(): void {
   const box = document.getElementById('nudge')!;
-  box.innerHTML = ARROWS.map((a, i) => `<button class="btn" data-i="${i}" aria-label="Move ${a.name}">${a.sign}</button>`).join('');
+  box.innerHTML = ARROWS.map((a, i) => `<button class="btn" data-i="${i}" aria-label="${L('Move', 'Przesuń')} ${L(a.name[0], a.name[1])}">${a.sign}</button>`).join('');
   let timer = 0;
   const stop = (): void => clearTimeout(timer);
   const arrowOf = (ev: Event) => ARROWS[Number((ev.target as HTMLElement).closest('button')?.dataset.i ?? -1)];
@@ -105,6 +106,7 @@ export function layArrows(at: { x: number; y: number; size: number } | null): vo
   box.querySelectorAll('button').forEach((b, i) => {
     const a = ARROWS[i];
     b.style.transform = `translate(-50%, -50%) translate(${(a.dx - a.dy) * x}px, ${(a.dx + a.dy) * y}px)`;
+    b.ariaLabel = `${L('Move', 'Przesuń')} ${L(a.name[0], a.name[1])}`; // the language may have changed since they were made
   });
 }
 
@@ -123,9 +125,9 @@ export function renderPlaceBar(): void {
   }
   const d = machineDef(m!.defId);
   const c = at && checkAt(at.x, at.y);
-  const where = d.placement === 'on' ? 'on the road' : 'beside the road';
-  const text = !c ? `Tap the map ${where}, then adjust with the arrows.` : c.ok ? 'Adjust with the arrows, then confirm.' : `${c.reason}.`;
+  const where = d.placement === 'on' ? L('on the road', 'na drodze') : L('beside the road', 'obok drogi');
+  const text = !c ? L(`Tap the map ${where}, then adjust with the arrows.`, `Stuknij mapę ${where}, potem popraw strzałkami.`) : c.ok ? L('Adjust with the arrows, then confirm.', 'Popraw strzałkami i zatwierdź.') : `${c.reason}.`;
   bar.innerHTML = `<div class="grow"><b>${esc(d.name)}</b><div class="${c && !c.ok ? 'bad' : 'muted'}">${esc(text)}</div></div>
-    <button class="btn" data-act="cancelplace">Cancel</button>
-    <button class="btn primary" data-act="confirmplace" ${c?.ok ? '' : 'disabled'}>Confirm</button>`;
+    <button class="btn" data-act="cancelplace">${L('Cancel', 'Anuluj')}</button>
+    <button class="btn primary" data-act="confirmplace" ${c?.ok ? '' : 'disabled'}>${L('Confirm', 'Zatwierdź')}</button>`;
 }

@@ -1,5 +1,6 @@
 // The game: starting a run, scoring it, and the public API the UI, bots and tools use.
 // The reducer is split by concern: state, economy (prices and production), flow (days and waves) and actions.
+import { L } from '../i18n';
 import { dateOf, monthIndex } from './calendar';
 import { balance, content, facilityDef } from './content';
 import { startMonth } from './flow';
@@ -29,7 +30,7 @@ export function newGame(seed: number, startFacility: string, opts: { recordFx?: 
     nextWaves: {}, scheduled: [], flagFrom: {}, eventDays: {}, outcome: null, speedupMonth: {}, wheelYear: {}, dry: { plan: 0, relic: 0 }, recordFx: !!opts.recordFx, actions: [],
     dropMultNext: 1, enemyHpNext: 1, enemySpeedNext: 1, contractDiscount: 0, itemShopDiscount: 0,
   };
-  log(g, `You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, 'info');
+  log(g, L(`You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, `Podpisano kontrakt: ${fdef.name}. Pierwsza fala nadejdzie 15 stycznia.`), 'info');
   startMonth(g);
   return g;
 }

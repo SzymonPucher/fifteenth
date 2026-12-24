@@ -1,5 +1,6 @@
 // What sets each machine apart: the tricks of the shop machines, told by the numbers in `params` of machines.json.
 // Every trick is a small answer to some kind of attacker. The buildings from plans have behaviours of their own in plans.ts.
+import { L } from '../../i18n';
 import { enemyDef, machineDef } from '../content';
 import { pointAt, type PathGeom } from '../path';
 import { chance, type RngState } from '../rng';
@@ -67,12 +68,12 @@ export function preference(m: BMachine, e: BEnemy): number {
 export function shotBonus(bt: Battle, rng: RngState, m: BMachine, target: BEnemy): number {
   const P = tricks(m);
   let mult = 1;
-  if (P.charge && m.idle >= P.chargeTime) { mult *= P.charge; say(bt, target, 'Full charge!', 'crit'); }
+  if (P.charge && m.idle >= P.chargeTime) { mult *= P.charge; say(bt, target, L('Full charge!', 'Pełny ładunek!'), 'crit'); }
   if (P.swap) {
     if (m.lastAir !== undefined && m.lastAir !== target.flying) mult *= 1 + P.swap;
     m.lastAir = target.flying;
   }
-  if (P.glint && chance(rng, P.glint)) { mult *= 3; say(bt, target, 'Glint!', 'crit'); }
+  if (P.glint && chance(rng, P.glint)) { mult *= 3; say(bt, target, L('Glint!', 'Błysk!'), 'crit'); }
   return mult;
 }
 
@@ -155,7 +156,7 @@ export function atWall(bt: Battle, m: BMachine, e: BEnemy, g: PathGeom): number 
   if (P.slam && bt.t >= (m.nextTrick ?? 0)) {
     m.nextTrick = bt.t + P.slamEvery;
     for (const o of around(bt, m, 1.2)) o.stunUntil = Math.max(o.stunUntil, bt.t + P.slam * grip(o) * (o.boss ? 0.3 : 1));
-    say(bt, m, 'Slam!', 'crit');
+    say(bt, m, L('Slam!', 'Trzask!'), 'crit');
     fx(bt, { k: 'pulse', x: m.x, y: m.y, r: 1.2, type: 'physical' });
   }
   if (P.wash && bt.t >= (m.nextTrick ?? 0)) {
@@ -175,7 +176,7 @@ export function standing(bt: Battle, rng: RngState, m: BMachine, dt: number): vo
     if (!near.length) return;
     m.nextTrick = bt.t + P.laughEvery;
     for (const e of near) e.fearUntil = Math.max(e.fearUntil, bt.t + P.laugh * grip(e));
-    say(bt, m, 'Ha ha!', 'crit');
+    say(bt, m, L('Ha ha!', 'Ha, ha!'), 'crit');
     fx(bt, { k: 'pulse', x: m.x, y: m.y, r: m.st.range, type: 'bell' });
   }
 }

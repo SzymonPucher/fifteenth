@@ -1,4 +1,6 @@
 // Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
+import { L } from '../../i18n';
+import { coin } from '../../i18n/words';
 import { balance, content, enemyDef, itemDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
 import { hasEffect, type EffStats } from '../stats';
@@ -25,13 +27,13 @@ export function applyDamage(
   const P: Record<string, number> = src ? tricks(src) : {};
   if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn && !P.deep) return false;
   if (opts.direct && def.abilities.includes('dodge') && !P.sure && !under(bt, e, 'mired') && !under(bt, e, 'mute') && chance(rng, def.params?.dodge ?? 0.2)) {
-    fx(bt, { k: 'text', x: e.x, y: e.y, text: 'dodge', tone: 'info' });
+    fx(bt, { k: 'text', x: e.x, y: e.y, text: L('dodge', 'unik'), tone: 'info' });
     return false;
   }
   if (src && opts.direct && def.abilities.includes('shieldFirstHit') && !P.breach && !e.shieldHit.includes(src.uid)) {
     if (!(opts.crit && st && hasEffect(st, 'critPierceShield'))) {
       e.shieldHit.push(src.uid);
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: 'block', tone: 'info' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: L('block', 'blok'), tone: 'info' });
       return false;
     }
   }
@@ -73,7 +75,7 @@ export function applyDamage(
   if (e.bellHp > 0) {
     const share = def.params?.bellShare ?? 0.3;
     e.bellHp -= amount * share;
-    if (e.bellHp <= 0) fx(bt, { k: 'text', x: e.x, y: e.y, text: 'Bell broken!', tone: 'crit' });
+    if (e.bellHp <= 0) fx(bt, { k: 'text', x: e.x, y: e.y, text: L('Bell broken!', 'Dzwon rozbity!'), tone: 'crit' });
   }
   e.hp -= amount;
   e.lastHitBy = src?.uid ?? e.lastHitBy;
@@ -88,7 +90,7 @@ export function applyDamage(
     const np = frac > 0.66 ? 0 : frac > 0.33 ? 1 : 2;
     if (np !== e.phase) {
       e.phase = np;
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: `Phase ${np + 1}`, tone: 'crit' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: `${L('Phase', 'Faza')} ${np + 1}`, tone: 'crit' });
     }
   }
   if (e.hp <= 0) killEnemy(bt, rng, e, src);
@@ -133,11 +135,11 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
       if (o) o.s = Math.max(0, o.s - Number(kp.value));
     }
     const fk = st && hasEffect(st, 'firstKillGold');
-    if (fk && !src.firstKillDone) { src.firstKillDone = true; earn(bt, Number(fk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}g`, tone: 'gold' }); }
+    if (fk && !src.firstKillDone) { src.firstKillDone = true; earn(bt, Number(fk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}${coin()}`, tone: 'gold' }); }
     const gas = st && hasEffect(st, 'gasOnKill');
     if (gas) bt.patches.push({ x: e.x, y: e.y, r: 1.1, slow: 0, until: t + 3, oil: 0, gas: Number(gas.dps), air: true, src: src.uid });
     const nk = st && hasEffect(st, 'killGoldNth');
-    if (nk && src.kills % Number(nk.n) === 0) { earn(bt, Number(nk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${nk.value}g`, tone: 'gold' }); }
+    if (nk && src.kills % Number(nk.n) === 0) { earn(bt, Number(nk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${nk.value}${coin()}`, tone: 'gold' }); }
     const kf = st && hasEffect(st, 'killRepair');
     if (kf) {
       let worst: BMachine | null = null;
@@ -289,7 +291,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
     if ((hasEffect(st, 'reviveOnce') || tricks(m).rises) && !m.revived) {
       m.revived = true;
       m.hp = m.maxHp * 0.5;
-      fx(bt, { k: 'text', x: m.x, y: m.y, text: tricks(m).rises ? 'Up again!' : 'Restart!', tone: 'heal' });
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: tricks(m).rises ? L('Up again!', 'Znów stoi!') : L('Restart!', 'Restart!'), tone: 'heal' });
       return;
     }
     const blocks = m.behavior === 'barricade' || m.behavior === 'decoy';
@@ -297,7 +299,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
       if (blocks) bt.blockerRevives--;
       else bt.revives--;
       m.hp = m.maxHp * 0.5;
-      fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Stands again!', tone: 'heal' });
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: L('Stands again!', 'Wstaje!'), tone: 'heal' });
       return;
     }
     m.hp = 0;

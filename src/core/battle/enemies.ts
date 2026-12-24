@@ -1,4 +1,5 @@
 // Enemy behaviour: abilities and auras, walking the road, barricade sieges, mines and leaks.
+import { L } from '../../i18n';
 import { balance, enemyDef, machineDef } from '../content';
 import { dirAt, pointAt, type PathGeom } from '../path';
 import { rand, type RngState } from '../rng';
@@ -199,7 +200,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     }
     if (e.alive && e.s >= g.length && bt.secondChances > 0) {
       bt.secondChances--;
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: 'Thrown back!', tone: 'crit' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: L('Thrown back!', 'Odrzucony!'), tone: 'crit' });
       e.s = 0;
       continue;
     }

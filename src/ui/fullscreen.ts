@@ -1,3 +1,4 @@
+import { L } from '../i18n';
 // The whole game in the browser's full screen, without the address bar. Works like the button in PodMania and Raxi.
 interface VendorElement extends HTMLElement { webkitRequestFullscreen?: () => Promise<void> | void }
 interface VendorDocument extends Document {
@@ -32,6 +33,6 @@ export function onFullscreenChange(f: () => void): void {
 export function fullscreenButton(named = false): string {
   if (!fullscreenSupported()) return '';
   const on = isFullscreen();
-  const label = on ? 'Leave full screen' : 'Full screen';
+  const label = on ? L('Leave full screen', 'Zamknij pełny ekran') : L('Full screen', 'Pełny ekran');
   return `<button class="btn small fsbtn" data-act="fullscreen" aria-pressed="${on}" aria-label="${label}" title="${label}">⛶${named ? ` ${label}` : ''}</button>`;
 }

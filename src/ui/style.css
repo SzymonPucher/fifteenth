@@ -370,3 +370,6 @@ select.btn option { background: var(--s700); color: var(--paper); }
   .inspector { max-height: 55%; }
 }
 .items-grid .item { width: auto; height: auto; aspect-ratio: 1; }
+
+/* The language choice on the title screen. */
+.title .langs { margin: 0 0 12px; }

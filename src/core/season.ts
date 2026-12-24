@@ -1,4 +1,5 @@
 // Seasonal rules, scaled by each facility's biome.
+import { L } from '../i18n';
 import { dateOf, seasonOf, type Season } from './calendar';
 import { balance, biomeDef, facilityDef } from './content';
 
@@ -49,12 +50,12 @@ export function seasonEffects(facilityId: string, day: number): SeasonEffects {
 export function describeSeason(e: SeasonEffects): string[] {
   const out: string[] = [];
   const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
-  if (e.machineFireRate) out.push(`Machine fire rate ${pct(e.machineFireRate)}`);
-  if (e.buildTime) out.push(`Build times ${pct(e.buildTime)}`);
-  if (e.productionSpeed) out.push(`Production ${pct(e.productionSpeed)}`);
-  if (e.enemySpeed) out.push(`Enemy speed ${pct(e.enemySpeed)}`);
-  if (e.frostEnemyHp) out.push(`Enemy HP ${pct(e.frostEnemyHp)} in the cold`);
-  if (e.fireEnemyPower) out.push(`Fire enemies ${pct(e.fireEnemyPower)}`);
-  if (e.dropChance) out.push(`Drop chance ${pct(e.dropChance)}`);
+  if (e.machineFireRate) out.push(`${L('Machine fire rate', 'Szybkostrzelność maszyn')} ${pct(e.machineFireRate)}`);
+  if (e.buildTime) out.push(`${L('Build times', 'Czas budowy')} ${pct(e.buildTime)}`);
+  if (e.productionSpeed) out.push(`${L('Production', 'Produkcja')} ${pct(e.productionSpeed)}`);
+  if (e.enemySpeed) out.push(`${L('Enemy speed', 'Prędkość wrogów')} ${pct(e.enemySpeed)}`);
+  if (e.frostEnemyHp) out.push(L(`Enemy HP ${pct(e.frostEnemyHp)} in the cold`, `HP wrogów na mrozie ${pct(e.frostEnemyHp)}`));
+  if (e.fireEnemyPower) out.push(`${L('Fire enemies', 'Ogniści wrogowie')} ${pct(e.fireEnemyPower)}`);
+  if (e.dropChance) out.push(`${L('Drop chance', 'Szansa na łup')} ${pct(e.dropChance)}`);
   return out;
 }

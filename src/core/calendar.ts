@@ -1,3 +1,4 @@
+import { L } from '../i18n';
 // Calendar: day 1 is January 1st of year 1. No leap years.
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
@@ -8,6 +9,14 @@ export const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 export const MONTH_SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
+const MIESIACE = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+const MIESIACA = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const SKROTY = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+
+export const monthName = (m: number): string => L(MONTH_NAMES[m], MIESIACE[m]);
+/** The day the wave comes in a month: "May 15th". */
+export const fifteenth = (m: number): string => L(`${MONTH_NAMES[m]} 15th`, `15 ${MIESIACA[m]}`);
+export const yearName = (y: number): string => `${L('Y', 'R')}${y}`;
 export const DAYS_PER_YEAR = 365;
 export const WAVE_DAY = 15;
 
@@ -56,7 +65,7 @@ export function nextWaveDay(dayIndex: number): number {
 }
 
 export function formatDate(date: GameDate): string {
-  return `${MONTH_SHORT[date.month]} ${date.day}, Y${date.year}`;
+  return L(`${MONTH_SHORT[date.month]} ${date.day}, ${yearName(date.year)}`, `${date.day} ${SKROTY[date.month]}, ${yearName(date.year)}`);
 }
 
 /** Middle month of each season, when seasonal bosses arrive. */

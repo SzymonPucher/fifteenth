@@ -1,4 +1,5 @@
 // Events: everyday ones that may come again, stories told once per run, and what earlier choices set in motion.
+import { L, count } from '../i18n';
 import { dateOf, monthIndex, nextWaveDay, seasonOf } from './calendar';
 import { balance, content, enemyDef, eventDef, facilityDef, itemDef, machineDef } from './content';
 import { rand, weightedPick } from './rng';
@@ -109,14 +110,14 @@ export function itemToGive(g: Game, min: Rarity): ItemInstance | undefined {
 
 /** Why an offered option cannot be picked right now, or null. */
 export function optionBlocked(g: Game, o: EventOption): string | null {
-  if (o.cost && g.gold < eventGold(g, o.cost)) return 'Not enough gold';
-  if (o.gives && !itemToGive(g, o.gives)) return 'You have no such item to spare';
+  if (o.cost && g.gold < eventGold(g, o.cost)) return L('Not enough gold', 'Za mało złota');
+  if (o.gives && !itemToGive(g, o.gives)) return L('You have no such item to spare', 'Nie masz takiego zbędnego przedmiotu');
   return null;
 }
 
 /** Text with {facility} filled in. */
 export function eventText(facilityId: string | undefined, s: string): string {
-  return s.replace(/\{facility\}/g, facilityId ? facilityDef(facilityId).name : 'your settlement');
+  return s.replace(/\{facility\}/g, facilityId ? facilityDef(facilityId).name : L('your settlement', 'twoja osada'));
 }
 
 // ---------- Answering ----------
@@ -125,7 +126,7 @@ export function applyEventOption(g: Game, option: number): Result {
   const pe = g.pendingEvent!;
   const e = eventDef(pe.defId);
   const opt = e.options[option];
-  if (!opt || !optionOffered(g, opt)) return { ok: false, error: 'No such option' };
+  if (!opt || !optionOffered(g, opt)) return { ok: false, error: L('No such option', 'Nie ma takiej opcji') };
   const blocked = optionBlocked(g, opt);
   if (blocked) return { ok: false, error: blocked };
   addFlag(g, `seen:${e.id}`);
@@ -135,12 +136,12 @@ export function applyEventOption(g: Game, option: number): Result {
   if (opt.cost) {
     const price = eventGold(g, opt.cost);
     g.gold -= price;
-    note(g, `Paid ${price} gold.`, 'info');
+    note(g, L(`Paid ${price} gold.`, `Zapłacono ${price} złota.`), 'info');
   }
   if (opt.gives) {
     const it = itemToGive(g, opt.gives)!;
     g.inventory.splice(g.inventory.indexOf(it), 1);
-    note(g, `Gave away ${itemDef(it.defId).name}.`, 'info');
+    note(g, L(`Gave away ${itemDef(it.defId).name}.`, `Oddano: ${itemDef(it.defId).name}.`), 'info');
   }
   applyEffects(g, opt.effects, { facilityId: pe.facilityId, title, told });
   g.outcome.text = eventText(pe.facilityId, told.filter((t) => t).join('\n\n'));
@@ -190,7 +191,7 @@ function changeGold(g: Game, v: number): void {
   g.gold = Math.max(0, g.gold + v);
   if (v > 0) g.stats.goldEarned += v;
   const real = g.gold - before;
-  if (real) note(g, `${real > 0 ? '+' : ''}${real} gold.`, real > 0 ? 'good' : 'bad');
+  if (real) note(g, `${real > 0 ? '+' : ''}${real} ${L('gold', 'złota')}.`, real > 0 ? 'good' : 'bad');
 }
 
 /** Threat of a settlement's next wave without its boss, and its groups. */
@@ -208,7 +209,7 @@ function joinWave(g: Game, facilityId: string, enemy: string, share: number): vo
   const d = enemyDef(enemy);
   const count = Math.max(1, Math.round((c.threat * share) / enemyCost(d)));
   for (let left = count; left > 0; left -= d.group) c.plan.groups.push({ defId: enemy, count: Math.min(d.group, left) });
-  note(g, `${count} more will join the next wave at ${facilityDef(facilityId).name}: ${d.name}.`, 'bad');
+  note(g, L(`${count} more will join the next wave at ${facilityDef(facilityId).name}: ${d.name}.`, `Następna fala (${facilityDef(facilityId).name}) będzie większa o ${count}: ${d.name}.`), 'bad');
 }
 
 /** Fewer enemies in the next wave, by a share of its threat; those of `enemy` stay away first. Someone always comes. */
@@ -229,7 +230,7 @@ function cutWave(g: Game, facilityId: string, share: number, enemy?: string): vo
     if (grp.count > 0) break;
   }
   c.plan.groups = c.plan.groups.filter((x) => x.count > 0);
-  if (gone) note(g, `${gone} fewer enemies in the next wave at ${facilityDef(facilityId).name}.`, 'good');
+  if (gone) note(g, L(`${gone} fewer enemies in the next wave at ${facilityDef(facilityId).name}.`, `Następna fala (${facilityDef(facilityId).name}) będzie mniejsza o ${gone}.`), 'good');
 }
 
 function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
@@ -247,7 +248,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       for (let i = 0; i < num('count', 1); i++) {
         const id = str('id') || randomItem(g, str('rarity') as Rarity | 'find' | 'treasure');
         g.inventory.push({ uid: uid(g), defId: id });
-        note(g, `Received an item: ${itemDef(id).name}.`, 'good');
+        note(g, L(`Received an item: ${itemDef(id).name}.`, `Otrzymano przedmiot: ${itemDef(id).name}.`), 'good');
       }
       break;
     case 'loseItem': {
@@ -256,7 +257,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (!loose.length) break;
       const it = loose[Math.floor(rand(g.rng) * loose.length)];
       g.inventory.splice(g.inventory.indexOf(it), 1);
-      note(g, `Lost ${itemDef(it.defId).name}.`, 'bad');
+      note(g, L(`Lost ${itemDef(it.defId).name}.`, `Utracono: ${itemDef(it.defId).name}.`), 'bad');
       break;
     }
     case 'roll': {
@@ -269,28 +270,28 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
     case 'shopClosed': {
       const shop = g.shops[Math.floor(rand(g.rng) * g.shops.length)];
       shop.closedUntil = Math.max(shop.closedUntil, g.day + num('days', 2));
-      note(g, `${shop.name} is shut for ${num('days', 2)} days. Its orders are delayed.`, 'bad');
+      note(g, L(`${shop.name} is shut for ${num('days', 2)} days. Its orders are delayed.`, `${shop.name}: zamknięte na ${count(num('days', 2), 'day', 'days', 'dzień', 'dni', 'dni')}. Zamówienia się opóźnią.`), 'bad');
       break;
     }
     case 'modifier': {
       const v = num('value');
       const days = num('days', 30);
       g.modifiers.push({ id: `m${uid(g)}`, kind: str('kind'), value: v, untilDay: g.day + days });
-      if (str('kind') === 'production') note(g, `Production ${v > 0 ? '+' : ''}${Math.round(v * 100)}% for ${days} days.`, v > 0 ? 'good' : 'bad');
-      else note(g, `Machine orders cost ${Math.round(Math.abs(v) * 100)}% ${v > 0 ? 'less' : 'more'} for ${days} days.`, v > 0 ? 'good' : 'bad');
+      if (str('kind') === 'production') note(g, L(`Production ${v > 0 ? '+' : ''}${Math.round(v * 100)}% for ${days} days.`, `Produkcja ${v > 0 ? '+' : ''}${Math.round(v * 100)}% przez ${days} dni.`), v > 0 ? 'good' : 'bad');
+      else note(g, L(`Machine orders cost ${Math.round(Math.abs(v) * 100)}% ${v > 0 ? 'less' : 'more'} for ${days} days.`, `Maszyny są ${v > 0 ? 'tańsze' : 'droższe'} o ${Math.round(Math.abs(v) * 100)}% przez ${days} dni.`), v > 0 ? 'good' : 'bad');
       break;
     }
     case 'nextWaveDrops':
       g.dropMultNext *= num('mult', 1);
-      note(g, `Drops from the next wave: ${num('mult') > 1 ? '+' : '-'}${percent(num('mult', 1))}.`, num('mult') > 1 ? 'good' : 'bad');
+      note(g, `${L('Drops from the next wave', 'Łupy z następnej fali')}: ${num('mult') > 1 ? '+' : '-'}${percent(num('mult', 1))}.`, num('mult') > 1 ? 'good' : 'bad');
       break;
     case 'nextWaveHp':
       g.enemyHpNext *= num('mult', 1);
-      note(g, `Enemies of the next wave have ${percent(num('mult', 1))} ${num('mult') > 1 ? 'more' : 'less'} HP.`, num('mult') > 1 ? 'bad' : 'good');
+      note(g, L(`Enemies of the next wave have ${percent(num('mult', 1))} ${num('mult') > 1 ? 'more' : 'less'} HP.`, `Wrogowie z następnej fali mają o ${percent(num('mult', 1))} ${num('mult') > 1 ? 'więcej' : 'mniej'} HP.`), num('mult') > 1 ? 'bad' : 'good');
       break;
     case 'nextWaveSpeed':
       g.enemySpeedNext *= num('mult', 1);
-      note(g, `Enemies of the next wave are ${percent(num('mult', 1))} ${num('mult') > 1 ? 'faster' : 'slower'}.`, num('mult') > 1 ? 'bad' : 'good');
+      note(g, L(`Enemies of the next wave are ${percent(num('mult', 1))} ${num('mult') > 1 ? 'faster' : 'slower'}.`, `Wrogowie z następnej fali są o ${percent(num('mult', 1))} ${num('mult') > 1 ? 'szybsi' : 'wolniejsi'}.`), num('mult') > 1 ? 'bad' : 'good');
       break;
     case 'joinWave':
       if (fid) joinWave(g, fid, str('enemy'), num('share', 0.1));
@@ -300,11 +301,11 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       break;
     case 'contractDiscount':
       g.contractDiscount = Math.max(g.contractDiscount, num('value'));
-      note(g, `Your next contract costs ${Math.round(num('value') * 100)}% less.`, 'good');
+      note(g, L(`Your next contract costs ${Math.round(num('value') * 100)}% less.`, `Następny kontrakt będzie tańszy o ${Math.round(num('value') * 100)}%.`), 'good');
       break;
     case 'itemShopDiscount':
       g.itemShopDiscount = Math.max(g.itemShopDiscount, num('value'));
-      note(g, `Everything in the item market is ${Math.round(num('value') * 100)}% cheaper this month.`, 'good');
+      note(g, L(`Everything in the item market is ${Math.round(num('value') * 100)}% cheaper this month.`, `W tym miesiącu wszystko na targu przedmiotów jest tańsze o ${Math.round(num('value') * 100)}%.`), 'good');
       break;
     case 'flag':
       addFlag(g, str('flag'));
@@ -325,16 +326,16 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (!fid) break;
       const d = machineDef(str('machine'));
       for (let i = 0; i < num('count', 1); i++) g.facilities[fid].machines.push({ uid: uid(g), defId: d.id, items: {}, hp: d.hp, pos: null, kills: 0, wavesFought: 0 });
-      note(g, `In the depot at ${facilityDef(fid).name}: ${num('count', 1) > 1 ? `${num('count')} × ` : ''}${d.name}.`, 'good');
+      note(g, `${L('In the depot at', 'W składzie placówki')} ${facilityDef(fid).name}: ${num('count', 1) > 1 ? `${num('count')} × ` : ''}${d.name}.`, 'good');
       break;
     }
     case 'plan':
       // A plan someone brings along. With none left to find, its worth in gold.
       for (let i = 0; i < num('count', 1); i++) {
         const p = findPlan(g);
-        if (p) g.outcome?.lines.push({ text: `Found the plans for a building: ${machineDef(p).name}. It can now be ordered.`, tone: 'good' });
+        if (p) g.outcome?.lines.push({ text: L(`Found the plans for a building: ${machineDef(p).name}. It can now be ordered.`, `Znaleziono plany budowli: ${machineDef(p).name}. Można ją teraz zamawiać.`), tone: 'good' });
         else {
-          note(g, 'The plans were for something you already build. You sold them on.', 'info');
+          note(g, L('The plans were for something you already build. You sold them on.', 'Plany dotyczyły czegoś, co już budujesz. Sprzedano je dalej.'), 'info');
           changeGold(g, eventGold(g, 80));
         }
       }
@@ -343,13 +344,13 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       const id = str('id') || randomRelic(g.rng);
       g.inventory.push({ uid: uid(g), defId: id });
       g.stats.relicsFound.push(id);
-      note(g, `A relic for a settlement: ${itemDef(id).name}.`, 'good');
+      note(g, L(`A relic for a settlement: ${itemDef(id).name}.`, `Relikwia dla osady: ${itemDef(id).name}.`), 'good');
       break;
     }
     case 'unlock':
       if (g.flags.includes(`unlock:${str('machine')}`)) break;
       learnPlan(g, str('machine'));
-      note(g, `${machineDef(str('machine')).name} can now be ordered.`, 'good');
+      note(g, L(`${machineDef(str('machine')).name} can now be ordered.`, `Można teraz zamawiać: ${machineDef(str('machine')).name}.`), 'good');
       break;
     case 'damageBarricades':
     case 'repairBarricades': {
@@ -363,12 +364,12 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         if (harm) m.hp = Math.max(1, Math.round(m.hp * (1 - num('frac', 0.25))));
         else m.hp = Math.max(m.hp, Math.min(d.hp, Math.round(m.hp + d.hp * num('frac', 0.3))));
       }
-      if (n) note(g, `Barricades at ${facilityDef(fid).name} were ${harm ? 'damaged' : 'patched'}.`, harm ? 'bad' : 'good');
+      if (n) note(g, L(`Barricades at ${facilityDef(fid).name} were ${harm ? 'damaged' : 'patched'}.`, `${facilityDef(fid).name}: barykady ${harm ? 'uszkodzone' : 'załatane'}.`), harm ? 'bad' : 'good');
       break;
     }
     case 'speedOrders':
       for (const s of g.shops) if (s.queue.length) s.progress += num('days', 1);
-      note(g, g.shops.some((s) => s.queue.length) ? `Every shop jumps ahead ${num('days', 1)} day(s).` : 'The shops had no orders to hurry along.', 'good');
+      note(g, g.shops.some((s) => s.queue.length) ? L(`Every shop jumps ahead ${num('days', 1)} day(s).`, `Każdy warsztat zyskuje ${count(num('days', 1), 'day', 'days', 'dzień', 'dni', 'dni')}.`) : L('The shops had no orders to hurry along.', 'Warsztaty nie miały zamówień do przyspieszenia.'), 'good');
       break;
   }
 }

@@ -1,6 +1,8 @@
 // Player actions: plain objects, validated and applied one at a time.
 // Replaying the same seed and action log reproduces the run.
-import { dateOf, MONTH_NAMES, nextWaveDay } from './calendar';
+import { L } from '../i18n';
+import { word } from '../i18n/words';
+import { dateOf, fifteenth, nextWaveDay } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle } from './battle';
 import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost, transferDays } from './economy';
@@ -50,7 +52,7 @@ type ActionOf<T extends Action['type']> = Extract<Action, { type: T }>;
 type Handler<T extends Action['type']> = (g: Game, a: ActionOf<T>) => Result;
 
 function apply(g: Game, a: Action): Result {
-  if (g.phase === 'gameover') return fail('The run is over');
+  if (g.phase === 'gameover') return fail(L('The run is over', 'Rozgrywka skończona'));
   return (HANDLERS[a.type] as Handler<typeof a.type>)(g, a);
 }
 
@@ -58,17 +60,17 @@ function apply(g: Game, a: Action): Result {
 
 /** Time can only move between waves and with no event waiting. */
 function timeBlocked(g: Game): Result | null {
-  if (g.phase !== 'planning') return fail('A wave is in progress');
-  if (g.pendingEvent) return fail('Answer the event first');
+  if (g.phase !== 'planning') return fail(L('A wave is in progress', 'Trwa fala'));
+  if (g.pendingEvent) return fail(L('Answer the event first', 'Najpierw odpowiedz na wydarzenie'));
   return null;
 }
 
 function duringWave(g: Game): Result | null {
-  return g.phase === 'planning' ? fail('No wave in progress') : null;
+  return g.phase === 'planning' ? fail(L('No wave in progress', 'Nie ma teraz fali')) : null;
 }
 
 function betweenWaves(g: Game): Result | null {
-  return g.phase === 'planning' ? null : fail('Not during a wave');
+  return g.phase === 'planning' ? null : fail(L('Not during a wave', 'Nie w czasie fali'));
 }
 
 const queuedOrders = (g: Game): number => g.shops.reduce((n, s) => n + s.queue.length, 0);
@@ -96,7 +98,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = timeBlocked(g);
     if (blocked) return blocked;
     const before = queuedOrders(g);
-    if (before === 0 && !g.transits.length) return fail('Nothing is on the way');
+    if (before === 0 && !g.transits.length) return fail(L('Nothing is on the way', 'Nic nie jest w drodze'));
     advanceUntil(g, 40, () => queuedOrders(g) < before);
     return OK;
   },
@@ -124,12 +126,12 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 
   order(g, a) {
     const shop = g.shops[a.shop];
-    if (!shop) return fail('No such shop');
+    if (!shop) return fail(L('No such shop', 'Nie ma takiego warsztatu'));
     const fs = g.facilities[a.facility];
-    if (!fs || !fs.owned || !fs.alive) return fail('Not your facility');
-    if (!machineUnlocked(g, a.machine)) return fail('Not available yet');
+    if (!fs || !fs.owned || !fs.alive) return fail(L('Not your facility', 'To nie twoja placówka'));
+    if (!machineUnlocked(g, a.machine)) return fail(L('Not available yet', 'Jeszcze niedostępne'));
     const price = orderPrice(g, a.machine, a.facility);
-    if (g.gold < price) return fail('Not enough gold');
+    if (g.gold < price) return fail(L('Not enough gold', 'Za mało złota'));
     g.gold -= price;
     shop.queue.push({ uid: uid(g), defId: a.machine, facilityId: a.facility, paid: price });
     if (shop.queue.length === 1) applySpeedup(g, shop, a.facility);
@@ -139,9 +141,9 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 
   cancelOrder(g, a) {
     const shop = g.shops[a.shop];
-    if (!shop) return fail('No such shop');
+    if (!shop) return fail(L('No such shop', 'Nie ma takiego warsztatu'));
     const idx = shop.queue.findIndex((o) => o.uid === a.order);
-    if (idx < 0) return fail('No such order');
+    if (idx < 0) return fail(L('No such order', 'Nie ma takiego zamówienia'));
     const o = shop.queue[idx];
     // An order already being built only returns half.
     const started = idx === 0 && shop.progress > 0;
@@ -155,10 +157,10 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
   place(g, a) {
     const fs = g.facilities[a.facility];
     const m = findMachine(g, a.facility, a.machine);
-    if (!fs || !m || !fs.alive) return fail('No such machine');
-    if (g.phase === 'battle' && m.pos) return fail('Machines cannot move during a wave');
+    if (!fs || !m || !fs.alive) return fail(L('No such machine', 'Nie ma takiej maszyny'));
+    if (g.phase === 'battle' && m.pos) return fail(L('Machines cannot move during a wave', 'Maszyn nie można przestawiać w czasie fali'));
     const c = checkPlacement(fs, m, a.x, a.y, g.day);
-    if (!c.ok) return fail(c.reason ?? 'Cannot place here');
+    if (!c.ok) return fail(c.reason ?? L('Cannot place here', 'Nie można tu postawić'));
     if (!m.pos) g.stats.machinesPlaced++;
     m.pos = { x: c.x, y: c.y };
     m.pathS = c.pathS;
@@ -170,7 +172,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = betweenWaves(g);
     if (blocked) return blocked;
     const m = findMachine(g, a.facility, a.machine);
-    if (!m) return fail('No such machine');
+    if (!m) return fail(L('No such machine', 'Nie ma takiej maszyny'));
     m.pos = null;
     m.pathS = undefined;
     return OK;
@@ -181,7 +183,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (blocked) return blocked;
     const fs = g.facilities[a.facility];
     const m = findMachine(g, a.facility, a.machine);
-    if (!fs || !m) return fail('No such machine');
+    if (!fs || !m) return fail(L('No such machine', 'Nie ma takiej maszyny'));
     const d = machineDef(m.defId);
     // A battered barricade sells for its remaining share.
     const hpFrac = isBlocker(d) ? Math.max(0, m.hp / Math.max(1, machineStats(m, fs, g.day).hp)) : 1;
@@ -196,12 +198,12 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (blocked) return blocked;
     const m = findMachine(g, a.facility, a.machine);
     const idx = g.inventory.findIndex((i) => i.uid === a.item);
-    if (!m || idx < 0) return fail('No such machine or item');
+    if (!m || idx < 0) return fail(L('No such machine or item', 'Nie ma takiej maszyny lub przedmiotu'));
     const it = g.inventory[idx];
     const slot = itemDef(it.defId).slot;
-    if (slot === 'town') return fail('A relic is set up in a settlement, not on a machine');
+    if (slot === 'town') return fail(L('A relic is set up in a settlement, not on a machine', 'Relikwię ustawia się w osadzie, nie na maszynie'));
     const d = machineDef(m.defId);
-    if (!d.slots.includes(slot)) return fail(`${d.name} has no ${slot} slot`);
+    if (!d.slots.includes(slot)) return fail(L(`${d.name} has no ${slot} slot`, `${d.name}: brak gniazda „${word(slot)}”`));
     const old = m.items[slot];
     const oldMax = machineStats(m, g.facilities[a.facility], g.day).hp;
     g.inventory.splice(idx, 1);
@@ -216,7 +218,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (blocked) return blocked;
     const m = findMachine(g, a.facility, a.machine);
     const it = m?.items[a.slot];
-    if (!m || !it) return fail('Nothing equipped there');
+    if (!m || !it) return fail(L('Nothing equipped there', 'Nic tam nie założono'));
     const oldMax = machineStats(m, g.facilities[a.facility], g.day).hp;
     g.inventory.push(it);
     delete m.items[a.slot];
@@ -228,13 +230,13 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = betweenWaves(g);
     if (blocked) return blocked;
     const fs = g.facilities[a.facility];
-    if (!fs || !fs.owned || !fs.alive) return fail('Not your facility');
-    if (!(a.place in fs.relics)) return fail('No such place');
+    if (!fs || !fs.owned || !fs.alive) return fail(L('Not your facility', 'To nie twoja placówka'));
+    if (!(a.place in fs.relics)) return fail(L('No such place', 'Nie ma takiego miejsca'));
     const idx = g.inventory.findIndex((i) => i.uid === a.item);
-    if (idx < 0) return fail('No such item');
+    if (idx < 0) return fail(L('No such item', 'Nie ma takiego przedmiotu'));
     const it = g.inventory[idx];
-    if (itemDef(it.defId).slot !== 'town') return fail('Only relics can be set up in a settlement');
-    if (fs.relics.some((r, i) => r?.defId === it.defId && i !== a.place)) return fail('One of these already stands here');
+    if (itemDef(it.defId).slot !== 'town') return fail(L('Only relics can be set up in a settlement', 'W osadzie można ustawić tylko relikwie'));
+    if (fs.relics.some((r, i) => r?.defId === it.defId && i !== a.place)) return fail(L('One of these already stands here', 'Taka już tu stoi'));
     g.inventory.splice(idx, 1);
     changeRelic(g, fs, a.place, it);
     return OK;
@@ -244,14 +246,14 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = betweenWaves(g);
     if (blocked) return blocked;
     const fs = g.facilities[a.facility];
-    if (!fs?.relics[a.place]) return fail('Nothing stands there');
+    if (!fs?.relics[a.place]) return fail(L('Nothing stands there', 'Nic tam nie stoi'));
     changeRelic(g, fs, a.place, null);
     return OK;
   },
 
   sellItem(g, a) {
     const idx = g.inventory.findIndex((i) => i.uid === a.item);
-    if (idx < 0) return fail('No such item');
+    if (idx < 0) return fail(L('No such item', 'Nie ma takiego przedmiotu'));
     const price = itemSellPrice(g.inventory[idx].defId);
     g.inventory.splice(idx, 1);
     g.gold += price;
@@ -262,9 +264,9 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 
   buyItem(g, a) {
     const id = g.itemShop.offer[a.index];
-    if (!id) return fail('Sold out');
+    if (!id) return fail(L('Sold out', 'Wyprzedane'));
     const price = itemBuyPrice(g, id);
-    if (g.gold < price) return fail('Not enough gold');
+    if (g.gold < price) return fail(L('Not enough gold', 'Za mało złota'));
     g.gold -= price;
     g.itemShop.offer[a.index] = null;
     g.inventory.push({ uid: uid(g), defId: id });
@@ -276,10 +278,10 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = betweenWaves(g);
     if (blocked) return blocked;
     const fs = g.facilities[a.facility];
-    if (!fs) return fail('No such facility');
-    if (fs.owned) return fail(fs.alive ? 'Already yours' : 'That contract is gone for this run');
+    if (!fs) return fail(L('No such facility', 'Nie ma takiej placówki'));
+    if (fs.owned) return fail(fs.alive ? L('Already yours', 'Już twoja') : L('That contract is gone for this run', 'Ten kontrakt przepadł w tej rozgrywce'));
     const price = contractPrice(g, a.facility);
-    if (g.gold < price) return fail('Not enough gold');
+    if (g.gold < price) return fail(L('Not enough gold', 'Za mało złota'));
     g.gold -= price;
     fs.owned = true;
     fs.alive = true;
@@ -287,20 +289,21 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     g.contractDiscount = 0;
     const firstWave = nextWaveDay(g.day);
     g.nextWaves[fs.id] = planWave(g.rng, fs.id, firstWave, fs.contractDay);
-    log(g, `Contract signed: ${facilityDef(a.facility).name}. Its first wave, an easy wave 1, comes on ${MONTH_NAMES[dateOf(firstWave).month]} 15th.`, 'good');
+    const month = dateOf(firstWave).month;
+    log(g, L(`Contract signed: ${facilityDef(a.facility).name}. Its first wave, an easy wave 1, comes on ${fifteenth(month)}.`, `Podpisano kontrakt: ${facilityDef(a.facility).name}. Pierwsza, łatwa fala 1 nadejdzie ${fifteenth(month)}.`), 'good');
     if (rand(g.rng) < balance().expansionEventChance) rollEvent(g, 'expansion', a.facility);
     return OK;
   },
 
   buyShop(g) {
     const price = shopPrice(g);
-    if (price === null) return fail('No more shops to open');
-    if (g.gold < price) return fail('Not enough gold');
+    if (price === null) return fail(L('No more shops to open', 'Nie ma już warsztatów do otwarcia'));
+    if (g.gold < price) return fail(L('Not enough gold', 'Za mało złota'));
     g.gold -= price;
     const n = g.shops.length;
-    const name = balance().shopNames[n] ?? `Shop ${n + 1}`;
+    const name = balance().shopNames[n] ?? L(`Shop ${n + 1}`, `Warsztat ${n + 1}`);
     g.shops.push({ id: n, name, queue: [], progress: 0, closedUntil: 0 });
-    log(g, `${name} now takes your orders.`, 'good');
+    log(g, L(`${name} now takes your orders.`, `${name} przyjmuje teraz twoje zamówienia.`), 'good');
     return OK;
   },
 
@@ -310,11 +313,11 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const from = g.facilities[a.from];
     const to = g.facilities[a.to];
     const m = findMachine(g, a.from, a.machine);
-    if (!from || !to || !m) return fail('No such machine');
-    if (!to.owned || !to.alive) return fail('Not your facility');
-    if (a.from === a.to) return fail('Already there');
+    if (!from || !to || !m) return fail(L('No such machine', 'Nie ma takiej maszyny'));
+    if (!to.owned || !to.alive) return fail(L('Not your facility', 'To nie twoja placówka'));
+    if (a.from === a.to) return fail(L('Already there', 'Już tam jest'));
     const cost = transferCost(m, from, to);
-    if (g.gold < cost) return fail('Not enough gold');
+    if (g.gold < cost) return fail(L('Not enough gold', 'Za mało złota'));
     g.gold -= cost;
     from.machines.splice(from.machines.indexOf(m), 1);
     if (m.pos) m.spots = { ...m.spots, [from.id]: m.pos };
@@ -325,7 +328,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
   },
 
   chooseEvent(g, a) {
-    if (!g.pendingEvent) return fail('No event');
+    if (!g.pendingEvent) return fail(L('No event', 'Nie ma wydarzenia'));
     return applyEventOption(g, a.option);
   },
 };

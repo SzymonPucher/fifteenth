@@ -1,4 +1,5 @@
 // Browser entry: boots the Phaser map scene and the DOM interface.
+import { initLanguage } from './ui/language';
 import Phaser from 'phaser';
 import './ui/style.css';
 import { MapScene } from './render/MapScene';
@@ -8,6 +9,7 @@ import { mountUI } from './ui/app';
 import { store } from './ui/store';
 
 async function boot(): Promise<void> {
+  initLanguage();
   await loadManifest();
   const parent = document.getElementById('game')!;
   const game = new Phaser.Game({

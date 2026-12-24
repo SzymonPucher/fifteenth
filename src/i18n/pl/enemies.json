@@ -1,0 +1,20 @@
+{
+"orc_raider":["Ork najeźdźca","Topory, urazy i żadnego planu."],
+"orc_shield":["Ork tarczownik","Blokuje pierwszy cios każdej maszyny."],
+"elf_skirmisher":["Elf harcownik","Szybki, lekki i trudny do trafienia. 20% uniku."],
+"iron_sentinel":["Żelazny strażnik","Chodzące drzwi od pieca. Odporny na ogień."],
+"cinder_wisp":["Popielny ognik","Przypala mijane maszyny i wybucha po śmierci."],
+"mossback_stagbeast":["Omszały jeleniozwierz","Jego mszysty ślad spowalnia maszyny w zasięgu o 20%."],
+"sporecap_mite":["Grzybowy roztocz","Kryje się pod ziemią; pękając, oślepia maszyny."],
+"crab_hermit":["Pływowy krab pustelnik","Co 2 s odbija 30% pierwszego rodzaju obrażeń, jaki przyjmie."],
+"ticking_gull":["Tykająca mewa","Lata. Ginąc, cofa pobliskie maszyny o 2 s."],
+"hollow_choir":["Chórzysta Pustego Chóru","Śpiewem składa pozostałych: 10 HP co 3 s."],
+"gasmoth_shepherd":["Pasterz gazowych ciem","Lata. Jego latarnia przyspiesza pobliskich wrogów o 25%."],
+"rust_leech":["Rdzawojęzyczna pijawka","Gryzie mijane maszyny i odbiera im przebicie pancerza."],
+"pale_ferryman":["Blady przewoźnik","Wiezie cztery trupy, które wysypują się, gdy tonie."],
+"corpse":["Trup","Martwy, ale wciąż idzie."],
+"thornmantle_oktal":["Cierniopłaszczy Oktal","Mackami porywa maszyny; z jego działa lecą wybuchające zarodniki."],
+"glasshorn_serpent":["Szklanorogi wąż","W każdej fazie odbija jeden rodzaj obrażeń i gubi szkło."],
+"hollow_bellwether":["Pusty dzwonnik","Przyzywa chórzystów, dopóki nie rozbijesz mu dzwonu."],
+"frostbound_stag_king":["Lodowy Król Jeleni","Mroźna aura spowalnia maszyny; ranny przywołuje roztocze."]
+}

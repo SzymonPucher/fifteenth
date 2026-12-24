@@ -1,4 +1,5 @@
 // Prices, unlocks and shop production: everything that turns gold and days into machines.
+import { L } from '../i18n';
 import { dateOf, monthIndex } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { seasonEffects } from './season';
@@ -134,11 +135,11 @@ export function deliver(g: Game, defId: string, facilityId: string): Machine | n
   if (!fs || !fs.alive || !fs.owned) {
     // The facility fell while the order was in production: refund half.
     g.gold += Math.round(d.cost * 0.5);
-    log(g, `${d.name} was finished, but its facility is gone. Half refunded.`, 'bad');
+    log(g, L(`${d.name} was finished, but its facility is gone. Half refunded.`, `${d.name}: budowa skończona, ale placówki już nie ma. Zwrócono połowę.`), 'bad');
     return null;
   }
   const m: Machine = { uid: uid(g), defId, items: {}, hp: d.hp, pos: null, kills: 0, wavesFought: 0 };
   fs.machines.push(m);
-  log(g, `${d.name} delivered to ${facilityDef(facilityId).name}.`, 'good');
+  log(g, L(`${d.name} delivered to ${facilityDef(facilityId).name}.`, `Dostawa: ${d.name} → ${facilityDef(facilityId).name}.`), 'good');
   return m;
 }

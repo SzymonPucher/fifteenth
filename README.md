@@ -62,6 +62,10 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - In `src/data/balance.json`: `genericEventShare` is how often an everyday event comes instead of a story, `genericEventRest` how many days one stays away after it came.
 - Events that could weaken the defence do not come up in the first month. `npm run validate` checks that every story can be reached and every flag is used.
 
+## Languages
+
+The game speaks English and Polish; the title screen switches between them. English is written in the code and in `src/data`; Polish menus sit beside it as `L('English', 'Polski')`, and Polish names and stories are in `src/i18n/pl`. A new item, machine, enemy or event needs its entry there too (`tests/i18n.test.ts` checks that none is missing).
+
 ## Layout
 
 - `src/core` game rules, pure TypeScript and deterministic (seed + action log replays a run)

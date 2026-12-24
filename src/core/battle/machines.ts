@@ -1,4 +1,5 @@
 // Machine behaviour: targeting, firing, the strange machines, and on-hit item effects.
+import { L } from '../../i18n';
 import { balance, facilityDef, machineDef } from '../content';
 import { pathOf, pointAt, type PathGeom } from '../path';
 import { chance, rand, type RngState } from '../rng';
@@ -299,7 +300,7 @@ export function fireAt(bt: Battle, rng: RngState, m: BMachine, st: EffStats, tar
   }
   const behavior = m.behavior;
   fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: target.x, y2: target.y, type: st.damageType, behavior: isChain ? 'chain' : machineDef(m.defId).family, to: target.id, toDef: target.defId });
-  if (crit) fx(bt, { k: 'text', x: target.x, y: target.y, text: 'CRIT', tone: 'crit' });
+  if (crit) fx(bt, { k: 'text', x: target.x, y: target.y, text: L('CRIT', 'KRYT'), tone: 'crit' });
 
   const hit = applyDamage(bt, rng, target, dmg, st.damageType, m, { direct: true, crit });
   const g = pathOf(facilityDef(bt.facilityId).map);

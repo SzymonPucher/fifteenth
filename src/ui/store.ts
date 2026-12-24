@@ -1,4 +1,5 @@
 // UI store: holds the current run and view state, routes player actions to core, notifies views.
+import { L } from '../i18n';
 import { dispatch, newGame, ownedFacilities, type Action, type Game } from '../core/game';
 import { score } from '../core/game';
 
@@ -59,7 +60,7 @@ export class Store {
     if (!this.game) return false;
     const phaseBefore = this.game.phase;
     const r = dispatch(this.game, a);
-    if (!r.ok && !quiet) this.toast(r.error ?? 'Not possible', 'bad');
+    if (!r.ok && !quiet) this.toast(r.error ?? L('Not possible', 'Nie da się'), 'bad');
     if (this.game.phase !== phaseBefore && phaseBefore === 'battle') {
       this.view.showReport = true;
       this.view.speed = Math.max(1, this.view.speed);
