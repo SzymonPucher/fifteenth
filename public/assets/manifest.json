@@ -17,7 +17,8 @@
    "frameW": 960,
    "frameH": 540,
    "frames": 16,
-   "fps": 10
+   "fps": 10,
+   "disabled": true
   }
  },
  "final": {

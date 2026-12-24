@@ -53,6 +53,8 @@ export interface MapOverlayDef {
   frameH: number;
   frames: number;
   fps: number;
+  /** Set to true to leave the animation off: it is neither loaded nor drawn. */
+  disabled?: boolean;
 }
 
 let finalArt: Record<string, string> = {};
@@ -83,7 +85,7 @@ export async function loadManifest(): Promise<void> {
   finalArt = m?.final ?? {};
   sheets = m?.sheets ?? {};
   mapBgs = m?.maps ?? {};
-  mapOverlays = m?.mapOverlays ?? {};
+  mapOverlays = Object.fromEntries(Object.entries(m?.mapOverlays ?? {}).filter(([, def]) => !def.disabled));
   machineSheets = ms ?? {};
 }
 
