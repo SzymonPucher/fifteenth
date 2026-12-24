@@ -4,6 +4,7 @@ import { enemyDef, facilityDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { fullscreenButton } from './fullscreen';
+import { placingMachine, renderPlaceBar, touchOnly } from './placing';
 import { store } from './store';
 import { $, esc, img } from './html';
 
@@ -48,6 +49,7 @@ export function renderStageHud(g: Game): void {
   const fid = store.view.facility;
   const bt = g.battles[fid];
   let html = '';
+  renderPlaceBar();
   if (bt) {
     const alive = bt.enemies.filter((e) => e.alive);
     const counts = new Map<string, number>();
@@ -67,7 +69,9 @@ export function renderStageHud(g: Game): void {
     }
   } else if (g.phase === 'planning') {
     const plan = g.nextWaves[fid];
-    if (plan) {
+    // By touch the map needs the room for the machine and its arrows.
+    const byTouch = !!placingMachine() && (!!store.view.placeAt || touchOnly());
+    if (plan && !byTouch) {
       const counts = new Map<string, number>();
       for (const grp of plan.groups) counts.set(grp.defId, (counts.get(grp.defId) ?? 0) + grp.count);
       const wd = nextWaveDay(g.day);
@@ -79,7 +83,7 @@ export function renderStageHud(g: Game): void {
     const fs = g.facilities[fid];
     const waiting = fs?.machines.filter((m) => !m.pos) ?? [];
     if (waiting.length && !store.view.placing) html += `<button class="btn primary" data-act="placenext">Place ${esc(machineDef(waiting[0].defId).name)} (${waiting.length} waiting)<span class="kbd">P</span></button>`;
-    if (store.view.placing) html += `<div class="hoverbox">Tap the map to place. Machines must reach the road with their range; barricades go on the road. <button class="btn small" data-act="cancelplace">Cancel</button></div>`;
+    if (store.view.placing && !byTouch) html += `<div class="hoverbox">Click the map to place. Machines must reach the road with their range; barricades go on the road. <button class="btn small" data-act="cancelplace">Cancel</button></div>`;
   }
   $('stagehud').innerHTML = html;
 }

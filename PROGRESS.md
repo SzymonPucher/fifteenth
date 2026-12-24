@@ -67,3 +67,7 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - The bots of the older tests nearly always stayed in one town (3 of 61 full runs ever had a second), so all earlier results are about one town. They now try out the coming wave in a test battle, spread gold between towns, send guns to where they are missing and clear out a town that is about to fall.
 - Months lasted at the game's real speed, middle value: one town 21 (30 runs, none past 25), several towns without moving a machine 20 (9 runs, 13 to 64), from town to town with all machines 29 (9 runs, 8 to 52), several towns that send machines to each other 55 and 54 (18 runs; 17 of them lasted 47 months or more, 11 still stood when the test was stopped).
 - `tickRate` 12 is fine for a first look at late games but not for the first two years: there it hid that a change had made the start much harder. Check those at the normal 20.
+
+## 2026-12-24: placing by touch
+- A finger hid the spot it tapped. A tap now only shows the machine, the map comes closer, and four arrows along the map's axes move it a tenth of a field at a time (hold to keep moving). Confirm at the bottom of the screen places it; when it may not stand there the bar says why. Afterwards the map returns to the view before.
+- Dragging pans the map while placing by touch. Move on a placed machine starts from where it stands. A mouse still places with one click.

@@ -3,12 +3,13 @@
 import Phaser from 'phaser';
 import { balance, enemyDef, facilityDef, machineDef } from '../core/content';
 import { pathOf, pointAt } from '../core/path';
-import { checkPlacement } from '../core/placement';
 import { machineStats } from '../core/stats';
+import type { PlaceCheck } from '../core/placement';
 import type { Battle, Fx } from '../core/battle';
 import type { Patch } from '../core/battle/model';
 import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
+import { checkAt, layArrows, placeHere, placingMachine, previewAt, reach, round, setStep } from '../ui/placing';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { allMapOverlays, assetUrl, mapBackground, mapOverlayDef } from './assets';
@@ -18,6 +19,9 @@ import { MachineSprites } from './machines';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
 import { flightTime, spawnFx, type Flight, type LiveFx } from './effects';
+
+/** Layout pixels per map pixel at which a machine is large enough to place by touch. */
+const CLOSE = 0.8;
 
 export class MapScene extends Phaser.Scene {
   private terrain!: Phaser.GameObjects.Graphics;
@@ -76,7 +80,10 @@ export class MapScene extends Phaser.Scene {
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
     this.input.addPointer(1);
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => this.zoomAt(p.x, p.y, dy > 0 ? 0.88 : 1.14));
-    this.scale.on('resize', () => this.layout());
+    this.scale.on('resize', () => {
+      this.layout();
+      this.shownAt = null; // bring a machine being placed close again
+    });
     this.load.on('filecomplete', (key: string) => { if (key === mapBackground(this.drawnFacility)?.key) this.drawGround(); });
     this.load.on('loaderror', (f: { key: string }) => {
       this.missing.add(f.key);
@@ -117,6 +124,8 @@ export class MapScene extends Phaser.Scene {
     const stage = this.game.canvas.parentElement!;
     this.pan = { x: 0, y: 0 };
     this.userZoom = full ? Phaser.Math.Clamp(stage.clientHeight / stage.clientWidth, 1, 1.8) : 1;
+    this.before = null;
+    this.shownAt = null;
     this.layout();
   }
 
@@ -143,7 +152,7 @@ export class MapScene extends Phaser.Scene {
   private onMove(p: Phaser.Input.Pointer): void {
     if (this.pinch()) return;
     this.pointerTile = this.tileAt(p);
-    if (this.dragStart && p.isDown && !store.view.placing) {
+    if (this.dragStart && p.isDown && (p.wasTouch || !store.view.placing)) {
       const dx = p.x - this.dragStart.x;
       const dy = p.y - this.dragStart.y;
       if (Math.hypot(dx, dy) > 8 * this.px) {
@@ -190,14 +199,9 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (store.view.placing) {
-      const ok = store.act({ type: 'place', facility: store.view.facility, machine: store.view.placing, x: round(t.x), y: round(t.y) });
-      if (ok) {
-        // Keep placing the next waiting machine of the same type for quick building.
-        const fs = g.facilities[store.view.facility];
-        const placed = fs.machines.find((m) => m.uid === store.view.placing);
-        const next = fs.machines.find((m) => !m.pos && placed && m.defId === placed.defId);
-        store.set({ placing: next ? next.uid : null, selected: next ? null : store.view.placing });
-      }
+      // A finger hides the spot it taps, so a tap only shows the machine there.
+      if (p.wasTouch || store.view.placeAt) previewAt(t.x, t.y);
+      else placeHere(round(t.x), round(t.y));
       return;
     }
     // Select a machine under the pointer
@@ -251,6 +255,7 @@ export class MapScene extends Phaser.Scene {
     this.movers.sync(g.battles[store.view.facility], store.view.facility);
     this.consumeFx();
     this.drawOverlay();
+    this.syncArrows();
     const now = this.time.now;
     this.fx = this.fx.filter((f) => {
       if (now > f.until) { f.g.destroy(); return false; }
@@ -272,6 +277,9 @@ export class MapScene extends Phaser.Scene {
     this.missing.clear();
     this.drawGround();
     this.fetchGround();
+    // Another town starts from its own whole view, not from a close-up of the last one.
+    this.endCloseUp();
+    this.shownAt = null;
     this.layout();
   }
 
@@ -344,14 +352,85 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
+  /** Where the machine being placed is shown: the spot chosen by touch, or under the mouse. */
+  private ghostSpot(): PlaceCheck | null {
+    const at = store.view.placeAt;
+    if (at) return checkAt(at.x, at.y);
+    return this.pointerTile && !this.input.activePointer.wasTouch ? checkAt(round(this.pointerTile.x), round(this.pointerTile.y)) : null;
+  }
+
+  private shownAt: { x: number; y: number } | null = null;
+
+  /** The view before a tap brought the map closer, and the zoom that tap chose. */
+  private before: { zoom: number; pan: { x: number; y: number }; chosen: number } | null = null;
+
+  /** A small map would show the machine too small to place well, so it comes closer until the machine is placed. */
+  private closeUp(x: number, y: number): void {
+    const z = this.world.scaleX / this.px;
+    if (z >= CLOSE) return;
+    const { userZoom: zoom, pan } = this;
+    const p = iso(x, y);
+    this.zoomAt(this.world.x + p.x * this.world.scaleX, this.world.y + p.y * this.world.scaleX, CLOSE / z);
+    this.before = { ...(this.before ?? { zoom, pan: { ...pan } }), chosen: this.userZoom };
+  }
+
+  private endCloseUp(): void {
+    const b = this.before;
+    this.before = null;
+    if (!b || this.userZoom !== b.chosen) return; // the player has zoomed since
+    this.userZoom = b.zoom;
+    this.pan = b.pan;
+    this.layout();
+  }
+
+  /** Keep the arrows around the chosen spot, and move the map when the spot is too near its edge for them. */
+  private syncArrows(): void {
+    const at = store.view.placeAt;
+    const m = placingMachine();
+    const show = !!at && !!m && store.game!.phase === 'planning';
+    if (show && !this.shownAt) this.closeUp(at.x, at.y);
+    else if (!show) this.endCloseUp();
+    const z = this.world.scaleX / this.px; // layout pixels per map pixel
+    // One step is about 4 layout pixels long, so that it can be seen at any zoom.
+    setStep(Phaser.Math.Clamp(Math.round(4 / (0.1 * Math.hypot(TW / 2, TW / 4) * z)), 1, 3) / 10);
+    if (!show) {
+      this.shownAt = null;
+      layArrows(null);
+      return;
+    }
+    const f = machineDef(m.defId).footprint;
+    const size = Math.max(f.w, f.h) * z;
+    const p = iso(at.x, at.y);
+    const place = () => ({ x: this.world.x / this.px + p.x * z, y: this.world.y / this.px + p.y * z - 8 * size });
+    let c = place();
+    if (at !== this.shownAt) {
+      this.shownAt = at;
+      const stage = this.game.canvas.parentElement!;
+      const bar = document.getElementById('placebar')!.getBoundingClientRect();
+      const r = reach(size);
+      const w = stage.clientWidth;
+      const h = Math.min(stage.clientHeight, (bar.height ? bar.top : Infinity) - stage.getBoundingClientRect().top);
+      const inside = (v: number, edge: number, full: number) => (full > 2 * edge ? Phaser.Math.Clamp(v, edge, full - edge) : full / 2);
+      const dx = inside(c.x, r.x + 28, w) - c.x;
+      const dy = inside(c.y, r.y + 28, h) - c.y;
+      if (dx || dy) {
+        this.pan.x += dx * this.px;
+        this.pan.y += dy * this.px;
+        this.layout();
+        c = place();
+      }
+    }
+    layArrows({ ...c, size });
+  }
+
   private syncMachines(dt: number): void {
     const g = store.game!;
     const fs = g.facilities[store.view.facility];
     this.machines.sync(fs?.machines ?? [], g.battles[store.view.facility], dt, store.view.selected);
-    const placing = store.view.placing ? fs?.machines.find((m) => m.uid === store.view.placing) : null;
-    if (placing && this.pointerTile) {
-      const c = checkPlacement(fs, placing, round(this.pointerTile.x), round(this.pointerTile.y), g.day);
-      this.machines.setGhost(placing.defId, c.x, c.y, c.ok);
+    const placing = placingMachine();
+    const c = this.ghostSpot();
+    if (placing && c) {
+      this.machines.setGhost(placing.defId, c.x, c.y, c.ok, !!store.view.placeAt);
     } else this.machines.setGhost(null, 0, 0, true);
   }
 
@@ -463,7 +542,8 @@ export class MapScene extends Phaser.Scene {
     const bt = g.battles[store.view.facility];
     // Selected machine range
     const sel = store.view.selected ? fs?.machines.find((m) => m.uid === store.view.selected) : null;
-    const placing = store.view.placing ? fs?.machines.find((m) => m.uid === store.view.placing) : null;
+    const placing = placingMachine();
+    const spot = this.ghostSpot();
     const showRange = (m: Machine, x: number, y: number, ok: boolean) => {
       const st = machineStats({ ...m, pos: { x, y } }, fs, g.day);
       if (st.range <= 0) return;
@@ -481,9 +561,8 @@ export class MapScene extends Phaser.Scene {
         o.strokePoints([iso(x - w, y - h), iso(x + w, y - h), iso(x + w, y + h), iso(x - w, y + h)].map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
       }
     };
-    if (placing && this.pointerTile) {
-      const c = checkPlacement(fs, placing, round(this.pointerTile.x), round(this.pointerTile.y), g.day);
-      showRange(placing, c.x, c.y, c.ok);
+    if (placing && spot) {
+      showRange(placing, spot.x, spot.y, spot.ok);
       // Footprints of existing machines while placing
       for (const m of fs.machines) {
         if (!m.pos || machineDef(m.defId).placement !== 'off') continue;
@@ -550,10 +629,6 @@ export class MapScene extends Phaser.Scene {
       }
     }
   }
-}
-
-function round(v: number): number {
-  return Math.round(v * 10) / 10;
 }
 
 

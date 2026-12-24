@@ -4,6 +4,7 @@ import { onFullscreenChange } from './fullscreen';
 import { renderFacTabs, renderHud, renderStageHud } from './hud';
 import { onChange, onClick, onKey } from './input';
 import { renderPanel } from './panels';
+import { mountArrows } from './placing';
 import { store } from './store';
 import { renderTitle } from './title';
 
@@ -17,6 +18,7 @@ export function mountUI(): void {
   document.addEventListener('change', onChange);
   document.addEventListener('keydown', onKey);
   document.addEventListener('mousemove', onTipMove);
+  mountArrows();
   renderAll();
 }
 

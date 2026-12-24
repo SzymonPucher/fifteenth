@@ -49,6 +49,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #panel { grid-area: panel; background: linear-gradient(180deg, var(--s800), var(--s900)); border-left: 2px solid var(--ink); display: flex; flex-direction: column; min-height: 0; }
 
 #mapfull { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; background: rgba(22,20,26,0.82); }
+/* Placing by touch: arrows around the machine, and the bar that confirms it at the bottom of the screen */
+#nudge { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; z-index: 2; }
+#nudge.on { display: block; }
+#nudge .btn { position: absolute; left: 0; top: 0; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; border-color: var(--ochre); font-size: 22px; line-height: 1; background: rgba(22,20,26,0.82); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#nudge .btn:active { background: var(--ochre); color: var(--ink); }
+#placebar { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(22,20,26,0.96); border-top: 2px solid var(--ochre); font-size: 13px; } /* see-through: an opaque bar over the canvas can blank a strip of it */
+#placebar.on { display: flex; }
+#placebar .btn { min-height: 46px; padding-inline: 16px; font-size: 16px; }
 /* The map takes the panel's place; a machine tapped on it opens over its lower part */
 #app.map-full { grid-template-columns: 1fr; grid-template-areas: 'hud' 'tabs' 'stage'; }
 #app.map-full #panel { display: none; }
@@ -350,6 +358,7 @@ select.btn option { background: var(--s700); color: var(--paper); }
   #app:not(.bar-folded) .hud-actions { order: 1; flex: 1 0 100%; }
   #app:not(.bar-folded) .hud-actions .btn { flex: 1 1 auto; }
   #panel { border-left: none; border-top: 2px solid var(--ink); }
+  #placebar { position: fixed; min-height: 66px; }
   .title h1 { font-size: 40px; }
   .chip .lbl { display: none; }
   /* Beside the item list the machine keeps to its slots, so that the list has room */

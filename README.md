@@ -18,6 +18,8 @@ On Windows the native Rollup binary can be blocked; package.json overrides Rollu
 
 Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
 
+On a touch screen a tap brings the map closer and only shows the machine there. The arrows around it move it (hold one to keep moving) and Confirm at the bottom places it. `src/ui/placing.ts`
+
 ## Checks
 
 ```

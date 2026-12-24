@@ -5,6 +5,7 @@ import { ownedFacilities, type Game } from '../core/game';
 import { bestFits } from '../core/itemscore';
 import { type ItemInstance, type Machine, type Slot } from '../core/types';
 import { toggleFullscreen } from './fullscreen';
+import { confirmPlace, touchOnly } from './placing';
 import { store } from './store';
 import { $, PAGE, sel } from './html';
 
@@ -96,10 +97,17 @@ export function onClick(ev: MouseEvent): void {
     case 'buyshop': store.act({ type: 'buyShop' }); break;
     case 'place': store.set({ placing: Number(id), selected: null }); break;
     case 'placenext': placeNext(); break;
+    case 'confirmplace': confirmPlace(); break;
     case 'cancelplace': store.set({ placing: null }); break;
     case 'select': store.set({ selected: Number(id) }); break;
     case 'deselect': store.set({ selected: null }); break;
-    case 'move': store.act({ type: 'unplace', facility: fid, machine: Number(id) }) && store.set({ placing: Number(id), selected: null }); break;
+    case 'move': {
+      // By touch it starts from where it stood, ready for the arrows.
+      const was = g.facilities[fid]?.machines.find((m) => m.uid === Number(id))?.pos;
+      const placeAt = was && touchOnly() ? { x: was.x, y: was.y } : null;
+      if (store.act({ type: 'unplace', facility: fid, machine: Number(id) })) store.set({ placing: Number(id), placeAt, selected: null });
+      break;
+    }
     case 'sellmachine': store.act({ type: 'sellMachine', facility: fid, machine: Number(id) }) && store.set({ selected: null }); break;
     case 'sendmode': sel.send = sel.send ? null : new Set(store.view.selected ? [store.view.selected] : []); store.set({ selected: null }); break;
     case 'picksend': if (sel.send && !sel.send.delete(Number(id))) sel.send.add(Number(id)); store.changed(); break;
@@ -221,7 +229,7 @@ export function onKey(ev: KeyboardEvent): void {
       else if (store.view.showReport) store.set({ showReport: false });
       else store.act({ type: 'advanceToDelivery' });
       break;
-    case 'Enter': if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
+    case 'Enter': if (!battle && store.view.placeAt) { ev.preventDefault(); confirmPlace(); } else if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
     case 'n': case 'N': if (!battle) store.act({ type: 'advance', days: 1 }); break;
     case 'p': case 'P': placeNext(); break;
     case 'Escape': store.set({ placing: null, selected: null, panelFull: false, mapFull: false }); break;

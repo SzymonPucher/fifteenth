@@ -6,6 +6,7 @@ export interface ViewState {
   facility: string;
   selected: number | null; // machine uid
   placing: number | null; // machine uid being placed
+  placeAt: { x: number; y: number } | null; // where it is shown before it is confirmed (touch)
   speed: number; // battle speed multiplier, 0 = paused
   tab: 'build' | 'depot' | 'items' | 'market' | 'contracts' | 'log';
   toast: { text: string; tone: 'good' | 'bad' | 'info'; at: number } | null;
@@ -43,14 +44,14 @@ export interface HighScore {
 
 export class Store {
   game: Game | null = null;
-  view: ViewState = { facility: '', selected: null, placing: null, speed: 1, tab: 'build', toast: null, showReport: false, showOutcome: false, hover: null, panelFull: false, mapFull: false, barFolded: barWasFolded() };
+  view: ViewState = { facility: '', selected: null, placing: null, placeAt: null, speed: 1, tab: 'build', toast: null, showReport: false, showOutcome: false, hover: null, panelFull: false, mapFull: false, barFolded: barWasFolded() };
   private listeners: Listener[] = [];
   private pending = false;
   version = 0;
 
   start(seed: number, facility: string): void {
     this.game = newGame(seed, facility, { recordFx: true });
-    this.view = { ...this.view, facility, selected: null, placing: null, speed: 1, tab: 'build', showReport: false, showOutcome: false, panelFull: false, mapFull: false };
+    this.view = { ...this.view, facility, selected: null, placing: null, placeAt: null, speed: 1, tab: 'build', showReport: false, showOutcome: false, panelFull: false, mapFull: false };
     this.changed();
   }
 
@@ -88,6 +89,8 @@ export class Store {
   set(v: Partial<ViewState>): void {
     // Placing a machine happens on the map, so a full-screen panel steps aside.
     if (v.placing != null) v = { ...v, panelFull: false };
+    // Another machine, or none, starts without a chosen spot.
+    if ('placing' in v && !v.placeAt) v = { ...v, placeAt: null };
     // The map and the panel cannot both be full screen, and opening a tab brings the panel back.
     if (v.panelFull || v.tab) v = { ...v, mapFull: false };
     else if (v.mapFull) v = { ...v, panelFull: false };

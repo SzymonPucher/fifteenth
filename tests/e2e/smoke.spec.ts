@@ -196,3 +196,124 @@ test('machines are sent to the town the main force marches on', async ({ page },
   expect(over).toBeLessThanOrEqual(1);
   expect(errs).toEqual([]);
 });
+
+test('by touch a tap only shows the machine; arrows move it and Confirm places it', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop');
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  const cannon = () => page.evaluate(() => {
+    const st = (window as any).fifteenth.store;
+    const m = { uid: st.game.nextUid++, defId: 'cannon', items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 };
+    st.game.pendingEvent = null;
+    st.game.facilities[st.view.facility].machines.push(m);
+    st.changed();
+    return m.uid;
+  });
+  const state = (uid: number) => page.evaluate((u) => {
+    const st = (window as any).fifteenth.store;
+    return { pos: st.game.facilities[st.view.facility].machines.find((m: any) => m.uid === u).pos, at: st.view.placeAt, placing: st.view.placing };
+  }, uid);
+  const shot = (n: string) => page.screenshot({ path: `test-results/${n}-${info.project.name}.png` });
+  const uid = await cannon();
+  const confirm = page.getByRole('button', { name: 'Confirm' });
+  await page.locator('[data-act="placenext"]').tap();
+  await expect(confirm).toBeDisabled();
+  await page.waitForTimeout(1500);
+
+  const zoom = () => page.evaluate(() => (window as any).fifteenth.game.scene.getScene('map').world.scaleX as number);
+  const whole = await zoom();
+
+  // Tap where the core says there is room.
+  const at = await page.evaluate(async (u) => {
+    const { game, store: st } = (window as any).fifteenth;
+    const mod = '/src/core/placement.ts';
+    const { candidateSpots } = await import(/* @vite-ignore */ mod);
+    const fs = st.game.facilities[st.view.facility];
+    const s = candidateSpots(fs, fs.machines.find((m: any) => m.uid === u), st.game.day, 0.5)[0];
+    const w = game.scene.getScene('map').world;
+    const k = game.scale.displayScale.x;
+    const r = game.canvas.getBoundingClientRect();
+    return { x: r.x + (w.x + (s.x - s.y) * 32 * w.scaleX) / k, y: r.y + (w.y + (s.x + s.y) * 16 * w.scaleX) / k };
+  }, uid);
+  await page.touchscreen.tap(at.x, at.y);
+  await expect(confirm).toBeEnabled();
+  await expect(confirm).toBeInViewport();
+  const first = await state(uid);
+  expect(first.pos).toBeNull();
+  await expect.poll(zoom).toBeGreaterThan(whole);
+  await page.waitForTimeout(200);
+  await shot('placing');
+
+  // Each arrow moves it one step along the map and back.
+  for (const [go, back, dx, dy] of [['down right', 'up left', 1, 0], ['down left', 'up right', 0, 1]] as const) {
+    await page.getByRole('button', { name: `Move ${go}` }).tap();
+    const moved = await state(uid);
+    expect(Math.sign(Math.round((moved.at.x - first.at.x) * 10))).toBe(dx);
+    expect(Math.sign(Math.round((moved.at.y - first.at.y) * 10))).toBe(dy);
+    await page.waitForTimeout(100);
+    await page.getByRole('button', { name: `Move ${back}` }).tap();
+    const home = await state(uid);
+    expect(home.at.x).toBeCloseTo(first.at.x);
+    expect(home.at.y).toBeCloseTo(first.at.y);
+    await page.waitForTimeout(100);
+  }
+
+  // Held down it keeps moving, even into a corner of the map, where all arrows stay on the map and it cannot be confirmed.
+  await page.evaluate(() => (window as any).fifteenth.store.set({ placeAt: { x: 0.8, y: 3 } }));
+  await page.getByRole('button', { name: 'Move up left' }).dispatchEvent('pointerdown', { button: 0 });
+  await expect.poll(async () => (await state(uid)).at.x, { timeout: 15_000 }).toBe(0);
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup')));
+  await expect(confirm).toBeDisabled();
+  await page.waitForTimeout(200);
+  for (const b of await page.locator('#nudge button').all()) await b.click({ trial: true });
+  await shot('placing-edge');
+
+  await page.evaluate((p) => (window as any).fifteenth.store.set({ placeAt: p }), first.at);
+  await page.getByRole('button', { name: 'Full screen map' }).tap();
+  await expect(confirm).toBeInViewport();
+  await page.waitForTimeout(1200);
+  expect(await zoom()).toBeGreaterThan(whole * 1.1);
+  await shot('placing-mapfull');
+  await page.getByRole('button', { name: 'Back to the panels' }).tap();
+  await confirm.tap();
+  expect((await state(uid)).pos).toMatchObject(first.at);
+  await expect.poll(zoom).toBeCloseTo(whole);
+  await expect(page.locator('#placebar')).toBeHidden();
+  await expect(page.locator('#nudge')).toBeHidden();
+
+  // Moving it again starts from where it stands.
+  await page.locator('[data-act="move"]').tap();
+  const again = await state(uid);
+  expect(again.pos).toBeNull();
+  expect(again.at).toEqual(first.at);
+  await page.locator('[data-act="cancelplace"]').tap();
+  expect(await state(uid)).toEqual({ pos: null, at: null, placing: null });
+  expect(errs).toEqual([]);
+});
+
+test('a mouse places with one click', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  await page.waitForTimeout(1500);
+  const at = await page.evaluate(async () => {
+    const { game, store: st } = (window as any).fifteenth;
+    const mod = '/src/core/placement.ts';
+    const { candidateSpots } = await import(/* @vite-ignore */ mod);
+    const fs = st.game.facilities[st.view.facility];
+    const m = { uid: st.game.nextUid++, defId: 'cannon', items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 };
+    st.game.pendingEvent = null;
+    fs.machines.push(m);
+    st.set({ placing: m.uid });
+    const s = candidateSpots(fs, m, st.game.day, 0.5)[0];
+    const w = game.scene.getScene('map').world;
+    const k = game.scale.displayScale.x;
+    const r = game.canvas.getBoundingClientRect();
+    return { x: r.x + (w.x + (s.x - s.y) * 32 * w.scaleX) / k, y: r.y + (w.y + (s.x + s.y) * 16 * w.scaleX) / k };
+  });
+  await page.mouse.move(at.x, at.y);
+  await expect(page.locator('#nudge')).toBeHidden();
+  await page.mouse.click(at.x, at.y);
+  expect(await page.evaluate(() => { const st = (window as any).fifteenth.store; return !!st.game.facilities[st.view.facility].machines[0].pos; })).toBe(true);
+});
