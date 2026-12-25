@@ -119,11 +119,17 @@ export class MapScene extends Phaser.Scene {
     this.world.setScale(z);
     const cx = ((fac.map.width - fac.map.height) * (TW / 2)) / 2;
     const cy = ((fac.map.width + fac.map.height) * (TW / 4)) / 2;
-    // The map cannot be dragged out of sight: its edge stops a little past the middle of the view.
-    const farX = (mw / 2) * z + 0.2 * w;
-    const farY = cy * z + 0.2 * h;
-    this.pan.x = Phaser.Math.Clamp(this.pan.x, -farX, farX);
-    this.pan.y = Phaser.Math.Clamp(this.pan.y, -farY, farY);
+    // The map cannot be dragged out of sight: the middle of the view stays on its diamond, or just beside it.
+    const farX = (mw / 2) * z + 0.15 * w;
+    const farY = cy * z + 0.15 * h;
+    const u = Math.abs(this.pan.x) / farX;
+    const v = Math.abs(this.pan.y) / farY;
+    if (u + v > 1) {
+      // Back to the nearest point of the edge, so that a drag along it slides.
+      const x = Phaser.Math.Clamp((u - v + 1) / 2, 0, 1);
+      this.pan.x = Math.sign(this.pan.x) * x * farX;
+      this.pan.y = Math.sign(this.pan.y) * (1 - x) * farY;
+    }
     this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10 * this.px);
   }
 

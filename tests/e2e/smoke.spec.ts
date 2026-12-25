@@ -453,21 +453,26 @@ test('one finger drags the map and two fingers zoom it', async ({ page }, info) 
   await touch('touchEnd');
   expect((await view()).z).toBeCloseTo(v1.z);
 
-  // However often it is dragged one way, part of the map stays in view.
-  for (let n = 0; n < 12; n++) {
-    await touch('touchStart', [1, cx + 100, cy]);
-    await touch('touchMove', [1, cx + 90, cy]);
-    await touch('touchMove', [1, cx - 100, cy]);
+  // However often it is dragged into a corner, the middle of the view stays on the map or just beside it.
+  for (let n = 0; n < 8; n++) {
+    await touch('touchStart', [1, cx + 100, cy + 40]);
+    await touch('touchMove', [1, cx + 90, cy + 40]);
+    await touch('touchMove', [1, cx - 100, cy - 60]);
     await touch('touchEnd');
   }
-  const right = await page.evaluate(async () => {
-    const { store } = (window as any).fifteenth;
+  const v3 = await view();
+  const mid = under(v3, stage.x + stage.width / 2, stage.y + stage.height / 2);
+  const tile = { x: mid.x / 64 + mid.y / 32, y: mid.y / 32 - mid.x / 64 };
+  const size = await page.evaluate(async () => {
     const mod = '/src/core/content.ts';
     const { facilityDef } = await import(/* @vite-ignore */ mod);
-    return facilityDef(store.view.facility).map.width * 32;
+    return facilityDef((window as any).fifteenth.store.view.facility).map as { width: number; height: number };
   });
-  const v3 = await view();
-  expect(v3.x + right * v3.z).toBeGreaterThan(stage.x + 40);
+  expect(v3.x).toBeLessThan(v2.x);
+  for (const [at, full] of [[tile.x, size.width], [tile.y, size.height]]) {
+    expect(at).toBeGreaterThan(-0.3 * full);
+    expect(at).toBeLessThan(1.3 * full);
+  }
 
   // A tap still taps, and the page itself never zooms.
   await page.touchscreen.tap(cx, cy);
