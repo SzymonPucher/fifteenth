@@ -18,6 +18,7 @@ import { Movers } from './movers';
 import { MachineSprites } from './machines';
 import { hex } from './color';
 import { paintTerrain } from './terrain';
+import { followGestures } from './gestures';
 import { flightTime, spawnFx, type Flight, type LiveFx } from './effects';
 
 /** Layout pixels per map pixel at which a machine is large enough to place by touch. */
@@ -36,7 +37,8 @@ export class MapScene extends Phaser.Scene {
   private fx: LiveFx[] = [];
   private tickAcc = 0;
   private pointerTile: { x: number; y: number } | null = null;
-  private dragStart: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
+  /** The last thing on the map was a finger, not the mouse. */
+  private byTouch = false;
   private userZoom = 1;
   private pan = { x: 0, y: 0 };
   private baseImg: Phaser.GameObjects.Image | null = null;
@@ -75,10 +77,16 @@ export class MapScene extends Phaser.Scene {
     this.fog = this.add.graphics().setDepth(3900);
     this.world.add([this.overlay, this.fog, this.bars]);
     this.input.mouse?.disableContextMenu();
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
-    this.input.addPointer(1);
+    followGestures(this.game.canvas, document.getElementById('stage')!, {
+      hover: (x, y, touch) => {
+        this.byTouch = touch;
+        this.pointerTile = this.tileAt(x, y);
+        this.updateHover();
+      },
+      canDrag: (touch) => touch || !store.view.placing,
+      move: (from, to, zoom) => this.moveView(from.x * this.px, from.y * this.px, to.x * this.px, to.y * this.px, zoom),
+      tap: (x, y, touch, button) => this.onTap(x, y, touch, button),
+    });
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => this.zoomAt(p.x, p.y, dy > 0 ? 0.88 : 1.14));
     this.scale.on('resize', () => {
       this.layout();
@@ -111,6 +119,11 @@ export class MapScene extends Phaser.Scene {
     this.world.setScale(z);
     const cx = ((fac.map.width - fac.map.height) * (TW / 2)) / 2;
     const cy = ((fac.map.width + fac.map.height) * (TW / 4)) / 2;
+    // The map cannot be dragged out of sight: its edge stops a little past the middle of the view.
+    const farX = (mw / 2) * z + 0.2 * w;
+    const farY = cy * z + 0.2 * h;
+    this.pan.x = Phaser.Math.Clamp(this.pan.x, -farX, farX);
+    this.pan.y = Phaser.Math.Clamp(this.pan.y, -farY, farY);
     this.world.setPosition(w / 2 - cx * z + this.pan.x, h / 2 - cy * z + this.pan.y + 10 * this.px);
   }
 
@@ -131,76 +144,40 @@ export class MapScene extends Phaser.Scene {
 
   /** Zoom by `k` keeping the world point under (sx, sy) on screen still. */
   private zoomAt(sx: number, sy: number, k: number): void {
+    this.moveView(sx, sy, sx, sy, k);
+  }
+
+  /** Bring the world point under (sx, sy) on screen to (tx, ty), zoomed by `k`. */
+  private moveView(sx: number, sy: number, tx: number, ty: number, k: number): void {
     const z0 = this.world.scaleX;
     const wx = (sx - this.world.x) / z0;
     const wy = (sy - this.world.y) / z0;
     this.userZoom = Phaser.Math.Clamp(this.userZoom * k, 0.8, 4);
     this.layout();
     const z1 = this.world.scaleX;
-    this.pan.x += sx - wx * z1 - this.world.x;
-    this.pan.y += sy - wy * z1 - this.world.y;
+    this.pan.x += tx - wx * z1 - this.world.x;
+    this.pan.y += ty - wy * z1 - this.world.y;
     this.layout();
   }
 
-  private tileAt(p: Phaser.Input.Pointer): { x: number; y: number } {
+  /** The place on the map under a point of the canvas, in layout pixels. */
+  private tileAt(x: number, y: number): { x: number; y: number } {
     const z = this.world.scaleX;
-    const sx = (p.x - this.world.x) / z;
-    const sy = (p.y - this.world.y) / z;
-    return unIso(sx, sy);
+    return unIso((x * this.px - this.world.x) / z, (y * this.px - this.world.y) / z);
   }
 
-  private onMove(p: Phaser.Input.Pointer): void {
-    if (this.pinch()) return;
-    this.pointerTile = this.tileAt(p);
-    if (this.dragStart && p.isDown && (p.wasTouch || !store.view.placing)) {
-      const dx = p.x - this.dragStart.x;
-      const dy = p.y - this.dragStart.y;
-      if (Math.hypot(dx, dy) > 8 * this.px) {
-        this.dragStart.moved = true;
-        this.pan.x = this.dragStart.sx + dx;
-        this.pan.y = this.dragStart.sy + dy;
-        this.layout();
-      }
-    }
-    this.updateHover();
-  }
-
-  private pinchDist = 0;
-
-  /** Two-finger pinch zoom on touch screens. Returns true while pinching. */
-  private pinch(): boolean {
-    const a = this.input.pointer1;
-    const b = this.input.pointer2;
-    if (!a?.isDown || !b?.isDown) {
-      this.pinchDist = 0;
-      return false;
-    }
-    const d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (this.pinchDist > 0 && d > 0) this.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / this.pinchDist);
-    this.pinchDist = d;
-    if (this.dragStart) this.dragStart.moved = true;
-    return true;
-  }
-
-  private onDown(p: Phaser.Input.Pointer): void {
-    this.pointerTile = this.tileAt(p);
-    this.dragStart = { x: p.x, y: p.y, sx: this.pan.x, sy: this.pan.y, moved: false };
-  }
-
-  private onUp(p: Phaser.Input.Pointer): void {
+  private onTap(x: number, y: number, touch: boolean, button: number): void {
     const g = store.game;
-    const drag = this.dragStart;
-    this.dragStart = null;
-    if (!g || (drag && drag.moved)) return;
-    const t = this.tileAt(p);
+    if (!g) return;
+    const t = this.tileAt(x, y);
     this.pointerTile = t;
-    if (p.rightButtonReleased()) {
+    if (button === 2) {
       store.set({ placing: null, selected: null });
       return;
     }
     if (store.view.placing) {
       // A finger hides the spot it taps, so a tap only shows the machine there.
-      if (p.wasTouch || store.view.placeAt) previewAt(t.x, t.y);
+      if (touch || store.view.placeAt) previewAt(t.x, t.y);
       else placeHere(round(t.x), round(t.y));
       return;
     }
@@ -356,7 +333,7 @@ export class MapScene extends Phaser.Scene {
   private ghostSpot(): PlaceCheck | null {
     const at = store.view.placeAt;
     if (at) return checkAt(at.x, at.y);
-    return this.pointerTile && !this.input.activePointer.wasTouch ? checkAt(round(this.pointerTile.x), round(this.pointerTile.y)) : null;
+    return this.pointerTile && !this.byTouch ? checkAt(round(this.pointerTile.x), round(this.pointerTile.y)) : null;
   }
 
   private shownAt: { x: number; y: number } | null = null;

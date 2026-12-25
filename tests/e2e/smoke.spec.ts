@@ -384,3 +384,95 @@ test('a mouse places with one click', async ({ page }, info) => {
   await page.mouse.click(at.x, at.y);
   expect(await page.evaluate(() => { const st = (window as any).fifteenth.store; return !!st.game.facilities[st.view.facility].machines[0].pos; })).toBe(true);
 });
+
+test('one finger drags the map and two fingers zoom it', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop');
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.waitForTimeout(1500);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...pts: [number, number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([id, x, y]) => ({ id, x, y })) });
+  // Where the map is drawn, in layout pixels of the page.
+  const view = () => page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // moves arrive once a frame
+    const { game } = (window as any).fifteenth;
+    const w = game.scene.getScene('map').world;
+    const k = game.scale.displayScale.x;
+    const r = game.canvas.getBoundingClientRect();
+    return { x: r.x + w.x / k, y: r.y + w.y / k, z: w.scaleX / k };
+  });
+  type View = Awaited<ReturnType<typeof view>>;
+  const under = (v: View, x: number, y: number) => ({ x: (x - v.x) / v.z, y: (y - v.y) / v.z });
+  const same = (a: { x: number; y: number }, b: { x: number; y: number }) => { expect(a.x).toBeCloseTo(b.x, 0); expect(a.y).toBeCloseTo(b.y, 0); };
+  const stage = (await page.locator('#stage').boundingBox())!;
+  const cx = Math.round(stage.x + stage.width / 2);
+  const cy = Math.round(stage.y + stage.height * 0.4);
+  const picked = () => page.evaluate(() => (window as any).fifteenth.store.view.selected);
+  await page.evaluate(() => (window as any).fifteenth.store.set({ selected: 'kept' }));
+
+  // Spread two fingers while both move right: the places under them stay under them.
+  const v0 = await view();
+  await touch('touchStart', [1, cx - 30, cy]);
+  await touch('touchStart', [1, cx - 30, cy], [2, cx + 30, cy]);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', [1, cx - 30 - i * 5, cy], [2, cx + 30 + i * 10, cy]);
+  const v1 = await view();
+  expect(v1.z / v0.z).toBeCloseTo(150 / 60, 1);
+  same(under(v1, cx - 60, cy), under(v0, cx - 30, cy));
+  same(under(v1, cx + 90, cy), under(v0, cx + 30, cy));
+
+  // One finger lifted: the other goes on dragging, without a jump or a zoom.
+  await touch('touchEnd', [1, cx - 60, cy]);
+  same(await view(), v1);
+  for (let i = 1; i <= 5; i++) await touch('touchMove', [2, cx + 90 - i * 10, cy + i * 4]);
+  const v2 = await view();
+  expect(v2.z).toBeCloseTo(v1.z);
+  same(v2, { x: v1.x - 50, y: v1.y + 20 });
+  await touch('touchEnd');
+  expect(await picked()).toBe('kept'); // none of it was a tap
+
+  // A finger on the notes over the map drags it too, though they are redrawn under it.
+  const note = (await page.locator('#stagehud .wavebar').boundingBox())!;
+  const [nx, ny] = [note.x + note.width / 2, note.y + note.height / 2];
+  await touch('touchStart', [1, nx, ny]);
+  await touch('touchMove', [1, nx + 10, ny]);
+  await page.evaluate(() => (window as any).fifteenth.store.changed());
+  await touch('touchMove', [1, nx + 40, ny]);
+  await touch('touchEnd');
+  same(await view(), { x: v2.x + 30, y: v2.y });
+
+  // A finger lifted off a redrawn button is not taken for the first finger of a pinch.
+  const btn = (await page.locator('#panel button').first().boundingBox())!;
+  await touch('touchStart', [1, btn.x + 5, btn.y + 5]);
+  await page.evaluate(() => { document.querySelector('#panel button')!.remove(); });
+  await touch('touchEnd');
+  await touch('touchStart', [1, cx, cy]);
+  for (let i = 1; i <= 100; i++) await touch('touchMove', [1, cx - i * 1, cy]);
+  await touch('touchEnd');
+  expect((await view()).z).toBeCloseTo(v1.z);
+
+  // However often it is dragged one way, part of the map stays in view.
+  for (let n = 0; n < 12; n++) {
+    await touch('touchStart', [1, cx + 100, cy]);
+    await touch('touchMove', [1, cx + 90, cy]);
+    await touch('touchMove', [1, cx - 100, cy]);
+    await touch('touchEnd');
+  }
+  const right = await page.evaluate(async () => {
+    const { store } = (window as any).fifteenth;
+    const mod = '/src/core/content.ts';
+    const { facilityDef } = await import(/* @vite-ignore */ mod);
+    return facilityDef(store.view.facility).map.width * 32;
+  });
+  const v3 = await view();
+  expect(v3.x + right * v3.z).toBeGreaterThan(stage.x + 40);
+
+  // A tap still taps, and the page itself never zooms.
+  await page.touchscreen.tap(cx, cy);
+  expect(await picked()).not.toBe('kept');
+  expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
+  await page.screenshot({ path: `test-results/gestures-${info.project.name}.png` });
+  expect(errs).toEqual([]);
+});
