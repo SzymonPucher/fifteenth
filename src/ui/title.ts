@@ -4,6 +4,9 @@ import { languageButtons } from './language';
 import { biomeDef, content, enemyDef, facilityDef } from '../core/content';
 import { introducedTypes } from '../core/waves';
 import { fullscreenButton } from './fullscreen';
+import { dateOf, formatDate } from '../core/calendar';
+import { ownedFacilities } from '../core/game';
+import { readRun } from './saves';
 import { store } from './store';
 import { esc, img } from './html';
 
@@ -19,6 +22,16 @@ const howTo = (): string => L(`      <b>How it plays.</b> The run starts on Janu
 <b>Kontrakty</b> dodają miasta: więcej fal, więcej łupów, większe ryzyko. Żadne miasto nie wytrzyma wiecznie, więc następne musisz mieć, zanim padnie pierwsze. Wynik to liczba przetrwanych miesięcy.<br>
 <b>Główne siły</b> co miesiąc idą na jedno z twoich miast, a na pozostałe tylko mały najazd z bogatym łupem. Jedno miasto długo się nie utrzyma. Zwiadowcy mówią, gdzie uderzą, z miesięcznym wyprzedzeniem: poślij tam najlepsze maszyny, a po powrocie zajmą dawne miejsca.<br>
 <b>Klawisze:</b> Spacja: następna dostawa lub pauza · Enter: do piętnastego · N: jeden dzień · P: postaw następną maszynę · Q/E: zmiana placówki · 1-4: prędkość walki · Esc: anuluj · Del: sprzedaj maszynę.`);
+
+/** The way back into the saved run, if there is one. */
+function savedRun(): string {
+  const saved = readRun();
+  if (!saved) return '';
+  if (saved === 'unreadable') return `<div class="detail">${L('Your saved run comes from another version of the game and cannot be continued.', 'Zapisana gra pochodzi z innej wersji i nie da się jej kontynuować.')}</div>`;
+  const g = saved.game;
+  const towns = ownedFacilities(g).map((f) => facilityDef(f.id).name).join(', ');
+  return `<button class="btn primary resume" data-act="continue"><b>${L('Continue your run', 'Kontynuuj grę')}</b><span>${formatDate(dateOf(g.day))} · ${esc(towns)} · ${Math.floor(g.gold)} ${L('gold', 'zł')}${g.phase === 'battle' ? L(' · wave in progress', ' · trwa fala') : ''}</span></button>`;
+}
 
 /** Write the title screen again, after the language changes. The seed being typed stays. */
 export function redrawTitle(): void {
@@ -37,6 +50,7 @@ export function renderTitle(): void {
     return;
   }
   const hs = store.highScore();
+  const saved = savedRun();
   const starts = content.facilities.filter((f) => f.tier === 'starting');
   const el = document.createElement('div');
   el.className = 'title';
@@ -45,6 +59,7 @@ export function renderTitle(): void {
     ${languageButtons()}
     <div class="tagline">${L('They come on the fifteenth of every month. You are the contractor who makes sure the facilities are still standing on the sixteenth.', 'Przychodzą piętnastego każdego miesiąca. Twój kontrakt: placówki mają jeszcze stać szesnastego.')}</div>
     ${hs ? `<div class="detail">${L('Best run', 'Najlepsza gra')}: <b>${count(hs.months, 'month', 'months', 'miesiąc', 'miesiące', 'miesięcy')}</b> ${L('survived', 'przetrwania')}, ${count(hs.waves, 'waves', 'waves', 'fala', 'fale', 'fal')}, ${L('starting at', 'pierwsza placówka:')} ${esc(facilityDef(hs.facility).name)} (${hs.date}).</div>` : ''}
+    ${saved}
     ${fullscreenButton(true)}
     <h3>${L('Choose your first contract', 'Wybierz pierwszy kontrakt')}</h3>
     <div class="starts">${starts.map((f) => {

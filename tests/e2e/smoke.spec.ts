@@ -55,6 +55,73 @@ test('a run starts, a wave is fought and reported', async ({ page }) => {
   expect(errs).toEqual([]);
 });
 
+test('a run goes on after the page is closed', async ({ page, context }, info) => {
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await expect(page.locator('[data-act="continue"]')).toHaveCount(0);
+  await page.locator('button.start').first().click();
+  await page.locator('[data-act="order"]', { hasText: 'Gatling' }).first().click();
+  const saveOf = (p: Page) => p.evaluate(() => {
+    const g = (window as any).fifteenth.store.game;
+    return { day: g.day, gold: g.gold, orders: g.shops[0].queue.length, seed: g.seed, phase: g.phase, tick: (Object.values(g.battles)[0] as any)?.tick ?? 0 };
+  });
+  const before = await saveOf(page);
+  expect(before.orders).toBe(1);
+  await page.close({ runBeforeUnload: true });
+
+  const next = await context.newPage();
+  next.on('pageerror', (e) => errs.push(String(e)));
+  await next.goto('/');
+  await expect(next.locator('[data-act="continue"]')).toBeInViewport();
+  await next.screenshot({ path: `test-results/continue-${info.project.name}.png` });
+  // A new run would replace the saved one, so one press only warns.
+  await next.locator('button.start').first().click();
+  await expect(next.locator('#toast')).toContainText('Press again');
+  await expect(next.locator('.title')).toBeVisible();
+  await next.locator('[data-act="continue"]').click();
+  await expect(next.locator('canvas')).toBeVisible();
+  expect(await saveOf(next)).toEqual(before);
+
+  // In the middle of a wave too, on the map as well as in the numbers.
+  await next.evaluate(() => {
+    const st = (window as any).fifteenth.store;
+    for (let i = 0; i < 20 && st.game.phase !== 'battle'; i++) st.act(st.game.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' });
+    st.act({ type: 'tick', n: 100 });
+    st.set({ speed: 0, showOutcome: false });
+  });
+  const mid = await saveOf(next);
+  expect(mid.phase).toBe('battle');
+  await next.reload();
+  await next.locator('[data-act="continue"]').click();
+  expect(await saveOf(next)).toEqual(mid);
+  await next.waitForTimeout(1500);
+  await next.screenshot({ path: `test-results/resumed-${info.project.name}.png` });
+
+  // The menu leads to the title and back.
+  await next.locator('[data-act="menu"]').click();
+  await next.locator('[data-act="continue"]').click();
+  expect(await saveOf(next)).toEqual(mid);
+
+  // A lost run is not offered again.
+  await next.evaluate(() => { const st = (window as any).fifteenth.store; for (let i = 0; i < 40 && st.game.phase !== 'gameover'; i++) st.act(st.game.phase === 'battle' ? { type: 'finishBattle' } : st.game.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' }); });
+  await expect(next.locator('.dialog')).toContainText('The last facility has fallen');
+  await next.reload();
+  await expect(next.locator('button.start').first()).toBeVisible();
+  await expect(next.locator('[data-act="continue"]')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test('without storage the game still plays and says that it is not saved', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  await expect(page.locator('#toast')).toContainText('does not keep saved games');
+  await page.locator('[data-act="menu"]').click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('.title')).toHaveCount(0);
+});
+
 test('layout fits the screen without sideways scrolling', async ({ page }) => {
   const errs = await errorsOf(page);
   await page.goto('/');
@@ -92,7 +159,7 @@ test('the map, the whole game and the top bar give way to each other', async ({ 
     expect((await box('#hud')).h).toBeLessThanOrEqual(50);
     await shot('folded');
     await page.reload(); // the choice is remembered
-    await page.locator('button.start').first().click();
+    await page.locator('[data-act="continue"]').click();
     await expect(page.locator('[data-act="day"]')).toBeHidden();
   }
 

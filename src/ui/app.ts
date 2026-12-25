@@ -20,6 +20,9 @@ export function mountUI(): void {
   document.addEventListener('keydown', onKey);
   document.addEventListener('mousemove', onTipMove);
   mountArrows();
+  // Phones often close a page in the background without another word, so going there counts as leaving.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush(); });
+  window.addEventListener('pagehide', () => store.flush());
   renderAll();
 }
 
@@ -36,6 +39,7 @@ function renderAll(): void {
   const g = store.game;
   if (!g) {
     renderTitle();
+    renderToast();
     return;
   }
   document.querySelector('.title')?.remove();

@@ -9,10 +9,12 @@ import { bestFits } from '../core/itemscore';
 import { type ItemInstance, type Machine, type Slot } from '../core/types';
 import { toggleFullscreen } from './fullscreen';
 import { confirmPlace, touchOnly } from './placing';
+import { readRun } from './saves';
 import { store } from './store';
 import { $, PAGE, sel } from './html';
 
 let menuArmedAt = 0;
+let startArmed = { id: '', at: 0 };
 let waveArmedAt = 0;
 let sellAllArmedAt = 0;
 
@@ -61,9 +63,22 @@ export function onClick(ev: MouseEvent): void {
   switch (act) {
     case 'start': {
       const seed = Number((document.getElementById('seed') as HTMLInputElement)?.value) || Date.now() % 1e6;
+      const saved = readRun();
+      if (saved && saved !== 'unreadable') {
+        // A new run takes the place of the saved one, so that takes a second press.
+        if (startArmed.id !== id || Date.now() - startArmed.at > 4000) {
+          startArmed = { id: id!, at: Date.now() };
+          store.toast(L('Press again to give up the saved run and start a new one', 'Naciśnij jeszcze raz, by porzucić zapisaną grę i zacząć nową'), 'bad');
+          return;
+        }
+        store.saveHighScore(saved.game);
+      }
       store.start(seed, id!);
       return;
     }
+    case 'continue':
+      store.resume();
+      return;
     case 'lang':
       chooseLanguage(t.dataset.v === 'pl' ? 'pl' : 'en');
       // The title is built once, so it is taken down to be written again; the seed stays.
@@ -79,7 +94,8 @@ export function onClick(ev: MouseEvent): void {
       toggleFullscreen().catch(() => store.toast(L('This browser does not allow full screen here', 'Ta przeglądarka nie pozwala tu na pełny ekran'), 'bad'));
       return;
     case 'menu':
-      // Two clicks instead of confirm(), which embedded pages may not show.
+      if (store.leave()) return;
+      // Without a save the run would be lost. Two clicks instead of confirm(), which embedded pages may not show.
       if (Date.now() - menuArmedAt < 4000) { store.saveHighScore(); store.game = null; store.changed(); }
       else { menuArmedAt = Date.now(); store.toast(L('Click the menu again to abandon this run', 'Kliknij menu jeszcze raz, by porzucić tę grę'), 'bad'); }
       return;

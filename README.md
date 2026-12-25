@@ -31,6 +31,12 @@ npm run playtest -- --seeds 4 --months 40 --label mysweep   # bot sweep, report 
 npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 ```
 
+## Saving
+
+The current run is kept in the browser's localStorage: a moment after every change, every five seconds during a wave, and when the page goes to the background or is closed. The title screen then offers to continue it; a finished run is not kept. A save holds the whole state, a wave in progress included. `src/core/save.ts` turns a run into text and back, `src/ui/saves.ts` stores it.
+
+Saves have to survive updates. A new field of `Game` with a default in `newGame()` is filled in by itself; raise `SAVE_VERSION` only when an older save can no longer be read, because players lose their run then. Removing or renaming an id in `src/data` has the same effect on every run that uses it.
+
 ## Items, relics and plans
 
 - 1,062 items: the first 500 come from the design CSV (`scripts/import-items.ts`), the rest from the lists in `scripts/item-lists.ts` (`scripts/gen-items.ts`); `npm run items` writes them all. Each has a picture of its own, rendered in Blender.

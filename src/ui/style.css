@@ -197,6 +197,8 @@ select.btn option { background: var(--s700); color: var(--paper); }
 .title { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: radial-gradient(ellipse at 30% 10%, #3b3128, var(--s900) 70%); padding: 24px 16px; }
 .title-inner { max-width: 980px; margin: 0 auto; }
 .title h1 { font-size: 56px; font-weight: normal; margin: 10px 0 0; color: var(--ochre-l); letter-spacing: 0.08em; text-shadow: 0 3px 0 var(--ink); }
+.title .resume { display: flex; flex-direction: column; gap: 2px; width: 100%; max-width: 480px; min-height: 56px; margin: 0 0 12px; padding: 10px 16px; text-align: left; white-space: normal; }
+.title .resume b { font-size: 18px; }
 .title .tagline { color: var(--paper-dim); font-style: italic; margin-bottom: 20px; }
 .starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .start { background: linear-gradient(180deg, var(--s700), var(--s800)); border: 2px solid var(--ink); border-radius: 14px; padding: 14px; cursor: pointer; text-align: left; }

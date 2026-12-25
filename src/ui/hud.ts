@@ -32,7 +32,7 @@ export function renderHud(g: Game): void {
       <button class="btn small extra" data-act="day">${L('+1 day', '+1 dzień')}<span class="kbd">N</span></button>
       <button class="btn small extra" data-act="delivery" ${g.transits.length || g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>${L('Next delivery', 'Dostawa')}<span class="kbd">␣</span></button>
       <button class="btn primary small" data-act="towave" aria-label="${L('To the 15th', 'Do piętnastego')}"><span class="extra">${L('To the 15th', 'Do 15.')} </span>⚔<span class="kbd">↵</span></button>`}</div>
-    <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`;
+    <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="${L('Save and go to the title', 'Zapisz i wróć na początek')}" aria-label="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`;
 }
 
 export function renderFacTabs(g: Game): void {

@@ -2,6 +2,7 @@
 import { L } from '../i18n';
 import { dispatch, newGame, ownedFacilities, type Action, type Game } from '../core/game';
 import { score } from '../core/game';
+import { forgetRun, readRun, writeRun } from './saves';
 
 export interface ViewState {
   facility: string;
@@ -27,6 +28,9 @@ type Listener = () => void;
 
 const HS_KEY = 'fifteenth.highscore';
 const BAR_KEY = 'fifteenth.barFolded';
+/** How long changes may wait before the run is saved, in ms: longer while a wave runs, since then it changes all the time. */
+const SAVE_AFTER = 300;
+const SAVE_AFTER_IN_WAVE = 5000;
 
 function barWasFolded(): boolean {
   try {
@@ -49,22 +53,73 @@ export class Store {
   private listeners: Listener[] = [];
   private pending = false;
   version = 0;
+  private saveTimer = 0;
+  private warned = false;
 
   start(seed: number, facility: string): void {
     this.game = newGame(seed, facility, { recordFx: true });
     this.view = { ...this.view, facility, selected: null, placing: null, placeAt: null, speed: 1, tab: 'build', showReport: false, showOutcome: false, panelFull: false, mapFull: false };
     this.changed();
+    this.saveSoon();
+  }
+
+  /** Go on with the saved run. */
+  resume(): boolean {
+    const saved = readRun();
+    if (!saved || saved === 'unreadable') return false;
+    const { game, view } = saved;
+    this.game = game;
+    const facility = view.facility ?? (ownedFacilities(game)[0]?.id || game.startFacility);
+    this.view = { ...this.view, speed: 1, tab: 'build', showReport: false, showOutcome: false, ...view, facility, selected: null, placing: null, placeAt: null, hover: null, panelFull: false, mapFull: false };
+    this.changed();
+    return true;
+  }
+
+  /** Back to the title. The run stays saved; false, and nothing happens, if this browser cannot keep it. */
+  leave(): boolean {
+    if (!this.saveNow()) return false;
+    this.game = null;
+    this.changed();
+    return true;
+  }
+
+  /** Save the run now. A finished one is not kept. Returns false if this browser does not keep it. */
+  saveNow(): boolean {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = 0;
+    if (!this.game) return true;
+    if (this.game.phase === 'gameover') {
+      forgetRun();
+      return true;
+    }
+    return writeRun(this.game, this.view);
+  }
+
+  /** Save if something changed since the last time; for when the page is about to go away. */
+  flush(): void {
+    if (this.saveTimer) this.saveNow();
+  }
+
+  private saveSoon(): void {
+    if (this.saveTimer || !this.game) return;
+    this.saveTimer = window.setTimeout(() => {
+      if (this.saveNow() || this.warned) return;
+      this.warned = true;
+      this.toast(L('This browser does not keep saved games: the run is lost when you close it', 'Ta przeglądarka nie zachowuje zapisów: gra przepadnie po zamknięciu'), 'bad');
+    }, this.game.phase === 'battle' ? SAVE_AFTER_IN_WAVE : SAVE_AFTER);
   }
 
   act(a: Action, quiet = false): boolean {
     if (!this.game) return false;
     const phaseBefore = this.game.phase;
     const r = dispatch(this.game, a);
+    if (r.ok) this.saveSoon();
     if (!r.ok && !quiet) this.toast(r.error ?? L('Not possible', 'Nie da się'), 'bad');
     if (this.game.phase !== phaseBefore && phaseBefore === 'battle') {
       this.view.showReport = true;
       this.view.speed = Math.max(1, this.view.speed);
       if (this.game.phase === 'gameover') this.saveHighScore();
+      this.saveNow(); // a wave's end is not left to the slow timer
     }
     if (a.type === 'chooseEvent' && r.ok) {
       // A story tells what happened; an everyday event only says what it brought.
@@ -97,6 +152,7 @@ export class Store {
     else if (v.mapFull) v = { ...v, panelFull: false };
     Object.assign(this.view, v);
     this.changed();
+    this.saveSoon();
   }
 
   foldBar(folded: boolean): void {
@@ -137,13 +193,13 @@ export class Store {
     }
   }
 
-  saveHighScore(): void {
-    if (!this.game) return;
-    const s = score(this.game);
+  saveHighScore(g = this.game): void {
+    if (!g) return;
+    const s = score(g);
     const prev = this.highScore();
     if (!prev || s.months > prev.months || (s.months === prev.months && s.waves > prev.waves)) {
       try {
-        localStorage.setItem(HS_KEY, JSON.stringify({ months: s.months, waves: s.waves, facility: this.game.startFacility, date: new Date().toISOString().slice(0, 10) }));
+        localStorage.setItem(HS_KEY, JSON.stringify({ months: s.months, waves: s.waves, facility: g.startFacility, date: new Date().toISOString().slice(0, 10) }));
       } catch {
         /* storage unavailable */
       }

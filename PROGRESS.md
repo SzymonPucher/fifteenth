@@ -71,3 +71,7 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 ## 2026-12-24: placing by touch
 - A finger hid the spot it tapped. A tap now only shows the machine, the map comes closer, and four arrows along the map's axes move it a tenth of a field at a time (hold to keep moving). Confirm at the bottom of the screen places it; when it may not stand there the bar says why. Afterwards the map returns to the view before.
 - Dragging pans the map while placing by touch. Move on a placed machine starts from where it stands. A mouse still places with one click.
+
+## 2026-12-25: runs are saved
+- The run is saved on the player's device and the title screen offers to continue it, a wave in progress included. The menu button leads to the title and no longer ends the run. Starting a new run over a saved one takes a second press.
+- A late save with every machine in a wave and 3,000 items is under 300 KB; browsers keep about 5 MB.
