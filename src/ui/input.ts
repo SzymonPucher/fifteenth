@@ -253,7 +253,7 @@ export function onKey(ev: KeyboardEvent): void {
       else if (store.view.showReport) store.set({ showReport: false });
       else store.act({ type: 'advanceToDelivery' });
       break;
-    case 'Enter': if (!battle && store.view.placeAt) { ev.preventDefault(); confirmPlace(); } else if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
+    case 'Enter': if (store.view.placeAt) { ev.preventDefault(); confirmPlace(); } else if (!battle && !store.view.showReport) toWave(); else if (store.view.showReport && g.phase !== 'gameover') store.set({ showReport: false }); break;
     case 'n': case 'N': if (!battle) store.act({ type: 'advance', days: 1 }); break;
     case 'p': case 'P': placeNext(); break;
     case 'Escape': store.set({ placing: null, selected: null, panelFull: false, mapFull: false }); break;

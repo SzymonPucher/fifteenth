@@ -9,7 +9,7 @@ import { machineStats } from '../core/stats';
 import { bestFits, itemScore } from '../core/itemscore';
 import { SLOTS, type FacilityState, type ItemInstance, type ItemSlot, type Machine, type MachineDef, type Slot } from '../core/types';
 import { store } from './store';
-import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, itemStats, machineLine, trickLine, PAGE, pct, sel } from './html';
+import { $, BIOME_COLORS, esc, img, itemCell, itemDetail, itemStats, machineLine, trickLine, PAGE, pct, put, sel } from './html';
 
 export function renderPanel(g: Game): void {
   const v = store.view;
@@ -28,8 +28,9 @@ export function renderPanel(g: Game): void {
   }
   const scroll = document.querySelector('#panel .pbody')?.scrollTop ?? 0;
   const queueScroll = [...document.querySelectorAll<HTMLElement>('#panel .queue')].map((q) => [q.dataset.shop, q.scrollTop] as const);
-  $('panel').innerHTML = `<div class="tabs">${tab('build', L('Build', 'Budowa'))}${tab('depot', L('Machines', 'Maszyny'), waiting)}${tab('items', L('Items', 'Rzeczy'), g.inventory.length)}${tab('market', L('Market', 'Targ'))}${tab('contracts', L('Map', 'Mapa'))}${tab('log', L('Log', 'Dziennik'))}<button class="fullbtn" data-act="panelfull" title="${v.panelFull ? L('Back to the map', 'Wróć do mapy') : L('Full screen', 'Pełny ekran')}" aria-label="${v.panelFull ? L('Back to the map', 'Wróć do mapy') : L('Full screen', 'Pełny ekran')}">${v.panelFull ? '✕' : '⤢'}</button></div>
-    <div class="pbody">${body}</div>${inspector(g)}`;
+  const changed = put($('panel'), `<div class="tabs">${tab('build', L('Build', 'Budowa'))}${tab('depot', L('Machines', 'Maszyny'), waiting)}${tab('items', L('Items', 'Rzeczy'), g.inventory.length)}${tab('market', L('Market', 'Targ'))}${tab('contracts', L('Map', 'Mapa'))}${tab('log', L('Log', 'Dziennik'))}<button class="fullbtn" data-act="panelfull" title="${v.panelFull ? L('Back to the map', 'Wróć do mapy') : L('Full screen', 'Pełny ekran')}" aria-label="${v.panelFull ? L('Back to the map', 'Wróć do mapy') : L('Full screen', 'Pełny ekran')}">${v.panelFull ? '✕' : '⤢'}</button></div>
+    <div class="pbody">${body}</div>${inspector(g)}`);
+  if (!changed) return;
   const pb = document.querySelector('#panel .pbody');
   if (pb) pb.scrollTop = scroll;
   for (const [shop, top] of queueScroll) {
@@ -379,5 +380,5 @@ function inspector(g: Game): string {
       ${m.pos ? `<button class="btn small" data-act="move" data-id="${m.uid}">${L('Move', 'Przestaw')}</button>` : `<button class="btn small primary" data-act="place" data-id="${m.uid}">${L('Place', 'Postaw')}</button>`}
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">${L('Sell', 'Sprzedaj')}</button>
       ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)} (${transferCost(m, g.facilities[fid], f)}${coin()}, ${count(transferDays(g.facilities[fid], f), 'day', 'days', 'dzień', 'dni', 'dni')})</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">${L('Transfer', 'Przenieś')}</button>` : ''}
-    </div>` : ''}</div>`;
+    </div>` : g.phase === 'battle' && !m.pos ? `<div class="row orders" style="margin-top:6px"><button class="btn small primary" data-act="place" data-id="${m.uid}">${L('Place', 'Postaw')}</button></div>` : ''}</div>`;
 }

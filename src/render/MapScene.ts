@@ -351,10 +351,11 @@ export class MapScene extends Phaser.Scene {
   private closeUp(x: number, y: number): void {
     const z = this.world.scaleX / this.px;
     if (z >= CLOSE) return;
-    const { userZoom: zoom, pan } = this;
+    const zoom = this.userZoom;
+    const pan = { ...this.pan }; // zooming changes it in place
     const p = iso(x, y);
     this.zoomAt(this.world.x + p.x * this.world.scaleX, this.world.y + p.y * this.world.scaleX, CLOSE / z);
-    this.before = { ...(this.before ?? { zoom, pan: { ...pan } }), chosen: this.userZoom };
+    this.before = { ...(this.before ?? { zoom, pan }), chosen: this.userZoom };
   }
 
   private endCloseUp(): void {
@@ -370,7 +371,7 @@ export class MapScene extends Phaser.Scene {
   private syncArrows(): void {
     const at = store.view.placeAt;
     const m = placingMachine();
-    const show = !!at && !!m && store.game!.phase === 'planning';
+    const show = !!at && !!m && store.game!.phase !== 'gameover';
     if (show && !this.shownAt) this.closeUp(at.x, at.y);
     else if (!show) this.endCloseUp();
     const z = this.world.scaleX / this.px; // layout pixels per map pixel

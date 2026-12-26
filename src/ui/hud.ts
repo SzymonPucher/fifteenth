@@ -8,7 +8,7 @@ import { describeSeason, seasonEffects } from '../core/season';
 import { fullscreenButton } from './fullscreen';
 import { placingMachine, renderPlaceBar, touchOnly } from './placing';
 import { store } from './store';
-import { $, esc, img } from './html';
+import { $, esc, img, put } from './html';
 
 export function renderHud(g: Game): void {
   const date = dateOf(g.day);
@@ -21,7 +21,7 @@ export function renderHud(g: Game): void {
   // Buttons marked `extra` leave the bar when it is folded on a phone; in a battle, pause or resume stays.
   const speedBtn = (s: number, l: string, k: string) => `<button class="btn small ${v.speed === s ? 'active' : ''} ${s === (v.speed === 0 ? 1 : 0) ? '' : 'extra'}" data-act="speed" data-v="${s}">${l}<span class="kbd">${k}</span></button>`;
   const fold = v.barFolded ? L('Show the whole top bar', 'Pokaż cały górny pasek') : L('Fold the top bar', 'Zwiń górny pasek');
-  $('hud').innerHTML = `
+  put($('hud'), `
     <div class="hud-block">${img(`icon_${season}`)}<div><div class="hud-date">${formatDate(date)}</div><div class="hud-sub"><span class="hud-season">${Word(season)} · </span>${battle ? L('Wave now', 'Trwa fala') : daysTo === 0 ? L('Wave today', 'Fala dzisiaj') : L(`Wave in ${daysTo} day${daysTo === 1 ? '' : 's'}`, `Fala za ${count(daysTo, 'day', 'days', 'dzień', 'dni', 'dni')}`)}</div></div></div>
     <div class="hud-block">${img('icon_gold')}<span class="hud-gold">${Math.floor(g.gold)}</span></div>
     <div class="hud-block hud-score" title="${L('Score: months survived', 'Wynik: przetrwane miesiące')}"><span class="hud-sub">${L('Score', 'Wynik')}</span><b>${sc.months}</b><span class="hud-sub">${L('months', 'mies.')} · ${count(sc.waves, 'waves', 'waves', 'fala', 'fale', 'fal')}</span></div>
@@ -32,19 +32,19 @@ export function renderHud(g: Game): void {
       <button class="btn small extra" data-act="day">${L('+1 day', '+1 dzień')}<span class="kbd">N</span></button>
       <button class="btn small extra" data-act="delivery" ${g.transits.length || g.shops.some((s) => s.queue.length) ? '' : 'disabled'}>${L('Next delivery', 'Dostawa')}<span class="kbd">␣</span></button>
       <button class="btn primary small" data-act="towave" aria-label="${L('To the 15th', 'Do piętnastego')}"><span class="extra">${L('To the 15th', 'Do 15.')} </span>⚔<span class="kbd">↵</span></button>`}</div>
-    <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="${L('Save and go to the title', 'Zapisz i wróć na początek')}" aria-label="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`;
+    <div class="hud-tools">${fullscreenButton()}<button class="btn small extra" data-act="menu" title="${L('Save and go to the title', 'Zapisz i wróć na początek')}" aria-label="Menu">☰</button><button class="btn small foldbtn" data-act="foldbar" aria-expanded="${!v.barFolded}" aria-label="${fold}" title="${fold}">${v.barFolded ? '▾' : '▴'}</button></div>`);
 }
 
 export function renderFacTabs(g: Game): void {
   const list = Object.values(g.facilities).filter((f) => f.owned);
-  $('factabs').innerHTML = list.map((fs) => {
+  put($('factabs'), list.map((fs) => {
     const bt = g.battles[fs.id];
     const left = bt ? bt.enemies.filter((e) => e.alive).length + bt.spawns.length : 0;
     const waiting = fs.machines.filter((m) => !m.pos).length;
     return `<button class="ftab ${store.view.facility === fs.id ? 'on' : ''}" data-act="fac" data-id="${fs.id}" ${fs.alive ? '' : 'disabled style="opacity:.4;text-decoration:line-through"'}>
       <span class="dot ${bt && !bt.done ? 'war' : ''}" style="${fs.alive ? '' : 'background:#555'}"></span>${esc(facilityDef(fs.id).name)}
       ${bt && !bt.done ? `<span class="hud-sub">${L(`${left} left`, `zostało ${left}`)}</span>` : ''}${!bt && fs.alive && g.target === fs.id ? `<span class="tag warn" title="${L('The main force marches here this month', 'W tym miesiącu idą tu główne siły')}">⚔ ${L('main force', 'główne siły')}</span>` : ''}${waiting ? `<span class="tag warn">${L(`${waiting} to place`, `do postawienia: ${waiting}`)}</span>` : ''}</button>`;
-  }).join('') + `<button class="ftab" data-act="tab" data-v="contracts">+ ${L('Contract', 'Kontrakt')}</button>`;
+  }).join('') + `<button class="ftab" data-act="tab" data-v="contracts">+ ${L('Contract', 'Kontrakt')}</button>`);
 }
 
 export function renderStageHud(g: Game): void {
@@ -52,7 +52,9 @@ export function renderStageHud(g: Game): void {
   const bt = g.battles[fid];
   let html = '';
   renderPlaceBar();
-  if (bt) {
+  // By touch the map needs the room for the machine and its arrows.
+  const byTouch = !!placingMachine() && (!!store.view.placeAt || touchOnly());
+  if (bt && !byTouch) {
     const alive = bt.enemies.filter((e) => e.alive);
     const counts = new Map<string, number>();
     for (const e of alive) counts.set(e.defId, (counts.get(e.defId) ?? 0) + 1);
@@ -71,8 +73,6 @@ export function renderStageHud(g: Game): void {
     }
   } else if (g.phase === 'planning') {
     const plan = g.nextWaves[fid];
-    // By touch the map needs the room for the machine and its arrows.
-    const byTouch = !!placingMachine() && (!!store.view.placeAt || touchOnly());
     if (plan && !byTouch) {
       const counts = new Map<string, number>();
       for (const grp of plan.groups) counts.set(grp.defId, (counts.get(grp.defId) ?? 0) + grp.count);
@@ -82,10 +82,13 @@ export function renderStageHud(g: Game): void {
         ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}
         ${se.length ? `<span class="muted">${esc(se.join(' · '))}</span>` : ''}</div>`;
     }
-    const fs = g.facilities[fid];
-    const waiting = fs?.machines.filter((m) => !m.pos) ?? [];
-    if (waiting.length && !store.view.placing) html += `<button class="btn primary" data-act="placenext">${L('Place', 'Postaw:')} ${esc(machineDef(waiting[0].defId).name)} (${L(`${waiting.length} waiting`, `czeka ${waiting.length}`)})<span class="kbd">P</span></button>`;
-    if (store.view.placing && !byTouch) html += `<div class="hoverbox">${L('Click the map to place. Machines must reach the road with their range; barricades go on the road.', 'Kliknij mapę, by postawić. Zasięg maszyny musi sięgać drogi; barykady stawia się na drodze.')} <button class="btn small" data-act="cancelplace">${L('Cancel', 'Anuluj')}</button></div>`;
   }
-  $('stagehud').innerHTML = html;
+  // Machines can be placed during a wave as well as before it.
+  let actions = '';
+  const fs = g.facilities[fid];
+  const waiting = fs?.machines.filter((m) => !m.pos) ?? [];
+  if (g.phase !== 'gameover' && fs?.alive && waiting.length && !placingMachine()) actions += `<button class="btn primary" data-act="placenext">${L('Place', 'Postaw:')} ${esc(machineDef(waiting[0].defId).name)} (${L(`${waiting.length} waiting`, `czeka ${waiting.length}`)})<span class="kbd">P</span></button>`;
+  if (placingMachine() && !byTouch) actions += `<div class="hoverbox">${L('Click the map to place. Machines must reach the road with their range; barricades go on the road.', 'Kliknij mapę, by postawić. Zasięg maszyny musi sięgać drogi; barykady stawia się na drodze.')} <button class="btn small" data-act="cancelplace">${L('Cancel', 'Anuluj')}</button></div>`;
+  put($('stageinfo'), html);
+  put($('stageacts'), actions);
 }

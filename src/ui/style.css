@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #stage { touch-action: none; }
 #game canvas { display: block; width: 100% !important; height: 100% !important; }
 #stagehud { position: absolute; left: 8px; bottom: 8px; right: 8px; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-#stagehud > * { pointer-events: auto; }
+#stagehud > * { display: contents; pointer-events: auto; }
 #panel { grid-area: panel; background: linear-gradient(180deg, var(--s800), var(--s900)); border-left: 2px solid var(--ink); display: flex; flex-direction: column; min-height: 0; }
 
 #mapfull { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; background: rgba(22,20,26,0.82); }

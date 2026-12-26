@@ -482,3 +482,58 @@ test('one finger drags the map and two fingers zoom it', async ({ page }, info) 
   await page.screenshot({ path: `test-results/gestures-${info.project.name}.png` });
   expect(errs).toEqual([]);
 });
+
+test('a waiting machine is placed while the wave runs', async ({ page }, info) => {
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const st = (window as any).fifteenth.store;
+    for (let i = 0; i < 20 && st.game.phase !== 'battle'; i++) st.act(st.game.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' });
+    st.set({ showOutcome: false });
+    const fs = st.game.facilities[st.view.facility];
+    fs.machines = fs.machines.filter((m: any) => m.defId === 'gatling').slice(0, 1);
+  });
+  const press = async (sel: string) => {
+    // Held as long as a real press: the page keeps redrawing under it.
+    if (info.project.name !== 'desktop') return page.locator(sel).tap();
+    await page.locator(sel).hover();
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+  };
+  await press('[data-act="placenext"]');
+  const at = await page.evaluate(async () => {
+    const { game, store: st } = (window as any).fifteenth;
+    const mod = '/src/core/placement.ts';
+    const { candidateSpots } = await import(/* @vite-ignore */ mod);
+    const fs = st.game.facilities[st.view.facility];
+    const s = candidateSpots(fs, fs.machines[0], st.game.day, 0.5)[0];
+    const w = game.scene.getScene('map').world;
+    const k = game.scale.displayScale.x;
+    const r = game.canvas.getBoundingClientRect();
+    return { x: r.x + (w.x + (s.x - s.y) * 32 * w.scaleX) / k, y: r.y + (w.y + (s.x + s.y) * 16 * w.scaleX) / k };
+  });
+  const view = () => page.evaluate(() => { const w = (window as any).fifteenth.game.scene.getScene('map').world; return [w.x, w.y, w.scaleX].map((v: number) => Math.round(v * 10) / 10); });
+  const before = await view();
+  if (info.project.name === 'desktop') await page.mouse.click(at.x, at.y);
+  else {
+    await page.touchscreen.tap(at.x, at.y);
+    await expect(page.locator('#nudge')).toHaveClass('on');
+    await page.getByRole('button', { name: 'Move up left' }).tap();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/midwave-${info.project.name}.png` });
+    await page.getByRole('button', { name: 'Confirm' }).tap();
+  }
+  const state = await page.evaluate(() => {
+    const { game: g, view } = (window as any).fifteenth.store;
+    return { phase: g.phase, placed: !!g.facilities[view.facility].machines[0].pos, fights: g.battles[view.facility]?.machines.length };
+  });
+  expect(state).toEqual({ phase: 'battle', placed: true, fights: 1 });
+  await expect.poll(view).toEqual(before); // the whole map is back in view
+  await press('[data-act="speed"][data-v="0"]');
+  await expect.poll(() => page.evaluate(() => (window as any).fifteenth.store.view.speed)).toBe(0);
+  await page.screenshot({ path: `test-results/midwave-after-${info.project.name}.png` });
+  expect(errs).toEqual([]);
+});

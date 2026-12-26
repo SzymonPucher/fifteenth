@@ -10,6 +10,15 @@ import { type ItemInstance, type ItemSlot, type MachineDef, type StatKey } from 
 import { assetUrl } from '../render/assets';
 
 export const $ = (id: string): HTMLElement => document.getElementById(id)!;
+
+const written = new WeakMap<HTMLElement, string>();
+/** Write an element's content if it changed. A wave renders all the time, and a button replaced under the mouse loses its click. */
+export function put(el: HTMLElement, html: string): boolean {
+  if (written.get(el) === html) return false;
+  written.set(el, html);
+  el.innerHTML = html;
+  return true;
+}
 export const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const pct = (v: number): string => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 export const img = (key: string, cls = ''): string => `<img class="${cls}" src="${assetUrl(key)}" alt="" draggable="false"/>`;

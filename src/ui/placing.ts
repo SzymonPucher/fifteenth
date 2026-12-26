@@ -5,7 +5,7 @@ import { facilityDef, machineDef } from '../core/content';
 import { checkPlacement, type PlaceCheck } from '../core/placement';
 import type { Machine } from '../core/types';
 import { store } from './store';
-import { esc } from './html';
+import { esc, put } from './html';
 
 /** The arrows follow the map's own axes, so a machine slides along its neighbours and along the road. */
 const ARROWS = [
@@ -38,7 +38,7 @@ export function placingMachine(): Machine | null {
 export function checkAt(x: number, y: number): PlaceCheck | null {
   const g = store.game;
   const m = placingMachine();
-  return g && m ? checkPlacement(g.facilities[store.view.facility], m, x, y, g.day) : null;
+  return g && m ? checkPlacement(g.facilities[store.view.facility], m, x, y, g.day, g.battles[store.view.facility]) : null;
 }
 
 /** Show the machine here without placing it. */
@@ -115,19 +115,19 @@ export const reach = (size: number): { x: number; y: number } => ({ x: size * 16
 
 export function renderPlaceBar(): void {
   const bar = document.getElementById('placebar')!;
-  const m = store.game?.phase === 'planning' ? placingMachine() : null;
+  const m = store.game && store.game.phase !== 'gameover' ? placingMachine() : null;
   const at = store.view.placeAt;
   const show = !!m && (!!at || touchOnly());
   bar.classList.toggle('on', show);
   if (!show) {
-    bar.innerHTML = '';
+    put(bar, '');
     return;
   }
   const d = machineDef(m!.defId);
   const c = at && checkAt(at.x, at.y);
   const where = d.placement === 'on' ? L('on the road', 'na drodze') : L('beside the road', 'obok drogi');
   const text = !c ? L(`Tap the map ${where}, then adjust with the arrows.`, `Stuknij mapę ${where}, potem popraw strzałkami.`) : c.ok ? L('Adjust with the arrows, then confirm.', 'Popraw strzałkami i zatwierdź.') : `${c.reason}.`;
-  bar.innerHTML = `<div class="grow"><b>${esc(d.name)}</b><div class="${c && !c.ok ? 'bad' : 'muted'}">${esc(text)}</div></div>
+  put(bar, `<div class="grow"><b>${esc(d.name)}</b><div class="${c && !c.ok ? 'bad' : 'muted'}">${esc(text)}</div></div>
     <button class="btn" data-act="cancelplace">${L('Cancel', 'Anuluj')}</button>
-    <button class="btn primary" data-act="confirmplace" ${c?.ok ? '' : 'disabled'}>${L('Confirm', 'Zatwierdź')}</button>`;
+    <button class="btn primary" data-act="confirmplace" ${c?.ok ? '' : 'disabled'}>${L('Confirm', 'Zatwierdź')}</button>`);
 }

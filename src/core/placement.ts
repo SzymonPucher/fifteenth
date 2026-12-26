@@ -3,6 +3,8 @@ import { L } from '../i18n';
 import { word } from '../i18n/words';
 import { balance, facilityDef, machineDef } from './content';
 import { nearestOnPath, pathOf, pointAt, pointInPoly } from './path';
+import type { Battle } from './battle/model';
+import { isBlocker } from './state';
 import { machineStats } from './stats';
 import type { FacilityState, Machine } from './types';
 
@@ -21,7 +23,8 @@ function rectOverlap(a: { x: number; y: number; w: number; h: number }, b: { x: 
   return Math.abs(a.x - b.x) * 2 < a.w + b.w - eps && Math.abs(a.y - b.y) * 2 < a.h + b.h - eps;
 }
 
-export function checkPlacement(fs: FacilityState, machine: Machine, x: number, y: number, day: number): PlaceCheck {
+/** During a wave, `bt` tells which road machines are smashed: another may take their place. */
+export function checkPlacement(fs: FacilityState, machine: Machine, x: number, y: number, day: number, bt?: Battle): PlaceCheck {
   const fac = facilityDef(fs.id);
   const map = fac.map;
   const g = pathOf(map);
@@ -38,6 +41,7 @@ export function checkPlacement(fs: FacilityState, machine: Machine, x: number, y
     for (const o of fs.machines) {
       if (o.uid === machine.uid || !o.pos) continue;
       if (machineDef(o.defId).placement !== 'on') continue;
+      if (isBlocker(machineDef(o.defId)) && bt?.machines.some((b) => b.uid === o.uid && b.dead)) continue;
       if (Math.abs((o.pathS ?? 0) - s) < ON_PATH_GAP) return { ok: false, reason: L('Too close to another road machine', 'Za blisko innej maszyny na drodze'), x: p.x, y: p.y, pathS: s };
     }
     return { ok: true, x: p.x, y: p.y, pathS: s };

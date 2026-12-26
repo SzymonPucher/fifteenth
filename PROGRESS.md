@@ -83,3 +83,9 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - Later the same day, at Szymon's request: five times the original build times instead of three, and five times the speed up to the first wave. 54 bot runs of up to 30 months: shops busy 19 to 38% of the time in the first year, 29 to 64% after it. One town: middle value 20 months. Of 18 balanced runs 9 fell by month 17, against 2 at three times and 8 at the original times.
 - A gatling and a palisade, all that fits before the first wave without the faster start, lost it in 11 of 12 test runs whatever the spots. Drowned Harbor and Clockwork Foundry take about three gatlings and a palisade, Frostbound Mine four and good spots.
 - Then, at Szymon's request, no faster start: a run begins with a gatling, a cannon and a palisade to place for free. Bots lose the first wave in 5 of 24 runs at Drowned Harbor, 9 or 10 at Clockwork Foundry and 17 or 18 at Frostbound Mine. With a gatling and a wall ordered on top, about one placement in ten holds at the mine. Runs that get past the first wave last as long as before.
+
+## 2026-12-26: placing during a wave
+- Machines waiting in the depot can be placed while a wave runs or is paused, by touch and by mouse. The rules allowed it before, but the button, the arrows and Confirm were hidden during a wave.
+- A machine that joins mid-wave shares auras with its neighbours, and a mirror finds its gun; before, both only worked for machines placed ahead of the wave. A smashed barricade no longer blocks its spot.
+- After placing by touch the map goes back to where it was; it used to end up off to one side.
+- The page redraws only what changed, so a button no longer loses a mouse click because the wave redrew it.

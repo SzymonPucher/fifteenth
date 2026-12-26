@@ -4,7 +4,7 @@ import { L } from '../i18n';
 import { word } from '../i18n/words';
 import { dateOf, fifteenth, nextWaveDay } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
-import { createBattle } from './battle';
+import { joinBattle } from './battle/setup';
 import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost, transferDays } from './economy';
 import { applyEventOption, rollEvent } from './events';
 import { processDay, stepBattles } from './flow';
@@ -159,12 +159,13 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const m = findMachine(g, a.facility, a.machine);
     if (!fs || !m || !fs.alive) return fail(L('No such machine', 'Nie ma takiej maszyny'));
     if (g.phase === 'battle' && m.pos) return fail(L('Machines cannot move during a wave', 'Maszyn nie można przestawiać w czasie fali'));
-    const c = checkPlacement(fs, m, a.x, a.y, g.day);
+    const bt = g.phase === 'battle' ? g.battles[a.facility] : undefined;
+    const c = checkPlacement(fs, m, a.x, a.y, g.day, bt);
     if (!c.ok) return fail(c.reason ?? L('Cannot place here', 'Nie można tu postawić'));
     if (!m.pos) g.stats.machinesPlaced++;
     m.pos = { x: c.x, y: c.y };
     m.pathS = c.pathS;
-    if (g.phase === 'battle') joinRunningWave(g, a.facility, m);
+    if (bt && !bt.done) joinBattle(g.rng, bt, fs, fs.machines, m.uid);
     return OK;
   },
 
@@ -334,14 +335,6 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 };
 
 // ---------- Helpers ----------
-
-/** A machine deployed from the depot mid-wave joins the fight at once. */
-function joinRunningWave(g: Game, facility: string, m: Machine): void {
-  const bt = g.battles[facility];
-  if (!bt || bt.done) return;
-  const fresh = createBattle(g.rng, facility, g.day, bt.plan, [m], { recordFx: bt.recordFx, site: g.facilities[facility], wavesHeld: bt.wavesHeld });
-  bt.machines.push(...fresh.machines);
-}
 
 /** Put a relic in one of a settlement's places (or clear it). Barricades keep the share of HP they had. */
 function changeRelic(g: Game, fs: FacilityState, place: number, it: ItemInstance | null): void {

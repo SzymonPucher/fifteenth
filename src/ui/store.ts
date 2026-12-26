@@ -130,7 +130,7 @@ export class Store {
     // Keep the view on a living facility
     if (this.game.facilities[this.view.facility] && !this.game.facilities[this.view.facility].alive) {
       const alive = ownedFacilities(this.game);
-      if (alive.length) this.view.facility = alive[0].id;
+      if (alive.length) Object.assign(this.view, { facility: alive[0].id, selected: null, placing: null, placeAt: null });
     }
     if (a.type !== 'tick') this.changed();
     else this.changedSoon();
