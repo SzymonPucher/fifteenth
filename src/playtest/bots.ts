@@ -431,9 +431,11 @@ function spendOnMachines(g: Game, rng: RngState, cfg: BotConfig, reserve: number
     if (!id) return;
     const d = machineDef(id);
     // Only order if it lands before the wave (or the wave is near anyway and nothing better to do)
-    if (bestEta + Math.ceil(d.buildDays) > wave && dateOf(g.day).day < WAVE_DAY) {
+    const arrives = (m: string): number => orderETAs(g, bestShop, { uid: -1, defId: m, facilityId: target.id, paid: 0 }).at(-1)?.day ?? Infinity;
+    // A town that is safe for now can start on something that takes until after the wave.
+    if (arrives(d.id) > wave && dateOf(g.day).day < WAVE_DAY && !canWait(g, cfg)) {
       // Try cheaper/faster machine
-      const fast = content.machines.filter((m) => machineUnlocked(g, m.id) && m.cost <= (cfg.ceiling ?? Infinity) && m.buildDays <= Math.max(0, wave - bestEta) && orderPrice(g, m.id, target.id) <= spare);
+      const fast = content.machines.filter((m) => machineUnlocked(g, m.id) && m.cost <= (cfg.ceiling ?? Infinity) && orderPrice(g, m.id, target.id) <= spare && arrives(m.id) <= wave);
       if (!fast.length) return;
       fast.sort((a, b) => b.damage * b.fireRate + (b.behavior === 'barricade' ? 20 : 0) - (a.damage * a.fireRate + (a.behavior === 'barricade' ? 20 : 0)));
       const r = dispatch(g, { type: 'order', shop: bestShop, machine: fast[0].id, facility: target.id });
@@ -554,7 +556,7 @@ function considerShop(g: Game, cfg: BotConfig): void {
   if (p === null) return;
   const busy = g.shops.every((s, i) => {
     const e = orderETAs(g, i);
-    return e.length > 0 && e[e.length - 1].day >= waveDayIndex(g) - 1;
+    return e.length > 0 && e[e.length - 1].day >= waveDayIndex(g) - 5;
   });
   const facs = heldTowns(g).length;
   const unarmed = heldTowns(g).some((fs) => plannedWorth(g, fs) < FIRST_GUNS) ? FIRST_GUNS : 0;

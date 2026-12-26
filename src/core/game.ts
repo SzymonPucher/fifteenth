@@ -10,7 +10,7 @@ import { RELIC_SLOTS, type FacilityState } from './types';
 
 export type { Action } from './actions';
 export { dispatch } from './actions';
-export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays } from './economy';
+export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, openingRush, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays } from './economy';
 export { findPlan, knowsPlan, openPlans, planBuildings } from './plans';
 export { findMachine, isBlocker, log, ownedFacilities, uid, type Game, type GameExtras, type Result } from './state';
 

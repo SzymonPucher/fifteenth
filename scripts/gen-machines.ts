@@ -6,6 +6,9 @@ import { writeFileSync } from 'node:fs';
 import type { MachineDef, Slot } from '../src/core/types';
 import { PLAN_BUILDINGS } from './plan-buildings';
 
+/** Every machine takes this many times the `buildDays` written here and in plan-buildings.ts, so that the shops limit what gets built. */
+const BUILD_TIME = 3;
+
 const ALL: Slot[] = ['weapon', 'core', 'plating', 'sensor', 'power'];
 const BARRICADE: Slot[] = ['plating', 'core'];
 
@@ -137,7 +140,8 @@ for (const v of variants) {
   if (v.set?.params) def.params = { ...(rest.params ?? {}), ...v.set.params };
   out.push(def);
 }
-out.push(...PLAN_BUILDINGS);
+out.push(...structuredClone(PLAN_BUILDINGS));
+for (const d of out) d.buildDays *= BUILD_TIME;
 
 writeFileSync(new URL('../src/data/machines.json', import.meta.url), JSON.stringify(out, null, 1));
 console.log(`wrote ${out.length} machines`);

@@ -3,7 +3,7 @@ import { L, count, forms } from '../i18n';
 import { Word, coin, word } from '../i18n/words';
 import { dateOf, formatDate, monthIndex, monthName, nextWaveDay, yearName } from '../core/calendar';
 import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
-import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, type Game } from '../core/game';
+import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, openingRush, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { machineStats } from '../core/stats';
 import { bestFits, itemScore } from '../core/itemscore';
@@ -61,7 +61,7 @@ function buildTab(g: Game): string {
   });
   const sp = shopPrice(g);
   if (sp !== null) html += `<button class="btn small" data-act="buyshop" ${g.gold < sp ? 'disabled' : ''}>${L(`Open another shop (${sp} gold): builds in parallel`, `Otwórz kolejny warsztat (${sp} zł): buduje równolegle`)}</button>`;
-  html += `<h3>${L('Order for', 'Zamówienie dla:')} ${esc(facilityDef(fid).name)}</h3><div class="muted">${L(`Production speed here ${pct(rate - 1)}. Orders go to the shop that will finish first. ⚠ marks an order that lands after the 15th.`, `Tempo produkcji tutaj ${pct(rate - 1)}. Zamówienie trafia do warsztatu, który skończy najwcześniej. ⚠ oznacza dostawę po piętnastym.`)}</div>`;
+  html += `<h3>${L('Order for', 'Zamówienie dla:')} ${esc(facilityDef(fid).name)}</h3><div class="muted">${L(`Production speed here ${pct(rate - 1)}. Orders go to the shop that will finish first. ⚠ marks an order that lands after the 15th.`, `Tempo produkcji tutaj ${pct(rate - 1)}. Zamówienie trafia do warsztatu, który skończy najwcześniej. ⚠ oznacza dostawę po piętnastym.`)}${openingRush(g.day) ? ` ${L('Until the first wave everyone helps out, so the shops work three times as fast.', 'Do pierwszej fali pomagają wszyscy, więc warsztaty pracują trzy razy szybciej.')}` : ''}</div>`;
   // Soonest shop
   let best = 0;
   let bestEnd = Infinity;
@@ -89,7 +89,7 @@ function buildTab(g: Game): string {
     const locked = list.filter((m) => !machineUnlocked(g, m.id));
     for (const d of open) {
       const price = orderPrice(g, d.id, fid);
-      const arrive = Math.max(g.day, bestEnd + 1) + Math.ceil(d.buildDays / rate) - 1;
+      const arrive = orderETAs(g, best, { uid: -1, defId: d.id, facilityId: fid, paid: 0 }).at(-1)?.day ?? Infinity;
       const late = arrive > wd;
       html += `<div class="card click ${g.gold < price ? 'dim' : ''}" data-act="order" data-id="${d.id}" data-shop="${best}" data-tip="machine:${d.id}">
         ${img(`machine_${d.id}`, 'thumb')}<div class="grow"><div class="name ${d.plan ? `r-${d.plan}` : ''}">${esc(d.name)} ${d.placement === 'on' ? `<span class="tag">${L('road', 'na drodze')}</span>` : ''}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}

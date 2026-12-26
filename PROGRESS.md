@@ -75,3 +75,8 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 ## 2026-12-25: runs are saved
 - The run is saved on the player's device and the title screen offers to continue it, a wave in progress included. The menu button leads to the title and no longer ends the run. Starting a new run over a saved one takes a second press.
 - A late save with every machine in a wave and 3,000 items is under 300 KB; browsers keep about 5 MB.
+
+## 2026-12-26: longer build times
+- Every machine takes three times as long to build. Before, the bots' shops stood idle about nine days in ten. Up to the first wave the shops work three times as fast, so the opening is as it was: without that, every test run fell to the first wave.
+- 108 bot runs of up to 30 months, before and after: shops busy 5 to 10% and 17 to 25% of the time in the first year, 8 to 14% and 20 to 39% after it. Months survived hardly changed (one town: middle value 22 and 20). Bots are still short of gold more often than of days.
+- The delivery dates in the shop now count in the seasons and events of the days ahead. Bots that are safe for now start machines that take until after the wave.

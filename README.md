@@ -51,6 +51,11 @@ Saves have to survive updates. A new field of `Game` with a default in `newGame(
 - `npm run lab -- all --purpose` shows what each machine is for: its worth against nine kinds of waves (swarm, armor, fast, fliers, healers, shields, diggers, giants, boss).
 - `npm run lab -- shop` or `-- plans` (or a list of ids) tells what a machine is worth in play, as the gold it would take to get as strong with small guns instead. The `thrifty` bot never upgrades; `npm run playtest` shows how much longer the others last.
 
+## Build times
+
+- The shops are meant to limit what gets built, so orders have to be planned ahead or more shops opened. A cannon takes 9 days, the big machines 21. `BUILD_TIME` in `scripts/gen-machines.ts` multiplies every build time; run the generator after changing it.
+- Up to the first wave the shops work three times as fast (`openingRush` in `src/data/balance.json`), otherwise a new run could only field two or three machines.
+
 ## Several towns
 
 - One town alone is not meant to last: what its waves bring in levels off (`dropSoftCap`, `dropFalloff`, `waveGoldSoftCap`), while they get tougher every month. More towns bring in more, and sharing machines makes them count twice.
