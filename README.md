@@ -54,7 +54,7 @@ Saves have to survive updates. A new field of `Game` with a default in `newGame(
 ## Build times
 
 - The shops are meant to limit what gets built, so orders have to be planned ahead or more shops opened. A cannon takes 15 days, the biggest machines 35. `BUILD_TIME` in `scripts/gen-machines.ts` multiplies every build time; run the generator after changing it.
-- Up to the first wave the shops work five times as fast (`openingRush` in `src/data/balance.json`), otherwise a new run could only field a gatling and a palisade, which lose.
+- A new run starts with a gatling, a cannon and a palisade waiting to be placed (`startingMachines` in `src/data/balance.json`), because the shops can add only one or two machines before the first wave.
 
 ## Several towns
 

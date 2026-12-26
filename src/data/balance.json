@@ -1,5 +1,6 @@
 {
   "startingGold": 330,
+  "startingMachines": ["gatling", "cannon", "palisade"],
   "machineSellRefund": 0.5,
   "orderCancelRefund": 1.0,
   "itemBuyMult": 1.5,
@@ -7,7 +8,6 @@
   "itemShopSize": 15,
   "shopCosts": [0, 300, 650, 1200, 2000],
   "shopNames": ["Brassworks Yard", "Tallow & Sons", "The Iron Choir", "Greywater Arsenal", "Spire Foundry"],
-  "openingRush": 5,
   "transferGoldPerMachine": 6,
   "transferGoldPerFootprint": 4,
   "transferDays": 3,

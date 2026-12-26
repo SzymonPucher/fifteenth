@@ -1,6 +1,6 @@
 // Build times: the shops limit what gets built, and the dates they promise hold.
 import { describe, expect, it } from 'vitest';
-import { machineDef } from '../src/core/content';
+import { balance, machineDef } from '../src/core/content';
 import { dispatch, newGame, orderETAs, productionRate, type Game } from '../src/core/game';
 import { runProduction } from '../src/core/economy';
 
@@ -20,20 +20,20 @@ function deliveries(g: Game, days: number): number[] {
 }
 
 describe('production', () => {
-  it('is five times as fast up to the first wave, and only then', () => {
+  it('starts a run with a gatling, a cannon and a palisade to place, for free', () => {
     const g = newGame(1, START);
-    expect(productionRate(g, START, 15)).toBeCloseTo(5 * productionRate(g, START, 16));
-    expect(productionRate(g, START, 366)).toBeCloseTo(productionRate(g, START, 16));
+    expect(g.facilities[START].machines.map((m) => [m.defId, m.pos])).toEqual([['gatling', null], ['cannon', null], ['palisade', null]]);
+    expect(g.gold).toBe(balance().startingGold);
   });
 
-  it('delivers on the promised days, across the first wave and into spring', () => {
+  it('delivers on the promised days, from winter into spring and summer', () => {
     const g = newGame(1, START);
     g.gold = 1e6;
     g.day = 10;
     for (const m of ['cannon', 'gatling', 'cannon', 'cannon', 'gatling', 'cannon', 'cannon', 'cannon']) order(g, m);
     const promised = orderETAs(g, 0).map((e) => e.day);
     expect(promised.at(-1)).toBeGreaterThan(60);
-    expect(deliveries(g, 120)).toEqual(promised);
+    expect(deliveries(g, 200)).toEqual(promised);
   });
 
   it('tells when one more order would arrive without placing it', () => {

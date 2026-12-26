@@ -41,13 +41,13 @@ describe('calendar', () => {
 });
 
 describe('shops', () => {
-  it('builds one machine at a time; five cannons from Jan 1 are done by the 15th; a sixth takes the full 15 days', () => {
+  it('builds one machine at a time; a cannon ordered on Jan 1 is done by the 15th, a second one is not', () => {
     const g = newGame(1, 'frostbound_mine');
     g.gold = 10000;
     for (let i = 0; i < 6; i++) expect(dispatch(g, { type: 'order', shop: 0, machine: 'cannon', facility: 'frostbound_mine' }).ok).toBe(true);
     // January is winter, no build-time penalty there.
     const etas = orderETAs(g, 0).map((e) => dateOf(e.day).day);
-    expect(etas).toEqual([3, 6, 9, 12, 15, 30]);
+    expect(etas.slice(0, 2)).toEqual([15, 30]);
   });
 });
 

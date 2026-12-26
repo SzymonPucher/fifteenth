@@ -96,8 +96,7 @@ describe('moving machines', () => {
   it('stops time when they arrive, and they take their old place when they come back', () => {
     const g = twoTowns();
     const town = g.facilities[HOME];
-    dispatch(g, { type: 'order', shop: 0, machine: 'gatling', facility: HOME });
-    while (!town.machines.length) { if (g.pendingEvent) dispatch(g, { type: 'chooseEvent', option: 0 }); else dispatch(g, { type: 'advanceToDelivery' }); }
+    town.machines.length = 1; // the gatling every run starts with
     const m = town.machines[0];
     const spot = candidateSpots(town, m, g.day, 0.5)[0];
     dispatch(g, { type: 'place', facility: HOME, machine: m.uid, x: spot.x, y: spot.y });

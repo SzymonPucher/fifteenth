@@ -1,6 +1,6 @@
 // Prices, unlocks and shop production: everything that turns gold and days into machines.
 import { L } from '../i18n';
-import { dateOf, monthIndex, WAVE_DAY } from './calendar';
+import { dateOf, monthIndex } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { seasonEffects } from './season';
 import { log, uid, type Game } from './state';
@@ -66,9 +66,6 @@ export function machineUnlocked(g: Game, machine: string): boolean {
 
 // ---------- Production ----------
 
-/** Before the very first wave everyone lends a hand, so a run can open with more than a few machines. */
-export const openingRush = (day: number): boolean => day <= WAVE_DAY;
-
 /** What the machines and relics of a town add to production; the same on every day until something changes there. */
 function townProduction(g: Game, facility: string): { speed: number; noSeason: boolean } {
   const fs = g.facilities[facility];
@@ -83,8 +80,7 @@ export function productionRate(g: Game, facility: string, day = g.day, town = to
   const se = seasonEffects(facility, day);
   let prod = town.speed;
   for (const mod of g.modifiers) if (mod.kind === 'production' && mod.untilDay >= day) prod += mod.value;
-  const rush = openingRush(day) ? balance().openingRush : 1;
-  return rush * Math.max(0.2, (1 + Math.min(1.5, prod) + se.productionSpeed) / (1 + (town.noSeason ? Math.min(0, se.buildTime) : se.buildTime)));
+  return Math.max(0.2, (1 + Math.min(1.5, prod) + se.productionSpeed) / (1 + (town.noSeason ? Math.min(0, se.buildTime) : se.buildTime)));
 }
 
 /** Predicted day each queued order completes. `extra` is one more order at the end of the queue, to see when it would. */

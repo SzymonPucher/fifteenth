@@ -244,6 +244,7 @@ test('machines are sent to the town the main force marches on', async ({ page },
     g.target = other;
     g.nextWaves[other].force = 'main';
     g.nextWaves[home].force = 'raid';
+    g.facilities[home].machines.length = 0;
     for (const defId of ['cannon', 'gatling', 'long_cannon']) g.facilities[home].machines.push({ uid: g.nextUid++, defId, items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 });
     st.set({ facility: home, tab: 'depot' });
   });
@@ -273,7 +274,7 @@ test('by touch a tap only shows the machine; arrows move it and Confirm places i
     const st = (window as any).fifteenth.store;
     const m = { uid: st.game.nextUid++, defId: 'cannon', items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 };
     st.game.pendingEvent = null;
-    st.game.facilities[st.view.facility].machines.push(m);
+    st.game.facilities[st.view.facility].machines = [m]; // without the ones a run starts with
     st.changed();
     return m.uid;
   });
@@ -371,7 +372,7 @@ test('a mouse places with one click', async ({ page }, info) => {
     const fs = st.game.facilities[st.view.facility];
     const m = { uid: st.game.nextUid++, defId: 'cannon', items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 };
     st.game.pendingEvent = null;
-    fs.machines.push(m);
+    fs.machines = [m]; // without the ones a run starts with
     st.set({ placing: m.uid });
     const s = candidateSpots(fs, m, st.game.day, 0.5)[0];
     const w = game.scene.getScene('map').world;

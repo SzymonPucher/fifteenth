@@ -3,6 +3,7 @@
 import { L } from '../i18n';
 import { dateOf, monthIndex } from './calendar';
 import { balance, content, facilityDef } from './content';
+import { deliver } from './economy';
 import { startMonth } from './flow';
 import { makeRng } from './rng';
 import { emptyStats, log, type Game } from './state';
@@ -10,7 +11,7 @@ import { RELIC_SLOTS, type FacilityState } from './types';
 
 export type { Action } from './actions';
 export { dispatch } from './actions';
-export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, openingRush, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays } from './economy';
+export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays } from './economy';
 export { findPlan, knowsPlan, openPlans, planBuildings } from './plans';
 export { findMachine, isBlocker, log, ownedFacilities, uid, type Game, type GameExtras, type Result } from './state';
 
@@ -31,6 +32,8 @@ export function newGame(seed: number, startFacility: string, opts: { recordFx?: 
     dropMultNext: 1, enemyHpNext: 1, enemySpeedNext: 1, contractDiscount: 0, itemShopDiscount: 0,
   };
   log(g, L(`You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, `Podpisano kontrakt: ${fdef.name}. Pierwsza fala nadejdzie 15 stycznia.`), 'info');
+  // What the shops can build before the first wave would not hold it, so some machines come with the contract.
+  for (const m of b.startingMachines) deliver(g, m, startFacility);
   startMonth(g);
   return g;
 }
