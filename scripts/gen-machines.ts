@@ -7,7 +7,7 @@ import type { MachineDef, Slot } from '../src/core/types';
 import { PLAN_BUILDINGS } from './plan-buildings';
 
 /** Every machine takes this many times the `buildDays` written here and in plan-buildings.ts, so that the shops limit what gets built. */
-const BUILD_TIME = 3;
+const BUILD_TIME = 5;
 
 const ALL: Slot[] = ['weapon', 'core', 'plating', 'sensor', 'power'];
 const BARRICADE: Slot[] = ['plating', 'core'];

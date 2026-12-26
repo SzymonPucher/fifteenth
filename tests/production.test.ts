@@ -20,9 +20,9 @@ function deliveries(g: Game, days: number): number[] {
 }
 
 describe('production', () => {
-  it('is three times as fast up to the first wave, and only then', () => {
+  it('is five times as fast up to the first wave, and only then', () => {
     const g = newGame(1, START);
-    expect(productionRate(g, START, 15)).toBeCloseTo(3 * productionRate(g, START, 16));
+    expect(productionRate(g, START, 15)).toBeCloseTo(5 * productionRate(g, START, 16));
     expect(productionRate(g, START, 366)).toBeCloseTo(productionRate(g, START, 16));
   });
 
@@ -45,8 +45,8 @@ describe('production', () => {
     expect(orderETAs(g, 0).at(-1)!.day).toBe(asked);
   });
 
-  it('keeps one shop from building more than a few small guns a month', () => {
+  it('keeps one shop from building more than two small guns a month', () => {
     const g = newGame(1, START);
-    expect(30 / (machineDef('cannon').buildDays / productionRate(g, START, 40))).toBeLessThan(4);
+    expect(30 / (machineDef('cannon').buildDays / productionRate(g, START, 40))).toBeLessThan(2.5);
   });
 });

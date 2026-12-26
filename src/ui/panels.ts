@@ -61,7 +61,7 @@ function buildTab(g: Game): string {
   });
   const sp = shopPrice(g);
   if (sp !== null) html += `<button class="btn small" data-act="buyshop" ${g.gold < sp ? 'disabled' : ''}>${L(`Open another shop (${sp} gold): builds in parallel`, `Otwórz kolejny warsztat (${sp} zł): buduje równolegle`)}</button>`;
-  html += `<h3>${L('Order for', 'Zamówienie dla:')} ${esc(facilityDef(fid).name)}</h3><div class="muted">${L(`Production speed here ${pct(rate - 1)}. Orders go to the shop that will finish first. ⚠ marks an order that lands after the 15th.`, `Tempo produkcji tutaj ${pct(rate - 1)}. Zamówienie trafia do warsztatu, który skończy najwcześniej. ⚠ oznacza dostawę po piętnastym.`)}${openingRush(g.day) ? ` ${L('Until the first wave everyone helps out, so the shops work three times as fast.', 'Do pierwszej fali pomagają wszyscy, więc warsztaty pracują trzy razy szybciej.')}` : ''}</div>`;
+  html += `<h3>${L('Order for', 'Zamówienie dla:')} ${esc(facilityDef(fid).name)}</h3><div class="muted">${L(`Production speed here ${pct(rate - 1)}. Orders go to the shop that will finish first. ⚠ marks an order that lands after the 15th.`, `Tempo produkcji tutaj ${pct(rate - 1)}. Zamówienie trafia do warsztatu, który skończy najwcześniej. ⚠ oznacza dostawę po piętnastym.`)}${openingRush(g.day) ? ` ${L('Until the first wave everyone helps out, so the shops work five times as fast.', 'Do pierwszej fali pomagają wszyscy, więc warsztaty pracują pięć razy szybciej.')}` : ''}</div>`;
   // Soonest shop
   let best = 0;
   let bestEnd = Infinity;
