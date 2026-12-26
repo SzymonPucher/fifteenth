@@ -89,3 +89,7 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - A machine that joins mid-wave shares auras with its neighbours, and a mirror finds its gun; before, both only worked for machines placed ahead of the wave. A smashed barricade no longer blocks its spot.
 - After placing by touch the map goes back to where it was; it used to end up off to one side.
 - The page redraws only what changed, so a button no longer loses a mouse click because the wave redrew it.
+
+## 2026-12-26: the Tally Gun
+- At Szymon's request, an expensive machine that hits harder with every kill until the wave ends: 4,000 gold, 700 damage 1.5 times a second, +10% of the base damage per kill. Only its own kills count, there is no upper limit, and the next wave starts from zero.
+- In `npm run lab -- tally --purpose` it is worth 2 to 3 times its price in small guns against most waves, much like a siege bombard, 6 against healers and 0.2 against shields. The bots know it through `worth.json`; no full bot runs were made with it.

@@ -6,6 +6,7 @@ import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '.
 import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { machineStats } from '../core/stats';
+import { tallied } from '../core/battle/specials';
 import { bestFits, itemScore } from '../core/itemscore';
 import { SLOTS, type FacilityState, type ItemInstance, type ItemSlot, type Machine, type MachineDef, type Slot } from '../core/types';
 import { store } from './store';
@@ -356,6 +357,7 @@ function inspector(g: Game): string {
   const hp = bm ? Math.round(bm.hp) : isBar ? Math.round(m.hp) : st.hp;
   const lines: string[] = [];
   if (st.damage > 0) lines.push(`${L('Damage', 'Obrażenia')} ${st.damage.toFixed(1)} × ${st.fireRate.toFixed(2)}/s`);
+  if (d.params?.tally && bm) lines.push(`${L('From kills this wave', 'Za zabitych w tej fali')} ${pct(tallied(bm))}`);
   if (st.range > 0 && !isBar) lines.push(`${L('Range', 'Zasięg')} ${st.range.toFixed(1)}${st.rangeBonusTerrain ? ` (${L('high ground', 'wzniesienie')} ${pct(st.rangeBonusTerrain)})` : ''}`);
   if (st.crit > 0) lines.push(`${L('Crit', 'Kryt.')} ${Math.round(st.crit * 100)}% ×${st.critMult}`);
   if (st.splash > 0) lines.push(`${L('Splash', 'Wybuch')} ${st.splash.toFixed(1)}`);

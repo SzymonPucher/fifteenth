@@ -16,6 +16,7 @@
 "mines":["Stawiacz min","Zakopuje w drodze ukryte ładunki. Nikt nie widzi, co go czeka."],
 "mirror":["Maszyna lustrzana","Posrebrzane tafle, które kopiują to, co strzela obok."],
 "catapult":["Katapulta na zgniłki","Niczego nie zabija. Kto umrze zgniły, zostawia coś lepszego."],
+"tally":["Rachmistrz","Na zamku ma liczydło. Każdy trup przesuwa koralik, a każdy koralik dokłada siły."],
 "long_cannon":["Długa armata","Dłuższa lufa, która sięga dalekich zakrętów."],
 "twin_cannon":["Armata dwulufowa","Dwie lufy, pięć razy mocniejszy cios i cały ten hałas."],
 "siege_bombard":["Bombarda oblężnicza","Zbudowana na zamkowe mury. Najlepiej celować w tłum przed twoim."],

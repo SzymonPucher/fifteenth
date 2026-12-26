@@ -83,6 +83,9 @@ export function spin(m: BMachine): number {
   return P.spin ? P.spin * Math.min(1, m.firing / P.spinTime) : 0;
 }
 
+/** Damage a counting gun has gained from its own kills this wave; the count starts again with the next one. */
+export const tallied = (m: BMachine): number => (tricks(m).tally ?? 0) * m.kills;
+
 /** Whom else a volley is aimed at, besides the first target. */
 export function volley(bt: Battle, m: BMachine, st: EffStats, first: BEnemy, range: number): BEnemy[] {
   const P = tricks(m);
@@ -200,6 +203,8 @@ export function lastBreath(bt: Battle, rng: RngState, e: BEnemy, src: BMachine |
     for (const o of near(1.1)) applyDamage(bt, rng, o, e.maxHp * brittle * (e.boss ? 0.2 : 1), 'frost', m, { direct: false });
   }
   const P = src ? tricks(src) : NONE;
+  // Every tenth kill it says how far it has come.
+  if (src && P.tally && src.kills % 10 === 0) say(bt, src, L(`Damage +${Math.round(tallied(src) * 100)}%`, `Obrażenia +${Math.round(tallied(src) * 100)}%`), 'crit');
   if (P.crash && e.flying) {
     fx(bt, { k: 'boom', x: e.x, y: e.y, r: 1.2, type: 'fire' });
     for (const o of near(1.2)) if (!o.flying) applyDamage(bt, rng, o, P.crash, 'physical', src, { direct: false });

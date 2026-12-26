@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBattle, stepBattle, type Battle, type BEnemy } from '../src/core/battle';
 import { spawnEnemy } from '../src/core/battle/setup';
+import { damageMult } from '../src/core/battle/machines';
 import { under } from '../src/core/battle/specials';
 import { content, facilityDef, machineDef } from '../src/core/content';
 import { pathOf, pointAt } from '../src/core/path';
@@ -58,6 +59,24 @@ describe('machine tricks', () => {
     mite.nextBurrow = Infinity;
     h.run(2);
     expect(lost(mite)).toBeGreaterThan(0);
+  });
+
+  it('a tally gun hits harder for each of its own kills, until the wave ends', () => {
+    const own = machine('tally', 12);
+    const f = new Fight(own, machine('gatling', 40, 2));
+    const [gun, other] = f.bt.machines;
+    expect(damageMult(f.bt, gun)).toBe(1);
+    f.add('iron_sentinel', 1); // the wave goes on until it is through
+    for (let i = 0; i < 10; i++) { f.add('orc_raider', 11, 1); f.run(0.8); }
+    expect(gun.kills).toBe(10);
+    expect(damageMult(f.bt, gun)).toBeCloseTo(2);
+    expect(f.said('Damage +100%')).toBe(true);
+    other.kills = 5;
+    expect(damageMult(f.bt, gun)).toBeCloseTo(2);
+    expect(damageMult(f.bt, other)).toBe(1);
+    // Kills of earlier waves do not count.
+    own.kills = 10;
+    expect(damageMult(new Fight(own).bt, new Fight(own).bt.machines[0])).toBe(1);
   });
 
   it('a siege bombard hits harder on attackers held at a wall', () => {

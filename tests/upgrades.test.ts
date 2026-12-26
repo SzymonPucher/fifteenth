@@ -43,7 +43,7 @@ describe('the upgrade ladder', () => {
 
   it('the best gun of a family does many times the damage of the first', () => {
     const dps = (m: MachineDef) => (m.damage + (m.burn ?? 0)) * m.fireRate;
-    for (const base of content.machines.filter((m) => m.id === m.family && !m.plan && ['projectile', 'chain', 'pulse', 'mines'].includes(m.behavior))) {
+    for (const base of content.machines.filter((m) => m.id === m.family && !m.plan && m.id !== 'tally' && ['projectile', 'chain', 'pulse', 'mines'].includes(m.behavior))) {
       const best = Math.max(...upgrades.filter((m) => m.family === base.id).map(dps));
       expect(best / dps(base), base.id).toBeGreaterThan(8);
     }

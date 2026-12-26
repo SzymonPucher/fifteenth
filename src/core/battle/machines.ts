@@ -8,7 +8,7 @@ import { hasEffect, type EffStats } from '../stats';
 import { applyDamage } from './damage';
 import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { grip, isPlanBehavior, planMachine } from './plans';
-import { afterHit, chillWith, afterShot, preference, put, shotBonus, shove, spin, standing, tricks, volley } from './specials';
+import { afterHit, chillWith, afterShot, preference, put, shotBonus, shove, spin, standing, tallied, tricks, volley } from './specials';
 
 export function damageMult(bt: Battle, m: BMachine): number {
   const t = bt.t;
@@ -26,7 +26,7 @@ export function damageMult(bt: Battle, m: BMachine): number {
       }
     }
   }
-  mult += m.placeDamage;
+  mult += m.placeDamage + tallied(m);
   return mult;
 }
 

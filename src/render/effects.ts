@@ -41,11 +41,11 @@ const GOO: Record<string, string> = { tar: P.umber700, glue_mortar: P.paper, rot
 /** Families that fire one long flash instead of something that travels. */
 const BEAMS = new Set(['sniper', 'mirror', 'chain']);
 /** Powder smoke at the muzzle, by family; the machines listed after it burn none. */
-const SMOKE: Record<string, number> = { cannon: 1, mortar: 1.15, sniper: 0.7, antiair: 0.6, scarecrow: 0.55, gatling: 0.45, salvo: 0.7 };
+const SMOKE: Record<string, number> = { cannon: 1, tally: 1, mortar: 1.15, sniper: 0.7, antiair: 0.6, scarecrow: 0.55, gatling: 0.45, salvo: 0.7 };
 const SMOKELESS = new Set(['railgun', 'spotter_tower', 'skyhook']);
 
 /** Milliseconds before a shot arrives; 0 for those that are there at once. */
-export const flightTime = (behavior: string): number => (behavior === 'swarm' ? 420 : behavior === 'salvo' ? 380 : LOBBED[behavior] ? 300 : behavior === 'cannon' ? 130 : 0);
+export const flightTime = (behavior: string): number => (behavior === 'swarm' ? 420 : behavior === 'salvo' ? 380 : LOBBED[behavior] ? 300 : behavior === 'cannon' || behavior === 'tally' ? 130 : 0);
 
 /** Grey puffs drifting out of a barrel. */
 function smoke(scene: Phaser.Scene, world: Phaser.GameObjects.Container, m: Muzzle, size: number, now: number, out: LiveFx[]): void {

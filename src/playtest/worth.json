@@ -15,6 +15,7 @@
   "bell": {"swarm":0.34,"armor":0.71,"fast":0.53,"fliers":0.18,"healers":1.23,"shields":1.06,"diggers":0.74,"giants":0.37,"boss":0.82},
   "mines": {"swarm":0.89,"armor":2.59,"fast":1.31,"fliers":-0.72,"healers":2.05,"shields":2.28,"diggers":0.54,"giants":1.15,"boss":2.66},
   "mirror": {"swarm":1.35,"armor":1.59,"fast":1.86,"fliers":0.98,"healers":2.29,"shields":2.43,"diggers":1.74,"giants":1.57,"boss":2.18},
+  "tally": {"swarm":2.75,"armor":2.34,"fast":2.34,"fliers":3.06,"healers":6.16,"shields":0.23,"diggers":2.92,"giants":1.99,"boss":2.75},
   "long_cannon": {"swarm":1.07,"armor":1.96,"fast":-0.57,"fliers":-0.29,"healers":2.94,"shields":2.74,"diggers":0.22,"giants":1.67,"boss":1.65},
   "twin_cannon": {"swarm":2.42,"armor":1.91,"fast":2.09,"fliers":-1.93,"healers":6.13,"shields":3.03,"diggers":1.97,"giants":1.91,"boss":2.47},
   "siege_bombard": {"swarm":2.68,"armor":3.02,"fast":2.1,"fliers":-0.36,"healers":5.93,"shields":1.26,"diggers":3.53,"giants":3.56,"boss":2.68},

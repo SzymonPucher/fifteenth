@@ -148,9 +148,9 @@ describe('content', () => {
   it('has the planned amounts', () => {
     expect(content.items.length).toBeGreaterThanOrEqual(1000);
     expect(content.items.filter((i) => i.slot === 'town').length).toBe(52);
-    expect(content.machines.length).toBe(104);
+    expect(content.machines.length).toBe(105);
     expect(content.facilities.length).toBe(10);
     expect(content.enemies.filter((e) => e.boss).length).toBe(4);
-    expect(new Set(content.machines.map((m) => m.family)).size).toBe(29);
+    expect(new Set(content.machines.map((m) => m.family)).size).toBe(30);
   });
 });

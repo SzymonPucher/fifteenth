@@ -510,6 +510,40 @@
   "flavor": "Silvered panes that copy whatever burns beside them."
  },
  {
+  "id": "tally",
+  "name": "Tally Gun",
+  "family": "tally",
+  "behavior": "projectile",
+  "placement": "off",
+  "footprint": {
+   "w": 1.5,
+   "h": 1.3
+  },
+  "cost": 4000,
+  "buildDays": 35,
+  "unlockMonth": 11,
+  "hp": 900,
+  "armor": 0.15,
+  "damage": 700,
+  "fireRate": 1.5,
+  "range": 5,
+  "damageType": "physical",
+  "targets": "both",
+  "crit": 0.05,
+  "critMult": 2,
+  "params": {
+   "tally": 0.1
+  },
+  "slots": [
+   "weapon",
+   "core",
+   "plating",
+   "sensor",
+   "power"
+  ],
+  "flavor": "An abacus sits on its breech. Every body moves a bead, every bead adds weight."
+ },
+ {
   "id": "catapult",
   "name": "Rotting-fruit Catapult",
   "family": "catapult",

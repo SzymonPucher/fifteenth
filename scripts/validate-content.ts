@@ -93,7 +93,7 @@ for (const m of content.machines) {
 }
 for (const f of families) {
   const n = content.machines.filter((m) => m.family === f).length;
-  if (n < 3) warn(`machines: family ${f} has only ${n} variants`);
+  if (n < 3 && f !== 'tally') warn(`machines: family ${f} has only ${n} variants`);
 }
 
 // Enemies

@@ -143,7 +143,8 @@
   "machine_star_battery": "machine_star_battery.webp",
   "machine_wasp_hive": "machine_wasp_hive.webp",
   "machine_bomb_dovecote": "machine_bomb_dovecote.webp",
-  "machine_clockwork_kennel": "machine_clockwork_kennel.webp"
+  "machine_clockwork_kennel": "machine_clockwork_kennel.webp",
+  "machine_tally": "machine_tally.webp"
  },
  "sheets": {
   "orc_raider": {

@@ -128,6 +128,7 @@ const TRICKS: Record<string, (p: Record<string, number>) => string> = {
   rumble: () => L('One going off sets off all those near it.', 'Jeden wybuch odpala wszystkie w pobliżu.'),
   whole: () => L("Copies the gun's tricks and item effects too.", 'Kopiuje też sztuczki działa i efekty przedmiotów.'),
   glint: () => L('One shot in five comes back three times as strong.', 'Co piąty strzał wraca trzy razy silniejszy.'),
+  tally: (p) => L(`Every attacker it kills makes it hit ${share(p.tally)} harder until the wave ends.`, `Każdy napastnik, którego zabije, wzmacnia ciosy o ${share(p.tally)} do końca fali.`),
   sick: (p) => L(`The rotten walk ${share(p.sick)} slower.`, `Zgnili chodzą o ${share(p.sick)} wolniej.`),
   rotJump: () => L('The rot jumps to others when its victim dies.', 'Gdy ofiara ginie, zgnilizna przeskakuje na innych.'),
   rotGold: (p) => L(`Every rotten one that dies pays ${p.rotGold} gold.`, `Każdy zgniły, który padnie, płaci ${p.rotGold} złota.`),
