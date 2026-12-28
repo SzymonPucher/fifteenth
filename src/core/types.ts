@@ -104,6 +104,49 @@ export interface TownBonus {
   /** Fire rate per wave the settlement has held, at most veteranMax. */
   veteran?: number;
   veteranMax?: number;
+  /** Extra crit chance, damage, fire rate and range (used by pacts). */
+  critChance?: number;
+  damage?: number;
+  fireRate?: number;
+  range?: number;
+}
+
+/** Temporary combat modifier granted by events for the next wave. */
+export interface WaveBoon {
+  label?: string;
+  critMult?: number;
+  critChance?: number;
+  armorStrip?: number;
+  chainBonus?: number;
+  burnTime?: number;
+  splashMult?: number;
+  opening?: number;
+  bossDmg?: number;
+  airDmg?: number;
+  bounty?: number;
+  tierUp?: number;
+  fireRate?: number;
+  range?: number;
+  enemySlow?: number;
+  repair?: number;
+  reviveBlockers?: number;
+  storm?: number;
+  toll?: number;
+  extraDrops?: number;
+  extraPlans?: number;
+  physical?: number;
+  explosive?: number;
+  electric?: number;
+  fire?: number;
+  frost?: number;
+}
+
+/** Permanent run-long blessing, curse, or double-edged trade-off. */
+export interface Pact {
+  id: string;
+  label: string;
+  desc: string;
+  town: Partial<TownBonus>;
 }
 
 export interface ItemDef {
@@ -266,6 +309,11 @@ export interface EventDef {
   requiresFlags?: string[];
   forbidsFlags?: string[];
   once?: boolean;
+  /** Story arc id and chapter number when part of a multi-chapter arc. */
+  arc?: string;
+  chapter?: number;
+  /** Marks the rare longer showcase events (>3 sentences). */
+  long?: boolean;
   /** Set on load for data/events.json: short everyday events that may come again. All others are stories, told once per run. */
   generic?: boolean;
   options: EventOption[];

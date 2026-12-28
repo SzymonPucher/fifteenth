@@ -4,7 +4,7 @@ import { dateOf, MONTH_NAMES, nextWaveDay } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle } from './battle';
 import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost, transferDays } from './economy';
-import { applyEventOption, rollEvent } from './events';
+import { applyEventOption, canFireEvent, rollEvent } from './events';
 import { processDay, stepBattles } from './flow';
 import { checkPlacement } from './placement';
 import { rand } from './rng';
@@ -287,7 +287,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const firstWave = nextWaveDay(g.day);
     g.nextWaves[fs.id] = planWave(g.rng, fs.id, firstWave, fs.contractDay);
     log(g, `Contract signed: ${facilityDef(a.facility).name}. Its first wave, an easy wave 1, comes on ${MONTH_NAMES[dateOf(firstWave).month]} 15th.`, 'good');
-    if (rand(g.rng) < balance().expansionEventChance) rollEvent(g, 'expansion', a.facility);
+    if (canFireEvent(g) && rand(g.rng) < balance().expansionEventChance) rollEvent(g, 'expansion', a.facility);
     return OK;
   },
 
@@ -334,7 +334,7 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 function joinRunningWave(g: Game, facility: string, m: Machine): void {
   const bt = g.battles[facility];
   if (!bt || bt.done) return;
-  const fresh = createBattle(g.rng, facility, g.day, bt.plan, [m], { recordFx: bt.recordFx, site: g.facilities[facility], wavesHeld: bt.wavesHeld });
+  const fresh = createBattle(g.rng, facility, g.day, bt.plan, [m], { recordFx: bt.recordFx, site: g.facilities[facility], wavesHeld: bt.wavesHeld, pacts: bt.pacts, waveBoons: bt.waveBoons });
   bt.machines.push(...fresh.machines);
 }
 

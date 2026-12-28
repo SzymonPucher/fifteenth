@@ -2,11 +2,12 @@
 import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle, itemsByRarity, randomRelic, stepBattle, type Battle, type BMachine } from './battle';
+import { sumPacts } from './battle/setup';
 import { deliver, runProduction } from './economy';
-import { nextScheduled, rollEvent } from './events';
+import { canFireEvent, nextScheduled, rollEvent } from './events';
 import { rand, weightedPick } from './rng';
 import { findPlan, openPlans } from './plans';
-import { isBlocker, log, ownedFacilities, uid, type Game } from './state';
+import { isBlocker, log, ownedFacilities, rollCycleEventCap, uid, type Game } from './state';
 import { machineStats, sumItemStats } from './stats';
 import { townBonus } from './town';
 import type { FacilityState, Rarity, WaveReport } from './types';
@@ -76,9 +77,8 @@ export function processDay(g: Game): boolean {
   }
   g.day++;
   if (dateOf(g.day).day === 1) startMonth(g);
-  // What earlier choices set in motion comes first.
-  if (!nextScheduled(g) && !g.pendingEvent && g.day - g.lastEventDay >= balance().eventEveryDays && dateOf(g.day).day !== WAVE_DAY) {
-    g.lastEventDay = g.day;
+  // What earlier choices set in motion comes first. Hard cap: at most 1–2 events per wave cycle.
+  if (!nextScheduled(g) && canFireEvent(g) && g.day - g.lastEventDay >= balance().eventEveryDays && dateOf(g.day).day !== WAVE_DAY) {
     if (rand(g.rng) < balance().eventChance) rollEvent(g, 'periodic');
   }
   return false;
@@ -108,16 +108,19 @@ function startWaves(g: Game): void {
   g.battles = {};
   const planMult = openPlans(g).length ? 1 + g.dry.plan : 0;
   const relicMult = 1 + g.dry.relic * 0.2;
+  const activePacts = g.pacts;
+  const activeBoons = g.waveBoons;
   for (const fs of ownedFacilities(g)) {
     let plan = g.nextWaves[fs.id];
     if (!plan || plan.month !== monthIndex(dateOf(g.day))) plan = planWave(g.rng, fs.id, g.day, fs.contractDay);
     if (g.enemyHpNext !== 1 || g.enemySpeedNext !== 1) plan = { ...plan, hpMult: plan.hpMult * g.enemyHpNext, speedMult: plan.speedMult * g.enemySpeedNext };
-    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult, relicMult });
+    g.battles[fs.id] = createBattle(g.rng, fs.id, g.day, plan, fs.machines, { recordFx: g.recordFx, dropMult: g.dropMultNext, site: fs, wavesHeld: fs.wavesSurvived, planMult, relicMult, pacts: activePacts, waveBoons: activeBoons });
     for (const grp of plan.groups) g.stats.enemySeen[grp.defId] = (g.stats.enemySeen[grp.defId] ?? 0) + grp.count;
   }
   g.dropMultNext = 1;
   g.enemyHpNext = 1;
   g.enemySpeedNext = 1;
+  g.waveBoons = [];
   log(g, `The 15th: ${Object.keys(g.battles).length} wave${Object.keys(g.battles).length === 1 ? '' : 's'} incoming.`, 'bad');
 }
 
@@ -195,6 +198,16 @@ function resolveWaves(g: Game): void {
     fs.lastWave = rep;
     reports.push(rep);
   }
+  const extraGold = g.extraWaveGoldNext;
+  g.extraWaveGoldNext = 0;
+  const firstHeld = reports.find((r) => !r.fell);
+  if (extraGold !== 0 && firstHeld) {
+    const delta = extraGold > 0 ? extraGold : Math.max(-g.gold, extraGold);
+    g.gold += delta;
+    if (delta > 0) g.stats.goldEarned += delta;
+    firstHeld.gold += delta;
+    if (delta !== 0) log(g, `Wave pledge settled: ${delta > 0 ? '+' : ''}${delta} gold.`, delta > 0 ? 'good' : 'bad');
+  }
   g.lastReports = reports;
   g.battles = {};
   g.stats.goldTimeline.push(g.gold);
@@ -206,17 +219,25 @@ function resolveWaves(g: Game): void {
   }
   g.phase = 'planning';
   g.day++;
+  g.eventsThisCycle = 0;
+  g.cycleEventCap = rollCycleEventCap(g.rng);
+  g.lastEventDay = g.day;
   if (dateOf(g.day).day === 1) startMonth(g);
   // Plan next month's waves now so the player can scout them.
   const nd = nextWaveDay(g.day);
   for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd, fs.contractDay);
 }
 
-/** Gold a settlement's relics bring in after a wave held. */
+/** Gold a settlement's relics and active pacts bring in after a wave held. */
 function townIncome(g: Game, fs: FacilityState): number {
   const t = townBonus(fs);
-  const interest = Math.min(t.interestMax ?? 0, Math.max(0, g.gold) * (t.interest ?? 0));
-  return Math.round((t.income ?? 0) + (t.incomePerWave ?? 0) * fs.wavesSurvived + interest);
+  const p = sumPacts(g.pacts);
+  const income = (t.income ?? 0) + (p.income ?? 0);
+  const incomePerWave = (t.incomePerWave ?? 0) + (p.incomePerWave ?? 0);
+  const interestRate = (t.interest ?? 0) + (p.interest ?? 0);
+  const interestMax = (t.interestMax ?? 0) + (p.interestMax ?? 0);
+  const interest = interestRate > 0 ? Math.min(interestMax, Math.max(0, g.gold) * interestRate) : 0;
+  return Math.max(0, Math.round(income + incomePerWave * fs.wavesSurvived + interest));
 }
 
 function loseFacility(g: Game, id: string): void {

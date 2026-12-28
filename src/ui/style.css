@@ -178,8 +178,15 @@ img.thumb { width: 44px; height: 44px; flex: none; }
 .dialog.event .opts { flex-shrink: 0; }
 .dialog.event .opts .btn { display: flex; align-items: center; gap: 10px; }
 .dialog.event .price { color: var(--ochre-l); font-size: 13px; text-align: right; }
+.arc-badge { display: inline-block; align-self: flex-start; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ochre-l); background: rgba(201, 151, 63, 0.14); border: 1px solid rgba(201, 151, 63, 0.45); border-radius: 999px; padding: 2px 9px; margin-bottom: 6px; }
 .follows { font-size: 13px; font-style: italic; color: var(--ochre-l); margin-top: 4px; }
-.came { flex-shrink: 0; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.25); font-size: 14px; line-height: 1.5; max-height: 30dvh; overflow-y: auto; }
+.event-status { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; }
+.came { flex-shrink: 0; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.28); font-size: 13.5px; line-height: 1.45; max-height: 30dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.came.mixed { border: 1px solid rgba(201, 151, 63, 0.35); }
+.came-line { padding: 2px 0 2px 8px; border-left: 2px solid var(--s400); }
+.came-line.good { color: var(--good); border-left-color: var(--good); }
+.came-line.bad { color: var(--bad); border-left-color: var(--bad); }
+.came-line.info { color: var(--paper-dim); border-left-color: var(--ochre); }
 
 .title { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: radial-gradient(ellipse at 30% 10%, #3b3128, var(--s900) 70%); padding: 24px 16px; }
 .title-inner { max-width: 980px; margin: 0 auto; }

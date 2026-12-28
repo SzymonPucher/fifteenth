@@ -1,11 +1,12 @@
 // Content validation: checks every data file for broken references, duplicate ids/names,
-// out-of-range numbers and maps that cannot be played. Run with `npm run validate`.
+// out-of-range numbers, event invariants, sentence lengths, numeric contracts, and maps.
+// Run with `npm run validate`.
 import { existsSync, readFileSync } from 'node:fs';
 import { content } from '../src/core/content';
 import icons from '../src/data/item-icons.json';
 import { pathOf, pointAt, pointInPoly } from '../src/core/path';
 import { optionEffects } from '../src/core/events';
-import { RARITIES, SLOTS } from '../src/core/types';
+import { RARITIES, SLOTS, type EventDef, type EventEffect, type EventOption } from '../src/core/types';
 import { enemyCost } from '../src/core/waves';
 
 const errors: string[] = [];
@@ -25,6 +26,27 @@ function dupes(kind: string, list: { id: string; name?: string }[]) {
       names.set(k, x.id);
     }
   }
+}
+
+/** Count sentences cleanly, ignoring ellipses, common abbreviations, initials, and decimals. */
+export function countSentences(raw: string): number {
+  let s = raw.replace(/\r/g, '').trim();
+  if (!s) return 0;
+  // Normalize paragraph breaks so each paragraph terminator counts.
+  s = s.replace(/\n+/g, ' ');
+  // Remove ellipses (both ASCII and Unicode).
+  s = s.replace(/\.{3,}|…/g, '');
+  // Remove decimals like 3.5 or 1.25.
+  s = s.replace(/(\d)\.(\d)/g, '$1$2');
+  // Protect common abbreviations (case-insensitive).
+  s = s.replace(/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Capt|Lt|Sgt|Col|Gen|Rev|No|Ch|vs|etc|e\.g|i\.e|p\.m|a\.m)\./gi, '$1');
+  // Protect single-letter initials followed by a space and capitalized word, e.g. "A. Marchetti".
+  s = s.replace(/\b([A-Z])\.\s+(?=[A-Z])/g, '$1 ');
+  // Protect initials like "U.S." / "B.C."
+  s = s.replace(/\b([A-Z])\.([A-Z])\./g, '$1$2');
+  // Count sentence-ending punctuation runs, allowing closing quotes/brackets after terminator.
+  const matches = s.match(/[.!?]+(?:["'”’)\]]+)?(?=\s|$)/g);
+  return matches ? matches.length : 1;
 }
 
 const biomeIds = new Set(content.biomes.map((b) => b.id));
@@ -119,7 +141,6 @@ for (const f of content.facilities) {
   for (const [x, y] of path) if (x < -1 || y < -1 || x > width + 1 || y > height + 1) err(`facility ${f.id}: path point ${x},${y} is off the map`);
   const g = pathOf(f.map);
   if (g.length < 20) warn(`facility ${f.id}: path is short (${g.length.toFixed(1)} tiles)`);
-  // The road may only pass through water, lava or ice (on bridges), never through rocks, trees and the like.
   for (let s = 0; s < g.length; s += 0.5) {
     const p = pointAt(g, s);
     const hit = features.find((ft) => !ft.buildable && !['water', 'lava', 'ice'].includes(ft.kind) && pointInPoly(p.x, p.y, ft.poly));
@@ -127,7 +148,6 @@ for (const f of content.facilities) {
   }
   const [bx, by] = path[path.length - 1];
   if (bx < 1 || by < 1 || bx > width - 1 || by > height - 1) err(`facility ${f.id}: the base sits on the map edge`);
-  // Count free buildable tiles near the road.
   let free = 0;
   for (let x = 0.5; x < width; x++)
     for (let y = 0.5; y < height; y++) {
@@ -141,45 +161,312 @@ const starters = content.facilities.filter((f) => f.tier === 'starting');
 if (starters.length !== 3) err(`facilities: expected three starting facilities, found ${starters.length}`);
 
 // Events
+const EVENT_FILES = [
+  'events.json',
+  'stories/arrivals.json',
+  'stories/machines.json',
+  'stories/omens.json',
+  'stories/places.json',
+  'stories/road.json',
+  'stories/seasons.json',
+  'stories/town.json',
+  'stories/trade.json',
+];
+const fileOfEvent = new Map<string, string>();
+const fileEvents = new Map<string, EventDef[]>();
+for (const rel of EVENT_FILES) {
+  const raw = JSON.parse(readFileSync(new URL(`../src/data/${rel}`, import.meta.url), 'utf8')) as EventDef[];
+  fileEvents.set(rel, raw);
+  for (const ev of raw) {
+    if (fileOfEvent.has(ev.id)) err(`event: duplicate id ${ev.id} (${fileOfEvent.get(ev.id)} and ${rel})`);
+    fileOfEvent.set(ev.id, rel);
+  }
+}
+
 dupes('event', content.events);
-const KNOWN = new Set(['gold', 'goldRange', 'item', 'loseItem', 'roll', 'shopClosed', 'modifier', 'nextWaveDrops', 'nextWaveHp', 'nextWaveSpeed', 'joinWave', 'cutWave', 'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule', 'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders', 'plan', 'relic']);
+const NEW_FX = new Set(['waveBoon', 'pact', 'upgradeItem', 'duplicateItem', 'finishOrder', 'swapEnemy', 'repairAllBarricades', 'extraWaveGold']);
+const KNOWN = new Set([
+  'gold', 'goldRange', 'item', 'loseItem', 'roll', 'shopClosed', 'modifier',
+  'nextWaveDrops', 'nextWaveHp', 'nextWaveSpeed', 'joinWave', 'cutWave',
+  'contractDiscount', 'itemShopDiscount', 'flag', 'unflag', 'schedule',
+  'machine', 'unlock', 'damageBarricades', 'repairBarricades', 'speedOrders',
+  'plan', 'relic',
+  ...NEW_FX,
+]);
+const WAVE_BOON_KEYS = new Set([
+  'label', 'critMult', 'critChance', 'armorStrip', 'chainBonus', 'burnTime', 'splashMult', 'opening',
+  'bossDmg', 'airDmg', 'bounty', 'tierUp', 'fireRate', 'range', 'enemySlow', 'repair',
+  'reviveBlockers', 'storm', 'toll', 'extraDrops', 'extraPlans',
+  'physical', 'explosive', 'electric', 'fire', 'frost',
+]);
+const WAVE_BOON_FRACTION_KEYS = new Set([
+  'critChance', 'armorStrip', 'splashMult', 'opening', 'bossDmg', 'airDmg', 'bounty', 'tierUp',
+  'fireRate', 'range', 'enemySlow', 'repair', 'extraDrops', 'extraPlans',
+  'physical', 'explosive', 'electric', 'fire', 'frost',
+]);
+const TOWN_BONUS_KEYS = new Set([
+  'income', 'incomePerWave', 'interest', 'interestMax', 'bounty', 'repair', 'blockerHp',
+  'blockerArmor', 'blockerRevive', 'thorns', 'highGround', 'enemySlow', 'armorStrip', 'opening',
+  'physical', 'explosive', 'electric', 'fire', 'frost', 'air', 'boss', 'burnTime', 'discount',
+  'noBlind', 'freeTransfer', 'noSeason', 'reveal', 'affinity', 'storm', 'toll', 'stomp',
+  'plans', 'tierUp', 'secondChance', 'revive', 'regen', 'veteran', 'veteranMax',
+  'critChance', 'damage', 'fireRate', 'range',
+]);
+
+function checkPlaceholders(text: string, where: string) {
+  const matches = text.match(/\{[^}]*\}/g) ?? [];
+  for (const m of matches) {
+    if (m !== '{facility}') err(`${where}: invalid placeholder ${m}`);
+  }
+  if ((text.match(/\{/g) ?? []).length !== (text.match(/\}/g) ?? []).length) {
+    err(`${where}: unmatched brace in text`);
+  }
+}
+
+function effectPolarity(fx: EventEffect): { pos: boolean; neg: boolean } {
+  let pos = false;
+  let neg = false;
+  const n = (k: string) => (typeof fx[k] === 'number' ? (fx[k] as number) : 0);
+  switch (fx.type) {
+    case 'gold': case 'extraWaveGold': if (n('amount') > 0) pos = true; if (n('amount') < 0) neg = true; break;
+    case 'goldRange': if (n('max') > 0) pos = true; if (n('min') < 0) neg = true; break;
+    case 'item': case 'relic': case 'plan': case 'machine': case 'unlock':
+    case 'upgradeItem': case 'duplicateItem': case 'finishOrder':
+    case 'contractDiscount': case 'itemShopDiscount': case 'speedOrders': case 'cutWave':
+      pos = true; break;
+    case 'loseItem': case 'shopClosed': case 'joinWave': case 'damageBarricades':
+      neg = true; break;
+    case 'repairBarricades': case 'repairAllBarricades':
+      if (n('frac') > 0) pos = true; if (n('frac') < 0) neg = true; break;
+    case 'modifier':
+      if (n('value') > 0) pos = true; if (n('value') < 0) neg = true; break;
+    case 'nextWaveHp': case 'nextWaveSpeed':
+      if (n('mult') < 1) pos = true; if (n('mult') > 1) neg = true; break;
+    case 'nextWaveDrops':
+      if (n('mult') > 1) pos = true; if (n('mult') < 1) neg = true; break;
+    case 'waveBoon':
+      for (const [k, v] of Object.entries(fx)) {
+        if (k === 'type' || k === 'label') continue;
+        if (typeof v === 'number') { if (v > 0) pos = true; if (v < 0) neg = true; }
+      }
+      break;
+    case 'pact': {
+      const town = fx.town as Record<string, unknown> | undefined;
+      if (town) for (const v of Object.values(town)) if (typeof v === 'number') { if (v > 0) pos = true; if (v < 0) neg = true; }
+      break;
+    }
+  }
+  return { pos, neg };
+}
+
+function optionIsDoubleEdged(o: EventOption): boolean {
+  let pos = false;
+  let neg = false;
+  for (const fx of optionEffects(o)) {
+    const p = effectPolarity(fx);
+    if (p.pos) pos = true;
+    if (p.neg) neg = true;
+  }
+  return pos && neg;
+}
+
 const eventIds = new Set(content.events.map((e) => e.id));
 const eventEffects = content.events.flatMap((ev) => ev.options.flatMap(optionEffects));
 const setFlags = new Set(eventEffects.filter((ef) => ef.type === 'flag').map((ef) => String(ef.flag)));
 for (const e of content.enemies) setFlags.add(`boss:${e.id}`);
 const scheduled = new Set(eventEffects.filter((ef) => ef.type === 'schedule').map((ef) => String(ef.event)));
 const usedFlags = new Set(content.events.flatMap((ev) => [...(ev.requiresFlags ?? []), ...(ev.forbidsFlags ?? []), ...ev.options.flatMap((o) => [...(o.requires ?? []), ...(o.forbids ?? [])])]));
+
+// Flag -> set of arcs that set it
+const flagArcs = new Map<string, Set<string>>();
 for (const ev of content.events) {
-  const bad = (m: string) => err(`event ${ev.id}: ${m}`);
+  if (!ev.arc) continue;
+  for (const o of ev.options) {
+    for (const fx of optionEffects(o)) {
+      if (fx.type === 'flag') {
+        const fl = String(fx.flag);
+        if (!flagArcs.has(fl)) flagArcs.set(fl, new Set());
+        flagArcs.get(fl)!.add(ev.arc);
+      }
+    }
+  }
+}
+
+// Reachability of all chain events from non-chain events
+const reachable = new Set(content.events.filter((e) => e.trigger !== 'chain').map((e) => e.id));
+const byId = new Map(content.events.map((e) => [e.id, e]));
+for (let grew = true; grew; ) {
+  grew = false;
+  for (const id of [...reachable]) {
+    const ev = byId.get(id);
+    if (!ev) continue;
+    for (const o of ev.options) {
+      for (const fx of optionEffects(o)) {
+        if (fx.type === 'schedule') {
+          const target = String(fx.event);
+          if (eventIds.has(target) && !reachable.has(target)) {
+            reachable.add(target);
+            grew = true;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Stats accumulators
+let le3Total = 0;
+let longCount = 0;
+let doubleEdgedEvents = 0;
+let newFxEvents = 0;
+const fxCounts: Record<string, number> = {};
+for (const k of NEW_FX) fxCounts[k] = 0;
+const arcStats = new Map<string, { count: number; chapters: Set<number> }>();
+let crossArcLinks = 0;
+const crossArcPairs = new Set<string>();
+
+for (const ev of content.events) {
+  const file = fileOfEvent.get(ev.id) ?? '?';
+  const bad = (m: string) => err(`event ${ev.id} (${file}): ${m}`);
   if (!ev.options.length) bad('no options');
+  checkPlaceholders(ev.title, `event ${ev.id} (${file}) title`);
+  checkPlaceholders(ev.text, `event ${ev.id} (${file}) text`);
+  const sents = countSentences(ev.text);
+  if (sents <= 3) le3Total++;
+  else if (!ev.long) bad(`text has ${sents} sentences (>3) but lacks "long": true`);
+  if (ev.long) {
+    longCount++;
+    if (sents <= 3) warn(`event ${ev.id} (${file}): marked "long": true but has only ${sents} sentence(s)`);
+  }
+
   for (const id of ev.facilities ?? []) if (!facilityIds.has(id)) bad(`unknown facility ${id}`);
   for (const id of ev.biomes ?? []) if (!biomeIds.has(id)) bad(`unknown biome ${id}`);
-  for (const fl of ev.requiresFlags ?? []) if (!setFlags.has(fl)) bad(`requires flag ${fl} that nothing sets`);
-  // Whatever the player owns and did before, there has to be a way out of the dialog.
-  if (!ev.options.some((o) => !o.cost && !o.gives && !o.requires && !o.forbids)) bad('has no option that is always open');
-  if (ev.options.filter((o) => !o.requires).length > 3) bad('more than three options');
+  for (const fl of ev.requiresFlags ?? []) {
+    if (!setFlags.has(fl)) bad(`requires flag ${fl} that nothing sets`);
+    if (ev.arc) {
+      for (const srcArc of flagArcs.get(fl) ?? []) {
+        if (srcArc !== ev.arc) { crossArcLinks++; crossArcPairs.add(`${srcArc} -> ${ev.arc} (${fl})`); }
+      }
+    }
+  }
+  if (!ev.options.some((o) => !o.cost && !o.gives && !o.requires && !o.forbids)) bad('has no option that is always open (broke-player safe)');
+  if (ev.options.filter((o) => !o.requires).length > 3) bad('more than three un-gated options');
   if (ev.trigger === 'chain' && !scheduled.has(ev.id)) bad('chain event that nothing schedules');
+  if (ev.trigger === 'chain' && !reachable.has(ev.id)) bad('chain event is orphaned (unreachable from any non-chain event)');
   if (ev.trigger !== 'chain' && scheduled.has(ev.id)) bad('is scheduled, but not a chain event');
   if (!ev.generic) {
-    if (ev.text.length < 150) warn(`event ${ev.id}: short for a story`);
+    if (ev.text.length < 100) warn(`event ${ev.id} (${file}): short for a story (${ev.text.length} chars)`);
     for (const o of ev.options) if (!o.outcome && !o.effects.some((ef) => ef.type === 'roll')) bad(`option "${o.label}" does not say what happens`);
   }
+  if (ev.arc) {
+    const a = arcStats.get(ev.arc) ?? { count: 0, chapters: new Set<number>() };
+    a.count++;
+    if (typeof ev.chapter === 'number') a.chapters.add(ev.chapter);
+    arcStats.set(ev.arc, a);
+  }
+
+  let hasDouble = false;
+  let hasNewFx = false;
   for (const o of ev.options) {
-    for (const fl of o.requires ?? []) if (!setFlags.has(fl)) bad(`option requires flag ${fl} that nothing sets`);
+    checkPlaceholders(o.label, `event ${ev.id} (${file}) option "${o.label}" label`);
+    if (o.outcome) checkPlaceholders(o.outcome, `event ${ev.id} (${file}) option "${o.label}" outcome`);
+    if (optionIsDoubleEdged(o)) hasDouble = true;
+    for (const fl of o.requires ?? []) {
+      if (!setFlags.has(fl)) bad(`option requires flag ${fl} that nothing sets`);
+      if (ev.arc) {
+        for (const srcArc of flagArcs.get(fl) ?? []) {
+          if (srcArc !== ev.arc) { crossArcLinks++; crossArcPairs.add(`${srcArc} -> ${ev.arc} (${fl})`); }
+        }
+      }
+    }
     for (const ef of optionEffects(o)) {
       if (!KNOWN.has(ef.type)) bad(`unknown effect ${ef.type}`);
+      if (NEW_FX.has(ef.type)) { hasNewFx = true; fxCounts[ef.type] = (fxCounts[ef.type] ?? 0) + 1; }
+      if (ef.type === 'roll') {
+        for (const ro of (ef.outcomes as { text: string }[])) {
+          checkPlaceholders(ro.text, `event ${ev.id} (${file}) roll text`);
+        }
+      }
       if (ef.type === 'schedule' && !eventIds.has(String(ef.event))) bad(`schedules unknown event ${String(ef.event)}`);
       if ((ef.type === 'machine' || ef.type === 'unlock') && !machineIds.has(String(ef.machine))) bad(`unknown machine ${String(ef.machine)}`);
       if ((ef.type === 'item' || ef.type === 'relic') && ef.id && !itemIds.has(String(ef.id))) bad(`unknown item ${String(ef.id)}`);
       if (ef.type === 'item' && !ef.id && ![...RARITIES, 'find', 'treasure'].includes(String(ef.rarity))) bad(`unknown rarity ${String(ef.rarity)}`);
       if ((ef.type === 'joinWave' || ef.type === 'cutWave') && ef.enemy && !enemyIds.has(String(ef.enemy))) bad(`unknown enemy ${String(ef.enemy)}`);
-      if (ef.type === 'flag' && !usedFlags.has(String(ef.flag))) warn(`event ${ev.id}: flag ${String(ef.flag)} is never looked at`);
+      if (ef.type === 'flag' && !usedFlags.has(String(ef.flag))) warn(`event ${ev.id} (${file}): flag ${String(ef.flag)} is never looked at`);
+      if (ef.type === 'waveBoon') {
+        let numericKeys = 0;
+        for (const [k, v] of Object.entries(ef)) {
+          if (k === 'type') continue;
+          if (!WAVE_BOON_KEYS.has(k)) bad(`waveBoon has unknown key "${k}"`);
+          else if (k === 'label') { if (typeof v !== 'string') bad(`waveBoon.label must be string`); }
+          else if (typeof v !== 'number' || !Number.isFinite(v)) bad(`waveBoon.${k} must be a finite number`);
+          else {
+            numericKeys++;
+            if (k === 'splashMult' && v >= 1) warn(`event ${ev.id} (${file}): waveBoon.splashMult=${v} looks like a multiplier instead of additive fraction (e.g. 0.35)`);
+            if (WAVE_BOON_FRACTION_KEYS.has(k) && Math.abs(v) > 1.0) warn(`event ${ev.id} (${file}): waveBoon.${k}=${v} looks unusually large for an additive fraction`);
+            if (k === 'extraDrops' && v >= 1) warn(`event ${ev.id} (${file}): waveBoon.extraDrops=${v} looks like a count instead of a fraction (e.g. 0.4)`);
+            if (k === 'extraPlans' && v >= 1) warn(`event ${ev.id} (${file}): waveBoon.extraPlans=${v} looks like a count instead of a fraction (e.g. 0.5)`);
+            if (k === 'critMult' && Math.abs(v) >= 2) warn(`event ${ev.id} (${file}): waveBoon.critMult=${v} looks like a total mult instead of additive bonus (e.g. 0.5)`);
+            if (k === 'chainBonus' && !Number.isInteger(v)) warn(`event ${ev.id} (${file}): waveBoon.chainBonus=${v} should be an integer`);
+            if (k === 'reviveBlockers' && !Number.isInteger(v)) warn(`event ${ev.id} (${file}): waveBoon.reviveBlockers=${v} should be an integer`);
+          }
+        }
+        if (numericKeys === 0) bad(`waveBoon has no numeric modifiers`);
+      }
+      if (ef.type === 'pact') {
+        if (!ef.id || typeof ef.id !== 'string') bad(`pact missing string id`);
+        if (!ef.label || typeof ef.label !== 'string') bad(`pact missing string label`);
+        const town = ef.town as Record<string, unknown> | undefined;
+        if (!town || typeof town !== 'object' || !Object.keys(town).length) bad(`pact "${String(ef.id)}" missing non-empty town object`);
+        else {
+          for (const [k, v] of Object.entries(town)) {
+            if (!TOWN_BONUS_KEYS.has(k)) bad(`pact "${String(ef.id)}" has unknown town key "${k}"`);
+            if (typeof v !== 'number' || !Number.isFinite(v)) bad(`pact "${String(ef.id)}".town.${k} must be a finite number`);
+          }
+        }
+      }
+      if (ef.type === 'upgradeItem' && ef.minRarity !== undefined && !RARITIES.includes(String(ef.minRarity) as never)) {
+        bad(`upgradeItem has invalid minRarity "${String(ef.minRarity)}"`);
+      }
+      if (ef.type === 'swapEnemy') {
+        if (!ef.to || !enemyIds.has(String(ef.to))) bad(`swapEnemy unknown "to" enemy "${String(ef.to)}"`);
+        if (ef.from && !enemyIds.has(String(ef.from))) bad(`swapEnemy unknown "from" enemy "${String(ef.from)}"`);
+      }
+      if (ef.type === 'repairAllBarricades' && (typeof ef.frac !== 'number' || !Number.isFinite(ef.frac))) {
+        bad(`repairAllBarricades requires finite numeric frac`);
+      }
+      if (ef.type === 'extraWaveGold' && (typeof ef.amount !== 'number' || !Number.isFinite(ef.amount) || ef.amount === 0)) {
+        bad(`extraWaveGold requires non-zero finite numeric amount`);
+      }
     }
   }
+  if (hasDouble) doubleEdgedEvents++;
+  if (hasNewFx) newFxEvents++;
 }
 
-console.log(`Content: ${content.items.length} items, ${content.machines.length} machines (${families.size} families), ${content.enemies.length} enemies, ${content.facilities.length} facilities, ${content.events.length} events.`);
+// Per-file and global sentence-length check (>=90% <= 3 sentences)
+const totalEvents = content.events.length;
+const globalLe3Pct = (le3Total / Math.max(1, totalEvents)) * 100;
+if (globalLe3Pct < 90) err(`events: only ${globalLe3Pct.toFixed(1)}% (${le3Total}/${totalEvents}) have <=3 sentences (need >=90%)`);
+const perFileReport: string[] = [];
+for (const [rel, list] of fileEvents) {
+  const le3 = list.filter((ev) => countSentences(ev.text) <= 3).length;
+  const pct = (le3 / Math.max(1, list.length)) * 100;
+  perFileReport.push(`  ${rel}: ${list.length} events | <=3 sent: ${le3}/${list.length} (${pct.toFixed(1)}%)`);
+  if (pct < 90) err(`event file ${rel}: only ${pct.toFixed(1)}% (${le3}/${list.length}) have <=3 sentences (need >=90%)`);
+}
+
+console.log(`Content: ${content.items.length} items, ${content.machines.length} machines (${families.size} families), ${content.enemies.length} enemies, ${content.facilities.length} facilities, ${totalEvents} events.`);
 console.log(`${flavorOnly} item specials are flavor text only.`);
+console.log(`Event length: ${le3Total}/${totalEvents} (${globalLe3Pct.toFixed(1)}%) <=3 sentences, ${longCount} marked long:true.`);
+for (const line of perFileReport) console.log(line);
+console.log(`Event mechanics: ${newFxEvents}/${totalEvents} (${((newFxEvents / Math.max(1, totalEvents)) * 100).toFixed(1)}%) use new effects; ${doubleEdgedEvents}/${totalEvents} (${((doubleEdgedEvents / Math.max(1, totalEvents)) * 100).toFixed(1)}%) have double-edged options.`);
+console.log(`New effect counts: ${Object.entries(fxCounts).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+console.log(`Arc coverage (${arcStats.size} arcs):`);
+for (const [arc, st] of [...arcStats.entries()].sort()) {
+  console.log(`  ${arc}: ${st.count} events, chapters [${[...st.chapters].sort((a, b) => a - b).join(', ')}]`);
+}
+console.log(`Cross-arc flag links: ${crossArcLinks} (${crossArcPairs.size} distinct): ${[...crossArcPairs].sort().slice(0, 12).join('; ')}${crossArcPairs.size > 12 ? '; ...' : ''}`);
 for (const w of warnings) console.log('warn  ' + w);
 for (const e of errors) console.log('ERROR ' + e);
 console.log(`${errors.length} errors, ${warnings.length} warnings`);

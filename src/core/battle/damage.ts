@@ -61,8 +61,8 @@ export function applyDamage(
     const fb = hasEffect(st, 'flyingBonus');
     if (fb && e.flying) amount *= 1 + Number(fb.value);
     amount *= 1 + aimedBonus(e, src!, st) + (opts.isBurn ? 0 : hitBonus(bt, src!, st, e));
-    if (e.flying && bt.town.air) amount *= 1 + bt.town.air;
-    if (e.boss && bt.town.boss) amount *= 1 + bt.town.boss;
+    if (e.flying && bt.town.air) amount *= Math.max(0.1, 1 + bt.town.air);
+    if (e.boss && bt.town.boss) amount *= Math.max(0.1, 1 + bt.town.boss);
   }
   if (e.bellHp > 0) {
     const share = def.params?.bellShare ?? 0.3;
@@ -145,7 +145,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   if (st && st.goldPerKill > 0) bt.gold += def.bounty * st.goldPerKill;
   if (e.rotUntil > t && e.timers.rotGold) bt.gold += e.timers.rotGold;
   const near = tollOnDeath(bt, e);
-  bt.gold += def.bounty * (near.bounty + (bt.town.bounty ?? 0));
+  bt.gold += def.bounty * Math.max(0, near.bounty + (bt.town.bounty ?? 0));
   swarmOn(bt, e);
   lastBreath(bt, rng, e, src);
 
@@ -228,7 +228,8 @@ function dropLoot(bt: Battle, rng: RngState, tier: number, x: number, y: number)
   }
   const weights = (b.dropTierWeights as Record<string, Record<Rarity, number>>)[String(Math.min(4, tier))];
   let rarity = weightedPick(rng, RARITIES, (r) => weights[r]);
-  if (bt.town.tierUp && rarity !== 'legendary' && chance(rng, bt.town.tierUp)) rarity = RARITIES[RARITIES.indexOf(rarity) + 1];
+  if (bt.town.tierUp && bt.town.tierUp > 0 && rarity !== 'legendary' && chance(rng, Math.min(1, bt.town.tierUp))) rarity = RARITIES[RARITIES.indexOf(rarity) + 1];
+  else if (bt.town.tierUp && bt.town.tierUp < 0 && rarity !== 'common' && chance(rng, Math.min(1, -bt.town.tierUp))) rarity = RARITIES[RARITIES.indexOf(rarity) - 1];
   const pool = itemsByRarity(rarity);
   const item = pool[Math.floor(rand(rng) * pool.length)];
   bt.drops.push(item.id);

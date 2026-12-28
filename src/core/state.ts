@@ -1,7 +1,14 @@
 // Game state shape and the small helpers every part of the reducer shares.
-import type { EventOutcome, FacilityState, GameState, Machine, MachineDef, RunStats } from './types';
+import type { EventOutcome, FacilityState, GameState, Machine, MachineDef, Pact, RunStats, WaveBoon } from './types';
+import { rand, type RngState } from './rng';
 import type { WavePlan } from './waves';
 import type { Action } from './actions';
+
+export const MAX_EVENTS_PER_CYCLE = 2;
+
+export function rollCycleEventCap(rng: RngState): number {
+  return rand(rng) < 0.55 ? 2 : 1;
+}
 
 export interface Result {
   ok: boolean;
@@ -36,6 +43,15 @@ export interface GameExtras {
   itemShopDiscount: number;
   /** Months since the last plan and the last relic: the longer, the better the odds, so that luck evens out. */
   dry: { plan: number; relic: number };
+  /** Wave-cycle pacing cap: 1 or 2 events between consecutive waves. */
+  eventsThisCycle: number;
+  cycleEventCap: number;
+  /** Temporary battle modifiers for the next wave (cleared when the wave starts). */
+  waveBoons: WaveBoon[];
+  /** Permanent run-long blessings, curses, and trade-offs. */
+  pacts: Pact[];
+  /** Flat scaled gold bonus awarded when the next wave holds (cleared after resolution). */
+  extraWaveGoldNext: number;
 }
 
 export type Game = GameState & GameExtras;

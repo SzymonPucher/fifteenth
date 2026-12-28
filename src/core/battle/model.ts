@@ -1,6 +1,6 @@
 // Battle state: the runtime shapes of enemies, machines, ground patches and visual events.
 import { balance } from '../content';
-import type { DamageType, Rarity, TownBonus } from '../types';
+import type { DamageType, Pact, Rarity, TownBonus, WaveBoon } from '../types';
 import type { EffStats } from '../stats';
 import type { WavePlan } from '../waves';
 import type { Condition } from './specials';
@@ -191,8 +191,10 @@ export interface Battle {
   /** How far along the road the foremost enemy is, 0 to 1. */
   danger: number;
   dropMult: number;
-  /** What the settlement's relics do, how many waves it has held, and what its relics still have in hand this wave. */
+  /** What the settlement's relics (plus pacts and wave boons) do, how many waves it has held, and what remains in hand this wave. */
   town: TownBonus;
+  pacts: Pact[];
+  waveBoons: WaveBoon[];
   wavesHeld: number;
   secondChances: number;
   revives: number;

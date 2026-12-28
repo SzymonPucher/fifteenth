@@ -25,6 +25,20 @@ function planFound(id: string): string {
 
 const paragraphs = (text: string): string => text.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
 
+const ARC_NAMES: Record<string, string> = {
+  ledger_of_fifteen: 'Ledger of Fifteen',
+  angler_and_deep: 'Angler & Deep',
+  ghost_machine: 'Ghost in the Machine',
+  choir_and_night: 'Choir & Night Watch',
+  backroom_store: 'Backroom Store',
+  witcher_road: 'The Road',
+};
+
+function arcLabel(arc: string, chapter?: number): string {
+  const name = ARC_NAMES[arc] ?? arc.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return chapter !== undefined ? `${name} · Ch. ${chapter}` : name;
+}
+
 /** What an option asks for, on its button. */
 function optionPrice(g: Game, o: EventOption): string {
   const parts: string[] = [];
@@ -40,14 +54,23 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   const e = eventDef(pe.defId);
   const kind = !e.generic ? '' : e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice';
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
+  const statusParts: string[] = [];
+  if (g.pacts.length) statusParts.push(`${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}`);
+  if (g.waveBoons.length) statusParts.push(`${g.waveBoons.length} wave boon${g.waveBoons.length === 1 ? '' : 's'} queued`);
   const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
-  return `<div class="dialog event"><div class="tale"><h2>${esc(eventText(pe.facilityId, e.title))}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
-    ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}<div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div></div><div class="opts">${buttons}</div></div>`;
+  return `<div class="dialog event"><div class="tale">
+    ${e.arc ? `<div class="arc-badge">${esc(arcLabel(e.arc, e.chapter))}</div>` : ''}
+    <h2>${esc(eventText(pe.facilityId, e.title))}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
+    ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}
+    <div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div>
+    ${statusParts.length ? `<div class="event-status muted">${esc(statusParts.join(' · '))}</div>` : ''}
+  </div><div class="opts">${buttons}</div></div>`;
 }
 
 function outcomeDialog(o: EventOutcome): string {
+  const mixed = o.lines.some((l) => l.tone === 'good') && o.lines.some((l) => l.tone === 'bad');
   return `<div class="dialog event"><div class="tale"><h2>${esc(o.title)}</h2><div class="story">${paragraphs(o.text)}</div>
-    ${o.lines.length ? `<div class="came">${o.lines.map((l) => `<div class="${l.tone === 'info' ? 'muted' : l.tone}">${esc(l.text)}</div>`).join('')}</div>` : ''}</div>
+    ${o.lines.length ? `<div class="came${mixed ? ' mixed' : ''}">${o.lines.map((l) => `<div class="came-line ${l.tone}">${esc(l.text)}</div>`).join('')}</div>` : ''}</div>
     <div class="opts"><button class="btn primary" data-act="closeoutcome">Carry on</button></div></div>`;
 }
 

@@ -6,7 +6,7 @@ import { rand, type RngState } from '../rng';
 import { isFireEnemy, seasonEffects } from '../season';
 import { hasEffect, machineStats } from '../stats';
 import { townBonus, type Site } from '../town';
-import type { Machine } from '../types';
+import type { Machine, Pact, TownBonus, WaveBoon } from '../types';
 import type { WavePlan } from '../waves';
 import type { BEnemy, BMachine, Battle } from './model';
 
@@ -18,20 +18,98 @@ export interface BattleOptions {
   wavesHeld?: number;
   planMult?: number;
   relicMult?: number;
+  pacts?: Pact[];
+  waveBoons?: WaveBoon[];
+}
+
+export function sumPacts(pacts: Pact[]): Partial<TownBonus> {
+  const out: Partial<TownBonus> = {};
+  for (const p of pacts) {
+    for (const [k, v] of Object.entries(p.town ?? {}) as [keyof TownBonus, number | undefined][]) {
+      if (typeof v === 'number' && Number.isFinite(v)) out[k] = (out[k] ?? 0) + v;
+    }
+  }
+  return out;
+}
+
+export function sumWaveBoons(boons: WaveBoon[]): WaveBoon {
+  const out: WaveBoon = {};
+  for (const b of boons) {
+    for (const [k, v] of Object.entries(b) as [keyof WaveBoon, unknown][]) {
+      if (k === 'label') continue;
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        (out as Record<string, number>)[k] = ((out as Record<string, number>)[k] ?? 0) + v;
+      }
+    }
+  }
+  return out;
+}
+
+function addTown(target: TownBonus, key: keyof TownBonus, val: number | undefined): void {
+  if (typeof val === 'number' && val !== 0 && Number.isFinite(val)) {
+    target[key] = (target[key] ?? 0) + val;
+  }
 }
 
 export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: BattleOptions): Battle {
   const site = opts.site ?? { id: facilityId };
-  const town = townBonus(site);
+  const pacts = opts.pacts ?? [];
+  const waveBoons = opts.waveBoons ?? [];
+  const pactTown = sumPacts(pacts);
+  const boonSum = sumWaveBoons(waveBoons);
+  const town: TownBonus = { ...townBonus(site) };
+  for (const [k, v] of Object.entries(pactTown) as [keyof TownBonus, number | undefined][]) addTown(town, k, v);
+  addTown(town, 'armorStrip', boonSum.armorStrip);
+  addTown(town, 'burnTime', boonSum.burnTime);
+  addTown(town, 'opening', boonSum.opening);
+  addTown(town, 'boss', boonSum.bossDmg);
+  addTown(town, 'air', boonSum.airDmg);
+  addTown(town, 'bounty', boonSum.bounty);
+  addTown(town, 'tierUp', boonSum.tierUp);
+  addTown(town, 'enemySlow', boonSum.enemySlow);
+  addTown(town, 'repair', boonSum.repair);
+  addTown(town, 'blockerRevive', boonSum.reviveBlockers);
+  addTown(town, 'storm', boonSum.storm);
+  addTown(town, 'toll', boonSum.toll);
+  addTown(town, 'physical', boonSum.physical);
+  addTown(town, 'explosive', boonSum.explosive);
+  addTown(town, 'electric', boonSum.electric);
+  addTown(town, 'fire', boonSum.fire);
+  addTown(town, 'frost', boonSum.frost);
+  addTown(town, 'plans', boonSum.extraPlans);
+
   const b = balance();
+  if (town.burnTime !== undefined) town.burnTime = Math.max(-b.burnDuration + 0.5, town.burnTime);
+  if (town.enemySlow !== undefined) town.enemySlow = Math.max(-0.5, Math.min(0.5, town.enemySlow));
+  if (town.blockerRevive !== undefined) town.blockerRevive = Math.max(0, town.blockerRevive);
+  if (town.storm !== undefined) town.storm = Math.max(0, town.storm);
+  if (town.toll !== undefined) town.toll = Math.max(0, town.toll);
+
   const g = pathOf(facilityDef(facilityId).map);
   const bms: BMachine[] = [];
   for (const m of machines) {
     if (!m.pos || m.destroyed) continue;
     const d = machineDef(m.defId);
-    const st = machineStats(m, site, day);
+    const st = { ...machineStats(m, site, day) };
     const isBarricade = d.behavior === 'barricade' || d.behavior === 'decoy';
-    const maxHp = st.hp;
+    // Apply pact & waveBoon machine modifiers (damageType adds on top of base machineStats which only included relic townBonus).
+    const dmgAdd = (pactTown.damage ?? 0) + (pactTown[d.damageType] ?? 0) + (boonSum[d.damageType] ?? 0);
+    if (dmgAdd) st.damage = Math.max(0, st.damage * Math.max(0.2, 1 + dmgAdd));
+    const rateAdd = (pactTown.fireRate ?? 0) + (boonSum.fireRate ?? 0);
+    if (rateAdd) st.fireRate = Math.max(0.15, st.fireRate * Math.max(0.2, 1 + rateAdd));
+    const rangeAdd = (pactTown.range ?? 0) + (boonSum.range ?? 0);
+    if (rangeAdd) st.range = Math.max(0.5, st.range * Math.max(0.4, 1 + rangeAdd));
+    const critAdd = (pactTown.critChance ?? 0) + (boonSum.critChance ?? 0);
+    if (critAdd) st.crit = Math.max(0, Math.min(0.95, st.crit + critAdd));
+    if (boonSum.critMult) st.critMult = Math.max(1, st.critMult + boonSum.critMult);
+    if (boonSum.chainBonus && (st.damage > 0 || st.chain > 0)) st.chain = Math.max(0, st.chain + Math.round(boonSum.chainBonus));
+    if (boonSum.splashMult && st.splash > 0) st.splash = Math.max(0, st.splash * Math.max(0.2, 1 + boonSum.splashMult));
+    let maxHp = st.hp;
+    if (isBarricade) {
+      if (pactTown.blockerHp) maxHp = Math.max(1, Math.round(maxHp * Math.max(0.25, 1 + pactTown.blockerHp)));
+      if (pactTown.blockerArmor) st.armor = Math.max(0, Math.min(0.75, st.armor + pactTown.blockerArmor));
+      st.hp = maxHp;
+    }
     const hp = isBarricade ? Math.min(m.hp, maxHp) : maxHp;
     bms.push({
       uid: m.uid, defId: m.defId, behavior: d.behavior, st, x: m.pos.x, y: m.pos.y,
@@ -88,10 +166,10 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
   return {
     facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], rollers: [], fx: [], recordFx: opts.recordFx,
     done: false, fell: false, leaked: 0, leakedBy: {}, kills: 0, spawned: 0, total: spawns.length + extraSpawnEstimate(plan),
-    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: opts.dropMult ?? 1,
-    town, wavesHeld: opts.wavesHeld ?? 0, secondChances: town.secondChance ?? 0, revives: town.revive ?? 0, blockerRevives: town.blockerRevive ?? 0,
-    stomped: false, nextStorm: town.storm ? 60 / town.storm : Infinity, nextToll: town.toll ? 30 / town.toll : Infinity,
-    planMult: (opts.planMult ?? 0) * (1 + (town.plans ?? 0)), plans: 0, relicMult: opts.relicMult ?? 1,
+    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: Math.max(0.1, (opts.dropMult ?? 1) + (boonSum.extraDrops ?? 0)),
+    town, pacts, waveBoons, wavesHeld: opts.wavesHeld ?? 0, secondChances: Math.max(0, town.secondChance ?? 0), revives: Math.max(0, town.revive ?? 0), blockerRevives: Math.max(0, Math.round(town.blockerRevive ?? 0)),
+    stomped: false, nextStorm: town.storm && town.storm > 0 ? 60 / town.storm : Infinity, nextToll: town.toll && town.toll > 0 ? 30 / town.toll : Infinity,
+    planMult: (opts.planMult ?? 0) * Math.max(0.1, 1 + (town.plans ?? 0)), plans: 0, relicMult: opts.relicMult ?? 1,
   };
 }
 
@@ -136,7 +214,7 @@ export function spawnEnemy(bt: Battle, rng: RngState, defId: string, s: number, 
   const p = pointAt(g, s);
   const e: BEnemy = {
     id: bt.nextId++, defId, hp, maxHp: hp, s, x: p.x, y: p.y,
-    speed: def.speed * plan.speedMult, armor: Math.min(balance().armorCap, def.armor + (def.armor > 0 ? plan.armorAdd : 0)) * (1 - (bt.town.armorStrip ?? 0)),
+    speed: def.speed * plan.speedMult, armor: Math.max(0, Math.min(balance().armorCap, Math.min(balance().armorCap, def.armor + (def.armor > 0 ? plan.armorAdd : 0)) * (1 - (bt.town.armorStrip ?? 0)))),
     flying: !!def.flying, boss: !!def.boss, escort, alive: true, slow: 0, slowUntil: 0, stunUntil: 0,
     burnDps: 0, burnUntil: 0, burnSrc: -1, rotUntil: 0, rotDrop: 0, markUntil: 0, mark: 0, shieldHit: [],
     burrowUntil: 0, nextBurrow: def.abilities.includes('burrow') ? 1 + rand(rng) * (def.params?.burrowEvery ?? 7) : Infinity,

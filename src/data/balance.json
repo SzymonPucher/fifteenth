@@ -73,9 +73,9 @@
   },
   "frostmarchAmbientCold": 0.35,
 
-  "eventEveryDays": 6,
-  "eventChance": 0.55,
-  "genericEventShare": 0.18,
+  "eventEveryDays": 8,
+  "eventChance": 0.5,
+  "genericEventShare": 0.22,
   "genericEventRest": 150,
   "findMonth": 8,
   "treasureMonth": 12,

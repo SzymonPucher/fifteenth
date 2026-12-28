@@ -1,148 +1,947 @@
 [
-  { "id": "calendar_printer", "title": "A calendar with a hole in it", "trigger": "periodic", "weight": 16, "minMonth": 5,
-    "text": "The printer in Greywater has sent the new calendars. They are beautiful, with a woodcut for every month, and every one of them goes from the fourteenth straight to the sixteenth.\n\nHe comes in person to apologize. He has set the page eleven times, he says. He puts in a fifteen, he locks the frame, he pulls the sheet, and there is a gap. 'I have been a printer for forty years,' he says. 'I have never known a number that did not want to be printed.'",
+  {
+    "id": "calendar_printer",
+    "title": "A calendar with a hole in it",
+    "trigger": "periodic",
+    "arc": "ledger_of_fifteen",
+    "chapter": 1,
+    "weight": 18,
+    "minMonth": 2,
+    "text": "The Greywater printer delivers the new calendars, and every sheet leaps straight from the fourteenth to the sixteenth. He swears he locked the fifteen in place eleven times, yet every pull leaves an oily gap. In his cellar, he admits, sits an older press that refuses to forget.",
     "options": [
-      { "label": "Ask him who printed the first one", "outcome": "He has to think. His grandfather's grandfather, he says at last. There is a cellar. He has never liked to go down there.", "effects": [ { "type": "schedule", "event": "calendar_archive", "days": 14, "spread": 6 } ] },
-      { "label": "Use the calendars as they are", "outcome": "You hang them up. It does not change anything, of course. Only on the evening of the fourteenth somebody turns the page and says: 'Good. That is that, then,' and for a moment the whole mess hall believes it.", "effects": [{"type": "modifier", "kind": "production", "value": 0.07, "days": 24}, {"type": "schedule", "event": "calendar_archive", "days": 60, "spread": 20}] } ] },
-  { "id": "calendar_archive", "title": "The printer's cellar", "trigger": "chain",
-    "text": "The oldest calendar in the cellar is four hundred and three years old. It has a fifteenth. There is a small woodcut next to it: a table, two people, a handshake. The month before that, there is nothing drawn next to the day at all. It was just a Tuesday.\n\nUnder the woodcut there is a line in tiny type. 'Signed this day at the end of the road, by the First Contractor, for the good of the Reach. Payable monthly.' The printer reads it three times. 'Payable,' he says. 'In what?'",
+      {
+        "label": "Ask to inspect the cellar press",
+        "outcome": "He hands over a brass lantern and walks two paces behind you the whole way down. Something downstairs smells of wet paper and old copper.",
+        "effects": [
+          { "type": "flag", "flag": "clerk_ally" },
+          { "type": "schedule", "event": "calendar_archive", "days": 14, "spread": 5 }
+        ]
+      },
+      {
+        "label": "Hang the calendars as printed",
+        "outcome": "On the fourteenth someone turns the page and announces the month is done, and for one warm minute the mess hall believes him. The relief keeps the shifts brisk, though the cellar stays waiting.",
+        "effects": [
+          { "type": "modifier", "kind": "production", "value": 0.08, "days": 20 },
+          { "type": "extraWaveGold", "amount": 25 },
+          { "type": "schedule", "event": "calendar_archive", "days": 45, "spread": 15 }
+        ]
+      },
+      {
+        "label": "Compare it with your Spire notes",
+        "requires": ["ledger_read"],
+        "outcome": "The missing space matches the exact margin of the ledger you read earlier. With the gap measured, your gunners know precisely when the fog breaks.",
+        "effects": [
+          { "type": "waveBoon", "label": "Measured Gap", "opening": 0.25, "critChance": 0.1 },
+          { "type": "schedule", "event": "calendar_archive", "days": 18, "spread": 5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "calendar_archive",
+    "title": "The printer's cellar",
+    "trigger": "chain",
+    "arc": "ledger_of_fifteen",
+    "chapter": 2,
+    "text": "The oldest proof sheet in the cellar is four hundred years old and carries a fifteenth beside a woodcut of two hands shaking. Beneath the ink runs a line in tiny type: 'Payable monthly at the end of the road.' The printer closes the cellar door behind you and waits for your nerve to give.",
     "options": [
-      { "label": "Look for the contract", "cost": 60, "outcome": "Contracts have copies. Copies have clerks. You put an advertisement in every newspaper in the Reach, and offer a reward for a very old piece of paper.", "effects": [ { "type": "schedule", "event": "calendar_contract", "days": 30, "spread": 12 } ] },
-      { "label": "Burn the calendar", "outcome": "It burns badly, like something wet. On the next page there would have been a sixteenth. You feel as if you had torn up a bill, and you know well enough what usually comes after that.", "effects": [{"type": "nextWaveHp", "mult": 1.19}, {"type": "item", "rarity": "find"}] } ] },
-  { "id": "calendar_contract", "title": "Clause fifteen", "trigger": "chain",
-    "text": "It is brought by a boy who will not say who sent him. It is one sheet of parchment, and the ink still smells fresh.\n\nThe First Contractor had asked for three things: that the mines be full, that the harvests be good, and that the Reach should never want for work. All of it was granted. Clause fifteen names the price. 'On the fifteenth of each month the Lender shall send for what is owed.' It does not say what that is. Beside the signature, in the same hand, is written: 'I did ask. It only smiled.'\n\nBelow, there is an address.",
+      {
+        "label": "Pay clerks to trace the contract",
+        "cost": 55,
+        "outcome": "Contracts leave copies, and copies leave irritable clerks. Your reward notice brings whispers from every market in the Reach.",
+        "effects": [
+          { "type": "flag", "flag": "ledger_read" },
+          { "type": "waveBoon", "label": "Archive Drafts", "extraPlans": 0.2 },
+          { "type": "schedule", "event": "calendar_contract", "days": 22, "spread": 8 }
+        ]
+      },
+      {
+        "label": "Initial the margin as guarantor",
+        "outcome": "Your signature dries blacker than the old ink, and every foundry ledger in {facility} hums with fresh credit. A permanent debt now sleeps beneath your town seal.",
+        "effects": [
+          { "type": "flag", "flag": "ledger_debtor" },
+          { "type": "upgradeItem" },
+          { "type": "pact", "id": "debtors_ink", "label": "Debtor's Ink", "desc": "+12% bounty & +5% crit, but -10% discount on orders.", "town": { "bounty": 0.12, "critChance": 0.05, "discount": -0.1 } },
+          { "type": "schedule", "event": "calendar_contract", "days": 16, "spread": 6 }
+        ]
+      },
+      {
+        "label": "Burn the proof sheet",
+        "outcome": "It burns slow and wet, throwing sparks that stick to the stone like tar. You gain fierce embers for the coming fight, and the irritation of whatever keeps the bill.",
+        "effects": [
+          { "type": "flag", "flag": "ledger_burned" },
+          { "type": "waveBoon", "label": "Scorched Audit", "fire": 0.25, "burnTime": 2 },
+          { "type": "nextWaveHp", "mult": 1.15 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "calendar_contract",
+    "title": "Clause fifteen",
+    "trigger": "chain",
+    "arc": "ledger_of_fifteen",
+    "chapter": 3,
+    "text": "A boy drops one fresh-smelling parchment on your desk: the First Contractor asked for full mines, rich harvests, and endless work. Clause fifteen reads simply: 'On the fifteenth each month the Lender shall collect what is owed.' An address is scribbled below in the same amused hand.",
     "options": [
-      { "label": "Go to the address", "outcome": "It is at the end of the road. You have only ever seen it from the wall. You go on the sixteenth, when it is empty, and take a sandwich with you.", "effects": [ { "type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2 } ] },
-      { "label": "Frame it, and hang it in the mess hall", "outcome": "Your people read it one after the other, with their lips moving. 'So that is all it is,' says the cook finally. 'A bill.' You would not have thought it, but it helps. People here know about bills. One pays them, or else one makes trouble.", "effects": [{"type": "nextWaveHp", "mult": 0.9}] },
-      { "label": "Send a copy down the well", "requires": ["clue_well"], "outcome": "The answer comes on blue paper. They have such a contract as well, down there. Theirs says the fourteenth. It is the same smile next to the signature. You put the two sheets on top of each other, against the light, and where the clauses do not agree there is a gap. It is not big. It is big enough for a good lawyer, or for a cannon.", "effects": [{"type": "nextWaveHp", "mult": 0.85},{"type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2}] },
-      { "label": "You have seen this table before, from the chair in the Spire", "requires": ["clue_spire"], "outcome": "You know how the conversation goes. You know what you are going to be asked, and that you will not have an answer. So this time you take the answer with you. You have three weeks to think of it, and you make a few purchases on the way.", "effects": [{"type": "item", "rarity": "find"}, {"type": "schedule", "event": "calendar_lender", "days": 30}] } ] },
-  { "id": "calendar_lender", "title": "The end of the road", "trigger": "chain",
-    "text": "There is a table there, and two chairs. The person on the other side gets up when you arrive. They are very polite. You could not say afterwards what they looked like, only that they looked tired.\n\n'You are the first who has walked here,' says the Fifteenth. 'They always wait at the other end with cannons.' It pours the tea. 'I am not angry with anybody. I only do the collecting. The Reach got what it asked for, and it has been late with the payment for four hundred years. Every month I have to send more to ask.' It turns the parchment around on the table, so that you can read it. 'You may of course look for a mistake.'",
+      {
+        "label": "Walk to the end of the road",
+        "outcome": "You leave on the sixteenth with a cold sandwich and two dry socks. Even the lookouts refuse to watch you go past the last milepost.",
+        "effects": [
+          { "type": "flag", "flag": "clerk_ally" },
+          { "type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2 }
+        ]
+      },
+      {
+        "label": "Frame it in the mess hall",
+        "outcome": "The garrison reads it with moving lips and relaxes. People here understand a bill; you pay it, or you throw a brick through its window.",
+        "effects": [
+          { "type": "waveBoon", "label": "Posted Bill", "opening": 0.22, "critChance": 0.08 },
+          { "type": "repairAllBarricades", "frac": 0.2 }
+        ]
+      },
+      {
+        "label": "Overlay the yellow map",
+        "requires": ["yellow_map"],
+        "outcome": "Between the contract margins and the impossible corridor sits a crease wide enough to drive a battery through. The next wave marches straight into that angle.",
+        "effects": [
+          { "type": "cutWave", "share": 0.18 },
+          { "type": "waveBoon", "label": "Margin Breach", "armorStrip": 0.25 },
+          { "type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2 }
+        ]
+      },
+      {
+        "label": "Run the clauses through the untouched macro",
+        "requires": ["macro_untouched"],
+        "outcome": "The ledger rattles out a neat double-entry error and cancels three weeks of clerical wait. Nobody dares ask why the machine smiled.",
+        "effects": [
+          { "type": "finishOrder" },
+          { "type": "schedule", "event": "calendar_lender", "days": 14 }
+        ]
+      },
+      {
+        "label": "Show the debtor's ink margin",
+        "requires": ["ledger_debtor"],
+        "outcome": "Seeing your own fresh signature already printed beside the clause, the boy slips you a second parcel of spares out of sheer guild respect. You head to the table holding real leverage.",
+        "effects": [
+          { "type": "duplicateItem" },
+          { "type": "schedule", "event": "calendar_lender", "days": 18 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "calendar_lender",
+    "title": "The end of the road",
+    "trigger": "chain",
+    "arc": "ledger_of_fifteen",
+    "chapter": 4,
+    "long": true,
+    "text": "At the end of the road sit a small table and two chairs. The Fifteenth rises politely when you arrive, looking tired rather than angry, and pours two cups of tea. 'Every month they wait at the other end with cannons,' it says, turning the parchment toward you. 'I only keep the books. You may look for a mistake if you like.'",
     "options": [
-      { "label": "Lay the last contractor's accounts on the table", "requires": ["clue_notebooks"], "outcome": "You have brought the notebooks. How many came, month by month, and how many were due. The Fifteenth puts on glasses. It goes down the columns with one finger. Then it goes down them again. 'He is right,' it says at last, quite softly. 'I have been counting them double since the spring of the year of the flood.' It is mortified. It insists upon giving you the stone on which it has been keeping the tally.", "effects": [{"type": "relic", "id": "REL-calendar_stone"}, {"type": "flag", "flag": "fifteenth_met"}] },
-      { "label": "Ask who paid it with a child", "requires": ["clue_cradle"], "outcome": "The cup stops halfway. 'That was not in the contract,' says the Fifteenth. 'I never asked for that. They just put him down and left.' It is silent for a long time. 'He is well. He is good at sums. He would be about nine hundred.' That night there is a light by a cradle in the hedges, and there are two people sitting next to it. The elves owe you something now, and so does the Fifteenth.", "effects": [{"type": "relic"}, {"type": "flag", "flag": "fifteenth_met"}] },
-      { "label": "Ask for a month's grace", "outcome": "'Nobody has ever asked,' says the Fifteenth, and makes a note. 'I can send fewer. I cannot send none.' On the way back you turn around once. It is clearing away the cups. It has eaten half of your sandwich, and wrapped up the other half.", "effects": [{"type": "cutWave", "share": 0.26}, {"type": "flag", "flag": "fifteenth_met"}] },
-      { "label": "Tear up the contract", "outcome": "The two halves lie on the table. The Fifteenth looks at them with something like admiration. 'He wanted to do that as well,' it says. 'It does not change anything, you know. But it will be talked about.' Then it bows. 'I shall have to send the good ones.' It lets you have what the First Contractor had left as a deposit.", "effects": [{"type": "item", "rarity": "legendary"}, {"type": "nextWaveHp", "mult": 1.4}, {"type": "flag", "flag": "fifteenth_met"}] },
-      { "label": "Tell it about the village under the ice", "requires": ["clue_valley"], "outcome": "'They locked themselves in?' it says. 'Because of me?' It looks at its hands. It had always wondered where those four hundred people had gone, they had been in the books as missing. It takes a pen, and strikes out a whole page. 'Those were never owed at all, then,' it says. 'I shall have to pay that back.' It does so, to the last penny.", "effects": [{"type": "cutWave", "share": 0.26}, {"type": "flag", "flag": "fifteenth_met"}, {"type": "gold", "amount": 175}] } ] },
-  { "id": "fifteenth_postcard", "title": "A card from the end of the road", "trigger": "periodic", "weight": 14, "requiresFlags": ["fifteenth_met"],
-    "text": "There is a picture postcard in the mail. It shows a table and two chairs. The ink smells fresh.\n\n'I hope that you are keeping well,' it says. 'I have been thinking about our talk. No one ever asks me how I am, on account of what I do. If it is not too much trouble, might I come by some time, on a day that is not mine? I would bring cake. I have never been to anybody's house on a Wednesday.'",
+      {
+        "label": "Lay the printer's tallies on the table",
+        "requires": ["clerk_ally"],
+        "outcome": "The Fifteenth traces your clerk's columns twice with one long finger and goes pink. 'I have been double-counting since the flood,' it whispers, pressing its tally stone into your palm.",
+        "effects": [
+          { "type": "relic", "id": "REL-calendar_stone" },
+          { "type": "flag", "flag": "fifteenth_met" }
+        ]
+      },
+      {
+        "label": "Name the witness from Forefathers' Eve",
+        "requires": ["chapel_witness"],
+        "outcome": "The teacup stops halfway. 'That debt was never in the terms,' it says softly. 'Those chairs should not still be empty.' That night it strikes a line clean out of the register and leaves a relic.",
+        "effects": [
+          { "type": "relic" },
+          { "type": "flag", "flag": "fifteenth_met" }
+        ]
+      },
+      {
+        "label": "Proclaim the Thirteenth Month",
+        "requires": ["month_thirteen"],
+        "outcome": "It checks its pocket watch, finds a cinnamon-stained hour that shouldn't exist, and laughs aloud. 'Clever,' it admits, folding the extra month into an hourglass for your gate.",
+        "effects": [
+          { "type": "relic", "id": "REL-hourglass" },
+          { "type": "waveBoon", "label": "Stolen Dusk", "enemySlow": 0.2 },
+          { "type": "flag", "flag": "fifteenth_met" }
+        ]
+      },
+      {
+        "label": "Ask politely for a month's grace",
+        "outcome": "'Nobody has ever asked,' says the Fifteenth, making a tidy asterisk in the margin. It cannot cancel the wave, yet it sends fewer and tucks travel coin inside your sandwich wrapper.",
+        "effects": [
+          { "type": "cutWave", "share": 0.24 },
+          { "type": "extraWaveGold", "amount": 50 },
+          { "type": "flag", "flag": "fifteenth_met" }
+        ]
+      },
+      {
+        "label": "Tear the contract in half",
+        "outcome": "It watches the halves flutter with quiet respect, then empties the First Contractor's deposit onto your lap. 'Then I shall have to send the good ones,' it says, bowing.",
+        "effects": [
+          { "type": "item", "rarity": "legendary" },
+          { "type": "pact", "id": "broken_seal", "label": "Broken Seal", "desc": "+10% all damage & +8% crit, but -15% blocker HP forever.", "town": { "damage": 0.1, "critChance": 0.08, "blockerHp": -0.15 } },
+          { "type": "nextWaveHp", "mult": 1.3 },
+          { "type": "flag", "flag": "fifteenth_met" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cinnamon_thirteenth",
+    "title": "The cinnamon dusk",
+    "trigger": "periodic",
+    "arc": "ledger_of_fifteen",
+    "chapter": 5,
+    "minMonth": 6,
+    "weight": 12,
+    "text": "Between the fourteenth and fifteenth slips an unscheduled evening smelling of cinnamon, dust, and wet chalk. The shops in {facility} stay lit all night, though every clerk seems slightly too tall for his coat. Your watch insists the date has no name.",
     "options": [
-      { "label": "Invite it for Wednesday", "outcome": "It comes on the dot, in a brown suit, and is so nervous that it shakes hands with the coat stand. It admires everything. It stays to do the dishes. At the door it says: 'I had not known that it was so nice here. I had only ever seen the outside.' The people that it sends you that month walk very slowly, and look at the houses.", "effects": [{"type": "item", "rarity": "find"}] },
-      { "label": "Write back, but keep it at the end of the road", "outcome": "You tell it about the weather, and the goose. It answers by return. You have a pen friend now, who sends you a small army once a month. It has begun to enclose small things for you in the pockets of the vanguard.", "effects": [ { "type": "nextWaveDrops", "mult": 1.6 } ] } ] },
-
-  { "id": "future_paper", "title": "Tomorrow's news, slightly singed", "trigger": "periodic", "minMonth": 2,
-    "text": "The newspaper that was pushed under your door this morning has a date on it that is five weeks away. Someone has spilled coffee on the sports page. The headline is about {facility}.\n\nIt has been folded so that you cannot see how it goes on. HEAVY ATTACK ON THE FIFTEENTH, it says. CONTRACTOR, and then comes the fold. You have a feeling that it matters a good deal how you unfold it.",
+      {
+        "label": "Trade inside the unscheduled hour",
+        "outcome": "You barter in twilight and haul home treasures that shouldn't ship until autumn. The confused shopkeepers lock their doors for two days afterward to catch up.",
+        "effects": [
+          { "type": "flag", "flag": "month_thirteen" },
+          { "type": "item", "rarity": "treasure" },
+          { "type": "finishOrder" },
+          { "type": "shopClosed", "days": 2 }
+        ]
+      },
+      {
+        "label": "Log it inside the ledger",
+        "requires": ["ledger_read"],
+        "outcome": "By writing the extra evening in black ink, you make it part of the fort's schedule. The dusk leaves a permanent shimmer along your rangefinders and slows eager feet.",
+        "effects": [
+          { "type": "flag", "flag": "month_thirteen" },
+          { "type": "pact", "id": "cinnamon_margin", "label": "Cinnamon Margin", "desc": "+8% range & +5% enemy slow, but -6% order discount.", "town": { "range": 0.08, "enemySlow": 0.05, "discount": -0.06 } }
+        ]
+      },
+      {
+        "label": "Keep your boots on and mend the walls",
+        "outcome": "You refuse to buy anything from an hour without a tax stamp. The carpenters take the extra twilight to reinforce every corner twice over.",
+        "effects": [
+          { "type": "repairAllBarricades", "frac": 0.3 },
+          { "type": "extraWaveGold", "amount": 35 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fifteenth_postcard",
+    "title": "A card from the end of the road",
+    "trigger": "periodic",
+    "arc": "ledger_of_fifteen",
+    "chapter": 5,
+    "weight": 14,
+    "requiresFlags": ["fifteenth_met"],
+    "text": "A postcard shows a table and two chairs, the ink still glossy. 'I have never visited anyone on a Wednesday,' writes the Fifteenth. 'Might I bring cake and sit inside for once?'",
     "options": [
-      { "label": "Read the article", "outcome": "CONTRACTOR COULD HAVE PREVENTED IT. Your eyes run down the column. The second gun, the damp powder, the gate that had not been shut. You read it standing up, and by the last line you have already got your boots on.", "effects": [ { "type": "nextWaveHp", "mult": 0.91 }, { "type": "schedule", "event": "future_paper_two", "afterWaves": 1, "days": 5 } ] },
-      { "label": "Read the stock market page", "outcome": "You learn that copper is going to rise, that tin is going to fall, and that there will be a great shortage of umbrellas. You act on the information. You do not read the headline. At night you do think about it.", "effects": [ { "type": "gold", "amount": 65 }, { "type": "nextWaveHp", "mult": 1.08 } ] },
-      { "label": "Light the stove with it", "outcome": "You would rather not know. It burns with a blue flame, and for an instant the word HERO stands in the ashes. Or it could have been HERON. It is a word with some of those letters, in any case, and then it crumbles.", "effects": [{"type": "modifier", "kind": "production", "value": 0.05, "days": 15}] } ] },
-  { "id": "future_paper_two", "title": "Corrections and clarifications", "trigger": "chain",
-    "text": "There is a letter in the mail from the editor of a newspaper that will be founded in eleven years.\n\n'Dear Sir or Madam. In our issue of the sixteenth we reported on the fall of {facility}. We now understand that this did not occur. We regret the error, and have had to pulp the entire edition. Our delivery boy has admitted that he has been putting papers through your door by mistake, as he is bad with years. Please return any copies. We enclose a stamp.'",
+      {
+        "label": "Invite it for Wednesday",
+        "outcome": "It shakes hands with the coat stand and washes the cups before leaving. All month its vanguard walks slowly down the road, craning to admire your shutters.",
+        "effects": [
+          { "type": "item", "rarity": "find" },
+          { "type": "waveBoon", "label": "Polite Vanguard", "enemySlow": 0.18, "extraDrops": 0.3 }
+        ]
+      },
+      {
+        "label": "Keep a polite correspondence",
+        "outcome": "You send back weather notes and a recipe for mustard. It replies by slipping better salvage and brighter coin into the pockets of its front rank.",
+        "effects": [
+          { "type": "waveBoon", "label": "Pen-Pal Bounty", "bounty": 0.25, "tierUp": 0.2 },
+          { "type": "extraWaveGold", "amount": 45 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "night_shift_rules",
+    "title": "Seven rules for the night shift",
+    "trigger": "periodic",
+    "arc": "choir_and_night",
+    "chapter": 1,
+    "minMonth": 1,
+    "weight": 16,
+    "text": "Someone nailed a grease-stained list of seven rules inside the guardhouse at {facility}. Most forbid counting the lanterns or answering footsteps outside the gate after two. Rule six has been overwritten twice in shaking pencil: 'Do not look inside the bell.'",
     "options": [
-      { "label": "Return the paper, with a note of thanks for the boy", "outcome": "The boy writes back himself. He is twelve, or he will be. He is very glad, he writes, as he lives there. He has put in something from the yard, where it has been lying about, and where nobody knows anymore what it was for.", "effects": [ { "type": "item", "rarity": "treasure" } ] },
-      { "label": "Subscribe", "cost": 75, "outcome": "It comes irregularly, and not in order. You learn who is going to win the regatta, how you will like your grandchildren, and what is going to be invented. That last page you cut out.", "effects": [ { "type": "plan" } ] } ] },
-
-  { "id": "crow_parliament", "title": "The honorable members", "trigger": "periodic", "minMonth": 1,
-    "text": "There are six hundred crows on the roofs of {facility}. They sit in two blocks with an aisle in between. One after the other they get up, say something, and are heckled. It is evidently a debate. It has been going on since Monday.\n\nThe schoolmistress has been following it with a dictionary that she is having to write herself as she goes along. As far as she can make out, the motion before the house is whether to be on your side.",
+      {
+        "label": "Enforce all seven rules to the letter",
+        "outcome": "Nobody hums, nobody counts past six, and the lamps stay trimmed to an exact finger's height. The discipline steadies every sightline on the opening volley.",
+        "effects": [
+          { "type": "flag", "flag": "rules_kept" },
+          { "type": "waveBoon", "label": "Night Discipline", "opening": 0.25, "range": 0.12 },
+          { "type": "schedule", "event": "night_shift_knock", "days": 20, "spread": 7 }
+        ]
+      },
+      {
+        "label": "Strike out rule six and inspect the bell",
+        "outcome": "Inside the rim sits a neatly folded duplicate of a brass part you already own. Outside, the Hollow Choir adjusts its pitch toward {facility}.",
+        "effects": [
+          { "type": "flag", "flag": "rules_broken" },
+          { "type": "duplicateItem" },
+          { "type": "joinWave", "enemy": "hollow_choir", "share": 0.14 },
+          { "type": "schedule", "event": "night_shift_knock", "days": 14, "spread": 5 }
+        ]
+      },
+      {
+        "label": "Cross-check against the chapel witness notes",
+        "requires": ["chapel_witness"],
+        "outcome": "The chapel margin names rule six as a decoy written to distract watchmen from the copper roof. Grounding the belfry turns the coming storm into your ally.",
+        "effects": [
+          { "type": "flag", "flag": "rules_kept" },
+          { "type": "waveBoon", "label": "Grounded Belfry", "storm": 1, "critChance": 0.1 },
+          { "type": "schedule", "event": "night_shift_knock", "days": 18, "spread": 6 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "night_shift_knock",
+    "title": "Three knocks from inside",
+    "trigger": "chain",
+    "arc": "choir_and_night",
+    "chapter": 2,
+    "text": "At two in the morning three careful knocks come from the dry side of the retaining wall. A polite voice recites tomorrow's guard roster, including one replacement who hasn't been hired yet. Every dog in {facility} curls silently behind the coal bin.",
     "options": [
-      { "label": "Ask leave to address the house", "outcome": "You climb up a ladder and talk about seed corn, dead orcs and mutual respect. There is loud croaking from both sides. An old crow with one eye calls for order. They will vote on it. The committee stage, says the schoolmistress, could take some time.", "effects": [ { "type": "schedule", "event": "crow_vote", "days": 40 } ] },
-      { "label": "Bribe the back benches with sausages", "cost": 25, "outcome": "It works at once, and it works too well. By evening there is a coalition, and by morning a scandal. But those that you have bought stay bought.", "effects": [ { "type": "nextWaveDrops", "mult": 1.35 } ] },
-      { "label": "Clap your hands", "outcome": "Six hundred crows look at you. The house adjourns. Everybody who goes out of doors that week wears a hat, and needs it.", "effects": [ { "type": "modifier", "kind": "production", "value": -0.12, "days": 10 } ] } ] },
-  { "id": "crow_vote", "title": "The ayes have it", "trigger": "chain",
-    "text": "It went through with three votes to spare. A delegation is sitting on your window sill. The old crow with one eye lays a twig, a key and an eyeball on your desk. The schoolmistress says that these are the articles of association.\n\nThey offer you either eyes or beaks. They cannot do both, because of the budget.",
+      {
+        "label": "Answer in the Night Watch formula",
+        "outcome": "You recite the old guild challenge and demand its badge. The voice apologizes, hands over a watch lantern's blessing, and demands lighter stonework in return.",
+        "effects": [
+          { "type": "flag", "flag": "night_watch" },
+          { "type": "pact", "id": "watch_lantern", "label": "Watch Lantern", "desc": "+10% range & +12% armor strip, but -10% blocker armor.", "town": { "range": 0.1, "armorStrip": 0.12, "blockerArmor": -0.1 } }
+        ]
+      },
+      {
+        "label": "Weld the hatch shut until sunrise",
+        "outcome": "The welders work behind ear-plugs until the steel glows cherry red. The knocking stops at dawn, leaving your barricades noticeably stiffer.",
+        "effects": [
+          { "type": "repairBarricades", "frac": 0.45 },
+          { "type": "waveBoon", "label": "Riveted Shut", "physical": 0.2 }
+        ]
+      },
+      {
+        "label": "Slide a lit solstice candle underneath",
+        "requires": ["candle_pact"],
+        "outcome": "The candle burns out in a blue whisper and pushes back a hotter, sharper piece of gear. Whatever waited in the cavity respects the truce.",
+        "effects": [
+          { "type": "upgradeItem" },
+          { "type": "waveBoon", "label": "Wax Seal", "fire": 0.2, "burnTime": 2 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phantom_broadcast",
+    "title": "Orders on a dead wire",
+    "trigger": "periodic",
+    "arc": "choir_and_night",
+    "chapter": 2,
+    "minMonth": 3,
+    "weight": 13,
+    "text": "At three-eleven every severed copper wire in {facility} hums awake and reads out tomorrow's firing orders. The voice uses your own cadence and pauses to sip cold tea between ranges. The clerk confirms no telegraph line runs north of the ridge.",
     "options": [
-      { "label": "Eyes", "outcome": "From now on there is always one of them above the road. Before each wave they land on the wall in the exact order in which the enemy is coming. The one that hops on one leg is the boss.", "effects": [{"type": "item", "rarity": "uncommon"}] },
-      { "label": "Beaks", "outcome": "On the fifteenth it gets dark an hour too early. When it gets light again half of the wave is looking for its helmets, its laces and its belts. All of it is in a heap in your yard the next morning, sorted by shine.", "effects": [{"type": "nextWaveSpeed", "mult": 0.92}] },
-      { "label": "Return the eyeball, and ask for their friendship", "outcome": "There is a very long pause. The old crow puts its head on one side. Then it lays down something that it must have carried under its wing. It had been meant for the winning side.", "effects": [ { "type": "relic", "id": "REL-magpie_nest" } ] } ] },
-
-  { "id": "small_god", "title": "A very small god", "trigger": "periodic", "minMonth": 1,
-    "text": "It is sitting on the gate of {facility}, and it is about as big as a thumb. 'I am the God of Hinges,' it says. 'You will not have heard of me.'\n\nIt used to have a temple. Well, it was a cupboard. It has been traveling around since then, and it helps where it can. It wonders whether it could stay for a little while. It does not need much. A drop of oil on feast days, and if somebody could say 'thank goodness' now and then, when a door does not squeak.",
+      {
+        "label": "Copy down the firing ranges",
+        "outcome": "Every gunner adjusts by two clicks before breakfast. Your shells bite far harder, though the enemy marches as if it also heard the broadcast.",
+        "effects": [
+          { "type": "waveBoon", "label": "Borrowed Telemetry", "critMult": 0.4, "armorStrip": 0.18 },
+          { "type": "nextWaveSpeed", "mult": 1.12 },
+          { "type": "schedule", "event": "broadcast_source", "days": 16, "spread": 6 }
+        ]
+      },
+      {
+        "label": "Rip the copper and charge the coils",
+        "outcome": "Sparks leap across the switchboard, snapping out the voice and supercharging the arcs. One loose rail briefly bruises the outer wall.",
+        "effects": [
+          { "type": "waveBoon", "label": "Live Copper", "electric": 0.25, "chainBonus": 1 },
+          { "type": "damageBarricades", "frac": 0.1 }
+        ]
+      },
+      {
+        "label": "Pipe the signal through the foundry soul",
+        "requires": ["machine_soul"],
+        "outcome": "The foundry recognizes a cousin's dialect and translates the static into crisp work slips and spare blueprints. Production leaps forward effortlessly.",
+        "effects": [
+          { "type": "finishOrder" },
+          { "type": "waveBoon", "label": "Clean Frequency", "fireRate": 0.15, "extraPlans": 0.15 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "broadcast_source",
+    "title": "The siding at mile four",
+    "trigger": "chain",
+    "arc": "choir_and_night",
+    "chapter": 3,
+    "text": "Your scouts follow the copper hum to an abandoned rail siding where tracks stop cleanly in the heather. Every midnight a phantom mail car glides in without rails, pauses for thirty seconds, and departs without leaving soot. Its rear lantern glows pale sea-green.",
     "options": [
-      { "label": "Give it a shrine by the gate", "cost": 25, "outcome": "It is a nice little box with a proper hinge. The god walks around it four times. Then it goes in and shuts the door from the inside, and opens it, and shuts it. You can hear it crying. Everything that opens or closes at {facility} has done so like silk ever since.", "effects": [{"type": "modifier", "kind": "production", "value": 0.08, "days": 30}, {"type": "schedule", "event": "small_god_friends", "days": 100, "spread": 15}] },
-      { "label": "Ask if it can do anything about the enemy's hinges", "outcome": "'I am not a god of war,' it says. Then it thinks about knees. 'Although, strictly speaking,' it says.", "effects": [ { "type": "nextWaveSpeed", "mult": 0.88 }, { "type": "schedule", "event": "small_god_friends", "days": 100, "spread": 15 } ] },
-      { "label": "Explain that you are an engineer", "outcome": "It nods. It gets that a lot. It climbs down from the gate, which takes it quite some time, and goes on up the road. The gate squeaks.", "effects": [ { "type": "damageBarricades", "frac": 0.1 } ] } ] },
-  { "id": "small_god_friends", "title": "They heard that you are nice", "trigger": "chain",
-    "text": "The God of Hinges has written to its friends. They have come with small suitcases. There is the Goddess of Left Gloves. There is the God of That Word on the Tip of Your Tongue. There is a very old one, who used to be the sun somewhere, and who is responsible for lukewarm tea now.\n\nThere are nineteen of them on your desk. They have wiped their feet. The one with the gloves asks if there is any work.",
+      {
+        "label": "Flag it down and raid the mail sack",
+        "outcome": "The guardless carriage yields a prized relic of engineering and blast charts for the mortars. Something riding in the cab takes a grim note of your face.",
+        "effects": [
+          { "type": "item", "rarity": "treasure" },
+          { "type": "waveBoon", "label": "Rail Ordnance", "splashMult": 0.25 },
+          { "type": "nextWaveHp", "mult": 1.14 }
+        ]
+      },
+      {
+        "label": "Time its whistle from the ridge",
+        "outcome": "Knowing the exact cadence gives your crews an unnerving calm against giants and heavies alike. Even the scrap dealers pay extra for the stamped tickets.",
+        "effects": [
+          { "type": "waveBoon", "label": "Timetable Precision", "opening": 0.2, "bossDmg": 0.25, "bounty": 0.2 }
+        ]
+      },
+      {
+        "label": "Toss the deep key into the mail slot",
+        "requires": ["deep_key"],
+        "outcome": "A cold horn answers from the fog, and a drowned bell rolls onto the gravel. On the coming wave, a Pale Ferryman turns aside and sends only empty husks.",
+        "effects": [
+          { "type": "relic", "id": "REL-drowned_bell" },
+          { "type": "swapEnemy", "from": "pale_ferryman", "to": "corpse", "count": 2 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "truce_hour_quiet",
+    "title": "The cream-cake minute",
+    "trigger": "periodic",
+    "arc": "choir_and_night",
+    "chapter": 4,
+    "minMonth": 2,
+    "weight": 12,
+    "text": "Every clock in {facility} stalls for a full quarter-hour just as the baker lifts a tray of yellow cream cakes onto the parapet. On the ridge, dozens of hostile scouts freeze mid-step, staring down in absurd, reverent silence. Nobody remembers signing a truce for pastry.",
     "options": [
-      { "label": "Give them all something to do", "outcome": "You make a list. Fuses, laces, the third stair, the moment before somebody drops something. For a few weeks everything goes so well at {facility} that people begin to talk in whispers. On the fifteenth, all of the enemy's laces come undone, and none of them can think of the word for 'charge'.", "effects": [{"type": "nextWaveHp", "mult": 0.92}] },
-      { "label": "Ask the old one about the sun", "outcome": "It looks up from the tea. No one has asked for eight hundred years. It tells you for a whole evening what it was like to rise. At the end it gives you what it has left of it, wrapped up in a napkin. It is only a crumb. You have to shield your eyes.", "effects": [ { "type": "relic", "id": "REL-brazier" } ] },
-      { "label": "Take only a blessing, and wish them well", "outcome": "Nineteen very small blessings. You never lose a glove again. The tea stays warm.", "effects": [{"type": "item", "rarity": "uncommon"}] } ] },
-
-  { "id": "shadow_seller", "title": "The man who sold his shadow", "trigger": "periodic", "minMonth": 2,
-    "text": "A man is standing at noon in the middle of the yard at {facility}, and nothing lies on the ground beside him. He sold it, he says, in Greywater, when things were bad. He got a decent price for it. One would not think how much one uses it.\n\nDogs do not like him. Children count his feet. He has heard that you have a great many people here who are never in the sun at all. He wonders whether somebody could lend him theirs. Only for his daughter's wedding.",
+      {
+        "label": "Leave a plate outside the gate",
+        "outcome": "The silence holds until the plates come back scraped clean with coppers stacked beneath. The next wave trudges in strangely reluctant to spoil the evening.",
+        "effects": [
+          { "type": "flag", "flag": "candle_pact" },
+          { "type": "waveBoon", "label": "Absurd Quiet", "enemySlow": 0.16, "bounty": 0.2 },
+          { "type": "extraWaveGold", "amount": 35 }
+        ]
+      },
+      {
+        "label": "Use the stillness to dial the mortars",
+        "outcome": "Not a single scout shifts while your crews chalk exact distances onto the stone. The bakers call the ambush bad manners and drag their heels for twelve days.",
+        "effects": [
+          { "type": "waveBoon", "label": "Chalked Silence", "splashMult": 0.3, "opening": 0.25 },
+          { "type": "modifier", "kind": "production", "value": -0.1, "days": 12 }
+        ]
+      },
+      {
+        "label": "Keep the watch lamp burning",
+        "outcome": "You say nothing at all and mend the hinges while the ridge waits. It is the weirdest quiet anyone in {facility} can recall.",
+        "effects": [
+          { "type": "flag", "flag": "night_watch" },
+          { "type": "repairAllBarricades", "frac": 0.2 },
+          { "type": "waveBoon", "label": "Rested Crews", "fireRate": 0.14 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "solaris_puddle",
+    "title": "The puddle that remembers",
+    "trigger": "periodic",
+    "arc": "angler_and_deep",
+    "chapter": 2,
+    "minMonth": 4,
+    "weight": 11,
+    "text": "A shallow puddle in the yard refuses to evaporate even under a dry wind. Each morning its surface rises into tiny, wet replicas of machines and tools lost in previous fights. When a gunner reaches in, the water grows warm and mimics the shape of her wrist.",
     "options": [
-      { "label": "Lend him yours", "outcome": "It comes off at the heels with a little tug. He folds it over his arm like a coat. For two weeks the bullets go around you, since they do not quite believe in you. You feel the cold more, though.", "effects": [ { "type": "nextWaveHp", "mult": 0.93 }, { "type": "schedule", "event": "shadow_back", "days": 16 } ] },
-      { "label": "Buy his back for him", "cost": 75, "outcome": "The dealer in Greywater has a whole rack of them, neatly pressed. You find the right one, as it is waving. The man says nothing when he has it on again. He only walks up and down in the evening sun, for hours. What he had got for it he had never spent. He wants you to have it.", "effects": [ { "type": "item", "rarity": "treasure" } ] },
-      { "label": "Give him that of the big chimney", "outcome": "It is two hundred feet long. At the wedding the entire village sits in the shade. It is the hottest day of the year, and they toast to you.", "effects": [ { "type": "gold", "amount": 30 } ] } ] },
-  { "id": "shadow_back", "title": "It had a lovely time", "trigger": "chain",
-    "text": "Your shadow is back. The man has brought it, with a slice of wedding cake. It had danced, he says. It had danced with everyone. The bride's aunt had asked for its address.\n\nIt lies down at your feet again. But it is no longer quite the same as before. When you stand still, it taps a foot. At night, when the lamp is out, you have the impression that it is getting ready to go somewhere.",
+      {
+        "label": "Lift out a gleaming replica",
+        "outcome": "It solidifies into an exact working duplicate of a piece in your stores. Whatever studies you from the mud grows slightly bolder about the next assault.",
+        "effects": [
+          { "type": "duplicateItem" },
+          { "type": "nextWaveHp", "mult": 1.1 }
+        ]
+      },
+      {
+        "label": "Feed it scraps by the carp pact",
+        "requires": ["carp_pact"],
+        "outcome": "The puddle ripples in greeting, polishes an old part to a higher tier, and chills the whole road with swamp fog.",
+        "effects": [
+          { "type": "upgradeItem" },
+          { "type": "waveBoon", "label": "Memory Frost", "frost": 0.25, "enemySlow": 0.15 }
+        ]
+      },
+      {
+        "label": "Drown it in quicklime",
+        "outcome": "The water hisses down into the cobbles and leaves a tidy crust of salt and silver filings. Repair crews breathe easier without eyes in the courtyard.",
+        "effects": [
+          { "type": "extraWaveGold", "amount": 45 },
+          { "type": "waveBoon", "label": "Dry Yard", "repair": 0.25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tell_tale_boiler",
+    "title": "The heart under the floorboards",
+    "trigger": "periodic",
+    "minMonth": 2,
+    "weight": 10,
+    "text": "A decommissioned boiler buried under the yard still thumps once every second like an iron fist in a barrel. The beat doubles whenever someone walks over it carrying an unpaid invoice. Two mechanics refuse to sit inside the pay office.",
     "options": [
-      { "label": "Give it the evenings off", "outcome": "Every evening it slips out under the door. It comes home late, smelling of smoke and lilac. It has made friends on the ridge, too, where they have big fires and good shadows. In the morning it shows you with both hands on the wall what they are planning.", "effects": [ { "type": "nextWaveHp", "mult": 0.89 }, { "type": "flag", "flag": "shadow_free" } ] },
-      { "label": "Sew it on more tightly", "outcome": "It takes the doctor eleven stitches. It holds still. Every now and then you see that it is standing with its head bowed while yours is raised. The needle that she used has become rather special.", "effects": [{"type": "item", "rarity": "find"}] } ] },
-
-  { "id": "spoon_rain", "title": "Cloudy, with spoons", "trigger": "periodic",
-    "text": "Last night it rained spoons at {facility}. They are not especially good spoons. There are about nine thousand of them, and all are engraved with the same initials, H. K.\n\nThe weather service in Greywater is not in a position to comment. The cook has already sorted them by size. On the hill above the town they have found one single, enormous fork, stuck upright in the ground, and it is humming.",
+      {
+        "label": "Pry up the floorboards",
+        "outcome": "Beneath the lagging waits a stash of brass vouchers and dry blasting caps. The rhythmic hammering sets the whole yard on edge until the wave passes.",
+        "effects": [
+          { "type": "gold", "amount": 75 },
+          { "type": "waveBoon", "label": "Pulled Charges", "explosive": 0.25 },
+          { "type": "nextWaveSpeed", "mult": 1.1 }
+        ]
+      },
+      {
+        "label": "Time the loaders to its rhythm",
+        "outcome": "The steady beat becomes a permanent drill cadence: crews fire noticeably faster, though rushed bores lose a sliver of punch.",
+        "effects": [
+          { "type": "pact", "id": "boiler_pulse", "label": "Boiler Pulse", "desc": "+8% fire rate, but -4% damage per shot.", "town": { "fireRate": 0.08, "damage": -0.04 } }
+        ]
+      },
+      {
+        "label": "Pack it in straw and forget it",
+        "outcome": "The muffled beat fades beneath the usual clatter. Crews reload calmly while the opening barrage clears the bends.",
+        "effects": [
+          { "type": "waveBoon", "label": "Steady Pulse", "opening": 0.2, "fireRate": 0.1 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "babel_requisition",
+    "title": "Forty hexagonal ledgers",
+    "trigger": "periodic",
+    "arc": "ledger_of_fifteen",
+    "chapter": 3,
+    "minMonth": 3,
+    "weight": 10,
+    "text": "A crate arrives packed with forty identical hexagonal books written mostly in maddening rows of commas. One page, however, records your last battle down to a dropped wrench, followed by diagrams of a machine you have never seen. There is no return address.",
     "options": [
-      { "label": "Melt down the spoons", "outcome": "That makes a decent quantity of steel. For quite a while everything that is cast here has a slight tendency to stir.", "effects": [{"type": "machine", "machine": "wall", "count": 2}] },
-      { "label": "Pull out the fork", "outcome": "It comes out with a sound like a cork. Far above, something says 'Ah!', with relief. The next night it rains again. It is mostly pudding. But there was something in the pudding.", "effects": [{"type": "item", "rarity": "find"}] },
-      { "label": "Put an advertisement in the paper for H. K.", "cost": 20, "outcome": "Nobody comes. But a week later, when everyone is asleep, all of the spoons are gone. Every bed at {facility} has a small chocolate on the pillow, and yours has a card: 'So embarrassed. Much obliged. H. K.' There is something quite valuable under the card.", "effects": [ { "type": "item", "rarity": "treasure" } ] } ] },
-
-  { "id": "oracle_goat", "title": "The goat that knows", "trigger": "periodic", "minMonth": 1,
-    "text": "A goat lives behind the smithy at {facility}, and it answers questions. One stamp is yes, two is no. It has been right about the weather, about the baker's marriage, and about where the paymaster had been on Thursday.\n\nPeople are standing in line. The goat looks weary. When it is your turn, it gives you a long look out of its sideways eyes, sighs, and stamps once before you have said anything.",
+      {
+        "label": "Pay clerks to index the readable pages",
+        "cost": 50,
+        "outcome": "Cross-eyed clerks extract a workable blueprint and a neat firing table for long-range bores.",
+        "effects": [
+          { "type": "plan" },
+          { "type": "waveBoon", "label": "Indexed Angles", "range": 0.15 }
+        ]
+      },
+      {
+        "label": "Pull a volume at random",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 5,
+                "text": "Your hand lands on the exact index sheet—a clean plan and a lethal sighting trick.",
+                "effects": [
+                  { "type": "plan" },
+                  { "type": "waveBoon", "label": "Lucky Folio", "critChance": 0.12 }
+                ]
+              },
+              {
+                "weight": 4,
+                "text": "The book contains only screaming punctuation. The readers lose two days of sleep, and the enemy smells the fatigue.",
+                "effects": [
+                  { "type": "item", "rarity": "rare" },
+                  { "type": "nextWaveHp", "mult": 1.14 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Shovel the gibberish into the furnace",
+        "outcome": "Dry vellum burns hotter than anthracite, doubling your flame duration and saving a tidy sum in coal.",
+        "effects": [
+          { "type": "waveBoon", "label": "Indexed Ash", "fire": 0.2, "burnTime": 2 },
+          { "type": "extraWaveGold", "amount": 25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "liminal_milepost",
+    "title": "Milepost fourteen and three quarters",
+    "trigger": "periodic",
+    "arc": "backroom_store",
+    "chapter": 2,
+    "minMonth": 3,
+    "weight": 12,
+    "text": "On the bend east of {facility}, scouts report a damp strip of yellow grass smelling of buzzing gaslamps and stale office carpet. A crooked marker insists it is milepost fourteen and three quarters, repeating every hundred paces. Nobody recalls building a fence there.",
     "options": [
-      { "label": "'Will the wall hold?'", "outcome": "It looks at the wall. It looks at you. It gets up, walks over to the fourth barricade, and kicks it over. Then it stamps once. You have the fourth barricade rebuilt from the ground up.", "effects": [{"type": "nextWaveHp", "mult": 0.96}] },
-      { "label": "'Was that a yes to what I am thinking?'", "outcome": "One stamp. So you do it. You had been putting it off for months: the letter, the walk to the old quarry, the crate that stands there under the nettles, exactly where your predecessor said that he had never put it.", "effects": [{"type": "item", "rarity": "find"}] },
-      { "label": "'Would you like to stop doing this?'", "outcome": "One stamp. It is so quiet that you can barely hear it. You send everyone home, and put up a sign: CLOSED. The goat has never answered a question since. But when you walk by on a bad day, it leans against your leg for a moment, and then it always is a rather better one.", "effects": [{"type": "modifier", "kind": "production", "value": 0.08, "days": 30}] } ] },
-
-  { "id": "giant_sleep", "title": "The hill is snoring", "trigger": "periodic", "minMonth": 4,
-    "text": "For three nights nobody at {facility} has got any sleep, because the hill behind the works is snoring. It is a deep, long, contented sound, with a whistle at the end. At each breath the crockery moves an inch to the left.\n\nThe geologist has been up there with a stethoscope. 'It is lying on its side,' she says. 'You are on the pillow. Whatever you do,' and she lowers her voice, 'I would not build anything heavier on the ear.'",
+      {
+        "label": "Walk past the yellow marker",
+        "outcome": "You return with dry pockets, a strange prize, and a clerk who insists you were gone for two days instead of ten minutes.",
+        "effects": [
+          { "type": "flag", "flag": "door_opened" },
+          { "type": "item", "rarity": "find" },
+          { "type": "shopClosed", "days": 2 },
+          { "type": "schedule", "event": "milepost_door", "days": 20, "spread": 8 }
+        ]
+      },
+      {
+        "label": "Chalk a map of the yellow corridor",
+        "outcome": "Drawing the bends keeps the road straight enough for your scouts to spot every airborne speck a mile out.",
+        "effects": [
+          { "type": "flag", "flag": "yellow_map" },
+          { "type": "waveBoon", "label": "Surveyed Haze", "range": 0.14, "airDmg": 0.28 }
+        ]
+      },
+      {
+        "label": "Pry open the yellow siding door",
+        "requires": ["door_opened"],
+        "outcome": "Since you already know the humming lock, it yields smoothly. Inside crackle spare copper coils and an upgraded component.",
+        "effects": [
+          { "type": "upgradeItem" },
+          { "type": "waveBoon", "label": "Ballast Arc", "electric": 0.22, "chainBonus": 1 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "milepost_door",
+    "title": "The yellow doorway in the wall",
+    "trigger": "chain",
+    "arc": "backroom_store",
+    "chapter": 3,
+    "text": "The painted marker now stands flush against the inside of the depot storehouse, humming at a steady low pitch. Through the keyhole you glimpse endless yellow corridors lit by glass bulbs that have no wires. Something inside scrapes a wooden chair closer to the door.",
     "options": [
-      { "label": "Sing it a lullaby, so that it sleeps more deeply", "outcome": "The whole settlement stands on the slope in nightshirts, and sings in four parts. The snoring gives way to a slow humming. It is dreaming. It turns over once, very carefully, as if it knew that there was somebody lying next to it, and in doing so lays an arm across the road.", "effects": [{"type": "nextWaveSpeed", "mult": 0.89}, {"type": "schedule", "event": "giant_wakes", "days": 200, "spread": 40}] },
-      { "label": "Ask it to roll over", "outcome": "You say it into the ear, through a tuba. There is a grunt. The ground tips. Everything that is not nailed down slides three streets further along, and beneath where the hill used to lie are the things that a giant has in its trouser pockets.", "effects": [ { "type": "damageBarricades", "frac": 0.2 }, { "type": "item", "rarity": "treasure" } ] },
-      { "label": "Cotton wool for everybody", "cost": 25, "outcome": "Everyone sleeps splendidly. No one hears the alarm on Tuesday, but as it turns out it had only been a badger.", "effects": [{"type": "modifier", "kind": "production", "value": 0.05, "days": 15}, {"type": "schedule", "event": "giant_wakes", "days": 200, "spread": 40}] } ] },
-  { "id": "giant_wakes", "title": "Good morning", "trigger": "chain",
-    "text": "The hill has sat up. It takes up most of the sky. There are two small lakes in its face, and they are looking at {facility}, which it has carefully put down in the palm of its hand, wall, works and all.\n\n'OH,' says the hill, as softly as it can. A few windows break. 'YOU ARE THE ONES WHO SANG.' or perhaps it had only dreamed that. It has slept since before the first fifteenth. It can see over the ridge from here. It asks what all those people over there are waiting for.",
+      {
+        "label": "Reach through and snatch the parcel",
+        "outcome": "Your sleeve comes back dusted in chalky yellow paint and clutching a rare treasure. Something follows the draft toward the enemy's lines.",
+        "effects": [
+          { "type": "flag", "flag": "store_mimic" },
+          { "type": "item", "rarity": "treasure" },
+          { "type": "nextWaveHp", "mult": 1.15 }
+        ]
+      },
+      {
+        "label": "Brick it over with double stone",
+        "outcome": "Your masons work without speaking and seal the frame beneath two thick walls. Every barricade in the Reach seems sturdier for the effort.",
+        "effects": [
+          { "type": "flag", "flag": "door_sealed" },
+          { "type": "machine", "machine": "wall", "count": 2 },
+          { "type": "repairAllBarricades", "frac": 0.3 }
+        ]
+      },
+      {
+        "label": "Charge Guild appraisers to peek",
+        "cost": 35,
+        "outcome": "Three Guild men peer through, go pale, and pay handsomely for silence plus better salvage rights.",
+        "effects": [
+          { "type": "gold", "amount": 115 },
+          { "type": "waveBoon", "label": "Hush Salvage", "extraDrops": 0.35 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unsolved_safe",
+    "title": "The safe from the mud",
+    "trigger": "periodic",
+    "minMonth": 2,
+    "weight": 11,
+    "text": "Dredgers haul a bolted iron safe from the drainage ditch, and within an hour thirty townsfolk have pinned conflicting theories to the lid. Half swear it holds lost paychecks; the other half insist it's empty bait left to mock the garrison. Nobody wants to be the one to turn the wheel.",
     "options": [
-      { "label": "Explain the matter to it", "outcome": "It listens to all of it. It frowns, and there is a landslide in the next valley. Then it puts you back, tucks the turf in around you, stands up, and takes one single step over the ridge. It says something over there. You do not understand the words, but the coffee has rings on it for an hour.", "effects": [ { "type": "cutWave", "share": 0.33 } ] },
-      { "label": "Ask if it would like breakfast", "cost": 75, "outcome": "Four hundred loaves, eleven barrels of jam and a cow, which it puts back again. It has never been asked in before, everyone always runs. It stays until noon and tells you about the time before there were hills. As a goodbye present it breaks off a fingernail. Your masons weep for joy.", "effects": [{"type": "relic", "id": "REL-giants_femur"}] } ] },
-
-  { "id": "comet_late", "title": "The comet is late", "trigger": "periodic", "minMonth": 3,
-    "text": "Professor Achterberg has set up his telescope on the roof of {facility}. The Great Comet had been due on Tuesday at nine. It comes every seventy-six years, and it has never been late. It is Friday now.\n\nHe is eighty-four years old. When he was eight his father had held him up to the window, and it had been the most beautiful thing that he had ever seen. He has calculated all his life for this one evening. 'Perhaps I have made a mistake,' he says, and he begins once more, from the top.",
+      {
+        "label": "Hire a professional locksmith",
+        "cost": 45,
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 5,
+                "text": "The bolts part with a crisp click, revealing grease-wrapped salvage and an old draft.",
+                "effects": [
+                  { "type": "item", "rarity": "treasure" },
+                  { "type": "plan" }
+                ]
+              },
+              {
+                "weight": 4,
+                "text": "Inside sits one wet brick and a note reading 'Better luck next month.' At least the laughing crowd buys extra rounds.",
+                "effects": [
+                  { "type": "extraWaveGold", "amount": 40 },
+                  { "type": "waveBoon", "label": "Gallows Humor", "bounty": 0.25 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Open it with a field cannon",
+        "outcome": "The door flies sideways into the compost heap and shatters two planks on the wall. The blast teaches the crew a ferocious new packing charge.",
+        "effects": [
+          { "type": "waveBoon", "label": "Heavy Charge", "explosive": 0.25, "splashMult": 0.25 },
+          { "type": "damageBarricades", "frac": 0.12 }
+        ]
+      },
+      {
+        "label": "Leave it locked as a betting attraction",
+        "outcome": "Townsfolk argue happily over the tumblers for weeks, smoothing out every shift in the yard.",
+        "effects": [
+          { "type": "modifier", "kind": "production", "value": 0.08, "days": 18 },
+          { "type": "extraWaveGold", "amount": 25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ice_nine_shard",
+    "title": "A seed that freezes tea",
+    "trigger": "periodic",
+    "minMonth": 4,
+    "weight": 10,
+    "text": "A tired chemist drops a dull grey pebble into a bucket of lukewarm tea, and the whole trough locks into glassy ice at room temperature. 'So it goes,' he sighs, pulling on thick leather mittens. He offers to coat a crate of shells before he buries the rest.",
     "options": [
-      { "label": "Stay up with him", "outcome": "You bring blankets. You bring soup. On the ninth night, when he has nodded off, it comes over the edge of the world, breathless, one could say, with its hair flying. You hold him up. He says: 'There you are.' It had, as everyone was able to see, stopped to wait for him, and then it burned its way across the ridge at a very low altitude.", "effects": [{"type": "item", "rarity": "find"}] },
-      { "label": "Check his sums", "outcome": "Your clerk finds it at three in the morning: a one, in a sum from when he was nineteen, that he had taken for a seven. The comet is not late. It is coming on the fifteenth. The professor kisses the clerk on both cheeks, and makes you a present of the calculations, which are good for all sorts of things that fly.", "effects": [{"type": "machine", "machine": "antiair"}] },
-      { "label": "Send up a rocket, and tell him that was it", "cost": 30, "outcome": "It is a very good rocket. He watches it with his hand on his heart. He thanks you, and you see that he knows. 'It was kind of it to come,' he says. He leaves you his telescope.", "effects": [ { "type": "item", "rarity": "treasure" } ] },
-      { "label": "Bring the whole school up to the roof", "requires": ["school"], "outcome": "Sixty-three children under eleven blankets. It comes at ten to four. The professor does not look at it. He looks at the children looking at it. 'Seventy-six years,' he tells them. 'One of you will have to be here.' Eleven hands go up. The girl called Prudence would like to know if it could be steered.", "effects": [{"type": "plan"}] } ] },
-
-  { "id": "black_dog", "title": "The dog at the crossroads", "trigger": "periodic", "minMonth": 1,
-    "text": "It is big and black, and it only shows itself at night. Whoever sees it once has a bad year. If you see it twice, you put your affairs in order. If you see it three times, you do not see anything after that. Every child in the Reach knows this.\n\nYou have seen it eleven times. By now it is lying outside your door. This evening it has brought a stick.",
+      {
+        "label": "Adopt the coating for the arsenal",
+        "outcome": "Frost bites deep into every barrel and slows boots across the road. Every brazier and incendiary round stubbornly loses its edge.",
+        "effects": [
+          { "type": "pact", "id": "ice_nine_coat", "label": "Cold-Glass Coat", "desc": "+14% frost damage & +6% enemy slow, but -15% fire damage.", "town": { "frost": 0.14, "enemySlow": 0.06, "fire": -0.15 } }
+        ]
+      },
+      {
+        "label": "Use it on the next barrage only",
+        "outcome": "One careful dipping slows the approaching column and chills the wings right out of the sky.",
+        "effects": [
+          { "type": "waveBoon", "label": "Glassy Volley", "frost": 0.28, "enemySlow": 0.18, "airDmg": 0.2 }
+        ]
+      },
+      {
+        "label": "Drop it down the lime pit",
+        "outcome": "Better safe than brittle. The chemist helps reinforce your joints and pays for the shovel.",
+        "effects": [
+          { "type": "repairAllBarricades", "frac": 0.25 },
+          { "type": "extraWaveGold", "amount": 30 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pendulum_clock",
+    "title": "The descending bob",
+    "trigger": "periodic",
+    "minMonth": 1,
+    "weight": 10,
+    "text": "The brass pendulum in the town hall clock drops half an inch lower each noon, slicing tidy curls out of the clerk's oak desk. Nobody remembers loosening the suspension pin. By Friday it will start trimming the inkwell.",
     "options": [
-      { "label": "Throw the stick", "outcome": "You throw it as far as you can. It flies, this enormous shadow, with its tongue out and its ears flapping. It must have been waiting for that for a thousand years. It brings it back, and lays it down before you, and it is not the same stick. It is not a stick at all.", "effects": [ { "type": "item", "rarity": "find" }, { "type": "schedule", "event": "black_dog_stays", "days": 20, "spread": 8 } ] },
-      { "label": "Put out a bowl", "outcome": "In the morning the bowl has been licked clean, and a very large paw mark is burned into the step. All of the rats have moved out.", "effects": [{"type": "modifier", "kind": "production", "value": 0.05, "days": 18}, {"type": "schedule", "event": "black_dog_stays", "days": 20, "spread": 8}] },
-      { "label": "Put your affairs in order", "outcome": "You put on a clean shirt, and tidy your desk. You find four unpaid bills, two of which are in your favor, and then a long night passes, and nothing happens. Out by the crossroads something howls. It sounds disappointed.", "effects": [ { "type": "gold", "amount": 30 } ] } ] },
-  { "id": "black_dog_stays", "title": "Its name is Biscuit", "trigger": "chain",
-    "text": "The children of {facility} have given it a name. The omen of death, terror of the crossroads, which has walked beside the hearse of every king, lies on its back in the yard with all four paws in the air, and its name is Biscuit.\n\nOnly it has a job, and somebody has come to ask about it. A tall figure is standing at the gate, with a leash in its hand. It is not in a hurry. It never is. It says that it just wants to know if the dog is happy.",
+      {
+        "label": "Pay the clockmaker to reset it",
+        "cost": 25,
+        "outcome": "He restores the gear train and trims three days off your active shop queue out of sheer pride.",
+        "effects": [
+          { "type": "finishOrder" },
+          { "type": "waveBoon", "label": "True Beat", "fireRate": 0.12 }
+        ]
+      },
+      {
+        "label": "Hone the bob and hang it over the gate",
+        "outcome": "One reckless swing slices heavy armor clean through, though the recoil jars your front timbering.",
+        "effects": [
+          { "type": "waveBoon", "label": "Guillotine Swing", "critMult": 0.45, "bossDmg": 0.25 },
+          { "type": "damageBarricades", "frac": 0.1 }
+        ]
+      },
+      {
+        "label": "Move the inkwell and wait",
+        "outcome": "The clerk files the carved shavings as evidence and sends a sharp reminder to the foundry about tolerances.",
+        "effects": [
+          { "type": "waveBoon", "label": "Razor Margins", "armorStrip": 0.18 },
+          { "type": "extraWaveGold", "amount": 30 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "future_paper",
+    "title": "Tomorrow's news, slightly singed",
+    "trigger": "periodic",
+    "minMonth": 2,
+    "weight": 12,
+    "text": "A newspaper slipped under your door carries a date five weeks ahead and smells faintly of coffee and scorched cordite. Across the fold runs a banner about {facility}: 'HEAVY ATTACK ON THE FIFTEENTH — CONTRACTOR...' The crease hides the verb.",
     "options": [
-      { "label": "Say yes, and offer it a chair", "outcome": "It sits with you for an hour, while the dog runs from one to the other. In the end it hangs the leash on your fence. 'I can do my rounds without him,' it says. 'And I shall go around this house for a while, if that is all right with you.'", "effects": [ { "type": "nextWaveHp", "mult": 0.87 }, { "type": "flag", "flag": "dog_home" } ] },
-      { "label": "Ask the dog", "outcome": "The dog looks at the figure. It looks at the children. Then it takes the leash gently out of the bony hand, carries it over to the children, and comes back, and leans against the figure's knee. It wants both. It gets both: every other week. The figure is touched, and pays maintenance.", "effects": [{"type": "gold", "amount": 90}] } ] },
-
-  { "id": "lost_color", "title": "Someone has taken the blue", "trigger": "periodic", "minMonth": 2,
-    "text": "In the morning the blue was gone. The sky is grey. The uniforms are grey. The eyes of the smith's wife, who was famous for them, are grey, and she cannot stop looking into the mirror. All the other colors are still there. They look a little lost.\n\nA trail of forget-me-not leads from {facility} up to the old quarry: a blue pebble, a blue feather, a blue puddle. At the end of it a small boy sits in front of a heap of blue as tall as a house. He is painting.",
+      {
+        "label": "Unfold and read the front page",
+        "outcome": "'COULD HAVE PREVENTED IT,' it says, listing the damp primer and half-shut gate. You lace your boots before reaching the final paragraph.",
+        "effects": [
+          { "type": "waveBoon", "label": "Forewarned Crew", "opening": 0.25, "critChance": 0.1 },
+          { "type": "schedule", "event": "future_paper_two", "afterWaves": 1, "days": 5 }
+        ]
+      },
+      {
+        "label": "Read only the commodities column",
+        "outcome": "You sell tin before the dip and pocket quiet coin. All week you wonder what the headline hid, and the enemy arrives tougher than expected.",
+        "effects": [
+          { "type": "gold", "amount": 75 },
+          { "type": "nextWaveHp", "mult": 1.1 }
+        ]
+      },
+      {
+        "label": "Feed it to the stove unread",
+        "outcome": "It burns blue, spelling HERO—or possibly HERON—in the ash before collapsing. Hot coals stay fierce longer than usual.",
+        "effects": [
+          { "type": "waveBoon", "label": "Blue Ash", "burnTime": 2 },
+          { "type": "extraWaveGold", "amount": 25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "future_paper_two",
+    "title": "Corrections and clarifications",
+    "trigger": "chain",
+    "text": "A letter arrives from an editor whose paper will not be founded for eleven years. 'We regret reporting the fall of {facility},' it reads. 'Our delivery boy is dreadful with decades; kindly return the edition.'",
     "options": [
-      { "label": "Look at his picture", "outcome": "It is the sea. He has never seen it, he says, only heard about it. He just wanted to do it properly. It is so good that your shoes get wet. When he is done, he gives it all back, except for one small tubeful, which he gives to you, because you had asked.", "effects": [ { "type": "item", "rarity": "treasure" } ] },
-      { "label": "Take him to see the sea", "cost": 50, "outcome": "He stands in front of it for a long time without saying anything. 'I had made the waves too small,' he says at last. The blue comes home by itself, in the evening, like the cows. The boy is with you now, he paints the barricades. Nobody can say where they stop, and where the sky begins. The enemy cannot, either.", "effects": [{"type": "machine", "machine": "gate"}] },
-      { "label": "Shout at him", "outcome": "He drops the brush. All the blue runs down the hill at once. The town has it back within the hour, but there is a bit too much of it now, and everybody is somewhat sad for two weeks.", "effects": [ { "type": "modifier", "kind": "production", "value": -0.18, "days": 14 } ] } ] },
-
-  { "id": "wishing_pike", "title": "A pike with terms and conditions", "trigger": "periodic", "minMonth": 2,
-    "text": "The cook has bought a pike for the garrison's supper, and it says that it would like to speak to the management.\n\nIt grants wishes. It is not proud of it. In return for its freedom it can offer one, 'subject to availability', and it advises you, after four hundred years in the trade, not to be greedy, not to be clever, and to read everything through once more. It has a lemon in its mouth. That does nothing for its dignity.",
+      {
+        "label": "Return it with thanks for the boy",
+        "outcome": "He writes back himself—glad, he says, because he lives here—and encloses a sturdy relic dug from his yard.",
+        "effects": [
+          { "type": "item", "rarity": "treasure" },
+          { "type": "waveBoon", "label": "Future Tip", "extraPlans": 0.15 }
+        ]
+      },
+      {
+        "label": "Buy a crooked subscription",
+        "cost": 65,
+        "outcome": "Issues arrive out of order, mixing regatta winners with blueprints you politely cut out and file.",
+        "effects": [
+          { "type": "plan" },
+          { "type": "waveBoon", "label": "Long Forecast", "range": 0.15 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crow_parliament",
+    "title": "The honorable members",
+    "trigger": "periodic",
+    "minMonth": 1,
+    "weight": 12,
+    "text": "Six hundred crows hold full session on the roofs of {facility}, divided neatly across a central ridge tile. A one-eyed speaker bellows for order whenever the rear bench jeers. The schoolmistress insists the motion before the house is whether to back your wall.",
     "options": [
-      { "label": "Wish for gold", "outcome": "'They always do,' says the pike. The gold is in the cellar, a pretty heap. A note is lying on top of it, from the person to whom it belongs. The pike had been obliged to get it from somewhere.", "effects": [ { "type": "gold", "amount": 90 }, { "type": "schedule", "event": "pike_owner", "days": 18, "spread": 8 } ] },
-      { "label": "Wish for the enemy to be weaker", "outcome": "'Weaker,' says the pike. 'You did not say fewer. I am only pointing it out.' You had not said fewer.", "effects": [ { "type": "nextWaveHp", "mult": 0.82 }, { "type": "joinWave", "enemy": "elf_skirmisher", "share": 0.32 } ] },
-      { "label": "Let it go, without a wish", "outcome": "It lies in the river with its gills going, and does not swim off. 'Nobody does that,' it says suspiciously. It keeps coming back over the next days, to find out what the catch is. Finally it spits something out in front of your feet that it had been meaning to keep, and disappears quickly before you can say thank you.", "effects": [ { "type": "item", "rarity": "treasure" } ] } ] },
-  { "id": "pike_owner", "title": "It belonged to somebody", "trigger": "chain",
-    "text": "She has come a long way on foot. She has a cat on her shoulder, and has got the note in her hand. The gold had been under her hearth. It was for a bridge, she says. In her village there is a river, and every spring it takes somebody. They had been saving for thirty years.\n\nOne morning it was gone. In its place lay a lemon. She is not angry. She has just followed the smell of fish.",
+      {
+        "label": "Ask leave to address the house",
+        "outcome": "You climb a ladder and argue seed corn, mutual dignity, and shiny brass buttons. The speaker bangs his beak and sends the motion to committee.",
+        "effects": [
+          { "type": "schedule", "event": "crow_vote", "days": 28, "spread": 8 }
+        ]
+      },
+      {
+        "label": "Bribe the back benches with sausages",
+        "cost": 25,
+        "outcome": "By supper there is a coalition, and by dawn a mild scandal. The crows you bought keep picking valuables off fallen gear.",
+        "effects": [
+          { "type": "waveBoon", "label": "Coalition Pickings", "extraDrops": 0.35, "tierUp": 0.15 }
+        ]
+      },
+      {
+        "label": "Clap your hands and scatter them",
+        "outcome": "Six hundred pairs of eyes remember your hat. All week outdoor shifts slow down to dodge pointed retaliation.",
+        "effects": [
+          { "type": "modifier", "kind": "production", "value": -0.1, "days": 10 },
+          { "type": "extraWaveGold", "amount": 25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crow_vote",
+    "title": "The ayes have it",
+    "trigger": "chain",
+    "text": "The bill passes by three votes, and a delegation settles on your windowsill. The one-eyed speaker drops a twig, a brass key, and a glass eyeball on your blotter. They can afford either eyes or beaks on the coming wave, never both.",
     "options": [
-      { "label": "Give it back, and add your bridge builders", "cost": 240, "outcome": "It is a good bridge. It has your name on it, although you had asked them not to. From the village they send you their sons and daughters, whom the river did not take, for as long as you need them. The first thing that they bring along is what they had found when they were digging the foundations.", "effects": [{"type": "item", "rarity": "treasure"}] },
-      { "label": "Give her half", "cost": 120, "outcome": "It is enough for a rope bridge. She thanks you. The cat does not.", "effects": [ { "type": "item", "rarity": "find" } ] },
-      { "label": "Say that you know nothing about it", "outcome": "She looks at you for a while, and nods. She leaves the lemon on your desk. In the spring you read a small item in the newspaper, down at the bottom. You never eat fish again.", "effects": [ { "type": "modifier", "kind": "production", "value": -0.22, "days": 30 } ] } ] }
+      {
+        "label": "Ask for eyes",
+        "outcome": "Scouts perch along the parapet calling every flier and weak seam before the shot leaves the bore.",
+        "effects": [
+          { "type": "waveBoon", "label": "Crow Spotters", "critChance": 0.12, "airDmg": 0.25 },
+          { "type": "item", "rarity": "uncommon" }
+        ]
+      },
+      {
+        "label": "Ask for beaks",
+        "outcome": "Dusk drops early over the road, and half the wave arrives fumbling for dropped buckles and split straps.",
+        "effects": [
+          { "type": "waveBoon", "label": "Stolen Buckles", "enemySlow": 0.15, "armorStrip": 0.2, "bounty": 0.2 }
+        ]
+      },
+      {
+        "label": "Return the eyeball and offer friendship",
+        "outcome": "After a stunned pause, the speaker nudges a prize out from under his wing—meant originally for whichever side won.",
+        "effects": [
+          { "type": "relic", "id": "REL-magpie_nest" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "black_dog",
+    "title": "The dog at the crossroads",
+    "trigger": "periodic",
+    "minMonth": 1,
+    "weight": 11,
+    "text": "Every child knows the black dog at the crossroads: see it once for a bad year, thrice to finish your ledger. You have seen it eleven times, and tonight it lies across your threshold. It has brought a stick.",
+    "options": [
+      {
+        "label": "Throw the stick",
+        "outcome": "It bounds across the yard like a joyful shadow and drops back something that is definitely not oak.",
+        "effects": [
+          { "type": "item", "rarity": "find" },
+          { "type": "schedule", "event": "black_dog_stays", "days": 18, "spread": 6 }
+        ]
+      },
+      {
+        "label": "Set out a tin bowl",
+        "outcome": "By dawn the bowl shines clean beside a faint scorched pawprint, and every rat has vacated the stores.",
+        "effects": [
+          { "type": "waveBoon", "label": "Safe Stores", "repair": 0.25 },
+          { "type": "schedule", "event": "black_dog_stays", "days": 18, "spread": 6 }
+        ]
+      },
+      {
+        "label": "Put your affairs in order",
+        "outcome": "You clear the desk, uncover forgotten receivables, and finish a stalled order out of pure tidiness. Outside, something sighs in disappointment.",
+        "effects": [
+          { "type": "gold", "amount": 40 },
+          { "type": "finishOrder" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "black_dog_stays",
+    "title": "Its name is Biscuit",
+    "trigger": "chain",
+    "text": "The omen of the crossroads now sleeps belly-up in the yard, and the children call him Biscuit. A tall figure waits patiently at the gate holding a leather leash. It says it only came to make sure the dog is happy.",
+    "options": [
+      {
+        "label": "Say yes and offer a chair",
+        "outcome": "It sits for an hour, then hangs the leash politely on your fence. 'I shall walk around this house for a while,' it promises, nodding toward the road.",
+        "effects": [
+          { "type": "nextWaveHp", "mult": 0.87 },
+          { "type": "waveBoon", "label": "Passed Door", "bossDmg": 0.22 },
+          { "type": "flag", "flag": "dog_home" }
+        ]
+      },
+      {
+        "label": "Let Biscuit choose",
+        "outcome": "The dog carries the leash to the children, then leans fondly against the figure's knee. Every other week it stays, and its master pays tidy board.",
+        "effects": [
+          { "type": "gold", "amount": 90 },
+          { "type": "extraWaveGold", "amount": 45 }
+        ]
+      }
+    ]
+  }
 ]

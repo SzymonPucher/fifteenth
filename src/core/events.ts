@@ -1,10 +1,12 @@
 // Events: everyday ones that may come again, stories told once per run, and what earlier choices set in motion.
 import { dateOf, monthIndex, nextWaveDay, seasonOf } from './calendar';
 import { balance, content, enemyDef, eventDef, facilityDef, itemDef, machineDef } from './content';
+import { applySpeedup, deliver } from './economy';
 import { rand, weightedPick } from './rng';
-import { RARITIES, type EventDef, type EventEffect, type EventOption, type FacilityState, type ItemInstance, type Rarity } from './types';
+import { RARITIES, type EventDef, type EventEffect, type EventOption, type FacilityState, type ItemInstance, type Pact, type Rarity, type TownBonus, type WaveBoon } from './types';
 import type { Game, Result } from './game';
 import { isBlocker, log, ownedFacilities, uid } from './game';
+import { MAX_EVENTS_PER_CYCLE } from './state';
 import { itemsByRarity, randomRelic } from './battle';
 import { findPlan, learnPlan } from './plans';
 import { enemyCost } from './waves';
@@ -12,6 +14,54 @@ import { enemyCost } from './waves';
 type Tone = 'good' | 'bad' | 'info';
 
 const DEFAULT_WEIGHT = 5;
+
+const WAVE_BOON_KEYS: (keyof WaveBoon)[] = [
+  'critMult', 'critChance', 'armorStrip', 'chainBonus', 'burnTime', 'splashMult', 'opening',
+  'bossDmg', 'airDmg', 'bounty', 'tierUp', 'fireRate', 'range', 'enemySlow', 'repair',
+  'reviveBlockers', 'storm', 'toll', 'extraDrops', 'extraPlans',
+  'physical', 'explosive', 'electric', 'fire', 'frost',
+];
+
+const BOON_LABELS: Record<Exclude<keyof WaveBoon, 'label'>, [string, 'pct' | 'int' | 'sec' | 'mult' | 'pm']> = {
+  critMult: ['crit damage', 'mult'],
+  critChance: ['crit chance', 'pct'],
+  armorStrip: ['enemy armor stripped', 'pct'],
+  chainBonus: ['chain targets', 'int'],
+  burnTime: ['burn duration', 'sec'],
+  splashMult: ['splash radius', 'pct'],
+  opening: ['opening fire rate', 'pct'],
+  bossDmg: ['boss damage', 'pct'],
+  airDmg: ['anti-air damage', 'pct'],
+  bounty: ['enemy bounty', 'pct'],
+  tierUp: ['drop tier upgrade', 'pct'],
+  fireRate: ['fire rate', 'pct'],
+  range: ['range', 'pct'],
+  enemySlow: ['enemy slow', 'pct'],
+  repair: ['post-wave repair', 'pct'],
+  reviveBlockers: ['barricade revives', 'int'],
+  storm: ['lightning strikes', 'pm'],
+  toll: ['frost tolls', 'pm'],
+  extraDrops: ['wave drops', 'pct'],
+  extraPlans: ['plan chance', 'pct'],
+  physical: ['physical damage', 'pct'],
+  explosive: ['explosive damage', 'pct'],
+  electric: ['electric damage', 'pct'],
+  fire: ['fire damage', 'pct'],
+  frost: ['frost damage', 'pct'],
+};
+
+function fmtBoonPart(k: Exclude<keyof WaveBoon, 'label'>, v: number): string {
+  const [name, unit] = BOON_LABELS[k];
+  const sign = v >= 0 ? '+' : '';
+  if (unit === 'pct') return `${sign}${Math.round(v * 100)}% ${name}`;
+  if (unit === 'int') return `${sign}${Math.round(v)} ${name}`;
+  if (unit === 'sec') return `${sign}${v}s ${name}`;
+  if (unit === 'mult') return `${sign}${v.toFixed(1).replace(/\.0$/, '')}x ${name}`;
+  return `${sign}${v}/min ${name}`;
+}
+
+/** True if another event may fire in the current wave cycle (hard cap: 1 or 2, never > 2). */
+export const canFireEvent = (g: Game): boolean => !g.pendingEvent && g.eventsThisCycle < Math.min(MAX_EVENTS_PER_CYCLE, g.cycleEventCap);
 
 // ---------- Which event comes up ----------
 
@@ -26,11 +76,19 @@ function placesFor(g: Game, e: EventDef): FacilityState[] {
 const isRisky = (e: EventDef): boolean => e.options.some((o) => optionEffects(o).some((fx) => {
   const n = (k: string) => Number(fx[k] ?? 0);
   switch (fx.type) {
-    case 'shopClosed': case 'joinWave': case 'damageBarricades': return true;
+    case 'shopClosed': case 'joinWave': case 'damageBarricades': case 'loseItem': case 'swapEnemy': return true;
     case 'nextWaveHp': case 'nextWaveSpeed': return n('mult') > 1;
+    case 'nextWaveDrops': return n('mult') < 1;
     case 'modifier': return n('value') < 0;
-    case 'gold': return n('amount') < 0;
+    case 'gold': case 'extraWaveGold': return n('amount') < 0;
     case 'goldRange': return n('min') < 0;
+    case 'repairAllBarricades': return n('frac') < 0;
+    case 'waveBoon':
+      return WAVE_BOON_KEYS.some((k) => k !== 'label' && typeof fx[k] === 'number' && (fx[k] as number) < 0);
+    case 'pact': {
+      const town = fx.town as Record<string, unknown> | undefined;
+      return !!town && Object.values(town).some((v) => typeof v === 'number' && v < 0);
+    }
     default: return false;
   }
 }));
@@ -52,6 +110,7 @@ export function eventCanFire(g: Game, e: EventDef, trigger: EventDef['trigger'],
 }
 
 export function rollEvent(g: Game, trigger: 'periodic' | 'expansion', facilityId?: string): void {
+  if (!canFireEvent(g)) return;
   const pool = content.events.filter((e) => eventCanFire(g, e, trigger, facilityId));
   const stories = pool.filter((e) => !e.generic);
   let everyday = pool.filter((e) => e.generic);
@@ -66,9 +125,9 @@ export function rollEvent(g: Game, trigger: 'periodic' | 'expansion', facilityId
   openEvent(g, e, facilityId, flag && g.flagFrom[flag]);
 }
 
-/** Bring up the next event an earlier choice has set in motion, if its day has come. */
+/** Bring up the next event an earlier choice has set in motion, if its day has come and the cycle cap allows. */
 export function nextScheduled(g: Game): boolean {
-  if (g.pendingEvent) return false;
+  if (!canFireEvent(g)) return false;
   const i = g.scheduled.findIndex((s) => s.day <= g.day);
   if (i < 0) return false;
   const [due] = g.scheduled.splice(i, 1);
@@ -82,6 +141,8 @@ function openEvent(g: Game, e: EventDef, facilityId?: string, from?: string): vo
   const stays = facilityId && g.facilities[facilityId]?.owned && g.facilities[facilityId].alive;
   g.pendingEvent = { defId: e.id, facilityId: stays ? facilityId : places[Math.floor(rand(g.rng) * places.length)]?.id, from };
   g.outcome = null;
+  g.lastEventDay = g.day;
+  g.eventsThisCycle++;
   g.eventDays[e.id] = g.day;
   g.stats.eventsSeen++;
   g.stats.eventCounts[e.id] = (g.stats.eventCounts[e.id] ?? 0) + 1;
@@ -370,5 +431,156 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       for (const s of g.shops) if (s.queue.length) s.progress += num('days', 1);
       note(g, g.shops.some((s) => s.queue.length) ? `Every shop jumps ahead ${num('days', 1)} day(s).` : 'The shops had no orders to hurry along.', 'good');
       break;
+    case 'waveBoon': {
+      const boon: WaveBoon = {};
+      if (str('label')) boon.label = str('label');
+      const goodParts: string[] = [];
+      const badParts: string[] = [];
+      for (const k of WAVE_BOON_KEYS) {
+        if (k === 'label') continue;
+        const v = fx[k];
+        if (typeof v === 'number' && v !== 0 && Number.isFinite(v)) {
+          boon[k] = v;
+          const part = fmtBoonPart(k, v);
+          if (v > 0) goodParts.push(part);
+          else badParts.push(part);
+        }
+      }
+      g.waveBoons.push(boon);
+      const prefix = boon.label ? `Next wave — ${boon.label}: ` : 'Next wave: ';
+      if (goodParts.length) note(g, `${prefix}${goodParts.join(', ')}.`, 'good');
+      if (badParts.length) note(g, `${goodParts.length ? 'Drawback: ' : prefix}${badParts.join(', ')}.`, 'bad');
+      break;
+    }
+    case 'pact': {
+      const id = str('id');
+      const label = str('label') || id;
+      const desc = str('desc');
+      const rawTown = (fx.town ?? {}) as Record<string, unknown>;
+      const town: Partial<TownBonus> = {};
+      let pos = 0;
+      let neg = 0;
+      for (const [k, v] of Object.entries(rawTown)) {
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          (town as Record<string, number>)[k] = v;
+          if (v > 0) pos++;
+          else if (v < 0) neg++;
+        }
+      }
+      const pact: Pact = { id, label, desc, town };
+      const idx = g.pacts.findIndex((p) => p.id === id);
+      if (idx >= 0) g.pacts[idx] = pact;
+      else g.pacts.push(pact);
+      const tone: Tone = pos > 0 && neg > 0 ? 'info' : neg > 0 ? 'bad' : 'good';
+      note(g, `Pact sealed: ${label}${desc ? ` — ${desc}` : ''}`, tone);
+      break;
+    }
+    case 'upgradeItem': {
+      const minR = str('minRarity') as Rarity | '';
+      const minIdx = minR ? RARITIES.indexOf(minR) : 0;
+      const eligible = g.inventory.filter((it) => {
+        const d = itemDef(it.defId);
+        if (d.slot === 'town') return false;
+        const ri = RARITIES.indexOf(d.rarity);
+        return ri >= minIdx && ri < RARITIES.length - 1;
+      });
+      if (!eligible.length) {
+        const id = randomItem(g, 'uncommon');
+        g.inventory.push({ uid: uid(g), defId: id });
+        note(g, `Nothing to upgrade; received ${itemDef(id).name}.`, 'good');
+        break;
+      }
+      const pick = eligible[Math.floor(rand(g.rng) * eligible.length)];
+      const oldDef = itemDef(pick.defId);
+      const nextRarity = RARITIES[RARITIES.indexOf(oldDef.rarity) + 1];
+      const nextPool = itemsByRarity(nextRarity);
+      const sameSlot = nextPool.filter((x) => x.slot === oldDef.slot);
+      const choices = sameSlot.length ? sameSlot : nextPool;
+      const nextDef = choices[Math.floor(rand(g.rng) * choices.length)];
+      pick.defId = nextDef.id;
+      note(g, `Upgraded ${oldDef.name} -> ${nextDef.name}.`, 'good');
+      break;
+    }
+    case 'duplicateItem': {
+      const loose = g.inventory.filter((it) => itemDef(it.defId).slot !== 'town');
+      if (!loose.length) {
+        const id = randomItem(g, 'uncommon');
+        g.inventory.push({ uid: uid(g), defId: id });
+        note(g, `Nothing to copy; received ${itemDef(id).name}.`, 'good');
+        break;
+      }
+      const pick = loose[Math.floor(rand(g.rng) * loose.length)];
+      g.inventory.push({ uid: uid(g), defId: pick.defId });
+      note(g, `Duplicated ${itemDef(pick.defId).name}.`, 'good');
+      break;
+    }
+    case 'finishOrder': {
+      const busy = g.shops.find((s) => s.queue.length > 0);
+      if (!busy) {
+        note(g, 'No orders queued to finish.', 'info');
+        changeGold(g, eventGold(g, 40));
+        break;
+      }
+      const head = busy.queue.shift()!;
+      busy.progress = 0;
+      const delivered = deliver(g, head.defId, head.facilityId);
+      if (busy.queue.length) applySpeedup(g, busy, busy.queue[0].facilityId);
+      if (delivered) note(g, `Finished order early: ${machineDef(head.defId).name} delivered to ${facilityDef(head.facilityId).name}.`, 'good');
+      break;
+    }
+    case 'swapEnemy': {
+      if (!fid) break;
+      const plan = g.nextWaves[fid];
+      if (!plan) break;
+      const fromId = str('from');
+      const toId = str('to');
+      if (!toId) break;
+      const toDef = enemyDef(toId);
+      const limit = Math.max(1, Math.round(num('count', 1)));
+      let swapped = 0;
+      let oldName = '';
+      for (const grp of plan.groups) {
+        if (swapped >= limit) break;
+        const gd = enemyDef(grp.defId);
+        if (gd.boss || grp.defId === toId) continue;
+        if (fromId && grp.defId !== fromId) continue;
+        oldName = gd.name;
+        grp.defId = toId;
+        swapped++;
+      }
+      if (swapped > 0) {
+        const label = swapped === 1 ? `A group of ${oldName}` : `${swapped} groups`;
+        note(g, `${label} in the next wave at ${facilityDef(fid).name} shifted into ${toDef.name}.`, 'info');
+      }
+      break;
+    }
+    case 'repairAllBarricades': {
+      const frac = num('frac', 0.3);
+      let n = 0;
+      let sites = 0;
+      for (const fs of ownedFacilities(g)) {
+        let hit = false;
+        for (const m of fs.machines) {
+          const d = machineDef(m.defId);
+          if (!isBlocker(d)) continue;
+          n++;
+          hit = true;
+          if (frac >= 0) m.hp = Math.max(m.hp, Math.min(d.hp, Math.round(m.hp + d.hp * frac)));
+          else m.hp = Math.max(1, Math.round(m.hp * (1 + frac)));
+        }
+        if (hit) sites++;
+      }
+      if (n > 0) {
+        note(g, `All barricades (${n} across ${sites} settlement${sites === 1 ? '' : 's'}) were ${frac >= 0 ? 'repaired' : 'damaged'}.`, frac >= 0 ? 'good' : 'bad');
+      }
+      break;
+    }
+    case 'extraWaveGold': {
+      const amt = eventGold(g, num('amount'));
+      if (!amt) break;
+      g.extraWaveGoldNext += amt;
+      note(g, `${amt > 0 ? '+' : ''}${amt} gold tied to holding the next wave.`, amt > 0 ? 'good' : 'bad');
+      break;
+    }
   }
 }
