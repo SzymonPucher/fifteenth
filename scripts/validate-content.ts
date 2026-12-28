@@ -442,6 +442,9 @@ for (const ev of content.events) {
   }
   if (hasDouble) doubleEdgedEvents++;
   if (hasNewFx) newFxEvents++;
+  if (ev.arc && (ev.chapter ?? 0) >= 2 && ev.trigger !== 'chain' && !(ev.requiresFlags && ev.requiresFlags.length)) {
+    bad(`has chapter ${ev.chapter} on ${ev.trigger} event without requiresFlags (can fire before Ch. 1)`);
+  }
 }
 
 // Per-file and global sentence-length check (>=90% <= 3 sentences)

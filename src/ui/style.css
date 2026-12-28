@@ -363,3 +363,5 @@ img.thumb { width: 44px; height: 44px; flex: none; }
   .inspector { max-height: 55%; }
 }
 .items-grid .item { width: auto; height: auto; aspect-ratio: 1; }
+.pact-chip { background: rgba(180, 120, 48, 0.22); border: 1px solid rgba(212, 160, 74, 0.45); color: #f0c97a; cursor: help; }
+.boon-chip { background: rgba(74, 148, 160, 0.22); border: 1px solid rgba(108, 186, 198, 0.45); color: #9de0ea; cursor: help; }

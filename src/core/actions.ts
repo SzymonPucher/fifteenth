@@ -312,13 +312,13 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     if (!from || !to || !m) return fail('No such machine');
     if (!to.owned || !to.alive) return fail('Not your facility');
     if (a.from === a.to) return fail('Already there');
-    const cost = transferCost(m, from, to);
+    const cost = transferCost(m, from, to, g.pacts);
     if (g.gold < cost) return fail('Not enough gold');
     g.gold -= cost;
     from.machines.splice(from.machines.indexOf(m), 1);
     m.pos = null;
     m.pathS = undefined;
-    g.transits.push({ machine: m, to: a.to, arriveDay: g.day + transferDays(from, to) });
+    g.transits.push({ machine: m, to: a.to, arriveDay: g.day + transferDays(from, to, g.pacts) });
     return OK;
   },
 

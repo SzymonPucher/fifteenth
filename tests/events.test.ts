@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, enemyDef, eventDef, itemDef, machineDef } from '../src/core/content';
 import { applyEventOption, eventCanFire, eventGold, itemToGive, nextScheduled, optionBlocked, optionEffects, optionOffered, rollEvent } from '../src/core/events';
-import { dispatch, isBlocker, newGame, type Game } from '../src/core/game';
+import { dispatch, isBlocker, newGame, orderPrice, productionRate, transferCost, transferDays, type Game } from '../src/core/game';
 import { processDay } from '../src/core/flow';
 import { createBattle } from '../src/core/battle';
 import { sumPacts, sumWaveBoons } from '../src/core/battle/setup';
@@ -337,6 +337,50 @@ describe('new mechanical effects', () => {
     expect(g.extraWaveGoldNext).toBe(0);
     expect(g.gold).toBeGreaterThanOrEqual(goldBefore + 100);
   });
+
+  it('economic pact fields (discount, freeTransfer, noSeason) apply in economy calculations', () => {
+    const g = newGame(1, START);
+    const other = content.facilities.find((f) => f.id !== START)!;
+    g.facilities[other.id].owned = true;
+    g.facilities[other.id].alive = true;
+    const basePrice = orderPrice(g, 'gatling', START);
+    const m = { uid: 1, defId: 'gatling', items: {}, hp: 100, pos: null, kills: 0, wavesFought: 0 };
+    expect(transferCost(m, g.facilities[START], g.facilities[other.id], g.pacts)).toBeGreaterThan(0);
+    expect(transferDays(g.facilities[START], g.facilities[other.id], g.pacts)).toBeGreaterThan(1);
+
+    // Negative discount raises order price (e.g. Debtor's Ink)
+    runCustomEffects(g, [{ type: 'pact', id: 'debt', label: 'Debt', desc: 'Costlier', town: { discount: -0.2 } }]);
+    expect(orderPrice(g, 'gatling', START)).toBeGreaterThan(basePrice);
+
+    // Positive discount lowers order price
+    runCustomEffects(g, [{ type: 'pact', id: 'debt', label: 'Credit', desc: 'Cheaper', town: { discount: 0.2 } }]);
+    expect(orderPrice(g, 'gatling', START)).toBeLessThan(basePrice);
+
+    // freeTransfer makes transfers free and 1 day
+    runCustomEffects(g, [{ type: 'pact', id: 'roads', label: 'Free Roads', desc: 'Free', town: { freeTransfer: 1 } }]);
+    expect(transferCost(m, g.facilities[START], g.facilities[other.id], g.pacts)).toBe(0);
+    expect(transferDays(g.facilities[START], g.facilities[other.id], g.pacts)).toBe(1);
+
+    // noSeason shields productionRate from spring buildTime slowdown
+    g.day = 95; // April (spring: buildTime +0.25)
+    const rateBefore = productionRate(g, START);
+    runCustomEffects(g, [{ type: 'pact', id: 'shelter', label: 'Sheltered', desc: 'No season', town: { noSeason: 1 } }]);
+    expect(productionRate(g, START)).toBeGreaterThan(rateBefore);
+  });
+
+  it('schedule deduplicates queued/seen chain events and nextScheduled skips already-seen ones', () => {
+    const g = newGame(1, START);
+    g.day = 40;
+    runCustomEffects(g, [
+      { type: 'schedule', event: 'orc_letter', days: 5 },
+      { type: 'schedule', event: 'orc_letter', days: 8 },
+    ]);
+    expect(g.scheduled.filter((s) => s.eventId === 'orc_letter')).toHaveLength(1);
+    g.flags.push('seen:orc_letter');
+    g.day = 50;
+    expect(nextScheduled(g)).toBe(false);
+    expect(g.pendingEvent).toBeNull();
+  });
 });
 
 describe('stories, length, variety, and narrative cohesion', () => {
@@ -382,6 +426,18 @@ describe('stories, length, variety, and narrative cohesion', () => {
       }
     }
     expect(crossLinks).toBeGreaterThanOrEqual(10);
+  });
+
+  it('never fires chapter >= 2 periodic events without requiresFlags, and honors refusal flags', () => {
+    for (const e of content.events) {
+      if (e.arc && (e.chapter ?? 0) >= 2 && e.trigger !== 'chain') {
+        expect(e.requiresFlags?.length ?? 0, `${e.id} (Ch.${e.chapter}) can fire before Ch.1`).toBeGreaterThan(0);
+      }
+    }
+    const used = new Set(content.events.flatMap((e) => [...(e.requiresFlags ?? []), ...e.options.flatMap((o) => o.requires ?? [])]));
+    for (const fl of ['machine_wiped', 'door_sealed', 'angler_rival', 'rules_broken', 'fence_war', 'lesser_evil', 'contract_sealed']) {
+      expect(used.has(fl), `refusal flag "${fl}" should be checked by at least one event`).toBe(true);
+    }
   });
 
   it('every option of every event works and tells what happened', () => {

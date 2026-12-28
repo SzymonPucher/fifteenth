@@ -352,6 +352,6 @@ function inspector(g: Game): string {
     ${g.phase === 'planning' ? `<div class="row orders" style="flex-wrap:wrap;margin-top:6px">
       ${m.pos ? `<button class="btn small" data-act="move" data-id="${m.uid}">Move</button>` : `<button class="btn small primary" data-act="place" data-id="${m.uid}">Place</button>`}
       <button class="btn small danger" data-act="sellmachine" data-id="${m.uid}">Sell</button>
-      ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)} (${transferCost(m, g.facilities[fid], f)}g, ${transferDays(g.facilities[fid], f)} day${transferDays(g.facilities[fid], f) === 1 ? '' : 's'})</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer</button>` : ''}
+      ${others.length ? `<select id="xferTo" class="btn small">${others.map((f) => `<option value="${f.id}">${esc(facilityDef(f.id).name)} (${transferCost(m, g.facilities[fid], f, g.pacts)}g, ${transferDays(g.facilities[fid], f, g.pacts)} day${transferDays(g.facilities[fid], f, g.pacts) === 1 ? '' : 's'})</option>`).join('')}</select><button class="btn small" data-act="transfer" data-id="${m.uid}">Transfer</button>` : ''}
     </div>` : ''}</div>`;
 }

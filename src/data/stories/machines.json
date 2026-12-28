@@ -12,17 +12,33 @@
         "label": "Humor it and take the tables",
         "outcome": "The crews read two lines of dry hexameter before every volley, and the shells begin landing where the raiders meant to step three seconds later.",
         "effects": [
-          { "type": "flag", "flag": "trurl_disciple" },
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "waveBoon", "label": "Poetic Elevation", "range": 0.12, "critChance": 0.1 }
+          {
+            "type": "flag",
+            "flag": "trurl_disciple"
+          },
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Poetic Elevation",
+            "range": 0.12,
+            "critChance": 0.1
+          }
         ]
       },
       {
         "label": "Recalibrate it strictly for iron",
         "outcome": "It goes stiffly silent and calculates at plain speed, leaving behind a neatly folded slip describing seven gears your smiths had cut backward.",
         "effects": [
-          { "type": "plan" },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       },
       {
@@ -30,8 +46,13 @@
         "cost": 35,
         "outcome": "It accepts the copper with lofty condescension and drops a polished brass lens into your palm like alms.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "upgradeItem" }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "upgradeItem"
+          }
         ]
       }
     ]
@@ -42,44 +63,90 @@
     "trigger": "periodic",
     "minMonth": 1,
     "arc": "ghost_machine",
-    "chapter": 2,
+    "chapter": 1,
     "text": "Inside the loom-box at {facility} spins a chewed brass punch-card scratched with the words FINAL_V2_DO_NOT_DELETE. Nobody remembers what half its holes command, only that removing it once stalled every furnace in the valley for two days. Your tidy new clerk holds a pair of tweezers and awaits permission.",
     "options": [
       {
         "label": "Leave the card untouched",
         "outcome": "You weld a brass cage around the box; productivity leaps mysteriously on Tuesdays while the steam whistle sighs in minor keys.",
         "effects": [
-          { "type": "flag", "flag": "macro_untouched" },
-          { "type": "waveBoon", "label": "Legacy Miracle", "fireRate": 0.18, "critMult": 0.4, "range": -0.08 },
-          { "type": "schedule", "event": "gm_macro_ghost", "days": 28, "spread": 10 }
+          {
+            "type": "flag",
+            "flag": "macro_untouched"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Legacy Miracle",
+            "fireRate": 0.18,
+            "critMult": 0.4,
+            "range": -0.08
+          },
+          {
+            "type": "schedule",
+            "event": "gm_macro_ghost",
+            "days": 28,
+            "spread": 10
+          }
         ]
       },
       {
         "label": "Yank it and rebuild the logic clean",
         "outcome": "Three belts snap, a pressure valve cries like a kettle, and the shops stall while the clerk swears softly — yet the surviving dies stamp cleaner steel than ever.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "upgradeItem", "minRarity": "uncommon" },
-          { "type": "shopClosed", "days": 3 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          },
+          {
+            "type": "shopClosed",
+            "days": 3
+          }
         ]
       },
       {
         "label": "Oil it quietly and bill the shift twice",
         "outcome": "The machine keeps humming along its crooked grooves, spitting extra brass rivets into the floor sweepings.",
         "effects": [
-          { "type": "flag", "flag": "macro_untouched" },
-          { "type": "extraWaveGold", "amount": 45 },
-          { "type": "schedule", "event": "gm_macro_ghost", "days": 36, "spread": 10 }
+          {
+            "type": "flag",
+            "flag": "macro_untouched"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 45
+          },
+          {
+            "type": "schedule",
+            "event": "gm_macro_ghost",
+            "days": 36,
+            "spread": 10
+          }
         ]
       },
       {
         "label": "Have the ledger clerk annotate every hole",
-        "requires": ["clerk_ally"],
+        "requires": [
+          "clerk_ally"
+        ],
         "outcome": "Your friend from the Fifteenth's archives reads the card upside down and nods once; the foundry drops an entire day off its queue without losing a rivet.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "extraWaveGold", "amount": 35 },
-          { "type": "schedule", "event": "gm_macro_ghost", "days": 24, "spread": 8 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 35
+          },
+          {
+            "type": "schedule",
+            "event": "gm_macro_ghost",
+            "days": 24,
+            "spread": 8
+          }
         ]
       }
     ]
@@ -89,34 +156,71 @@
     "title": "Receipts from an unbuilt war",
     "trigger": "chain",
     "arc": "ghost_machine",
-    "chapter": 3,
+    "chapter": 2,
     "text": "The brass punch-card has begun spitting warm paper slips stamped with battles nobody at {facility} remembers fighting. Every line accounts for iron shells fired against invisible sieges, ending in a neat balance carried forward to the fifteenth. Its output tray is overflowing with spare springs that were never cast.",
     "options": [
       {
         "label": "Honor its ghostly inventory",
         "outcome": "You stamp the slips and slot the mystery springs into the rack; they run fiercely hot, boosting every gun at the cost of thinner maintenance margins.",
         "effects": [
-          { "type": "duplicateItem" },
-          { "type": "pact", "id": "macro_debt", "label": "Legacy Macro Pact", "desc": "+15% fire rate, -8% order discount", "town": { "fireRate": 0.15, "discount": -0.08 } },
-          { "type": "schedule", "event": "gm_union_strike", "days": 34, "spread": 12 }
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "pact",
+            "id": "macro_debt",
+            "label": "Legacy Macro Pact",
+            "desc": "+15% fire rate, -8% order discount",
+            "town": {
+              "fireRate": 0.15,
+              "discount": -0.08
+            }
+          },
+          {
+            "type": "schedule",
+            "event": "gm_union_strike",
+            "days": 34,
+            "spread": 12
+          }
         ]
       },
       {
         "label": "Sell the mystery springs for scrap",
         "outcome": "The buyers count them twice and pay handsomely before the card clicks shut in insulted silence, slowing the presses for a fortnight.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "gold", "amount": 75 },
-          { "type": "modifier", "kind": "production", "value": -0.14, "days": 14 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "gold",
+            "amount": 75
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.14,
+            "days": 14
+          }
         ]
       },
       {
         "label": "Feed it blank cards and listen",
         "outcome": "It punches one crisp diagram before stalling: a sharper firing cam nobody could have drafted sober.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "plan" },
-          { "type": "schedule", "event": "gm_union_strike", "days": 30, "spread": 10 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "plan"
+          },
+          {
+            "type": "schedule",
+            "event": "gm_union_strike",
+            "days": 30,
+            "spread": 10
+          }
         ]
       }
     ]
@@ -127,40 +231,72 @@
     "trigger": "periodic",
     "minMonth": 1,
     "arc": "ghost_machine",
-    "chapter": 2,
     "text": "Deep below the breaker vault at {facility} squats a grease-stained technician who sleeps on copper coils and measures weather by static taste. Half the town assumes he died in the great short-circuit, yet the cables go dead whenever he refuses soup. Today he points a scarred rubber boot at the thickest conduit and whispers, 'Kick it once.'",
     "options": [
       {
         "label": "Bring him hot soup and kick where he points",
         "outcome": "Blue sparks kiss the ceiling beams, every arc relay hums in tune, and the rusted barricades snap straight under the surge.",
         "effects": [
-          { "type": "waveBoon", "label": "Grounded Kick", "electric": 0.25, "chainBonus": 2 },
-          { "type": "repairAllBarricades", "frac": 0.35 }
+          {
+            "type": "waveBoon",
+            "label": "Grounded Kick",
+            "electric": 0.25,
+            "chainBonus": 2
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.35
+          }
         ]
       },
       {
         "label": "Demand he draw a proper wiring map",
         "outcome": "He scratches a labyrinth into soot, pockets your silver whistle, and cuts production while the engineers try to read his handwriting.",
         "effects": [
-          { "type": "plan" },
-          { "type": "modifier", "kind": "production", "value": -0.12, "days": 16 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.12,
+            "days": 16
+          }
         ]
       },
       {
         "label": "Leave him a coil of good wire and ask for peace",
         "outcome": "He braids it into a neat lightning collar and shoves an upgraded core through the grating before turning back to sleep.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "upgradeItem" },
-          { "type": "schedule", "event": "gm_union_strike", "days": 32, "spread": 10 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "upgradeItem"
+          },
+          {
+            "type": "schedule",
+            "event": "gm_union_strike",
+            "days": 32,
+            "spread": 10
+          }
         ]
       },
       {
         "label": "Run a jumper line from the yellow closet",
-        "requires": ["door_opened"],
+        "requires": [
+          "door_opened"
+        ],
         "outcome": "His eyes widen behind the soot; humming yellow power surges into the wall coils, shocking the sky itself for one blazing wave.",
         "effects": [
-          { "type": "waveBoon", "label": "Liminal Voltage", "storm": 3, "electric": 0.35, "physical": -0.12 }
+          {
+            "type": "waveBoon",
+            "label": "Liminal Voltage",
+            "storm": 3,
+            "electric": 0.35,
+            "physical": -0.12
+          }
         ]
       }
     ]
@@ -171,43 +307,88 @@
     "trigger": "periodic",
     "minMonth": 2,
     "arc": "ghost_machine",
-    "chapter": 3,
+    "chapter": 1,
     "text": "Over twelve sieges, every barrel, bolt, and cheek-plate on Cannon Four at {facility} has been swapped out for fresh iron. Someone quietly reassembled the discarded originals behind the coal shed, and now both guns bear the painted name FOUR. Each refuses to fire until you certify which one truly fought the spring campaign.",
     "options": [
       {
         "label": "Certify the rebuilt gun on the wall",
         "outcome": "It roars proudly with crisp modern rifling, though the old scrap pile in the yard rattles sulkily and refuses to lend spare pins.",
         "effects": [
-          { "type": "waveBoon", "label": "Refurbished Pedigree", "critChance": 0.15, "fireRate": 0.12 },
-          { "type": "modifier", "kind": "machineDiscount", "value": -0.1, "days": 18 },
-          { "type": "schedule", "event": "gm_theseus_verdict", "days": 22, "spread": 8 }
+          {
+            "type": "waveBoon",
+            "label": "Refurbished Pedigree",
+            "critChance": 0.15,
+            "fireRate": 0.12
+          },
+          {
+            "type": "modifier",
+            "kind": "machineDiscount",
+            "value": -0.1,
+            "days": 18
+          },
+          {
+            "type": "schedule",
+            "event": "gm_theseus_verdict",
+            "days": 22,
+            "spread": 8
+          }
         ]
       },
       {
         "label": "Certify the battered original behind the shed",
         "outcome": "The crews haul the scarred relic up with flowers; it hits like a grudge, though its cracked masonry cracks a yard-wall on recoil.",
         "effects": [
-          { "type": "machine", "machine": "long_cannon" },
-          { "type": "damageBarricades", "frac": 0.25 },
-          { "type": "schedule", "event": "gm_theseus_verdict", "days": 22, "spread": 8 }
+          {
+            "type": "machine",
+            "machine": "long_cannon"
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.25
+          },
+          {
+            "type": "schedule",
+            "event": "gm_theseus_verdict",
+            "days": 22,
+            "spread": 8
+          }
         ]
       },
       {
         "label": "Tell them neither is real and auction the spare bolts",
         "outcome": "The smiths grumble about philosophy while counting the coin, and both cannons settle for sullen obedience.",
         "effects": [
-          { "type": "gold", "amount": 55 },
-          { "type": "waveBoon", "label": "Sullen Aim", "opening": -0.12, "armorStrip": 0.18 }
+          {
+            "type": "gold",
+            "amount": 55
+          },
+          {
+            "type": "waveBoon",
+            "label": "Sullen Aim",
+            "opening": -0.12,
+            "armorStrip": 0.18
+          }
         ]
       },
       {
         "label": "Issue a duplicate identity folio from the Ledger",
-        "requires": ["ledger_read"],
+        "requires": [
+          "ledger_read"
+        ],
         "outcome": "Under Article 15, two objects bearing the same stamp owe half a tax each — so both guns stand proudly side by side.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "machine", "machine": "cannon" },
-          { "type": "extraWaveGold", "amount": 40 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "machine",
+            "machine": "cannon"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 40
+          }
         ]
       }
     ]
@@ -217,24 +398,47 @@
     "title": "Cannon Four demands a second ration",
     "trigger": "chain",
     "arc": "ghost_machine",
-    "chapter": 4,
+    "chapter": 2,
     "text": "Both Number Fours have turned their muzzles toward the oil shed in polite solidarity. If one gets lard, both get lard; if one gets polished, the other expects a rag within the hour. Your quartermaster asks whether iron truly counts as twin brothers under siege law.",
     "options": [
       {
         "label": "Double the oil and make it permanent",
         "outcome": "Twin grease barrels line the parapet forever; recoil snaps faster than doctrine allows, though the supply budget winces every month.",
         "effects": [
-          { "type": "flag", "flag": "clockwork_union" },
-          { "type": "pact", "id": "twin_four", "label": "Double Ration Pact", "desc": "+12% damage, -12 gold wave income", "town": { "damage": 0.12, "income": -12 } }
+          {
+            "type": "flag",
+            "flag": "clockwork_union"
+          },
+          {
+            "type": "pact",
+            "id": "twin_four",
+            "label": "Double Ration Pact",
+            "desc": "+12% damage, -12 gold wave income",
+            "town": {
+              "damage": 0.12,
+              "income": -12
+            }
+          }
         ]
       },
       {
         "label": "Melt the older breech into one master piece",
         "outcome": "The foundry glows cherry-red past midnight; what emerges holds twice the bite of either gun, though the crews stay quiet for a week.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "upgradeItem", "minRarity": "uncommon" },
-          { "type": "modifier", "kind": "production", "value": -0.1, "days": 10 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 10
+          }
         ]
       }
     ]
@@ -245,7 +449,6 @@
     "trigger": "periodic",
     "minMonth": 3,
     "arc": "ghost_machine",
-    "chapter": 3,
     "text": "A rebuilt mortar at {facility} has developed a refined ear after swallowing a dropped hymnal inside its elevation gear. It refuses to fire unless the spotter calls distance in strict iambic hexameter, composing bitter, razor-sharp couplets about enemy armor. The gunners are terrible poets, yet the shells never stray.",
     "options": [
       {
@@ -253,31 +456,58 @@
         "cost": 45,
         "outcome": "The shells drop precisely on the caesura, shattering heavy armor and boss hides alike before the smoke clears.",
         "effects": [
-          { "type": "flag", "flag": "trurl_disciple" },
-          { "type": "waveBoon", "label": "Hexameter Barrage", "explosive": 0.3, "bossDmg": 0.25 }
+          {
+            "type": "flag",
+            "flag": "trurl_disciple"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Hexameter Barrage",
+            "explosive": 0.3,
+            "bossDmg": 0.25
+          }
         ]
       },
       {
         "label": "Let the crews yell clumsy rhymes for free",
         "outcome": "The cadence falters twice a minute, slowing fire rate slightly, yet the raiders recoil whenever their worst flaws echo down the valley.",
         "effects": [
-          { "type": "waveBoon", "label": "Doggerel Shells", "fireRate": -0.1, "enemySlow": 0.16, "splashMult": 0.25 }
+          {
+            "type": "waveBoon",
+            "label": "Doggerel Shells",
+            "fireRate": -0.1,
+            "enemySlow": 0.16,
+            "splashMult": 0.25
+          }
         ]
       },
       {
         "label": "Extract the hymnal and scrap the verse",
         "outcome": "Between two charred verses sits an annotated elevation chart nobody in the Reach dared publish.",
         "effects": [
-          { "type": "plan" },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       },
       {
         "label": "Chant the Bellhollow liturgy instead",
-        "requires": ["chapel_witness"],
+        "requires": [
+          "chapel_witness"
+        ],
         "outcome": "The mortar lowers its throat and tolls like a cathedral; every shell burns blue for three extra seconds over the hollows.",
         "effects": [
-          { "type": "waveBoon", "label": "Liturgical Arc", "burnTime": 3, "fire": 0.3, "airDmg": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Liturgical Arc",
+            "burnTime": 3,
+            "fire": 0.3,
+            "airDmg": 0.2
+          }
         ]
       }
     ]
@@ -287,47 +517,108 @@
     "title": "Charter of the Brass Guild",
     "trigger": "chain",
     "arc": "ghost_machine",
-    "chapter": 4,
+    "chapter": 3,
     "text": "Every lathe, piston, and talking gun at {facility} has paused with its cranks crossed, nailing a grease-spotted charter to your office door. They demand ten-minute oiling breaks, respectful nicknames, and a vote whenever a belt is retired. Your foreman stares at the silent floor and whispers that nobody ever taught iron to strike.",
     "options": [
       {
         "label": "Sign the charter with both seals",
         "outcome": "A cheerful whistle rolls through the bays; the machines strike harder than ever on wave days, though scheduled breaks shave a thin slice off monthly output.",
         "effects": [
-          { "type": "flag", "flag": "clockwork_union" },
-          { "type": "pact", "id": "brass_charter", "label": "Guild Charter", "desc": "+14% range & +10% crit chance, -10% discount", "town": { "range": 0.14, "critChance": 0.1, "discount": -0.1 } },
-          { "type": "schedule", "event": "gm_parlament_of_gears", "days": 38, "spread": 14 }
+          {
+            "type": "flag",
+            "flag": "clockwork_union"
+          },
+          {
+            "type": "pact",
+            "id": "brass_charter",
+            "label": "Guild Charter",
+            "desc": "+14% range & +10% crit chance, -10% discount",
+            "town": {
+              "range": 0.14,
+              "critChance": 0.1,
+              "discount": -0.1
+            }
+          },
+          {
+            "type": "schedule",
+            "event": "gm_parlament_of_gears",
+            "days": 38,
+            "spread": 14
+          }
         ]
       },
       {
         "label": "Bring in strikebreakers and weld the brakes",
         "outcome": "Work resumes on raw intimidation; the presses roar furiously, yet one slammed valve rattles down half a barricade and closes a shop.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "waveBoon", "label": "Overclocked Whip", "physical": 0.3, "fireRate": 0.18 },
-          { "type": "damageBarricades", "frac": 0.2 },
-          { "type": "shopClosed", "days": 3 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Overclocked Whip",
+            "physical": 0.3,
+            "fireRate": 0.18
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.2
+          },
+          {
+            "type": "shopClosed",
+            "days": 3
+          }
         ]
       },
       {
         "label": "Propose a quiet truce and free polish rag",
         "outcome": "They take the cotton flannel seriously enough to return to work before dusk, leaving an extra blueprint under your door.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "waveBoon", "label": "Flannel Truce", "extraPlans": 0.6 },
-          { "type": "plan" },
-          { "type": "schedule", "event": "gm_parlament_of_gears", "days": 42, "spread": 12 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Flannel Truce",
+            "extraPlans": 0.6
+          },
+          {
+            "type": "plan"
+          },
+          {
+            "type": "schedule",
+            "event": "gm_parlament_of_gears",
+            "days": 42,
+            "spread": 12
+          }
         ]
       },
       {
         "label": "Invoke neighbor-feud arbitration",
-        "requires": ["fence_truce"],
+        "requires": [
+          "fence_truce"
+        ],
         "outcome": "You mediate between boiler and crank exactly as you settled the alley wall; both sides finish the day's queue in triumphant harmony.",
         "effects": [
-          { "type": "flag", "flag": "clockwork_union" },
-          { "type": "finishOrder" },
-          { "type": "repairAllBarricades", "frac": 0.4 },
-          { "type": "schedule", "event": "gm_parlament_of_gears", "days": 30, "spread": 10 }
+          {
+            "type": "flag",
+            "flag": "clockwork_union"
+          },
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.4
+          },
+          {
+            "type": "schedule",
+            "event": "gm_parlament_of_gears",
+            "days": 30,
+            "spread": 10
+          }
         ]
       }
     ]
@@ -337,7 +628,7 @@
     "title": "The Parliament of Gears",
     "trigger": "chain",
     "arc": "ghost_machine",
-    "chapter": 5,
+    "chapter": 4,
     "long": true,
     "text": "At midnight every barrel, winch, and humming loom at {facility} swivels inward to form an iron semicircle facing the courtyard. No shot is fired, yet the collective tick-tock vibrates through the soles of your boots like a judge clearing his throat. A single brass tape unrolls from the punch-card box, demanding to hear your verdict on the future of steel. Are machines obedient tools to be scrapped when bent, or partners who remember every winter they carried you through?",
     "options": [
@@ -345,34 +636,75 @@
         "label": "Grant them a seat at the wall council",
         "outcome": "Every whistle exhales in unison like a warm lung; the heart of the foundry ticks in lockstep with your command for the rest of the siege.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "relic", "id": "REL-clockwork_heart" }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "relic",
+            "id": "REL-clockwork_heart"
+          }
         ]
       },
       {
         "label": "Show them the poetry they taught you",
-        "requires": ["trurl_disciple"],
+        "requires": [
+          "trurl_disciple"
+        ],
         "outcome": "Silence falls across the yard, then three turrets hum an answering chord; they upgrade your finest gear and drop fresh plans into the snow.",
         "effects": [
-          { "type": "upgradeItem", "minRarity": "rare" },
-          { "type": "waveBoon", "label": "Singing Iron", "extraPlans": 0.6, "critMult": 0.6, "fireRate": 0.2 }
+          {
+            "type": "upgradeItem",
+            "minRarity": "rare"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Singing Iron",
+            "extraPlans": 0.6,
+            "critMult": 0.6,
+            "fireRate": 0.2
+          }
         ]
       },
       {
         "label": "Pull the master breaker and reclaim control",
         "outcome": "The silence lasts four cold minutes until the steam bleeds out; production surges savagely afterward, though your own barricades shudder from the blow.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "waveBoon", "label": "Forced Reset", "physical": 0.4, "armorStrip": 0.25 },
-          { "type": "damageBarricades", "frac": 0.35 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Forced Reset",
+            "physical": 0.4,
+            "armorStrip": 0.25
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.35
+          }
         ]
       },
       {
         "label": "Offer a double-edged partnership treaty",
         "outcome": "Steel and flesh sign on oiled parchment: stronger strikes and sharper range, paid in permanent upkeep gold every fifteenth.",
         "effects": [
-          { "type": "flag", "flag": "clockwork_union" },
-          { "type": "pact", "id": "parliament_treaty", "label": "Parliament Treaty", "desc": "+18% damage, +10% range, -18 gold wave income", "town": { "damage": 0.18, "range": 0.1, "income": -18 } }
+          {
+            "type": "flag",
+            "flag": "clockwork_union"
+          },
+          {
+            "type": "pact",
+            "id": "parliament_treaty",
+            "label": "Parliament Treaty",
+            "desc": "+18% damage, +10% range, -18 gold wave income",
+            "town": {
+              "damage": 0.18,
+              "range": 0.1,
+              "income": -18
+            }
+          }
         ]
       }
     ]
@@ -388,22 +720,34 @@
         "label": "Assign a loud foreman to insult it hourly",
         "outcome": "Production roars ahead with cheerful malice, and the finished crate clears the bench a full morning early.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "waveBoon", "label": "Spite-Stamped Shot", "physical": 0.15, "opening": 0.15 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Spite-Stamped Shot",
+            "physical": 0.15,
+            "opening": 0.15
+          }
         ]
       },
       {
         "label": "Lubricate it properly and speak softly",
         "outcome": "It sulks through the afternoon, then coughs up a forgotten brass die taped under its drip tray.",
         "effects": [
-          { "type": "item", "rarity": "uncommon" }
+          {
+            "type": "item",
+            "rarity": "uncommon"
+          }
         ]
       },
       {
         "label": "Dismantle the cursed flywheel for spare steel",
         "outcome": "Beneath three coats of grime lies a surprisingly sharp spring assembly ready for a better gun.",
         "effects": [
-          { "type": "upgradeItem" }
+          {
+            "type": "upgradeItem"
+          }
         ]
       }
     ]
@@ -419,8 +763,18 @@
         "label": "Make the rookie apologize properly",
         "outcome": "Blushing fiercely, he tells her about his mother until she discharges once straight upward at sunset; the gunners call it forgiveness.",
         "effects": [
-          { "type": "waveBoon", "label": "Margaret's Blessing", "critMult": 0.5, "critChance": 0.12 },
-          { "type": "schedule", "event": "m_margaret_suitor", "days": 34, "spread": 12 }
+          {
+            "type": "waveBoon",
+            "label": "Margaret's Blessing",
+            "critMult": 0.5,
+            "critChance": 0.12
+          },
+          {
+            "type": "schedule",
+            "event": "m_margaret_suitor",
+            "days": 34,
+            "spread": 12
+          }
         ]
       },
       {
@@ -428,16 +782,30 @@
         "cost": 25,
         "outcome": "She hums when it rains and shakes loose a handful of lucky coins tossed down her bore over decades.",
         "effects": [
-          { "type": "gold", "amount": 55 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "gold",
+            "amount": 55
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       },
       {
         "label": "Swap her barrel and ignore the sentiment",
         "outcome": "The new iron shoots crisp enough, yet the crew works strictly to rule and not one turn faster.",
         "effects": [
-          { "type": "machine", "machine": "cannon" },
-          { "type": "modifier", "kind": "production", "value": -0.14, "days": 18 }
+          {
+            "type": "machine",
+            "machine": "cannon"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.14,
+            "days": 18
+          }
         ]
       }
     ]
@@ -453,15 +821,23 @@
         "cost": 60,
         "outcome": "He arrives on a garlanded cart; on the fifteenth, the pair fire so tightly in tandem that the ridge mistakes them for thunder.",
         "effects": [
-          { "type": "machine", "machine": "long_cannon" }
+          {
+            "type": "machine",
+            "machine": "long_cannon"
+          }
         ]
       },
       {
         "label": "Let the crews trade ballistic love letters",
         "outcome": "Somewhere in letter nine, sandwiched between weather complaints, Bernard's gunner reveals why he never misses.",
         "effects": [
-          { "type": "upgradeItem", "minRarity": "uncommon" },
-          { "type": "plan" }
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          },
+          {
+            "type": "plan"
+          }
         ]
       }
     ]
@@ -477,25 +853,55 @@
         "label": "Chisel a new slip reading PROTECT",
         "outcome": "It nods heavily and spends the night stacking every weak wall twice as thick before feeding the birds on the parapet.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "waveBoon", "label": "Golem's Vow", "reviveBlockers": 2, "repair": 0.25 },
-          { "type": "repairAllBarricades", "frac": 0.3 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Golem's Vow",
+            "reviveBlockers": 2,
+            "repair": 0.25
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.3
+          }
         ]
       },
       {
         "label": "Keep the slip as OBEY and work it double",
         "outcome": "The backlog clears overnight, though workers shiver walking past its silent hands and output drags from dread.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "modifier", "kind": "production", "value": -0.15, "days": 15 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.15,
+            "days": 15
+          }
         ]
       },
       {
         "label": "Hand it a freedom receipt and half a loaf",
         "outcome": "It frames the receipt on its chest, duplicates your spare assembly kit from memory, and insists on working for fair wages forever.",
         "effects": [
-          { "type": "duplicateItem" },
-          { "type": "pact", "id": "free_golem", "label": "Free Golem Wages", "desc": "+10% armor strip & +12% blocker HP, -10 gold wave income", "town": { "armorStrip": 0.1, "blockerHp": 0.12, "income": -10 } }
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "pact",
+            "id": "free_golem",
+            "label": "Free Golem Wages",
+            "desc": "+10% armor strip & +12% blocker HP, -10 gold wave income",
+            "town": {
+              "armorStrip": 0.1,
+              "blockerHp": 0.12,
+              "income": -10
+            }
+          }
         ]
       }
     ]
@@ -511,17 +917,36 @@
         "label": "Measure and log every millimeter",
         "outcome": "Your obsessive sighting drills sharpen every rangefinder on the wall, though the eerie habit keeps night patrols slightly jumpy.",
         "effects": [
-          { "type": "waveBoon", "label": "Anomaly Sighting", "range": 0.15, "opening": 0.15 },
-          { "type": "nextWaveSpeed", "mult": 1.08 },
-          { "type": "schedule", "event": "m_scp_clock", "days": 26, "spread": 8 }
+          {
+            "type": "waveBoon",
+            "label": "Anomaly Sighting",
+            "range": 0.15,
+            "opening": 0.15
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.08
+          },
+          {
+            "type": "schedule",
+            "event": "m_scp_clock",
+            "days": 26,
+            "spread": 8
+          }
         ]
       },
       {
         "label": "Weld it straight to the workbench",
         "outcome": "The steel plate holds it steady until the rivets scream at midnight, forcing a shop shut for repairs while onlookers pay to stare.",
         "effects": [
-          { "type": "extraWaveGold", "amount": 55 },
-          { "type": "shopClosed", "days": 3 }
+          {
+            "type": "extraWaveGold",
+            "amount": 55
+          },
+          {
+            "type": "shopClosed",
+            "days": 3
+          }
         ]
       },
       {
@@ -534,16 +959,30 @@
                 "weight": 2,
                 "text": "It stops dead on the edge, spilling three drops of chicory that harden into gleaming black glass.",
                 "effects": [
-                  { "type": "item", "rarity": "find" },
-                  { "type": "schedule", "event": "m_scp_clock", "days": 24, "spread": 8 }
+                  {
+                    "type": "item",
+                    "rarity": "find"
+                  },
+                  {
+                    "type": "schedule",
+                    "event": "m_scp_clock",
+                    "days": 24,
+                    "spread": 8
+                  }
                 ]
               },
               {
                 "weight": 1,
                 "text": "It bumps the test siren, firing one stray mortar straight down the canyon and shaking loose half a stone parapet.",
                 "effects": [
-                  { "type": "cutWave", "share": 0.14 },
-                  { "type": "damageBarricades", "frac": 0.18 }
+                  {
+                    "type": "cutWave",
+                    "share": 0.14
+                  },
+                  {
+                    "type": "damageBarricades",
+                    "frac": 0.18
+                  }
                 ]
               }
             ]
@@ -562,15 +1001,32 @@
         "label": "Keep the minute sealed in glass",
         "outcome": "Time skips smoothly around the reload cycle while every order takes a slight detour past Tuesday.",
         "effects": [
-          { "type": "pact", "id": "missing_minute", "label": "Missing Minute", "desc": "+18% opening fire rate, +8% enemy slow, -6% order discount", "town": { "opening": 0.18, "enemySlow": 0.08, "discount": -0.06 } }
+          {
+            "type": "pact",
+            "id": "missing_minute",
+            "label": "Missing Minute",
+            "desc": "+18% opening fire rate, +8% enemy slow, -6% order discount",
+            "town": {
+              "opening": 0.18,
+              "enemySlow": 0.08,
+              "discount": -0.06
+            }
+          }
         ]
       },
       {
         "label": "Scrape out the warm soot for the guns",
         "outcome": "The powder bites savagely bright, though something curious follows the ozone straight up the road on wave night.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "joinWave", "enemy": "ticking_gull", "share": 0.14 }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "ticking_gull",
+            "share": 0.14
+          }
         ]
       }
     ]
@@ -586,26 +1042,53 @@
         "label": "Answer with a bigger bore",
         "outcome": "The plaster cracks on both walls, shaking loose mortar — yet your gunners drill faster than ever to prove a point.",
         "effects": [
-          { "type": "flag", "flag": "fence_war" },
-          { "type": "waveBoon", "label": "Petty Escalation", "armorStrip": 0.2, "fireRate": 0.15 },
-          { "type": "damageBarricades", "frac": 0.2 }
+          {
+            "type": "flag",
+            "flag": "fence_war"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Petty Escalation",
+            "armorStrip": 0.2,
+            "fireRate": 0.15
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.2
+          }
         ]
       },
       {
         "label": "Walk over with two cups and truce terms",
         "outcome": "Kowalski sighs, trades gaskets with your foreman, and clears half your queue in twenty minutes of shared spite toward inspectors.",
         "effects": [
-          { "type": "flag", "flag": "fence_truce" },
-          { "type": "repairAllBarricades", "frac": 0.35 },
-          { "type": "finishOrder" }
+          {
+            "type": "flag",
+            "flag": "fence_truce"
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.35
+          },
+          {
+            "type": "finishOrder"
+          }
         ]
       },
       {
         "label": "Sell beeswax earplugs to both alleys",
         "outcome": "Business booms wonderfully while nobody hears the dinner bell or the shift change.",
         "effects": [
-          { "type": "gold", "amount": 60 },
-          { "type": "modifier", "kind": "production", "value": -0.08, "days": 14 }
+          {
+            "type": "gold",
+            "amount": 60
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.08,
+            "days": 14
+          }
         ]
       }
     ]
@@ -621,24 +1104,44 @@
         "label": "Chalk back: YES",
         "outcome": "The tower hums softly beneath a clear sky, waiting impatiently for the next thunderhead.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "schedule", "event": "m_arc_dog", "days": 14, "spread": 6 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "schedule",
+            "event": "m_arc_dog",
+            "days": 14,
+            "spread": 6
+          }
         ]
       },
       {
         "label": "Yank the copper coil and sell it warm",
         "outcome": "It stays fever-warm in the merchant's crate for a month while paying cleanly for fresh shells.",
         "effects": [
-          { "type": "gold", "amount": 50 },
-          { "type": "item", "rarity": "find" }
+          {
+            "type": "gold",
+            "amount": 50
+          },
+          {
+            "type": "item",
+            "rarity": "find"
+          }
         ]
       },
       {
         "label": "Charge tourists a copper to read the wall",
         "outcome": "Crowds flock until midnight, when it scorches GO AWAY across the ticket booth and fries the cash box shut.",
         "effects": [
-          { "type": "extraWaveGold", "amount": 40 },
-          { "type": "shopClosed", "days": 2 }
+          {
+            "type": "extraWaveGold",
+            "amount": 40
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          }
         ]
       }
     ]
@@ -653,8 +1156,17 @@
         "label": "Write: PLEASE DO",
         "outcome": "On the fifteenth not one cloud sits overhead, yet fork lightning dances cleanly from shoulder-plate to shoulder-plate — charring a timber brace too.",
         "effects": [
-          { "type": "waveBoon", "label": "Friendly Thunder", "electric": 0.35, "chainBonus": 2, "storm": 2 },
-          { "type": "damageBarricades", "frac": 0.15 }
+          {
+            "type": "waveBoon",
+            "label": "Friendly Thunder",
+            "electric": 0.35,
+            "chainBonus": 2,
+            "storm": 2
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.15
+          }
         ]
       },
       {
@@ -662,15 +1174,24 @@
         "cost": 75,
         "outcome": "The gleaming new rod writes HELLO DOG whenever the yard hound trots past and keeps the storm close at hand.",
         "effects": [
-          { "type": "machine", "machine": "arc" },
-          { "type": "relic", "id": "REL-storm_rod" }
+          {
+            "type": "machine",
+            "machine": "arc"
+          },
+          {
+            "type": "relic",
+            "id": "REL-storm_rod"
+          }
         ]
       },
       {
         "label": "Chalk a sketch of the clerk's terrier",
         "outcome": "It isn't pretty, yet the sky brightens into grateful static and drops a fused trinket worth keeping.",
         "effects": [
-          { "type": "item", "rarity": "treasure" }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          }
         ]
       }
     ]
@@ -686,24 +1207,44 @@
         "label": "Stake the canvas across the siege road",
         "outcome": "Enemy boots tangle in miles of heavy drafting cloth, slowing the march while forward gunners shred their flanks.",
         "effects": [
-          { "type": "waveBoon", "label": "Paper Ambush", "enemySlow": 0.18, "opening": 0.2 },
-          { "type": "cutWave", "share": 0.09 }
+          {
+            "type": "waveBoon",
+            "label": "Paper Ambush",
+            "enemySlow": 0.18,
+            "opening": 0.2
+          },
+          {
+            "type": "cutWave",
+            "share": 0.09
+          }
         ]
       },
       {
         "label": "Cut out only the clever hinge detail",
         "outcome": "The draftsman weeps openly into his inkwell, slowing workshop morale while your smiths copy something genuinely brilliant.",
         "effects": [
-          { "type": "plan" },
-          { "type": "modifier", "kind": "production", "value": -0.1, "days": 14 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 14
+          }
         ]
       },
       {
         "label": "Slice it into bedsheets and sell the scrap",
         "outcome": "Town inns buy every yard eagerly; the clerk clears a rush order on the coins alone.",
         "effects": [
-          { "type": "gold", "amount": 65 },
-          { "type": "finishOrder" }
+          {
+            "type": "gold",
+            "amount": 65
+          },
+          {
+            "type": "finishOrder"
+          }
         ]
       }
     ]
@@ -719,24 +1260,51 @@
         "label": "Knit it a wrap and give it night watch",
         "outcome": "Grateful brass claws patrol the valves forever; fire burns fiercer in its lungs, though grease consumption creeps upward.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "pact", "id": "stitched_pump", "label": "Adopted Prototype", "desc": "+18% fire dmg & +2s burn, -8% discount", "town": { "fire": 0.18, "burnTime": 2, "discount": -0.08 } }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "pact",
+            "id": "stitched_pump",
+            "label": "Adopted Prototype",
+            "desc": "+18% fire dmg & +2s burn, -8% discount",
+            "town": {
+              "fire": 0.18,
+              "burnTime": 2,
+              "discount": -0.08
+            }
+          }
         ]
       },
       {
         "label": "Chain it hard to the furnace bellows",
         "outcome": "It roars hot enough to blister paint off the wall beams — superb firepower, bruised barricades.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "waveBoon", "label": "Overheated Heart", "fire": 0.3, "burnTime": 3 },
-          { "type": "damageBarricades", "frac": 0.2 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Overheated Heart",
+            "fire": 0.3,
+            "burnTime": 3
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.2
+          }
         ]
       },
       {
         "label": "Dismantle it gently before it learns winter",
         "outcome": "Inside its chest cavity lies a spotless brass regulator that belongs in a far finer machine.",
         "effects": [
-          { "type": "upgradeItem", "minRarity": "uncommon" }
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          }
         ]
       }
     ]
@@ -753,24 +1321,42 @@
         "cost": 65,
         "outcome": "A furious tiny mechanic climbs off a wooden bicycle, eats three sandwiches, and speeds up every lathe in the yard.",
         "effects": [
-          { "type": "speedOrders", "days": 5 },
-          { "type": "upgradeItem" }
+          {
+            "type": "speedOrders",
+            "days": 5
+          },
+          {
+            "type": "upgradeItem"
+          }
         ]
       },
       {
         "label": "Leave the hoax spinning to impress tourists",
         "outcome": "Peddlers pay well for a front-row view, though skeptical smiths lose a morning chuckling into their sleeves.",
         "effects": [
-          { "type": "extraWaveGold", "amount": 55 },
-          { "type": "modifier", "kind": "production", "value": -0.09, "days": 12 }
+          {
+            "type": "extraWaveGold",
+            "amount": 55
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.09,
+            "days": 12
+          }
         ]
       },
       {
         "label": "Confiscate the wheel as fraudulent scrap",
         "outcome": "The peddler bolts out the back alley leaving behind two matched precision bearings worth double his price.",
         "effects": [
-          { "type": "duplicateItem" },
-          { "type": "gold", "amount": 30 }
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "gold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -787,22 +1373,39 @@
         "cost": 45,
         "outcome": "On the fifteenth the whole song rolls across the ditch; your gunners keep flawless tempo and even raiders hesitate at the bridge.",
         "effects": [
-          { "type": "machine", "machine": "gatling" },
-          { "type": "waveBoon", "label": "Marching Tempo", "fireRate": 0.15 }
+          {
+            "type": "machine",
+            "machine": "gatling"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Marching Tempo",
+            "fireRate": 0.15
+          }
         ]
       },
       {
         "label": "Straighten the barrels properly",
         "outcome": "It sounds like plain thunder again, landing tight groups through iron plate with dry discipline.",
         "effects": [
-          { "type": "waveBoon", "label": "Trued Rifling", "physical": 0.18, "critChance": 0.08 }
+          {
+            "type": "waveBoon",
+            "label": "Trued Rifling",
+            "physical": 0.18,
+            "critChance": 0.08
+          }
         ]
       },
       {
         "label": "Request a slow funeral march instead",
         "outcome": "They find a haunting brass drone that shakes nerves down the ridge before the first flank even climbs.",
         "effects": [
-          { "type": "waveBoon", "label": "Brass Dirge", "enemySlow": 0.14, "opening": 0.15 }
+          {
+            "type": "waveBoon",
+            "label": "Brass Dirge",
+            "enemySlow": 0.14,
+            "opening": 0.15
+          }
         ]
       }
     ]
@@ -819,32 +1422,55 @@
         "cost": 60,
         "outcome": "He blusters softly into his beard, then sends word across every trade guild that your house stands behind its steel.",
         "effects": [
-          { "type": "machine", "machine": "mortar" },
-          { "type": "contractDiscount", "value": 0.08 }
+          {
+            "type": "machine",
+            "machine": "mortar"
+          },
+          {
+            "type": "contractDiscount",
+            "value": 0.08
+          }
         ]
       },
       {
         "label": "Cite the small print on warranty claims",
         "outcome": "He leaves threatening pamphlets, costing one tense afternoon, while your salvage bin keeps the broken brass collar.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "modifier", "kind": "machineDiscount", "value": -0.07, "days": 14 }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "modifier",
+            "kind": "machineDiscount",
+            "value": -0.07,
+            "days": 14
+          }
         ]
       },
       {
         "label": "Trade him store credit and old grease",
         "outcome": "He shrugs, pockets a voucher, and mentions where another bankrupt contractor dumped a clean batch of parts.",
         "effects": [
-          { "type": "upgradeItem" }
+          {
+            "type": "upgradeItem"
+          }
         ]
       },
       {
         "label": "Call in the orc debtor to inspect the claim",
-        "requires": ["orc_debt"],
+        "requires": [
+          "orc_debt"
+        ],
         "outcome": "One polite grunt from your hulking debt-collector makes the driver remember the mortar actually broke on his own rock wall.",
         "effects": [
-          { "type": "gold", "amount": 75 },
-          { "type": "finishOrder" }
+          {
+            "type": "gold",
+            "amount": 75
+          },
+          {
+            "type": "finishOrder"
+          }
         ]
       }
     ]
@@ -861,25 +1487,54 @@
         "label": "Bolt the sculpture onto the forward rampart",
         "outcome": "Lightning leaps from its lunch-pail tips straight into the wave, though its crooked weight strains the outer wall.",
         "effects": [
-          { "type": "flag", "flag": "machine_soul" },
-          { "type": "machine", "machine": "iron_bulwark" },
-          { "type": "waveBoon", "label": "Improvised Spire", "storm": 2, "electric": 0.25 }
+          {
+            "type": "flag",
+            "flag": "machine_soul"
+          },
+          {
+            "type": "machine",
+            "machine": "iron_bulwark"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Improvised Spire",
+            "storm": 2,
+            "electric": 0.25
+          }
         ]
       },
       {
         "label": "Torch it back into usable shop stock",
         "outcome": "The smiths clear a jammed backlog in half a day, though everyone mourns the odd hum that kept the crows away.",
         "effects": [
-          { "type": "flag", "flag": "machine_wiped" },
-          { "type": "finishOrder" },
-          { "type": "extraWaveGold", "amount": 50 }
+          {
+            "type": "flag",
+            "flag": "machine_wiped"
+          },
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 50
+          }
         ]
       },
       {
         "label": "Let the crews hang ribbons on it for luck",
         "outcome": "Superstition turns into iron discipline: stronger shields and nastier sparks, traded against steeper upkeep.",
         "effects": [
-          { "type": "pact", "id": "weld_shrine", "label": "Scrap Shrine", "desc": "+18% electric & +15% blocker HP, -10 gold wave income", "town": { "electric": 0.18, "blockerHp": 0.15, "income": -10 } }
+          {
+            "type": "pact",
+            "id": "weld_shrine",
+            "label": "Scrap Shrine",
+            "desc": "+18% electric & +15% blocker HP, -10 gold wave income",
+            "town": {
+              "electric": 0.18,
+              "blockerHp": 0.15,
+              "income": -10
+            }
+          }
         ]
       }
     ]

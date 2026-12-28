@@ -1,11 +1,12 @@
 // Prices, unlocks and shop production: everything that turns gold and days into machines.
+import { sumPacts } from './battle/setup';
 import { dateOf, monthIndex } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { seasonEffects } from './season';
 import { log, uid, type Game } from './state';
 import { sumItemStats } from './stats';
 import { townBonus, townSum } from './town';
-import type { FacilityState, Machine } from './types';
+import type { FacilityState, Machine, Pact } from './types';
 
 export function itemBuyPrice(g: Game, defId: string): number {
   const it = itemDef(defId);
@@ -40,15 +41,17 @@ export function orderPrice(g: Game, machine: string, facility: string): number {
     }
   }
   if (fs) disc += townBonus(fs).discount ?? 0;
+  disc += sumPacts(g.pacts).discount ?? 0;
   for (const mod of g.modifiers) if (mod.kind === 'machineDiscount' && mod.untilDay >= g.day) disc += mod.value;
-  return Math.max(1, Math.round(price * (1 - Math.min(0.5, disc))));
+  return Math.max(1, Math.round(price * (1 - Math.max(-0.5, Math.min(0.5, disc)))));
 }
 
-const freeRoads = (a?: FacilityState, b?: FacilityState): boolean => [a, b].some((f) => f && townBonus(f).freeTransfer);
-export const transferDays = (from?: FacilityState, to?: FacilityState): number => (freeRoads(from, to) ? 1 : balance().transferDays);
+const freeRoads = (a?: FacilityState, b?: FacilityState, pacts?: Pact[]): boolean =>
+  [a, b].some((f) => f && townBonus(f).freeTransfer) || !!(pacts && (sumPacts(pacts).freeTransfer ?? 0) > 0);
+export const transferDays = (from?: FacilityState, to?: FacilityState, pacts?: Pact[]): number => (freeRoads(from, to, pacts) ? 1 : balance().transferDays);
 
-export function transferCost(machine: Machine, from?: FacilityState, to?: FacilityState): number {
-  if (freeRoads(from, to)) return 0;
+export function transferCost(machine: Machine, from?: FacilityState, to?: FacilityState, pacts?: Pact[]): number {
+  if (freeRoads(from, to, pacts)) return 0;
   const b = balance();
   const d = machineDef(machine.defId);
   return Math.round(b.transferGoldPerMachine + d.footprint.w * d.footprint.h * b.transferGoldPerFootprint);
@@ -70,7 +73,8 @@ export function productionRate(g: Game, facility: string): number {
   let prod = town?.stats.productionSpeed ?? 0;
   for (const m of g.facilities[facility]?.machines ?? []) prod += sumItemStats(m, g.facilities[facility], g.day).stats.productionSpeed ?? 0;
   for (const mod of g.modifiers) if (mod.kind === 'production' && mod.untilDay >= g.day) prod += mod.value;
-  return Math.max(0.2, (1 + Math.min(1.5, prod) + se.productionSpeed) / (1 + (town?.bonus.noSeason ? Math.min(0, se.buildTime) : se.buildTime)));
+  const noSeason = !!(town?.bonus.noSeason || (sumPacts(g.pacts).noSeason ?? 0) > 0);
+  return Math.max(0.2, (1 + Math.min(1.5, prod) + se.productionSpeed) / (1 + (noSeason ? Math.min(0, se.buildTime) : se.buildTime)));
 }
 
 /** Predicted day each queued order completes, given current rates. */

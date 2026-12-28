@@ -54,9 +54,13 @@ export function renderStageHud(g: Game): void {
     for (const e of alive) counts.set(e.defId, (counts.get(e.defId) ?? 0) + 1);
     for (const s of bt.spawns) counts.set(s.defId, (counts.get(s.defId) ?? 0) + 1);
     const boss = bt.enemies.find((e) => e.boss && e.alive);
+    const activeTags = [
+      bt.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${bt.pacts.length} pact${bt.pacts.length === 1 ? '' : 's'}</span>` : '',
+      bt.waveBoons.length ? `<span class="tag boon-chip" data-tip="boons:battle">${bt.waveBoons.length} wave effect${bt.waveBoons.length === 1 ? '' : 's'}</span>` : '',
+    ].filter(Boolean).join('');
     html += `<div class="wavebar"><span class="lbl">${bt.done ? 'Wave over' : `Wave: ${alive.length + bt.spawns.length} remaining · ${bt.kills} killed · ${bt.drops.length} drops`}</span>
       ${[...counts].map(([id, n]) => `<span class="enemy-chip">${img(`enemy_${id}`)}${n}</span>`).join('')}
-      ${boss ? `<span class="tag warn">${esc(enemyDef(boss.defId).name)} ${Math.ceil((boss.hp / boss.maxHp) * 100)}% · phase ${boss.phase + 1}${boss.bellHp > 0 ? ' · bell intact' : ''}</span>` : ''}</div>`;
+      ${boss ? `<span class="tag warn">${esc(enemyDef(boss.defId).name)} ${Math.ceil((boss.hp / boss.maxHp) * 100)}% · phase ${boss.phase + 1}${boss.bellHp > 0 ? ' · bell intact' : ''}</span>` : ''}${activeTags}</div>`;
     const h = store.view.hover;
     if (h?.kind === 'enemy') {
       const e = bt.enemies.find((x) => x.id === h.id && x.alive);
@@ -72,9 +76,14 @@ export function renderStageHud(g: Game): void {
       for (const grp of plan.groups) counts.set(grp.defId, (counts.get(grp.defId) ?? 0) + grp.count);
       const wd = nextWaveDay(g.day);
       const se = describeSeason(seasonEffects(fid, wd));
+      const boonCount = g.waveBoons.length + (g.extraWaveGoldNext !== 0 ? 1 : 0);
+      const planTags = [
+        g.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${g.pacts.length} pact${g.pacts.length === 1 ? '' : 's'}</span>` : '',
+        boonCount ? `<span class="tag boon-chip" data-tip="boons:all">${boonCount} wave effect${boonCount === 1 ? '' : 's'}</span>` : '',
+      ].filter(Boolean).join('');
       html += `<div class="wavebar"><span class="lbl">Scouts report for ${MONTH_NAMES[dateOf(wd).month]} 15th · wave ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? ': <b class="bad">elite wave</b>' : ''}</span>
         ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}
-        ${se.length ? `<span class="muted">${esc(se.join(' · '))}</span>` : ''}</div>`;
+        ${planTags}${se.length ? `<span class="muted">${esc(se.join(' · '))}</span>` : ''}</div>`;
     }
     const fs = g.facilities[fid];
     const waiting = fs?.machines.filter((m) => !m.pos) ?? [];

@@ -13,26 +13,59 @@
         "label": "Ask to inspect the cellar press",
         "outcome": "He hands over a brass lantern and walks two paces behind you the whole way down. Something downstairs smells of wet paper and old copper.",
         "effects": [
-          { "type": "flag", "flag": "clerk_ally" },
-          { "type": "schedule", "event": "calendar_archive", "days": 14, "spread": 5 }
+          {
+            "type": "flag",
+            "flag": "clerk_ally"
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_archive",
+            "days": 14,
+            "spread": 5
+          }
         ]
       },
       {
         "label": "Hang the calendars as printed",
         "outcome": "On the fourteenth someone turns the page and announces the month is done, and for one warm minute the mess hall believes him. The relief keeps the shifts brisk, though the cellar stays waiting.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": 0.08, "days": 20 },
-          { "type": "extraWaveGold", "amount": 25 },
-          { "type": "schedule", "event": "calendar_archive", "days": 45, "spread": 15 }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.08,
+            "days": 20
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_archive",
+            "days": 45,
+            "spread": 15
+          }
         ]
       },
       {
         "label": "Compare it with your Spire notes",
-        "requires": ["ledger_read"],
+        "requires": [
+          "ledger_read"
+        ],
         "outcome": "The missing space matches the exact margin of the ledger you read earlier. With the gap measured, your gunners know precisely when the fog breaks.",
         "effects": [
-          { "type": "waveBoon", "label": "Measured Gap", "opening": 0.25, "critChance": 0.1 },
-          { "type": "schedule", "event": "calendar_archive", "days": 18, "spread": 5 }
+          {
+            "type": "waveBoon",
+            "label": "Measured Gap",
+            "opening": 0.25,
+            "critChance": 0.1
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_archive",
+            "days": 18,
+            "spread": 5
+          }
         ]
       }
     ]
@@ -50,28 +83,71 @@
         "cost": 55,
         "outcome": "Contracts leave copies, and copies leave irritable clerks. Your reward notice brings whispers from every market in the Reach.",
         "effects": [
-          { "type": "flag", "flag": "ledger_read" },
-          { "type": "waveBoon", "label": "Archive Drafts", "extraPlans": 0.2 },
-          { "type": "schedule", "event": "calendar_contract", "days": 22, "spread": 8 }
+          {
+            "type": "flag",
+            "flag": "ledger_read"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Archive Drafts",
+            "extraPlans": 0.2
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_contract",
+            "days": 22,
+            "spread": 8
+          }
         ]
       },
       {
         "label": "Initial the margin as guarantor",
         "outcome": "Your signature dries blacker than the old ink, and every foundry ledger in {facility} hums with fresh credit. A permanent debt now sleeps beneath your town seal.",
         "effects": [
-          { "type": "flag", "flag": "ledger_debtor" },
-          { "type": "upgradeItem" },
-          { "type": "pact", "id": "debtors_ink", "label": "Debtor's Ink", "desc": "+12% bounty & +5% crit, but -10% discount on orders.", "town": { "bounty": 0.12, "critChance": 0.05, "discount": -0.1 } },
-          { "type": "schedule", "event": "calendar_contract", "days": 16, "spread": 6 }
+          {
+            "type": "flag",
+            "flag": "ledger_debtor"
+          },
+          {
+            "type": "upgradeItem"
+          },
+          {
+            "type": "pact",
+            "id": "debtors_ink",
+            "label": "Debtor's Ink",
+            "desc": "+12% bounty & +5% crit, but -10% discount on orders.",
+            "town": {
+              "bounty": 0.12,
+              "critChance": 0.05,
+              "discount": -0.1
+            }
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_contract",
+            "days": 16,
+            "spread": 6
+          }
         ]
       },
       {
         "label": "Burn the proof sheet",
         "outcome": "It burns slow and wet, throwing sparks that stick to the stone like tar. You gain fierce embers for the coming fight, and the irritation of whatever keeps the bill.",
         "effects": [
-          { "type": "flag", "flag": "ledger_burned" },
-          { "type": "waveBoon", "label": "Scorched Audit", "fire": 0.25, "burnTime": 2 },
-          { "type": "nextWaveHp", "mult": 1.15 }
+          {
+            "type": "flag",
+            "flag": "ledger_burned"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Scorched Audit",
+            "fire": 0.25,
+            "burnTime": 2
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.15
+          }
         ]
       }
     ]
@@ -88,44 +164,90 @@
         "label": "Walk to the end of the road",
         "outcome": "You leave on the sixteenth with a cold sandwich and two dry socks. Even the lookouts refuse to watch you go past the last milepost.",
         "effects": [
-          { "type": "flag", "flag": "clerk_ally" },
-          { "type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2 }
+          {
+            "type": "flag",
+            "flag": "clerk_ally"
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_lender",
+            "afterWaves": 1,
+            "days": 2
+          }
         ]
       },
       {
         "label": "Frame it in the mess hall",
         "outcome": "The garrison reads it with moving lips and relaxes. People here understand a bill; you pay it, or you throw a brick through its window.",
         "effects": [
-          { "type": "waveBoon", "label": "Posted Bill", "opening": 0.22, "critChance": 0.08 },
-          { "type": "repairAllBarricades", "frac": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Posted Bill",
+            "opening": 0.22,
+            "critChance": 0.08
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.2
+          }
         ]
       },
       {
         "label": "Overlay the yellow map",
-        "requires": ["yellow_map"],
+        "requires": [
+          "yellow_map"
+        ],
         "outcome": "Between the contract margins and the impossible corridor sits a crease wide enough to drive a battery through. The next wave marches straight into that angle.",
         "effects": [
-          { "type": "cutWave", "share": 0.18 },
-          { "type": "waveBoon", "label": "Margin Breach", "armorStrip": 0.25 },
-          { "type": "schedule", "event": "calendar_lender", "afterWaves": 1, "days": 2 }
+          {
+            "type": "cutWave",
+            "share": 0.18
+          },
+          {
+            "type": "waveBoon",
+            "label": "Margin Breach",
+            "armorStrip": 0.25
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_lender",
+            "afterWaves": 1,
+            "days": 2
+          }
         ]
       },
       {
         "label": "Run the clauses through the untouched macro",
-        "requires": ["macro_untouched"],
+        "requires": [
+          "macro_untouched"
+        ],
         "outcome": "The ledger rattles out a neat double-entry error and cancels three weeks of clerical wait. Nobody dares ask why the machine smiled.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "schedule", "event": "calendar_lender", "days": 14 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_lender",
+            "days": 14
+          }
         ]
       },
       {
         "label": "Show the debtor's ink margin",
-        "requires": ["ledger_debtor"],
+        "requires": [
+          "ledger_debtor"
+        ],
         "outcome": "Seeing your own fresh signature already printed beside the clause, the boy slips you a second parcel of spares out of sheer guild respect. You head to the table holding real leverage.",
         "effects": [
-          { "type": "duplicateItem" },
-          { "type": "schedule", "event": "calendar_lender", "days": 18 }
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "schedule",
+            "event": "calendar_lender",
+            "days": 18
+          }
         ]
       }
     ]
@@ -141,49 +263,104 @@
     "options": [
       {
         "label": "Lay the printer's tallies on the table",
-        "requires": ["clerk_ally"],
+        "requires": [
+          "clerk_ally"
+        ],
         "outcome": "The Fifteenth traces your clerk's columns twice with one long finger and goes pink. 'I have been double-counting since the flood,' it whispers, pressing its tally stone into your palm.",
         "effects": [
-          { "type": "relic", "id": "REL-calendar_stone" },
-          { "type": "flag", "flag": "fifteenth_met" }
+          {
+            "type": "relic",
+            "id": "REL-calendar_stone"
+          },
+          {
+            "type": "flag",
+            "flag": "fifteenth_met"
+          }
         ]
       },
       {
         "label": "Name the witness from Forefathers' Eve",
-        "requires": ["chapel_witness"],
+        "requires": [
+          "chapel_witness"
+        ],
         "outcome": "The teacup stops halfway. 'That debt was never in the terms,' it says softly. 'Those chairs should not still be empty.' That night it strikes a line clean out of the register and leaves a relic.",
         "effects": [
-          { "type": "relic" },
-          { "type": "flag", "flag": "fifteenth_met" }
+          {
+            "type": "relic"
+          },
+          {
+            "type": "flag",
+            "flag": "fifteenth_met"
+          }
         ]
       },
       {
         "label": "Proclaim the Thirteenth Month",
-        "requires": ["month_thirteen"],
+        "requires": [
+          "month_thirteen"
+        ],
         "outcome": "It checks its pocket watch, finds a cinnamon-stained hour that shouldn't exist, and laughs aloud. 'Clever,' it admits, folding the extra month into an hourglass for your gate.",
         "effects": [
-          { "type": "relic", "id": "REL-hourglass" },
-          { "type": "waveBoon", "label": "Stolen Dusk", "enemySlow": 0.2 },
-          { "type": "flag", "flag": "fifteenth_met" }
+          {
+            "type": "relic",
+            "id": "REL-hourglass"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Stolen Dusk",
+            "enemySlow": 0.2
+          },
+          {
+            "type": "flag",
+            "flag": "fifteenth_met"
+          }
         ]
       },
       {
         "label": "Ask politely for a month's grace",
         "outcome": "'Nobody has ever asked,' says the Fifteenth, making a tidy asterisk in the margin. It cannot cancel the wave, yet it sends fewer and tucks travel coin inside your sandwich wrapper.",
         "effects": [
-          { "type": "cutWave", "share": 0.24 },
-          { "type": "extraWaveGold", "amount": 50 },
-          { "type": "flag", "flag": "fifteenth_met" }
+          {
+            "type": "cutWave",
+            "share": 0.24
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 50
+          },
+          {
+            "type": "flag",
+            "flag": "fifteenth_met"
+          }
         ]
       },
       {
         "label": "Tear the contract in half",
         "outcome": "It watches the halves flutter with quiet respect, then empties the First Contractor's deposit onto your lap. 'Then I shall have to send the good ones,' it says, bowing.",
         "effects": [
-          { "type": "item", "rarity": "legendary" },
-          { "type": "pact", "id": "broken_seal", "label": "Broken Seal", "desc": "+10% all damage & +8% crit, but -15% blocker HP forever.", "town": { "damage": 0.1, "critChance": 0.08, "blockerHp": -0.15 } },
-          { "type": "nextWaveHp", "mult": 1.3 },
-          { "type": "flag", "flag": "fifteenth_met" }
+          {
+            "type": "item",
+            "rarity": "legendary"
+          },
+          {
+            "type": "pact",
+            "id": "broken_seal",
+            "label": "Broken Seal",
+            "desc": "+10% all damage & +8% crit, but -15% blocker HP forever.",
+            "town": {
+              "damage": 0.1,
+              "critChance": 0.08,
+              "blockerHp": -0.15
+            }
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.3
+          },
+          {
+            "type": "flag",
+            "flag": "fifteenth_met"
+          }
         ]
       }
     ]
@@ -193,7 +370,6 @@
     "title": "The cinnamon dusk",
     "trigger": "periodic",
     "arc": "ledger_of_fifteen",
-    "chapter": 5,
     "minMonth": 6,
     "weight": 12,
     "text": "Between the fourteenth and fifteenth slips an unscheduled evening smelling of cinnamon, dust, and wet chalk. The shops in {facility} stay lit all night, though every clerk seems slightly too tall for his coat. Your watch insists the date has no name.",
@@ -202,27 +378,59 @@
         "label": "Trade inside the unscheduled hour",
         "outcome": "You barter in twilight and haul home treasures that shouldn't ship until autumn. The confused shopkeepers lock their doors for two days afterward to catch up.",
         "effects": [
-          { "type": "flag", "flag": "month_thirteen" },
-          { "type": "item", "rarity": "treasure" },
-          { "type": "finishOrder" },
-          { "type": "shopClosed", "days": 2 }
+          {
+            "type": "flag",
+            "flag": "month_thirteen"
+          },
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          }
         ]
       },
       {
         "label": "Log it inside the ledger",
-        "requires": ["ledger_read"],
+        "requires": [
+          "ledger_read"
+        ],
         "outcome": "By writing the extra evening in black ink, you make it part of the fort's schedule. The dusk leaves a permanent shimmer along your rangefinders and slows eager feet.",
         "effects": [
-          { "type": "flag", "flag": "month_thirteen" },
-          { "type": "pact", "id": "cinnamon_margin", "label": "Cinnamon Margin", "desc": "+8% range & +5% enemy slow, but -6% order discount.", "town": { "range": 0.08, "enemySlow": 0.05, "discount": -0.06 } }
+          {
+            "type": "flag",
+            "flag": "month_thirteen"
+          },
+          {
+            "type": "pact",
+            "id": "cinnamon_margin",
+            "label": "Cinnamon Margin",
+            "desc": "+8% range & +5% enemy slow, but -6% order discount.",
+            "town": {
+              "range": 0.08,
+              "enemySlow": 0.05,
+              "discount": -0.06
+            }
+          }
         ]
       },
       {
         "label": "Keep your boots on and mend the walls",
         "outcome": "You refuse to buy anything from an hour without a tax stamp. The carpenters take the extra twilight to reinforce every corner twice over.",
         "effects": [
-          { "type": "repairAllBarricades", "frac": 0.3 },
-          { "type": "extraWaveGold", "amount": 35 }
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.3
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 35
+          }
         ]
       }
     ]
@@ -234,23 +442,41 @@
     "arc": "ledger_of_fifteen",
     "chapter": 5,
     "weight": 14,
-    "requiresFlags": ["fifteenth_met"],
+    "requiresFlags": [
+      "fifteenth_met"
+    ],
     "text": "A postcard shows a table and two chairs, the ink still glossy. 'I have never visited anyone on a Wednesday,' writes the Fifteenth. 'Might I bring cake and sit inside for once?'",
     "options": [
       {
         "label": "Invite it for Wednesday",
         "outcome": "It shakes hands with the coat stand and washes the cups before leaving. All month its vanguard walks slowly down the road, craning to admire your shutters.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "waveBoon", "label": "Polite Vanguard", "enemySlow": 0.18, "extraDrops": 0.3 }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Polite Vanguard",
+            "enemySlow": 0.18,
+            "extraDrops": 0.3
+          }
         ]
       },
       {
         "label": "Keep a polite correspondence",
         "outcome": "You send back weather notes and a recipe for mustard. It replies by slipping better salvage and brighter coin into the pockets of its front rank.",
         "effects": [
-          { "type": "waveBoon", "label": "Pen-Pal Bounty", "bounty": 0.25, "tierUp": 0.2 },
-          { "type": "extraWaveGold", "amount": 45 }
+          {
+            "type": "waveBoon",
+            "label": "Pen-Pal Bounty",
+            "bounty": 0.25,
+            "tierUp": 0.2
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 45
+          }
         ]
       }
     ]
@@ -269,29 +495,71 @@
         "label": "Enforce all seven rules to the letter",
         "outcome": "Nobody hums, nobody counts past six, and the lamps stay trimmed to an exact finger's height. The discipline steadies every sightline on the opening volley.",
         "effects": [
-          { "type": "flag", "flag": "rules_kept" },
-          { "type": "waveBoon", "label": "Night Discipline", "opening": 0.25, "range": 0.12 },
-          { "type": "schedule", "event": "night_shift_knock", "days": 20, "spread": 7 }
+          {
+            "type": "flag",
+            "flag": "rules_kept"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Night Discipline",
+            "opening": 0.25,
+            "range": 0.12
+          },
+          {
+            "type": "schedule",
+            "event": "night_shift_knock",
+            "days": 20,
+            "spread": 7
+          }
         ]
       },
       {
         "label": "Strike out rule six and inspect the bell",
         "outcome": "Inside the rim sits a neatly folded duplicate of a brass part you already own. Outside, the Hollow Choir adjusts its pitch toward {facility}.",
         "effects": [
-          { "type": "flag", "flag": "rules_broken" },
-          { "type": "duplicateItem" },
-          { "type": "joinWave", "enemy": "hollow_choir", "share": 0.14 },
-          { "type": "schedule", "event": "night_shift_knock", "days": 14, "spread": 5 }
+          {
+            "type": "flag",
+            "flag": "rules_broken"
+          },
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "hollow_choir",
+            "share": 0.14
+          },
+          {
+            "type": "schedule",
+            "event": "night_shift_knock",
+            "days": 14,
+            "spread": 5
+          }
         ]
       },
       {
         "label": "Cross-check against the chapel witness notes",
-        "requires": ["chapel_witness"],
+        "requires": [
+          "chapel_witness"
+        ],
         "outcome": "The chapel margin names rule six as a decoy written to distract watchmen from the copper roof. Grounding the belfry turns the coming storm into your ally.",
         "effects": [
-          { "type": "flag", "flag": "rules_kept" },
-          { "type": "waveBoon", "label": "Grounded Belfry", "storm": 1, "critChance": 0.1 },
-          { "type": "schedule", "event": "night_shift_knock", "days": 18, "spread": 6 }
+          {
+            "type": "flag",
+            "flag": "rules_kept"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Grounded Belfry",
+            "storm": 1,
+            "critChance": 0.1
+          },
+          {
+            "type": "schedule",
+            "event": "night_shift_knock",
+            "days": 18,
+            "spread": 6
+          }
         ]
       }
     ]
@@ -308,25 +576,54 @@
         "label": "Answer in the Night Watch formula",
         "outcome": "You recite the old guild challenge and demand its badge. The voice apologizes, hands over a watch lantern's blessing, and demands lighter stonework in return.",
         "effects": [
-          { "type": "flag", "flag": "night_watch" },
-          { "type": "pact", "id": "watch_lantern", "label": "Watch Lantern", "desc": "+10% range & +12% armor strip, but -10% blocker armor.", "town": { "range": 0.1, "armorStrip": 0.12, "blockerArmor": -0.1 } }
+          {
+            "type": "flag",
+            "flag": "night_watch"
+          },
+          {
+            "type": "pact",
+            "id": "watch_lantern",
+            "label": "Watch Lantern",
+            "desc": "+10% range & +12% armor strip, but -10% blocker armor.",
+            "town": {
+              "range": 0.1,
+              "armorStrip": 0.12,
+              "blockerArmor": -0.1
+            }
+          }
         ]
       },
       {
         "label": "Weld the hatch shut until sunrise",
         "outcome": "The welders work behind ear-plugs until the steel glows cherry red. The knocking stops at dawn, leaving your barricades noticeably stiffer.",
         "effects": [
-          { "type": "repairBarricades", "frac": 0.45 },
-          { "type": "waveBoon", "label": "Riveted Shut", "physical": 0.2 }
+          {
+            "type": "repairBarricades",
+            "frac": 0.45
+          },
+          {
+            "type": "waveBoon",
+            "label": "Riveted Shut",
+            "physical": 0.2
+          }
         ]
       },
       {
         "label": "Slide a lit solstice candle underneath",
-        "requires": ["candle_pact"],
+        "requires": [
+          "candle_pact"
+        ],
         "outcome": "The candle burns out in a blue whisper and pushes back a hotter, sharper piece of gear. Whatever waited in the cavity respects the truce.",
         "effects": [
-          { "type": "upgradeItem" },
-          { "type": "waveBoon", "label": "Wax Seal", "fire": 0.2, "burnTime": 2 }
+          {
+            "type": "upgradeItem"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Wax Seal",
+            "fire": 0.2,
+            "burnTime": 2
+          }
         ]
       }
     ]
@@ -336,7 +633,7 @@
     "title": "Orders on a dead wire",
     "trigger": "periodic",
     "arc": "choir_and_night",
-    "chapter": 2,
+    "chapter": 1,
     "minMonth": 3,
     "weight": 13,
     "text": "At three-eleven every severed copper wire in {facility} hums awake and reads out tomorrow's firing orders. The voice uses your own cadence and pauses to sip cold tea between ranges. The clerk confirms no telegraph line runs north of the ridge.",
@@ -345,26 +642,56 @@
         "label": "Copy down the firing ranges",
         "outcome": "Every gunner adjusts by two clicks before breakfast. Your shells bite far harder, though the enemy marches as if it also heard the broadcast.",
         "effects": [
-          { "type": "waveBoon", "label": "Borrowed Telemetry", "critMult": 0.4, "armorStrip": 0.18 },
-          { "type": "nextWaveSpeed", "mult": 1.12 },
-          { "type": "schedule", "event": "broadcast_source", "days": 16, "spread": 6 }
+          {
+            "type": "waveBoon",
+            "label": "Borrowed Telemetry",
+            "critMult": 0.4,
+            "armorStrip": 0.18
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.12
+          },
+          {
+            "type": "schedule",
+            "event": "broadcast_source",
+            "days": 16,
+            "spread": 6
+          }
         ]
       },
       {
         "label": "Rip the copper and charge the coils",
         "outcome": "Sparks leap across the switchboard, snapping out the voice and supercharging the arcs. One loose rail briefly bruises the outer wall.",
         "effects": [
-          { "type": "waveBoon", "label": "Live Copper", "electric": 0.25, "chainBonus": 1 },
-          { "type": "damageBarricades", "frac": 0.1 }
+          {
+            "type": "waveBoon",
+            "label": "Live Copper",
+            "electric": 0.25,
+            "chainBonus": 1
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.1
+          }
         ]
       },
       {
         "label": "Pipe the signal through the foundry soul",
-        "requires": ["machine_soul"],
+        "requires": [
+          "machine_soul"
+        ],
         "outcome": "The foundry recognizes a cousin's dialect and translates the static into crisp work slips and spare blueprints. Production leaps forward effortlessly.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "waveBoon", "label": "Clean Frequency", "fireRate": 0.15, "extraPlans": 0.15 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Clean Frequency",
+            "fireRate": 0.15,
+            "extraPlans": 0.15
+          }
         ]
       }
     ]
@@ -374,32 +701,58 @@
     "title": "The siding at mile four",
     "trigger": "chain",
     "arc": "choir_and_night",
-    "chapter": 3,
+    "chapter": 2,
     "text": "Your scouts follow the copper hum to an abandoned rail siding where tracks stop cleanly in the heather. Every midnight a phantom mail car glides in without rails, pauses for thirty seconds, and departs without leaving soot. Its rear lantern glows pale sea-green.",
     "options": [
       {
         "label": "Flag it down and raid the mail sack",
         "outcome": "The guardless carriage yields a prized relic of engineering and blast charts for the mortars. Something riding in the cab takes a grim note of your face.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "waveBoon", "label": "Rail Ordnance", "splashMult": 0.25 },
-          { "type": "nextWaveHp", "mult": 1.14 }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Rail Ordnance",
+            "splashMult": 0.25
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.14
+          }
         ]
       },
       {
         "label": "Time its whistle from the ridge",
         "outcome": "Knowing the exact cadence gives your crews an unnerving calm against giants and heavies alike. Even the scrap dealers pay extra for the stamped tickets.",
         "effects": [
-          { "type": "waveBoon", "label": "Timetable Precision", "opening": 0.2, "bossDmg": 0.25, "bounty": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Timetable Precision",
+            "opening": 0.2,
+            "bossDmg": 0.25,
+            "bounty": 0.2
+          }
         ]
       },
       {
         "label": "Toss the deep key into the mail slot",
-        "requires": ["deep_key"],
+        "requires": [
+          "deep_key"
+        ],
         "outcome": "A cold horn answers from the fog, and a drowned bell rolls onto the gravel. On the coming wave, a Pale Ferryman turns aside and sends only empty husks.",
         "effects": [
-          { "type": "relic", "id": "REL-drowned_bell" },
-          { "type": "swapEnemy", "from": "pale_ferryman", "to": "corpse", "count": 2 }
+          {
+            "type": "relic",
+            "id": "REL-drowned_bell"
+          },
+          {
+            "type": "swapEnemy",
+            "from": "pale_ferryman",
+            "to": "corpse",
+            "count": 2
+          }
         ]
       }
     ]
@@ -409,7 +762,6 @@
     "title": "The cream-cake minute",
     "trigger": "periodic",
     "arc": "choir_and_night",
-    "chapter": 4,
     "minMonth": 2,
     "weight": 12,
     "text": "Every clock in {facility} stalls for a full quarter-hour just as the baker lifts a tray of yellow cream cakes onto the parapet. On the ridge, dozens of hostile scouts freeze mid-step, staring down in absurd, reverent silence. Nobody remembers signing a truce for pastry.",
@@ -418,26 +770,76 @@
         "label": "Leave a plate outside the gate",
         "outcome": "The silence holds until the plates come back scraped clean with coppers stacked beneath. The next wave trudges in strangely reluctant to spoil the evening.",
         "effects": [
-          { "type": "flag", "flag": "candle_pact" },
-          { "type": "waveBoon", "label": "Absurd Quiet", "enemySlow": 0.16, "bounty": 0.2 },
-          { "type": "extraWaveGold", "amount": 35 }
+          {
+            "type": "flag",
+            "flag": "candle_pact"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Absurd Quiet",
+            "enemySlow": 0.16,
+            "bounty": 0.2
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 35
+          }
         ]
       },
       {
         "label": "Use the stillness to dial the mortars",
         "outcome": "Not a single scout shifts while your crews chalk exact distances onto the stone. The bakers call the ambush bad manners and drag their heels for twelve days.",
         "effects": [
-          { "type": "waveBoon", "label": "Chalked Silence", "splashMult": 0.3, "opening": 0.25 },
-          { "type": "modifier", "kind": "production", "value": -0.1, "days": 12 }
+          {
+            "type": "waveBoon",
+            "label": "Chalked Silence",
+            "splashMult": 0.3,
+            "opening": 0.25
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 12
+          }
         ]
       },
       {
         "label": "Keep the watch lamp burning",
         "outcome": "You say nothing at all and mend the hinges while the ridge waits. It is the weirdest quiet anyone in {facility} can recall.",
         "effects": [
-          { "type": "flag", "flag": "night_watch" },
-          { "type": "repairAllBarricades", "frac": 0.2 },
-          { "type": "waveBoon", "label": "Rested Crews", "fireRate": 0.14 }
+          {
+            "type": "flag",
+            "flag": "night_watch"
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.2
+          },
+          {
+            "type": "waveBoon",
+            "label": "Rested Crews",
+            "fireRate": 0.14
+          }
+        ]
+      },
+      {
+        "label": "You already broke the gate rules — fire during the hush",
+        "requires": [
+          "rules_broken"
+        ],
+        "outcome": "Your opening salvo shatters the pastry quiet before the scouts even reach their weapons. The ridge answers in fury, marching in tougher and meaner than before.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Broken Hush",
+            "opening": 0.45,
+            "critMult": 0.7
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.1
+          }
         ]
       }
     ]
@@ -447,7 +849,6 @@
     "title": "The puddle that remembers",
     "trigger": "periodic",
     "arc": "angler_and_deep",
-    "chapter": 2,
     "minMonth": 4,
     "weight": 11,
     "text": "A shallow puddle in the yard refuses to evaporate even under a dry wind. Each morning its surface rises into tiny, wet replicas of machines and tools lost in previous fights. When a gunner reaches in, the water grows warm and mimics the shape of her wrist.",
@@ -456,25 +857,46 @@
         "label": "Lift out a gleaming replica",
         "outcome": "It solidifies into an exact working duplicate of a piece in your stores. Whatever studies you from the mud grows slightly bolder about the next assault.",
         "effects": [
-          { "type": "duplicateItem" },
-          { "type": "nextWaveHp", "mult": 1.1 }
+          {
+            "type": "duplicateItem"
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.1
+          }
         ]
       },
       {
         "label": "Feed it scraps by the carp pact",
-        "requires": ["carp_pact"],
+        "requires": [
+          "carp_pact"
+        ],
         "outcome": "The puddle ripples in greeting, polishes an old part to a higher tier, and chills the whole road with swamp fog.",
         "effects": [
-          { "type": "upgradeItem" },
-          { "type": "waveBoon", "label": "Memory Frost", "frost": 0.25, "enemySlow": 0.15 }
+          {
+            "type": "upgradeItem"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Memory Frost",
+            "frost": 0.25,
+            "enemySlow": 0.15
+          }
         ]
       },
       {
         "label": "Drown it in quicklime",
         "outcome": "The water hisses down into the cobbles and leaves a tidy crust of salt and silver filings. Repair crews breathe easier without eyes in the courtyard.",
         "effects": [
-          { "type": "extraWaveGold", "amount": 45 },
-          { "type": "waveBoon", "label": "Dry Yard", "repair": 0.25 }
+          {
+            "type": "extraWaveGold",
+            "amount": 45
+          },
+          {
+            "type": "waveBoon",
+            "label": "Dry Yard",
+            "repair": 0.25
+          }
         ]
       }
     ]
@@ -491,23 +913,47 @@
         "label": "Pry up the floorboards",
         "outcome": "Beneath the lagging waits a stash of brass vouchers and dry blasting caps. The rhythmic hammering sets the whole yard on edge until the wave passes.",
         "effects": [
-          { "type": "gold", "amount": 75 },
-          { "type": "waveBoon", "label": "Pulled Charges", "explosive": 0.25 },
-          { "type": "nextWaveSpeed", "mult": 1.1 }
+          {
+            "type": "gold",
+            "amount": 75
+          },
+          {
+            "type": "waveBoon",
+            "label": "Pulled Charges",
+            "explosive": 0.25
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.1
+          }
         ]
       },
       {
         "label": "Time the loaders to its rhythm",
         "outcome": "The steady beat becomes a permanent drill cadence: crews fire noticeably faster, though rushed bores lose a sliver of punch.",
         "effects": [
-          { "type": "pact", "id": "boiler_pulse", "label": "Boiler Pulse", "desc": "+8% fire rate, but -4% damage per shot.", "town": { "fireRate": 0.08, "damage": -0.04 } }
+          {
+            "type": "pact",
+            "id": "boiler_pulse",
+            "label": "Boiler Pulse",
+            "desc": "+8% fire rate, but -4% damage per shot.",
+            "town": {
+              "fireRate": 0.08,
+              "damage": -0.04
+            }
+          }
         ]
       },
       {
         "label": "Pack it in straw and forget it",
         "outcome": "The muffled beat fades beneath the usual clatter. Crews reload calmly while the opening barrage clears the bends.",
         "effects": [
-          { "type": "waveBoon", "label": "Steady Pulse", "opening": 0.2, "fireRate": 0.1 }
+          {
+            "type": "waveBoon",
+            "label": "Steady Pulse",
+            "opening": 0.2,
+            "fireRate": 0.1
+          }
         ]
       }
     ]
@@ -517,7 +963,6 @@
     "title": "Forty hexagonal ledgers",
     "trigger": "periodic",
     "arc": "ledger_of_fifteen",
-    "chapter": 3,
     "minMonth": 3,
     "weight": 10,
     "text": "A crate arrives packed with forty identical hexagonal books written mostly in maddening rows of commas. One page, however, records your last battle down to a dropped wrench, followed by diagrams of a machine you have never seen. There is no return address.",
@@ -527,8 +972,14 @@
         "cost": 50,
         "outcome": "Cross-eyed clerks extract a workable blueprint and a neat firing table for long-range bores.",
         "effects": [
-          { "type": "plan" },
-          { "type": "waveBoon", "label": "Indexed Angles", "range": 0.15 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Indexed Angles",
+            "range": 0.15
+          }
         ]
       },
       {
@@ -541,16 +992,28 @@
                 "weight": 5,
                 "text": "Your hand lands on the exact index sheet—a clean plan and a lethal sighting trick.",
                 "effects": [
-                  { "type": "plan" },
-                  { "type": "waveBoon", "label": "Lucky Folio", "critChance": 0.12 }
+                  {
+                    "type": "plan"
+                  },
+                  {
+                    "type": "waveBoon",
+                    "label": "Lucky Folio",
+                    "critChance": 0.12
+                  }
                 ]
               },
               {
                 "weight": 4,
                 "text": "The book contains only screaming punctuation. The readers lose two days of sleep, and the enemy smells the fatigue.",
                 "effects": [
-                  { "type": "item", "rarity": "rare" },
-                  { "type": "nextWaveHp", "mult": 1.14 }
+                  {
+                    "type": "item",
+                    "rarity": "rare"
+                  },
+                  {
+                    "type": "nextWaveHp",
+                    "mult": 1.14
+                  }
                 ]
               }
             ]
@@ -561,8 +1024,16 @@
         "label": "Shovel the gibberish into the furnace",
         "outcome": "Dry vellum burns hotter than anthracite, doubling your flame duration and saving a tidy sum in coal.",
         "effects": [
-          { "type": "waveBoon", "label": "Indexed Ash", "fire": 0.2, "burnTime": 2 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "waveBoon",
+            "label": "Indexed Ash",
+            "fire": 0.2,
+            "burnTime": 2
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       }
     ]
@@ -572,7 +1043,7 @@
     "title": "Milepost fourteen and three quarters",
     "trigger": "periodic",
     "arc": "backroom_store",
-    "chapter": 2,
+    "chapter": 1,
     "minMonth": 3,
     "weight": 12,
     "text": "On the bend east of {facility}, scouts report a damp strip of yellow grass smelling of buzzing gaslamps and stale office carpet. A crooked marker insists it is milepost fourteen and three quarters, repeating every hundred paces. Nobody recalls building a fence there.",
@@ -581,27 +1052,58 @@
         "label": "Walk past the yellow marker",
         "outcome": "You return with dry pockets, a strange prize, and a clerk who insists you were gone for two days instead of ten minutes.",
         "effects": [
-          { "type": "flag", "flag": "door_opened" },
-          { "type": "item", "rarity": "find" },
-          { "type": "shopClosed", "days": 2 },
-          { "type": "schedule", "event": "milepost_door", "days": 20, "spread": 8 }
+          {
+            "type": "flag",
+            "flag": "door_opened"
+          },
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          },
+          {
+            "type": "schedule",
+            "event": "milepost_door",
+            "days": 20,
+            "spread": 8
+          }
         ]
       },
       {
         "label": "Chalk a map of the yellow corridor",
         "outcome": "Drawing the bends keeps the road straight enough for your scouts to spot every airborne speck a mile out.",
         "effects": [
-          { "type": "flag", "flag": "yellow_map" },
-          { "type": "waveBoon", "label": "Surveyed Haze", "range": 0.14, "airDmg": 0.28 }
+          {
+            "type": "flag",
+            "flag": "yellow_map"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Surveyed Haze",
+            "range": 0.14,
+            "airDmg": 0.28
+          }
         ]
       },
       {
         "label": "Pry open the yellow siding door",
-        "requires": ["door_opened"],
+        "requires": [
+          "door_opened"
+        ],
         "outcome": "Since you already know the humming lock, it yields smoothly. Inside crackle spare copper coils and an upgraded component.",
         "effects": [
-          { "type": "upgradeItem" },
-          { "type": "waveBoon", "label": "Ballast Arc", "electric": 0.22, "chainBonus": 1 }
+          {
+            "type": "upgradeItem"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Ballast Arc",
+            "electric": 0.22,
+            "chainBonus": 1
+          }
         ]
       }
     ]
@@ -611,25 +1113,44 @@
     "title": "The yellow doorway in the wall",
     "trigger": "chain",
     "arc": "backroom_store",
-    "chapter": 3,
+    "chapter": 2,
     "text": "The painted marker now stands flush against the inside of the depot storehouse, humming at a steady low pitch. Through the keyhole you glimpse endless yellow corridors lit by glass bulbs that have no wires. Something inside scrapes a wooden chair closer to the door.",
     "options": [
       {
         "label": "Reach through and snatch the parcel",
         "outcome": "Your sleeve comes back dusted in chalky yellow paint and clutching a rare treasure. Something follows the draft toward the enemy's lines.",
         "effects": [
-          { "type": "flag", "flag": "store_mimic" },
-          { "type": "item", "rarity": "treasure" },
-          { "type": "nextWaveHp", "mult": 1.15 }
+          {
+            "type": "flag",
+            "flag": "store_mimic"
+          },
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.15
+          }
         ]
       },
       {
         "label": "Brick it over with double stone",
         "outcome": "Your masons work without speaking and seal the frame beneath two thick walls. Every barricade in the Reach seems sturdier for the effort.",
         "effects": [
-          { "type": "flag", "flag": "door_sealed" },
-          { "type": "machine", "machine": "wall", "count": 2 },
-          { "type": "repairAllBarricades", "frac": 0.3 }
+          {
+            "type": "flag",
+            "flag": "door_sealed"
+          },
+          {
+            "type": "machine",
+            "machine": "wall",
+            "count": 2
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.3
+          }
         ]
       },
       {
@@ -637,8 +1158,15 @@
         "cost": 35,
         "outcome": "Three Guild men peer through, go pale, and pay handsomely for silence plus better salvage rights.",
         "effects": [
-          { "type": "gold", "amount": 115 },
-          { "type": "waveBoon", "label": "Hush Salvage", "extraDrops": 0.35 }
+          {
+            "type": "gold",
+            "amount": 115
+          },
+          {
+            "type": "waveBoon",
+            "label": "Hush Salvage",
+            "extraDrops": 0.35
+          }
         ]
       }
     ]
@@ -662,16 +1190,28 @@
                 "weight": 5,
                 "text": "The bolts part with a crisp click, revealing grease-wrapped salvage and an old draft.",
                 "effects": [
-                  { "type": "item", "rarity": "treasure" },
-                  { "type": "plan" }
+                  {
+                    "type": "item",
+                    "rarity": "treasure"
+                  },
+                  {
+                    "type": "plan"
+                  }
                 ]
               },
               {
                 "weight": 4,
                 "text": "Inside sits one wet brick and a note reading 'Better luck next month.' At least the laughing crowd buys extra rounds.",
                 "effects": [
-                  { "type": "extraWaveGold", "amount": 40 },
-                  { "type": "waveBoon", "label": "Gallows Humor", "bounty": 0.25 }
+                  {
+                    "type": "extraWaveGold",
+                    "amount": 40
+                  },
+                  {
+                    "type": "waveBoon",
+                    "label": "Gallows Humor",
+                    "bounty": 0.25
+                  }
                 ]
               }
             ]
@@ -682,16 +1222,32 @@
         "label": "Open it with a field cannon",
         "outcome": "The door flies sideways into the compost heap and shatters two planks on the wall. The blast teaches the crew a ferocious new packing charge.",
         "effects": [
-          { "type": "waveBoon", "label": "Heavy Charge", "explosive": 0.25, "splashMult": 0.25 },
-          { "type": "damageBarricades", "frac": 0.12 }
+          {
+            "type": "waveBoon",
+            "label": "Heavy Charge",
+            "explosive": 0.25,
+            "splashMult": 0.25
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.12
+          }
         ]
       },
       {
         "label": "Leave it locked as a betting attraction",
         "outcome": "Townsfolk argue happily over the tumblers for weeks, smoothing out every shift in the yard.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": 0.08, "days": 18 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.08,
+            "days": 18
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       }
     ]
@@ -708,22 +1264,44 @@
         "label": "Adopt the coating for the arsenal",
         "outcome": "Frost bites deep into every barrel and slows boots across the road. Every brazier and incendiary round stubbornly loses its edge.",
         "effects": [
-          { "type": "pact", "id": "ice_nine_coat", "label": "Cold-Glass Coat", "desc": "+14% frost damage & +6% enemy slow, but -15% fire damage.", "town": { "frost": 0.14, "enemySlow": 0.06, "fire": -0.15 } }
+          {
+            "type": "pact",
+            "id": "ice_nine_coat",
+            "label": "Cold-Glass Coat",
+            "desc": "+14% frost damage & +6% enemy slow, but -15% fire damage.",
+            "town": {
+              "frost": 0.14,
+              "enemySlow": 0.06,
+              "fire": -0.15
+            }
+          }
         ]
       },
       {
         "label": "Use it on the next barrage only",
         "outcome": "One careful dipping slows the approaching column and chills the wings right out of the sky.",
         "effects": [
-          { "type": "waveBoon", "label": "Glassy Volley", "frost": 0.28, "enemySlow": 0.18, "airDmg": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Glassy Volley",
+            "frost": 0.28,
+            "enemySlow": 0.18,
+            "airDmg": 0.2
+          }
         ]
       },
       {
         "label": "Drop it down the lime pit",
         "outcome": "Better safe than brittle. The chemist helps reinforce your joints and pays for the shovel.",
         "effects": [
-          { "type": "repairAllBarricades", "frac": 0.25 },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.25
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -741,24 +1319,45 @@
         "cost": 25,
         "outcome": "He restores the gear train and trims three days off your active shop queue out of sheer pride.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "waveBoon", "label": "True Beat", "fireRate": 0.12 }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "waveBoon",
+            "label": "True Beat",
+            "fireRate": 0.12
+          }
         ]
       },
       {
         "label": "Hone the bob and hang it over the gate",
         "outcome": "One reckless swing slices heavy armor clean through, though the recoil jars your front timbering.",
         "effects": [
-          { "type": "waveBoon", "label": "Guillotine Swing", "critMult": 0.45, "bossDmg": 0.25 },
-          { "type": "damageBarricades", "frac": 0.1 }
+          {
+            "type": "waveBoon",
+            "label": "Guillotine Swing",
+            "critMult": 0.45,
+            "bossDmg": 0.25
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.1
+          }
         ]
       },
       {
         "label": "Move the inkwell and wait",
         "outcome": "The clerk files the carved shavings as evidence and sends a sharp reminder to the foundry about tolerances.",
         "effects": [
-          { "type": "waveBoon", "label": "Razor Margins", "armorStrip": 0.18 },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "waveBoon",
+            "label": "Razor Margins",
+            "armorStrip": 0.18
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -775,24 +1374,47 @@
         "label": "Unfold and read the front page",
         "outcome": "'COULD HAVE PREVENTED IT,' it says, listing the damp primer and half-shut gate. You lace your boots before reaching the final paragraph.",
         "effects": [
-          { "type": "waveBoon", "label": "Forewarned Crew", "opening": 0.25, "critChance": 0.1 },
-          { "type": "schedule", "event": "future_paper_two", "afterWaves": 1, "days": 5 }
+          {
+            "type": "waveBoon",
+            "label": "Forewarned Crew",
+            "opening": 0.25,
+            "critChance": 0.1
+          },
+          {
+            "type": "schedule",
+            "event": "future_paper_two",
+            "afterWaves": 1,
+            "days": 5
+          }
         ]
       },
       {
         "label": "Read only the commodities column",
         "outcome": "You sell tin before the dip and pocket quiet coin. All week you wonder what the headline hid, and the enemy arrives tougher than expected.",
         "effects": [
-          { "type": "gold", "amount": 75 },
-          { "type": "nextWaveHp", "mult": 1.1 }
+          {
+            "type": "gold",
+            "amount": 75
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.1
+          }
         ]
       },
       {
         "label": "Feed it to the stove unread",
         "outcome": "It burns blue, spelling HERO—or possibly HERON—in the ash before collapsing. Hot coals stay fierce longer than usual.",
         "effects": [
-          { "type": "waveBoon", "label": "Blue Ash", "burnTime": 2 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "waveBoon",
+            "label": "Blue Ash",
+            "burnTime": 2
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       }
     ]
@@ -807,8 +1429,15 @@
         "label": "Return it with thanks for the boy",
         "outcome": "He writes back himself—glad, he says, because he lives here—and encloses a sturdy relic dug from his yard.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "waveBoon", "label": "Future Tip", "extraPlans": 0.15 }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Future Tip",
+            "extraPlans": 0.15
+          }
         ]
       },
       {
@@ -816,8 +1445,14 @@
         "cost": 65,
         "outcome": "Issues arrive out of order, mixing regatta winners with blueprints you politely cut out and file.",
         "effects": [
-          { "type": "plan" },
-          { "type": "waveBoon", "label": "Long Forecast", "range": 0.15 }
+          {
+            "type": "plan"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Long Forecast",
+            "range": 0.15
+          }
         ]
       }
     ]
@@ -834,7 +1469,12 @@
         "label": "Ask leave to address the house",
         "outcome": "You climb a ladder and argue seed corn, mutual dignity, and shiny brass buttons. The speaker bangs his beak and sends the motion to committee.",
         "effects": [
-          { "type": "schedule", "event": "crow_vote", "days": 28, "spread": 8 }
+          {
+            "type": "schedule",
+            "event": "crow_vote",
+            "days": 28,
+            "spread": 8
+          }
         ]
       },
       {
@@ -842,15 +1482,28 @@
         "cost": 25,
         "outcome": "By supper there is a coalition, and by dawn a mild scandal. The crows you bought keep picking valuables off fallen gear.",
         "effects": [
-          { "type": "waveBoon", "label": "Coalition Pickings", "extraDrops": 0.35, "tierUp": 0.15 }
+          {
+            "type": "waveBoon",
+            "label": "Coalition Pickings",
+            "extraDrops": 0.35,
+            "tierUp": 0.15
+          }
         ]
       },
       {
         "label": "Clap your hands and scatter them",
         "outcome": "Six hundred pairs of eyes remember your hat. All week outdoor shifts slow down to dodge pointed retaliation.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": -0.1, "days": 10 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 10
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       }
     ]
@@ -865,22 +1518,39 @@
         "label": "Ask for eyes",
         "outcome": "Scouts perch along the parapet calling every flier and weak seam before the shot leaves the bore.",
         "effects": [
-          { "type": "waveBoon", "label": "Crow Spotters", "critChance": 0.12, "airDmg": 0.25 },
-          { "type": "item", "rarity": "uncommon" }
+          {
+            "type": "waveBoon",
+            "label": "Crow Spotters",
+            "critChance": 0.12,
+            "airDmg": 0.25
+          },
+          {
+            "type": "item",
+            "rarity": "uncommon"
+          }
         ]
       },
       {
         "label": "Ask for beaks",
         "outcome": "Dusk drops early over the road, and half the wave arrives fumbling for dropped buckles and split straps.",
         "effects": [
-          { "type": "waveBoon", "label": "Stolen Buckles", "enemySlow": 0.15, "armorStrip": 0.2, "bounty": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Stolen Buckles",
+            "enemySlow": 0.15,
+            "armorStrip": 0.2,
+            "bounty": 0.2
+          }
         ]
       },
       {
         "label": "Return the eyeball and offer friendship",
         "outcome": "After a stunned pause, the speaker nudges a prize out from under his wing—meant originally for whichever side won.",
         "effects": [
-          { "type": "relic", "id": "REL-magpie_nest" }
+          {
+            "type": "relic",
+            "id": "REL-magpie_nest"
+          }
         ]
       }
     ]
@@ -897,24 +1567,46 @@
         "label": "Throw the stick",
         "outcome": "It bounds across the yard like a joyful shadow and drops back something that is definitely not oak.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "schedule", "event": "black_dog_stays", "days": 18, "spread": 6 }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "schedule",
+            "event": "black_dog_stays",
+            "days": 18,
+            "spread": 6
+          }
         ]
       },
       {
         "label": "Set out a tin bowl",
         "outcome": "By dawn the bowl shines clean beside a faint scorched pawprint, and every rat has vacated the stores.",
         "effects": [
-          { "type": "waveBoon", "label": "Safe Stores", "repair": 0.25 },
-          { "type": "schedule", "event": "black_dog_stays", "days": 18, "spread": 6 }
+          {
+            "type": "waveBoon",
+            "label": "Safe Stores",
+            "repair": 0.25
+          },
+          {
+            "type": "schedule",
+            "event": "black_dog_stays",
+            "days": 18,
+            "spread": 6
+          }
         ]
       },
       {
         "label": "Put your affairs in order",
         "outcome": "You clear the desk, uncover forgotten receivables, and finish a stalled order out of pure tidiness. Outside, something sighs in disappointment.",
         "effects": [
-          { "type": "gold", "amount": 40 },
-          { "type": "finishOrder" }
+          {
+            "type": "gold",
+            "amount": 40
+          },
+          {
+            "type": "finishOrder"
+          }
         ]
       }
     ]
@@ -929,17 +1621,33 @@
         "label": "Say yes and offer a chair",
         "outcome": "It sits for an hour, then hangs the leash politely on your fence. 'I shall walk around this house for a while,' it promises, nodding toward the road.",
         "effects": [
-          { "type": "nextWaveHp", "mult": 0.87 },
-          { "type": "waveBoon", "label": "Passed Door", "bossDmg": 0.22 },
-          { "type": "flag", "flag": "dog_home" }
+          {
+            "type": "nextWaveHp",
+            "mult": 0.87
+          },
+          {
+            "type": "waveBoon",
+            "label": "Passed Door",
+            "bossDmg": 0.22
+          },
+          {
+            "type": "flag",
+            "flag": "dog_home"
+          }
         ]
       },
       {
         "label": "Let Biscuit choose",
         "outcome": "The dog carries the leash to the children, then leans fondly against the figure's knee. Every other week it stays, and its master pays tidy board.",
         "effects": [
-          { "type": "gold", "amount": 90 },
-          { "type": "extraWaveGold", "amount": 45 }
+          {
+            "type": "gold",
+            "amount": 90
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 45
+          }
         ]
       }
     ]

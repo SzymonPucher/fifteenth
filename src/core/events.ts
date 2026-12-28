@@ -60,6 +60,17 @@ function fmtBoonPart(k: Exclude<keyof WaveBoon, 'label'>, v: number): string {
   return `${sign}${v}/min ${name}`;
 }
 
+/** Human-readable parts of a queued wave boon (used by outcome log and HUD tooltips). */
+export function formatWaveBoon(boon: WaveBoon): string[] {
+  const parts: string[] = [];
+  for (const k of WAVE_BOON_KEYS) {
+    if (k === 'label') continue;
+    const v = boon[k];
+    if (typeof v === 'number' && v !== 0 && Number.isFinite(v)) parts.push(fmtBoonPart(k, v));
+  }
+  return parts;
+}
+
 /** True if another event may fire in the current wave cycle (hard cap: 1 or 2, never > 2). */
 export const canFireEvent = (g: Game): boolean => !g.pendingEvent && g.eventsThisCycle < Math.min(MAX_EVENTS_PER_CYCLE, g.cycleEventCap);
 
@@ -128,11 +139,15 @@ export function rollEvent(g: Game, trigger: 'periodic' | 'expansion', facilityId
 /** Bring up the next event an earlier choice has set in motion, if its day has come and the cycle cap allows. */
 export function nextScheduled(g: Game): boolean {
   if (!canFireEvent(g)) return false;
-  const i = g.scheduled.findIndex((s) => s.day <= g.day);
-  if (i < 0) return false;
-  const [due] = g.scheduled.splice(i, 1);
-  openEvent(g, eventDef(due.eventId), due.facilityId, due.from);
-  return true;
+  while (true) {
+    const i = g.scheduled.findIndex((s) => s.day <= g.day);
+    if (i < 0) return false;
+    const [due] = g.scheduled.splice(i, 1);
+    const e = eventDef(due.eventId);
+    if ((e.once || !e.generic) && g.flags.includes(`seen:${e.id}`)) continue;
+    openEvent(g, e, due.facilityId, due.from);
+    return true;
+  }
 }
 
 function openEvent(g: Game, e: EventDef, facilityId?: string, from?: string): void {
@@ -376,10 +391,13 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       break;
     case 'schedule': {
       // `afterWaves: 1` waits for the next wave to pass before the days are counted.
+      const eventId = str('event');
+      const target = eventDef(eventId);
+      if ((target.once || !target.generic) && (g.flags.includes(`seen:${eventId}`) || g.scheduled.some((s) => s.eventId === eventId))) break;
       let start = g.day;
       for (let i = 0; i < num('afterWaves'); i++) start = nextWaveDay(start) + 1;
       const days = Math.round(num('days', num('afterWaves') ? 2 : 10) + rand(g.rng) * num('spread'));
-      g.scheduled.push({ day: start + days, eventId: str('event'), facilityId: t.facilityId, from: t.title });
+      g.scheduled.push({ day: start + days, eventId, facilityId: t.facilityId, from: t.title });
       break;
     }
     case 'machine': {

@@ -2,7 +2,7 @@
 import { dateOf, formatDate } from '../core/calendar';
 import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
-import { eventGold, eventText, itemToGive, optionBlocked, optionOffered } from '../core/events';
+import { eventGold, eventText, formatWaveBoon, itemToGive, optionBlocked, optionOffered } from '../core/events';
 import type { EventOption, EventOutcome, PendingEvent } from '../core/types';
 import { store } from './store';
 import { $, esc, img, itemCell, itemDetail, machineLine, trickLine } from './html';
@@ -55,15 +55,16 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   const kind = !e.generic ? '' : e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice';
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
   const statusParts: string[] = [];
-  if (g.pacts.length) statusParts.push(`${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}`);
-  if (g.waveBoons.length) statusParts.push(`${g.waveBoons.length} wave boon${g.waveBoons.length === 1 ? '' : 's'} queued`);
+  if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}</span>`);
+  const boonCount = g.waveBoons.length + (g.extraWaveGoldNext !== 0 ? 1 : 0);
+  if (boonCount) statusParts.push(`<span class="tag boon-chip" data-tip="boons:all">${boonCount} wave effect${boonCount === 1 ? '' : 's'} queued</span>`);
   const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
   return `<div class="dialog event"><div class="tale">
     ${e.arc ? `<div class="arc-badge">${esc(arcLabel(e.arc, e.chapter))}</div>` : ''}
     <h2>${esc(eventText(pe.facilityId, e.title))}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
     ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}
     <div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div>
-    ${statusParts.length ? `<div class="event-status muted">${esc(statusParts.join(' · '))}</div>` : ''}
+    ${statusParts.length ? `<div class="event-status">${statusParts.join(' ')}</div>` : ''}
   </div><div class="opts">${buttons}</div></div>`;
 }
 
@@ -119,6 +120,19 @@ export function onTipMove(ev: MouseEvent): void {
   if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);
   else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · speed ${d.speed} · armor ${Math.round(d.armor * 100)}%${d.flying ? ' · flying' : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
   else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}Footprint ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
+  else if (kind === 'pacts') {
+    const list = store.game.pacts;
+    html = `<b>Active pacts (${list.length})</b>${list.map((p) => `<br>• <b>${esc(p.label)}</b>${p.desc ? ` <span class="muted">— ${esc(p.desc)}</span>` : ''}`).join('')}`;
+  } else if (kind === 'boons') {
+    const bt = id === 'battle' ? store.game.battles[store.view.facility] : undefined;
+    const list = bt ? bt.waveBoons : store.game.waveBoons;
+    const lines = list.map((b) => `<br>• <b>${esc(b.label ?? 'Wave effect')}</b>: ${esc(formatWaveBoon(b).join(', '))}`);
+    if (!bt && store.game.extraWaveGoldNext !== 0) {
+      const amt = store.game.extraWaveGoldNext;
+      lines.push(`<br>• <b>Wave gold pledge</b>: ${amt > 0 ? '+' : ''}${amt} gold if wave holds`);
+    }
+    html = `<b>${bt ? 'Active wave effects' : 'Queued for next wave'}</b>${lines.join('')}`;
+  }
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;
   tip.style.display = 'block';
   const x = Math.min(window.innerWidth - 310, ev.clientX + 14);

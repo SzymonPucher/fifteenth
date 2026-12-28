@@ -4,8 +4,10 @@
     "title": "Candles on the ridge",
     "trigger": "periodic",
     "arc": "choir_and_night",
-    "chapter": 3,
-    "months": [11],
+    "chapter": 1,
+    "months": [
+      11
+    ],
     "weight": 18,
     "text": "On the longest night of the year, hundreds of small wax candles bloom steadily across the snow on the ridge. Deep slow singing carries down—nobody catches the words, yet every gunner knows the tune from his grandmother's kitchen. One crewman quietly removes his cap.",
     "options": [
@@ -13,26 +15,58 @@
         "label": "Light candles and sing back",
         "outcome": "Your harmonica duels their basses until two in the morning, and someone on the far hill laughs just like any neighbor.",
         "effects": [
-          { "type": "flag", "flag": "candle_pact" },
-          { "type": "waveBoon", "label": "Winter Truce", "enemySlow": 0.16, "bounty": 0.2 },
-          { "type": "schedule", "event": "truce_after", "afterWaves": 1, "days": 4 }
+          {
+            "type": "flag",
+            "flag": "candle_pact"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Winter Truce",
+            "enemySlow": 0.16,
+            "bounty": 0.2
+          },
+          {
+            "type": "schedule",
+            "event": "truce_after",
+            "afterWaves": 1,
+            "days": 4
+          }
         ]
       },
       {
         "label": "Use the candlelight to aim",
         "outcome": "It is the cleanest line of sight all year, snuffing row after row. By morning the harmonica player hands in his instrument and production chills.",
         "effects": [
-          { "type": "nextWaveHp", "mult": 0.85 },
-          { "type": "modifier", "kind": "production", "value": -0.25, "days": 22 }
+          {
+            "type": "nextWaveHp",
+            "mult": 0.85
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.25,
+            "days": 22
+          }
         ]
       },
       {
         "label": "Send the cook's boy across with cake",
         "outcome": "Thirty men volunteer; the fastest boy returns wearing a paper crown with his pockets bulging in trade.",
         "effects": [
-          { "type": "flag", "flag": "candle_pact" },
-          { "type": "item", "rarity": "uncommon" },
-          { "type": "schedule", "event": "truce_after", "afterWaves": 1, "days": 4 }
+          {
+            "type": "flag",
+            "flag": "candle_pact"
+          },
+          {
+            "type": "item",
+            "rarity": "uncommon"
+          },
+          {
+            "type": "schedule",
+            "event": "truce_after",
+            "afterWaves": 1,
+            "days": 4
+          }
         ]
       }
     ]
@@ -42,15 +76,21 @@
     "title": "After the candles",
     "trigger": "chain",
     "arc": "choir_and_night",
-    "chapter": 4,
+    "chapter": 2,
     "text": "January still sent its wave, yet nobody shouted and one orc in the second rank wore a crumpled paper crown. Today an unlit tallow candle and a dry box of matches sit upright on a stump halfway up the road.",
     "options": [
       {
         "label": "Walk out alone and light it",
         "outcome": "A figure from the ridge meets you silently over the flame; neither speaks a word, yet fewer march next month.",
         "effects": [
-          { "type": "cutWave", "share": 0.22 },
-          { "type": "extraWaveGold", "amount": 35 }
+          {
+            "type": "cutWave",
+            "share": 0.22
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 35
+          }
         ]
       },
       {
@@ -58,17 +98,31 @@
         "gives": "uncommon",
         "outcome": "By nightfall your parcel vanishes and a sharper prize rests neatly wrapped inside the paper crown.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "upgradeItem" }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "upgradeItem"
+          }
         ]
       },
       {
         "label": "Set out a chessboard",
-        "requires": ["chess_friend"],
+        "requires": [
+          "chess_friend"
+        ],
         "outcome": "A grey clerk with ink-stained cuffs opens with the king's pawn and leaves sandwiches beside a fine salvage piece.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "waveBoon", "label": "Tuesday's Gambit", "opening": 0.22 }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Tuesday's Gambit",
+            "opening": 0.22
+          }
         ]
       }
     ]
@@ -78,8 +132,11 @@
     "title": "A place laid for the dead",
     "trigger": "periodic",
     "arc": "choir_and_night",
-    "chapter": 2,
-    "months": [9, 10],
+    "chapter": 1,
+    "months": [
+      9,
+      10
+    ],
     "weight": 18,
     "long": true,
     "text": "At Forefathers' Eve the cook lays one extra bowl beside the hearth at {facility}, though only the hound ever touches it. Tonight the empty chair glides softly backward across the boards before anyone moves. Lamplight bends strangely above the plate as the pewter spoon lifts into the air, hovering in absolute silence. Even the boiler room seems to hold its breath.",
@@ -88,34 +145,71 @@
         "label": "Keep eating and pass the bread",
         "outcome": "Someone risks an old joke, and for the first time in thirty winters the extra bowl ends empty with a brass find underneath.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "waveBoon", "label": "Watched Hearth", "repair": 0.25 },
-          { "type": "schedule", "event": "dead_table", "days": 14 }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Watched Hearth",
+            "repair": 0.25
+          },
+          {
+            "type": "schedule",
+            "event": "dead_table",
+            "days": 14
+          }
         ]
       },
       {
         "label": "Ask softly who sits there",
         "outcome": "Breath fogs a single name on the frost—the shell-boy who fell last year. His mother touches the chair back, steadying every gunner's aim.",
         "effects": [
-          { "type": "flag", "flag": "chapel_witness" },
-          { "type": "waveBoon", "label": "Clear Witness", "critChance": 0.12, "bossDmg": 0.2 }
+          {
+            "type": "flag",
+            "flag": "chapel_witness"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Clear Witness",
+            "critChance": 0.12,
+            "bossDmg": 0.2
+          }
         ]
       },
       {
         "label": "Push the chair back under the table",
         "outcome": "It weighs almost nothing, yet the hound refuses to step inside for days and work drags heavy.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": -0.14, "days": 12 },
-          { "type": "item", "rarity": "uncommon" }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.14,
+            "days": 12
+          },
+          {
+            "type": "item",
+            "rarity": "uncommon"
+          }
         ]
       },
       {
         "label": "Call the Night Watch roll",
-        "requires": ["night_watch"],
+        "requires": [
+          "night_watch"
+        ],
         "outcome": "Dozens of unseen chairs scrape upright as the watchman reads the missing names, bracing every barricade and drawing lightning over the road.",
         "effects": [
-          { "type": "waveBoon", "label": "Answered Roll", "storm": 1, "reviveBlockers": 1 },
-          { "type": "cutWave", "share": 0.14 }
+          {
+            "type": "waveBoon",
+            "label": "Answered Roll",
+            "storm": 1,
+            "reviveBlockers": 1
+          },
+          {
+            "type": "cutWave",
+            "share": 0.14
+          }
         ]
       }
     ]
@@ -125,7 +219,7 @@
     "title": "Thirty-one chairs",
     "trigger": "chain",
     "arc": "choir_and_night",
-    "chapter": 3,
+    "chapter": 2,
     "text": "The cook wrings her apron: one extra bowl turned into two, then five, and tonight thirty-one chairs stand pulled back at {facility}. They stay quiet and grateful, she admits, yet your potatoes will not survive Thursday.",
     "options": [
       {
@@ -133,24 +227,44 @@
         "cost": 45,
         "outcome": "They linger until the first freeze, turning over every bowl to leave worn silver coins from six forgotten reigns.",
         "effects": [
-          { "type": "gold", "amount": 110 },
-          { "type": "extraWaveGold", "amount": 40 }
+          {
+            "type": "gold",
+            "amount": 110
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 40
+          }
         ]
       },
       {
         "label": "Ask for a hand on the fifteenth",
         "outcome": "Every flame bows at once. In the fog of the coming battle, gunners swear a second silent row passes up shells behind them.",
         "effects": [
-          { "type": "waveBoon", "label": "Second Row", "opening": 0.25, "fireRate": 0.15, "reviveBlockers": 1 }
+          {
+            "type": "waveBoon",
+            "label": "Second Row",
+            "opening": 0.25,
+            "fireRate": 0.15,
+            "reviveBlockers": 1
+          }
         ]
       },
       {
         "label": "Burn a solstice taper at the head",
-        "requires": ["candle_pact"],
+        "requires": [
+          "candle_pact"
+        ],
         "outcome": "The quiet hall settles warmly around a single heirloom watch roster left on the breadboard.",
         "effects": [
-          { "type": "relic", "id": "REL-watch_roster" },
-          { "type": "nextWaveHp", "mult": 0.9 }
+          {
+            "type": "relic",
+            "id": "REL-watch_roster"
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 0.9
+          }
         ]
       }
     ]
@@ -159,8 +273,12 @@
     "id": "marzanna_effigy",
     "title": "Straw and satin by the sluice",
     "trigger": "periodic",
-    "seasons": ["spring"],
-    "months": [2],
+    "seasons": [
+      "spring"
+    ],
+    "months": [
+      2
+    ],
     "weight": 14,
     "text": "At the tail of March the garrison binds a towering straw Marzanna wrapped in pale linen to drown Winter down the sluice. The apprentices want her tossed in dry, while the smiths insist only soot and flame banish frost cleanly.",
     "options": [
@@ -168,24 +286,47 @@
         "label": "Drown her in the cold run",
         "outcome": "Her skirts vanish cleanly downstream, thawing stuck gates and putting fresh bite into your fire barrels.",
         "effects": [
-          { "type": "waveBoon", "label": "Spring Thaw", "fire": 0.2, "burnTime": 2 },
-          { "type": "repairAllBarricades", "frac": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Spring Thaw",
+            "fire": 0.2,
+            "burnTime": 2
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.2
+          }
         ]
       },
       {
         "label": "Set her blazing before the plunge",
         "outcome": "Blasting sparks rally the mortar crews fiercely, though warm mud makes the coming march uncomfortably brisk.",
         "effects": [
-          { "type": "waveBoon", "label": "Bonfire Splash", "explosive": 0.22, "splashMult": 0.25 },
-          { "type": "nextWaveSpeed", "mult": 1.1 }
+          {
+            "type": "waveBoon",
+            "label": "Bonfire Splash",
+            "explosive": 0.22,
+            "splashMult": 0.25
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.1
+          }
         ]
       },
       {
         "label": "Prop her up on the outer wall",
         "outcome": "Frost lingers in her sleeves, turning a spare winter doll into an oddly convincing decoy.",
         "effects": [
-          { "type": "machine", "machine": "scarecrow" },
-          { "type": "waveBoon", "label": "Lingering Chill", "frost": 0.18 }
+          {
+            "type": "machine",
+            "machine": "scarecrow"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Lingering Chill",
+            "frost": 0.18
+          }
         ]
       }
     ]
@@ -194,7 +335,9 @@
     "id": "poludnica_noon",
     "title": "The noonwraith on the parapet",
     "trigger": "periodic",
-    "seasons": ["summer"],
+    "seasons": [
+      "summer"
+    ],
     "weight": 14,
     "text": "In the flat white heat of midday, a tall woman in scorched harvest linen drifts along the gun line clutching a bent sickle. She promises heatstroke unless someone answers three plain riddles about rust and grain. Every gunner stares abruptly at his boots.",
     "options": [
@@ -202,16 +345,28 @@
         "label": "Set down coarse salt and stay silent",
         "outcome": "Satisfied by old manners, she shades the sights with heat shimmer that drags runners to a crawl.",
         "effects": [
-          { "type": "waveBoon", "label": "Midday Haze", "range": 0.15, "enemySlow": 0.16, "opening": 0.18 }
+          {
+            "type": "waveBoon",
+            "label": "Midday Haze",
+            "range": 0.15,
+            "enemySlow": 0.16,
+            "opening": 0.18
+          }
         ]
       },
       {
         "label": "Let the printer's clerk answer",
-        "requires": ["clerk_ally"],
+        "requires": [
+          "clerk_ally"
+        ],
         "outcome": "He answers all three riddles using margin footnotes from the ledger; impressed, she finishes an order and refines your best tool.",
         "effects": [
-          { "type": "finishOrder" },
-          { "type": "upgradeItem" }
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "upgradeItem"
+          }
         ]
       },
       {
@@ -224,15 +379,26 @@
                 "weight": 5,
                 "text": "She approves the dryness with a dry hiss that doubles your powder bite.",
                 "effects": [
-                  { "type": "waveBoon", "label": "Scorched Grains", "fire": 0.25, "critMult": 0.35 }
+                  {
+                    "type": "waveBoon",
+                    "label": "Scorched Grains",
+                    "fire": 0.25,
+                    "critMult": 0.35
+                  }
                 ]
               },
               {
                 "weight": 4,
                 "text": "One spark pops a locker board before she drifts off laughing, tossing coin for the carpenter.",
                 "effects": [
-                  { "type": "damageBarricades", "frac": 0.12 },
-                  { "type": "gold", "amount": 55 }
+                  {
+                    "type": "damageBarricades",
+                    "frac": 0.12
+                  },
+                  {
+                    "type": "gold",
+                    "amount": 55
+                  }
                 ]
               }
             ]
@@ -246,8 +412,9 @@
     "title": "The bonfire that listens",
     "trigger": "periodic",
     "arc": "choir_and_night",
-    "chapter": 3,
-    "months": [5],
+    "months": [
+      5
+    ],
     "weight": 16,
     "text": "On midsummer night every soul whispers one burden into the great fire before {facility}, relying on the sparks to swallow it unseen. This year the flame leans inquisitively toward each speaker as if catching a name. Now it bends steadily toward you.",
     "options": [
@@ -255,23 +422,42 @@
         "label": "Whisper the names of your lost",
         "outcome": "The blaze drops quiet and burns sky-blue until you finish, steadying repairs and keeping smashed barriers standing.",
         "effects": [
-          { "type": "waveBoon", "label": "Remembered Posts", "repair": 0.25, "reviveBlockers": 1 }
+          {
+            "type": "waveBoon",
+            "label": "Remembered Posts",
+            "repair": 0.25,
+            "reviveBlockers": 1
+          }
         ]
       },
       {
         "label": "Whisper: 'The ones due on the fifteenth'",
         "outcome": "The fire rears straight toward the ridge; soot clings red above the trees, scorching foes who rush faster through the heat.",
         "effects": [
-          { "type": "waveBoon", "label": "Ridge Glow", "fire": 0.25, "burnTime": 2 },
-          { "type": "nextWaveSpeed", "mult": 1.08 }
+          {
+            "type": "waveBoon",
+            "label": "Ridge Glow",
+            "fire": 0.25,
+            "burnTime": 2
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.08
+          }
         ]
       },
       {
         "label": "Ask what the fire wishes to forget",
         "outcome": "It crackles sheepishly for ten full minutes, leaving an heirloom in the morning ash alongside a quiet wax pact.",
         "effects": [
-          { "type": "flag", "flag": "candle_pact" },
-          { "type": "item", "rarity": "treasure" }
+          {
+            "type": "flag",
+            "flag": "candle_pact"
+          },
+          {
+            "type": "item",
+            "rarity": "treasure"
+          }
         ]
       }
     ]
@@ -280,7 +466,9 @@
     "id": "red_death_masque",
     "title": "The guest in crimson",
     "trigger": "periodic",
-    "seasons": ["autumn"],
+    "seasons": [
+      "autumn"
+    ],
     "weight": 13,
     "text": "During the harvest ball, an uninvited envoy in a dripping crimson domino sweeps past the guards just before the black clock tolls midnight. He lifts one ruby glass toward your treasury, whispering that wealth outlives cautious timber. Nobody dares step inside his shadow.",
     "options": [
@@ -288,23 +476,47 @@
         "label": "Unmask him right in the doorway",
         "outcome": "Behind the silk sits nothing but soot and cold coin—the scare sharpens every heavy-hunter on the wall, though the coming surge swells.",
         "effects": [
-          { "type": "waveBoon", "label": "Called Bluff", "bossDmg": 0.25, "armorStrip": 0.2 },
-          { "type": "nextWaveHp", "mult": 1.12 }
+          {
+            "type": "waveBoon",
+            "label": "Called Bluff",
+            "bossDmg": 0.25,
+            "armorStrip": 0.2
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.12
+          }
         ]
       },
       {
         "label": "Drink the toast to fortune",
         "outcome": "Your aim grows fever-sharp and loot spills bright, while every barricade quietly feels thinner forever.",
         "effects": [
-          { "type": "pact", "id": "crimson_masque", "label": "Crimson Toast", "desc": "+14% bounty & +6% crit, but -15% blocker HP.", "town": { "bounty": 0.14, "critChance": 0.06, "blockerHp": -0.15 } }
+          {
+            "type": "pact",
+            "id": "crimson_masque",
+            "label": "Crimson Toast",
+            "desc": "+14% bounty & +6% crit, but -15% blocker HP.",
+            "town": {
+              "bounty": 0.14,
+              "critChance": 0.06,
+              "blockerHp": -0.15
+            }
+          }
         ]
       },
       {
         "label": "Bolt the iron shutters instead",
         "outcome": "You leave him outside in the drizzle and double-pin every beam across the settlement.",
         "effects": [
-          { "type": "repairAllBarricades", "frac": 0.3 },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.3
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -313,7 +525,9 @@
     "id": "snow_army",
     "title": "An army of snow",
     "trigger": "periodic",
-    "seasons": ["winter"],
+    "seasons": [
+      "winter"
+    ],
     "weight": 12,
     "text": "The children of {facility} line four hundred and twelve snowmen down the main bend, armed with sticks and grim carrot noses. Their seven-year-old general reassures you kindly that they aren't real, though the orcs won't know until they punch all of them.",
     "options": [
@@ -321,22 +535,39 @@
         "label": "Review the ranks and promote a pipe",
         "outcome": "The coming wave fights through four hundred icy decoys and arrives soaked, shivering, and furious.",
         "effects": [
-          { "type": "waveBoon", "label": "Carrot Line", "enemySlow": 0.2, "frost": 0.18 }
+          {
+            "type": "waveBoon",
+            "label": "Carrot Line",
+            "enemySlow": 0.2,
+            "frost": 0.18
+          }
         ]
       },
       {
         "label": "Hide gunners inside every tenth figure",
         "outcome": "The general cheers wildly as concealed volleys rattle the vanguard, trampling a sliver of front fence in the chaos.",
         "effects": [
-          { "type": "waveBoon", "label": "Slush Ambush", "opening": 0.25, "critChance": 0.1 },
-          { "type": "damageBarricades", "frac": 0.08 }
+          {
+            "type": "waveBoon",
+            "label": "Slush Ambush",
+            "opening": 0.25,
+            "critChance": 0.1
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.08
+          }
         ]
       },
       {
         "label": "Pack scrap spikes inside the drifts",
         "outcome": "Your sappers quietly upgrade the children's artistry into proper iron roadblocks.",
         "effects": [
-          { "type": "machine", "machine": "spiked", "count": 2 }
+          {
+            "type": "machine",
+            "machine": "spiked",
+            "count": 2
+          }
         ]
       }
     ]
@@ -345,7 +576,9 @@
     "id": "thaw_soldier",
     "title": "What the thaw gave back",
     "trigger": "periodic",
-    "seasons": ["spring"],
+    "seasons": [
+      "spring"
+    ],
     "weight": 12,
     "text": "As snow slips off the upper pass, a dripping soldier marches straight down to {facility} in a uniform a century out of date. He salutes stiffly and hands over a sealed dispatch: 'Must have sat down for a minute, sir.' His eyes widen at the electric towers.",
     "options": [
@@ -353,16 +586,31 @@
         "label": "Break the wax seal and read it",
         "outcome": "'Hold until the fifteenth; relief follows.' You tell him gently he arrived just in time, steadying the wall for the battle ahead.",
         "effects": [
-          { "type": "waveBoon", "label": "Old Guard", "opening": 0.2 },
-          { "type": "schedule", "event": "thaw_relief", "afterWaves": 1, "days": 5 }
+          {
+            "type": "waveBoon",
+            "label": "Old Guard",
+            "opening": 0.2
+          },
+          {
+            "type": "schedule",
+            "event": "thaw_relief",
+            "afterWaves": 1,
+            "days": 5
+          }
         ]
       },
       {
         "label": "Bring him dry coats by the stove",
         "outcome": "You tell him plainly how long it's been and help trace his sweetheart in the parish book. He rides off to visit, leaving his prized rifle behind.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -378,15 +626,24 @@
         "cost": 45,
         "outcome": "For three brisk weeks {facility} hums with extra verses and heavy labor; before vanishing, they leave fresh stone locked across the road.",
         "effects": [
-          { "type": "machine", "machine": "stone_wall" },
-          { "type": "repairAllBarricades", "frac": 0.25 }
+          {
+            "type": "machine",
+            "machine": "stone_wall"
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.25
+          }
         ]
       },
       {
         "label": "Salute and declare them relieved",
         "outcome": "A long collective exhale crosses the gravel until only wet puddles remain—and one impeccably dry regimental standard.",
         "effects": [
-          { "type": "relic", "id": "REL-standard" }
+          {
+            "type": "relic",
+            "id": "REL-standard"
+          }
         ]
       }
     ]
@@ -395,7 +652,9 @@
     "id": "crater_garden",
     "title": "Beans in the shell holes",
     "trigger": "periodic",
-    "seasons": ["spring"],
+    "seasons": [
+      "spring"
+    ],
     "weight": 11,
     "text": "A hundred and nine rain-filled craters spoil the slope in front of {facility}, until retired planter Pettibone kneels neatly inside the nearest one. 'Lovely aerated loam,' he beams, patting bean seeds home. He asks nicely for the remaining hundred and eight.",
     "options": [
@@ -404,15 +663,27 @@
         "cost": 25,
         "outcome": "By May the slope resembles green buttons sewn over ash, and even gunners aim carefully around the lettuce.",
         "effects": [
-          { "type": "extraWaveGold", "amount": 20 },
-          { "type": "schedule", "event": "crater_harvest", "days": 95, "spread": 20 }
+          {
+            "type": "extraWaveGold",
+            "amount": 20
+          },
+          {
+            "type": "schedule",
+            "event": "crater_harvest",
+            "days": 95,
+            "spread": 20
+          }
         ]
       },
       {
         "label": "Ask him for briars instead",
         "outcome": "Pettibone looks faintly wounded, then proves he grows terrifyingly stubborn thorns.",
         "effects": [
-          { "type": "machine", "machine": "palisade", "count": 2 }
+          {
+            "type": "machine",
+            "machine": "palisade",
+            "count": 2
+          }
         ]
       }
     ]
@@ -427,24 +698,42 @@
         "label": "Inspect the onion shed",
         "outcome": "He oiled, tagged, and cloned the best fittings right between the shallots—everything smells faintly crisp forever.",
         "effects": [
-          { "type": "item", "rarity": "find" },
-          { "type": "duplicateItem" }
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "duplicateItem"
+          }
         ]
       },
       {
         "label": "Sell the giants in Greywater",
         "outcome": "The royal gardener tastes a pinch of battlefield soil and has to sit on an upturned barrel, paying generously.",
         "effects": [
-          { "type": "gold", "amount": 95 },
-          { "type": "extraWaveGold", "amount": 40 }
+          {
+            "type": "gold",
+            "amount": 95
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 40
+          }
         ]
       },
       {
         "label": "Host a feast and set a table on the road",
         "outcome": "By sunrise the road table stands empty, scrubbed bright beside a tower of rinsed plates and thinned enemy lines.",
         "effects": [
-          { "type": "cutWave", "share": 0.16 },
-          { "type": "waveBoon", "label": "Full Bellies", "bounty": 0.2 }
+          {
+            "type": "cutWave",
+            "share": 0.16
+          },
+          {
+            "type": "waveBoon",
+            "label": "Full Bellies",
+            "bounty": 0.2
+          }
         ]
       }
     ]
@@ -453,7 +742,9 @@
     "id": "april_orders",
     "title": "A month of fools",
     "trigger": "periodic",
-    "months": [3],
+    "months": [
+      3
+    ],
     "weight": 15,
     "text": "Your garrison refuses to confine April fools to a single day: trousers fly from the flagpole and the sergeant saluted a promoted coat stand for nine straight mornings. Today arrives a black-sealed decree declaring every invader has surrendered and wants directions for stacking axes.",
     "options": [
@@ -461,24 +752,44 @@
         "label": "Taste the wax seal carefully",
         "outcome": "Pure licorice. You solemnly dismiss the howling apprentices 'since peace broke out,' sending spirits soaring across the shops.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": 0.1, "days": 12 },
-          { "type": "finishOrder" }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.1,
+            "days": 12
+          },
+          {
+            "type": "finishOrder"
+          }
         ]
       },
       {
         "label": "Reply: 'In a neat pile, please'",
         "outcome": "Next morning a terrifyingly tidy stack of enemy axes glints on the bend. Nobody claims the prank, and crews sleep lightly.",
         "effects": [
-          { "type": "item", "rarity": "uncommon" },
-          { "type": "waveBoon", "label": "Borrowed Iron", "physical": 0.2 }
+          {
+            "type": "item",
+            "rarity": "uncommon"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Borrowed Iron",
+            "physical": 0.2
+          }
         ]
       },
       {
         "label": "Promote the coat stand to colonel",
         "outcome": "A visiting auditor spends an hour briefing the silent oak stand and leaves deeply impressed by your chain of command.",
         "effects": [
-          { "type": "gold", "amount": 45 },
-          { "type": "extraWaveGold", "amount": 25 }
+          {
+            "type": "gold",
+            "amount": 45
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 25
+          }
         ]
       }
     ]
@@ -487,7 +798,9 @@
     "id": "bee_gun",
     "title": "The third gun has bees",
     "trigger": "periodic",
-    "seasons": ["summer"],
+    "seasons": [
+      "summer"
+    ],
     "weight": 12,
     "text": "Thirty thousand bees have settled comfortably inside the breech of the third gun, humming softly whenever Horatio reaches for a ramrod. His grandmother swore bees must be told every household rumor or they vanish in a sulk.",
     "options": [
@@ -495,8 +808,18 @@
         "label": "Sit by the breech and tell them everything",
         "outcome": "The hum drops half a tone; come the fifteenth, the barrel fires more venom than powder straight into approaching wings.",
         "effects": [
-          { "type": "waveBoon", "label": "Breech Swarm", "airDmg": 0.28, "critChance": 0.08 },
-          { "type": "schedule", "event": "bee_honey", "days": 38, "spread": 12 }
+          {
+            "type": "waveBoon",
+            "label": "Breech Swarm",
+            "airDmg": 0.28,
+            "critChance": 0.08
+          },
+          {
+            "type": "schedule",
+            "event": "bee_honey",
+            "days": 38,
+            "spread": 12
+          }
         ]
       },
       {
@@ -504,16 +827,32 @@
         "cost": 30,
         "outcome": "Horatio constructs it at arm's length inside a brass diving helmet, and the swarm marches in cleanly like infantry.",
         "effects": [
-          { "type": "repairBarricades", "frac": 0.2 },
-          { "type": "schedule", "event": "bee_honey", "days": 38, "spread": 12 }
+          {
+            "type": "repairBarricades",
+            "frac": 0.2
+          },
+          {
+            "type": "schedule",
+            "event": "bee_honey",
+            "days": 38,
+            "spread": 12
+          }
         ]
       },
       {
         "label": "Smoke them out with green rags",
         "outcome": "Everyone swells up painfully except Horatio, who sells the beeswax muttering about omens.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": -0.15, "days": 10 },
-          { "type": "gold", "amount": 30 }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.15,
+            "days": 10
+          },
+          {
+            "type": "gold",
+            "amount": 30
+          }
         ]
       }
     ]
@@ -528,23 +867,39 @@
         "label": "Grease the gears with it",
         "outcome": "Barrels cycle dangerously briskly while blasts ring louder across the whole wall.",
         "effects": [
-          { "type": "waveBoon", "label": "Thunder Grease", "fireRate": 0.16, "explosive": 0.22 }
+          {
+            "type": "waveBoon",
+            "label": "Thunder Grease",
+            "fireRate": 0.16,
+            "explosive": 0.22
+          }
         ]
       },
       {
         "label": "Bottle and auction it",
         "outcome": "Apothecaries duel softly with banknotes while begging you never to name which court bought the jar.",
         "effects": [
-          { "type": "gold", "amount": 90 },
-          { "type": "extraWaveGold", "amount": 30 }
+          {
+            "type": "gold",
+            "amount": 90
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 30
+          }
         ]
       },
       {
         "label": "Leave the whole comb for winter",
         "outcome": "By dawn something heavy and gleaming sits before the hive, clearly hauled there by thousands of tiny wings.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "upgradeItem" }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "upgradeItem"
+          }
         ]
       }
     ]
@@ -554,8 +909,10 @@
     "title": "The well under the well",
     "trigger": "periodic",
     "arc": "angler_and_deep",
-    "chapter": 2,
-    "seasons": ["summer"],
+    "chapter": 1,
+    "seasons": [
+      "summer"
+    ],
     "weight": 13,
     "text": "Six dry weeks empty the well at {facility} until the digger breaks through stone into a second shaft lined in blue glaze. Far below, water glitters under a crisp night sky even at two in the afternoon.",
     "options": [
@@ -563,9 +920,19 @@
         "label": "Lower an iron bucket",
         "outcome": "The water freezes your fingers and holds one drowning star plus a heavy key chained to the rim.",
         "effects": [
-          { "type": "flag", "flag": "deep_key" },
-          { "type": "item", "rarity": "find" },
-          { "type": "schedule", "event": "well_bucket", "days": 16 }
+          {
+            "type": "flag",
+            "flag": "deep_key"
+          },
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "schedule",
+            "event": "well_bucket",
+            "days": 16
+          }
         ]
       },
       {
@@ -573,15 +940,27 @@
         "cost": 45,
         "outcome": "You pin a millstone over the shaft; cool condensation chills the outer road long after rain returns.",
         "effects": [
-          { "type": "waveBoon", "label": "Deep Draft", "frost": 0.2 }
+          {
+            "type": "waveBoon",
+            "label": "Deep Draft",
+            "frost": 0.2
+          }
         ]
       },
       {
         "label": "Ration strictly down to two cups",
         "outcome": "You take one cup yourself. Work slows slightly, yet crews patch every crack without grumbling.",
         "effects": [
-          { "type": "modifier", "kind": "production", "value": -0.14, "days": 10 },
-          { "type": "repairAllBarricades", "frac": 0.25 }
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.14,
+            "days": 10
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.25
+          }
         ]
       }
     ]
@@ -591,33 +970,57 @@
     "title": "The bucket comes up full",
     "trigger": "chain",
     "arc": "angler_and_deep",
-    "chapter": 3,
+    "chapter": 2,
     "text": "The rope pulls taut from below, hauling up a sealed bottle lined in rain-blue paper. 'Our well ran dry and opened onto yours,' writes someone beneath the sky. 'We borrowed one bucket—forgive us, there was a sun floating in it.'",
     "options": [
       {
         "label": "Lower a warm loaf and a note",
         "outcome": "They have never tasted crust; weekly exchanges leave treasures and uncanny copies waiting in the bucket.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "duplicateItem" }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "duplicateItem"
+          }
         ]
       },
       {
         "label": "Ask if they recognize the fifteenth",
         "outcome": "Wet blue paper returns three days later: 'So that is where they march from. We will shut our lower gate.'",
         "effects": [
-          { "type": "flag", "flag": "clue_well" },
-          { "type": "cutWave", "share": 0.16 },
-          { "type": "waveBoon", "label": "Shut Sluice", "enemySlow": 0.15 }
+          {
+            "type": "flag",
+            "flag": "clue_well"
+          },
+          {
+            "type": "cutWave",
+            "share": 0.16
+          },
+          {
+            "type": "waveBoon",
+            "label": "Shut Sluice",
+            "enemySlow": 0.15
+          }
         ]
       },
       {
         "label": "Tie a brass carp hook to the rope",
-        "requires": ["carp_pact"],
+        "requires": [
+          "carp_pact"
+        ],
         "outcome": "The line hums upward carrying an ancient guiding lantern and thick salvage spilling down the chute.",
         "effects": [
-          { "type": "relic", "id": "REL-lighthouse" },
-          { "type": "waveBoon", "label": "Starlit Pull", "extraDrops": 0.3 }
+          {
+            "type": "relic",
+            "id": "REL-lighthouse"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Starlit Pull",
+            "extraDrops": 0.3
+          }
         ]
       }
     ]
@@ -626,7 +1029,9 @@
     "id": "autumn_geese",
     "title": "Geese flying north",
     "trigger": "periodic",
-    "seasons": ["autumn"],
+    "seasons": [
+      "autumn"
+    ],
     "weight": 11,
     "text": "For three silent days geese stream steadily north over {facility} without a single call. The elders argue sharply over whether that foretells a murderous winter or an eerily warm one, carefully ignoring what happened to the townsfolk either way.",
     "options": [
@@ -635,24 +1040,45 @@
         "cost": 45,
         "outcome": "Winter proves perfectly ordinary, leaving the ridge to dash itself against a fort braced for doom.",
         "effects": [
-          { "type": "machine", "machine": "wall", "count": 2 },
-          { "type": "repairAllBarricades", "frac": 0.2 }
+          {
+            "type": "machine",
+            "machine": "wall",
+            "count": 2
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.2
+          }
         ]
       },
       {
         "label": "Send a scout north after the flock",
         "outcome": "She returns chapped from a steaming lake dotted with quiet geese and a dry ruin tower packed with salvage.",
         "effects": [
-          { "type": "item", "rarity": "treasure" },
-          { "type": "waveBoon", "label": "Clear Horizon", "range": 0.14 }
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "waveBoon",
+            "label": "Clear Horizon",
+            "range": 0.14
+          }
         ]
       },
       {
         "label": "Bag a few for the pot",
         "outcome": "They taste faintly of tin and keep the sky-gunners sharp all month.",
         "effects": [
-          { "type": "gold", "amount": 25 },
-          { "type": "waveBoon", "label": "Lead Practice", "airDmg": 0.22 }
+          {
+            "type": "gold",
+            "amount": 25
+          },
+          {
+            "type": "waveBoon",
+            "label": "Lead Practice",
+            "airDmg": 0.22
+          }
         ]
       }
     ]
@@ -661,8 +1087,12 @@
     "id": "january_debt",
     "title": "Winter wants its coat back",
     "trigger": "periodic",
-    "seasons": ["winter"],
-    "months": [0],
+    "seasons": [
+      "winter"
+    ],
+    "months": [
+      0
+    ],
     "weight": 15,
     "text": "During a whiteout, a pale woman steps into the dry storehouse with not a flake resting on her shoulders and points toward a dusty grey fur in the corner. 'I hung it here during a mild year,' she says as every pane freezes inward. 'I should like it back now, please.'",
     "options": [
@@ -670,24 +1100,46 @@
         "label": "Help her into the collar",
         "outcome": "The storm drops respectfully to its knees behind her; down the road, waiting squads stand glazed with frost.",
         "effects": [
-          { "type": "waveBoon", "label": "Borrowed Frost", "frost": 0.25, "enemySlow": 0.18 }
+          {
+            "type": "waveBoon",
+            "label": "Borrowed Frost",
+            "frost": 0.25,
+            "enemySlow": 0.18
+          }
         ]
       },
       {
         "label": "Demand a storage fee",
         "outcome": "She laughs like splitting river ice and leaves a burning-cold heart in your hand—tougher enemies and dead furnaces follow.",
         "effects": [
-          { "type": "relic", "id": "REL-winter_heart" },
-          { "type": "nextWaveHp", "mult": 1.18 },
-          { "type": "modifier", "kind": "production", "value": -0.25, "days": 18 }
+          {
+            "type": "relic",
+            "id": "REL-winter_heart"
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.18
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.25,
+            "days": 18
+          }
         ]
       },
       {
         "label": "Insist it belongs to the store",
         "outcome": "Your coal gives zero heat for four days until you hang the fur outside yourself; at least the Guild pays hazard wages.",
         "effects": [
-          { "type": "shopClosed", "days": 4 },
-          { "type": "extraWaveGold", "amount": 40 }
+          {
+            "type": "shopClosed",
+            "days": 4
+          },
+          {
+            "type": "extraWaveGold",
+            "amount": 40
+          }
         ]
       }
     ]
