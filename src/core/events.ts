@@ -23,36 +23,37 @@ const WAVE_BOON_KEYS: (keyof WaveBoon)[] = [
   'physical', 'explosive', 'electric', 'fire', 'frost',
 ];
 
-const BOON_LABELS: Record<Exclude<keyof WaveBoon, 'label'>, [string, 'pct' | 'int' | 'sec' | 'mult' | 'pm']> = {
-  critMult: ['crit damage', 'mult'],
-  critChance: ['crit chance', 'pct'],
-  armorStrip: ['enemy armor stripped', 'pct'],
-  chainBonus: ['chain targets', 'int'],
-  burnTime: ['burn duration', 'sec'],
-  splashMult: ['splash radius', 'pct'],
-  opening: ['opening fire rate', 'pct'],
-  bossDmg: ['boss damage', 'pct'],
-  airDmg: ['anti-air damage', 'pct'],
-  bounty: ['enemy bounty', 'pct'],
-  tierUp: ['drop tier upgrade', 'pct'],
-  fireRate: ['fire rate', 'pct'],
-  range: ['range', 'pct'],
-  enemySlow: ['enemy slow', 'pct'],
-  repair: ['post-wave repair', 'pct'],
-  reviveBlockers: ['barricade revives', 'int'],
-  storm: ['lightning strikes', 'pm'],
-  toll: ['frost tolls', 'pm'],
-  extraDrops: ['wave drops', 'pct'],
-  extraPlans: ['plan chance', 'pct'],
-  physical: ['physical damage', 'pct'],
-  explosive: ['explosive damage', 'pct'],
-  electric: ['electric damage', 'pct'],
-  fire: ['fire damage', 'pct'],
-  frost: ['frost damage', 'pct'],
+const BOON_LABELS: Record<Exclude<keyof WaveBoon, 'label'>, [string, string, 'pct' | 'int' | 'sec' | 'mult' | 'pm']> = {
+  critMult: ['crit damage', 'obrażeń kryt.', 'mult'],
+  critChance: ['crit chance', 'szansy na kryt.', 'pct'],
+  armorStrip: ['enemy armor stripped', 'zdjętego pancerza wrogów', 'pct'],
+  chainBonus: ['chain targets', 'celów łańcucha', 'int'],
+  burnTime: ['burn duration', 'czasu podpalenia', 'sec'],
+  splashMult: ['splash radius', 'promienia rozprysku', 'pct'],
+  opening: ['opening fire rate', 'szybkostrzelności na start', 'pct'],
+  bossDmg: ['boss damage', 'obrażeń w bossów', 'pct'],
+  airDmg: ['anti-air damage', 'obrażeń przeciwlotniczych', 'pct'],
+  bounty: ['enemy bounty', 'nagrody za wrogów', 'pct'],
+  tierUp: ['drop tier upgrade', 'szansy na lepszy łup', 'pct'],
+  fireRate: ['fire rate', 'szybkostrzelności', 'pct'],
+  range: ['range', 'zasięgu', 'pct'],
+  enemySlow: ['enemy slow', 'spowolnienia wrogów', 'pct'],
+  repair: ['post-wave repair', 'naprawy po fali', 'pct'],
+  reviveBlockers: ['barricade revives', 'wskrzeszeń barykad', 'int'],
+  storm: ['lightning strikes', 'uderzeń piorunów', 'pm'],
+  toll: ['frost tolls', 'fal mrozu', 'pm'],
+  extraDrops: ['wave drops', 'łupów z fali', 'pct'],
+  extraPlans: ['plan chance', 'szansy na plany', 'pct'],
+  physical: ['physical damage', 'obrażeń fizycznych', 'pct'],
+  explosive: ['explosive damage', 'obrażeń wybuchowych', 'pct'],
+  electric: ['electric damage', 'obrażeń elektrycznych', 'pct'],
+  fire: ['fire damage', 'obrażeń od ognia', 'pct'],
+  frost: ['frost damage', 'obrażeń od mrozu', 'pct'],
 };
 
 function fmtBoonPart(k: Exclude<keyof WaveBoon, 'label'>, v: number): string {
-  const [name, unit] = BOON_LABELS[k];
+  const [en, pl, unit] = BOON_LABELS[k];
+  const name = L(en, pl);
   const sign = v >= 0 ? '+' : '';
   if (unit === 'pct') return `${sign}${Math.round(v * 100)}% ${name}`;
   if (unit === 'int') return `${sign}${Math.round(v)} ${name}`;
@@ -466,9 +467,9 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         }
       }
       g.waveBoons.push(boon);
-      const prefix = boon.label ? `Next wave — ${boon.label}: ` : 'Next wave: ';
+      const prefix = boon.label ? L(`Next wave — ${boon.label}: `, `Następna fala — ${boon.label}: `) : L('Next wave: ', 'Następna fala: ');
       if (goodParts.length) note(g, `${prefix}${goodParts.join(', ')}.`, 'good');
-      if (badParts.length) note(g, `${goodParts.length ? 'Drawback: ' : prefix}${badParts.join(', ')}.`, 'bad');
+      if (badParts.length) note(g, `${goodParts.length ? L('Drawback: ', 'Koszt: ') : prefix}${badParts.join(', ')}.`, 'bad');
       break;
     }
     case 'pact': {
@@ -491,7 +492,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (idx >= 0) g.pacts[idx] = pact;
       else g.pacts.push(pact);
       const tone: Tone = pos > 0 && neg > 0 ? 'info' : neg > 0 ? 'bad' : 'good';
-      note(g, `Pact sealed: ${label}${desc ? ` — ${desc}` : ''}`, tone);
+      note(g, `${L('Pact sealed', 'Zawarto pakt')}: ${label}${desc ? ` — ${desc}` : ''}`, tone);
       break;
     }
     case 'upgradeItem': {
@@ -506,7 +507,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (!eligible.length) {
         const id = randomItem(g, 'uncommon');
         g.inventory.push({ uid: uid(g), defId: id });
-        note(g, `Nothing to upgrade; received ${itemDef(id).name}.`, 'good');
+        note(g, L(`Nothing to upgrade; received ${itemDef(id).name}.`, `Nie ma czego ulepszyć; otrzymano ${itemDef(id).name}.`), 'good');
         break;
       }
       const pick = eligible[Math.floor(rand(g.rng) * eligible.length)];
@@ -517,7 +518,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       const choices = sameSlot.length ? sameSlot : nextPool;
       const nextDef = choices[Math.floor(rand(g.rng) * choices.length)];
       pick.defId = nextDef.id;
-      note(g, `Upgraded ${oldDef.name} -> ${nextDef.name}.`, 'good');
+      note(g, L(`Upgraded ${oldDef.name} -> ${nextDef.name}.`, `Ulepszono: ${oldDef.name} -> ${nextDef.name}.`), 'good');
       break;
     }
     case 'duplicateItem': {
@@ -525,18 +526,18 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (!loose.length) {
         const id = randomItem(g, 'uncommon');
         g.inventory.push({ uid: uid(g), defId: id });
-        note(g, `Nothing to copy; received ${itemDef(id).name}.`, 'good');
+        note(g, L(`Nothing to copy; received ${itemDef(id).name}.`, `Nie ma czego skopiować; otrzymano ${itemDef(id).name}.`), 'good');
         break;
       }
       const pick = loose[Math.floor(rand(g.rng) * loose.length)];
       g.inventory.push({ uid: uid(g), defId: pick.defId });
-      note(g, `Duplicated ${itemDef(pick.defId).name}.`, 'good');
+      note(g, L(`Duplicated ${itemDef(pick.defId).name}.`, `Skopiowano: ${itemDef(pick.defId).name}.`), 'good');
       break;
     }
     case 'finishOrder': {
       const busy = g.shops.find((s) => s.queue.length > 0);
       if (!busy) {
-        note(g, 'No orders queued to finish.', 'info');
+        note(g, L('No orders queued to finish.', 'Brak zamówień do przyspieszenia.'), 'info');
         changeGold(g, eventGold(g, 40));
         break;
       }
@@ -544,7 +545,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       busy.progress = 0;
       const delivered = deliver(g, head.defId, head.facilityId);
       if (busy.queue.length) applySpeedup(g, busy, busy.queue[0].facilityId);
-      if (delivered) note(g, `Finished order early: ${machineDef(head.defId).name} delivered to ${facilityDef(head.facilityId).name}.`, 'good');
+      if (delivered) note(g, L(`Finished order early: ${machineDef(head.defId).name} delivered to ${facilityDef(head.facilityId).name}.`, `Zamówienie ukończone przed czasem: ${machineDef(head.defId).name} trafiło do ${facilityDef(head.facilityId).name}.`), 'good');
       break;
     }
     case 'swapEnemy': {
@@ -568,8 +569,8 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         swapped++;
       }
       if (swapped > 0) {
-        const label = swapped === 1 ? `A group of ${oldName}` : `${swapped} groups`;
-        note(g, `${label} in the next wave at ${facilityDef(fid).name} shifted into ${toDef.name}.`, 'info');
+        const label = swapped === 1 ? L(`A group of ${oldName}`, `Oddział (${oldName})`) : L(`${swapped} groups`, `${swapped} oddziały`);
+        note(g, L(`${label} in the next wave at ${facilityDef(fid).name} shifted into ${toDef.name}.`, `${label} w następnej fali pod ${facilityDef(fid).name} zmienił się w: ${toDef.name}.`), 'info');
       }
       break;
     }
@@ -590,7 +591,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         if (hit) sites++;
       }
       if (n > 0) {
-        note(g, `All barricades (${n} across ${sites} settlement${sites === 1 ? '' : 's'}) were ${frac >= 0 ? 'repaired' : 'damaged'}.`, frac >= 0 ? 'good' : 'bad');
+        note(g, L(`All barricades (${n} across ${sites} settlement${sites === 1 ? '' : 's'}) were ${frac >= 0 ? 'repaired' : 'damaged'}.`, `Wszystkie barykady (${n} w ${sites} placówkach) zostały ${frac >= 0 ? 'naprawione' : 'uszkodzone'}.`), frac >= 0 ? 'good' : 'bad');
       }
       break;
     }
@@ -598,7 +599,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       const amt = eventGold(g, num('amount'));
       if (!amt) break;
       g.extraWaveGoldNext += amt;
-      note(g, `${amt > 0 ? '+' : ''}${amt} gold tied to holding the next wave.`, amt > 0 ? 'good' : 'bad');
+      note(g, L(`${amt > 0 ? '+' : ''}${amt} gold tied to holding the next wave.`, `${amt > 0 ? '+' : ''}${amt} złota za utrzymanie następnej fali.`), amt > 0 ? 'good' : 'bad');
       break;
     }
   }

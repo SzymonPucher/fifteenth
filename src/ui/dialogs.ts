@@ -27,18 +27,19 @@ function planFound(id: string): string {
 
 const paragraphs = (text: string): string => text.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
 
-const ARC_NAMES: Record<string, string> = {
-  ledger_of_fifteen: 'Ledger of Fifteen',
-  angler_and_deep: 'Angler & Deep',
-  ghost_machine: 'Ghost in the Machine',
-  choir_and_night: 'Choir & Night Watch',
-  backroom_store: 'Backroom Store',
-  witcher_road: 'The Road',
+const ARC_NAMES: Record<string, [string, string]> = {
+  ledger_of_fifteen: ['Ledger of Fifteen', 'Księga Piętnastego'],
+  angler_and_deep: ['Angler & Deep', 'Wędkarz i Głębia'],
+  ghost_machine: ['Ghost in the Machine', 'Duch w Maszynie'],
+  choir_and_night: ['Choir & Night Watch', 'Chór i Nocna Straż'],
+  backroom_store: ['Backroom Store', 'Zaplecze Magazynu'],
+  witcher_road: ['The Road', 'Trakt'],
 };
 
 function arcLabel(arc: string, chapter?: number): string {
-  const name = ARC_NAMES[arc] ?? arc.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  return chapter !== undefined ? `${name} · Ch. ${chapter}` : name;
+  const pair = ARC_NAMES[arc];
+  const name = pair ? L(pair[0], pair[1]) : arc.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return chapter !== undefined ? `${name} · ${L(`Ch. ${chapter}`, `Rozdz. ${chapter}`)}` : name;
 }
 
 /** What an option asks for, on its button. */
@@ -57,9 +58,9 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   const kind = !e.generic ? '' : e.kind === 'positive' ? L('Good news', 'Dobre wieści') : e.kind === 'negative' ? L('Trouble', 'Kłopoty') : L('A choice', 'Wybór');
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
   const statusParts: string[] = [];
-  if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}</span>`);
+  if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${L(`${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}`, `${g.pacts.length} ${g.pacts.length === 1 ? 'aktywny pakt' : 'aktywne pakty'}`)}</span>`);
   const boonCount = g.waveBoons.length + (g.extraWaveGoldNext !== 0 ? 1 : 0);
-  if (boonCount) statusParts.push(`<span class="tag boon-chip" data-tip="boons:all">${boonCount} wave effect${boonCount === 1 ? '' : 's'} queued</span>`);
+  if (boonCount) statusParts.push(`<span class="tag boon-chip" data-tip="boons:all">${L(`${boonCount} wave effect${boonCount === 1 ? '' : 's'} queued`, `${boonCount} ${boonCount === 1 ? 'efekt na falę' : 'efekty na falę'}`)}</span>`);
   const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
   return `<div class="dialog event"><div class="tale">
     ${e.arc ? `<div class="arc-badge">${esc(arcLabel(e.arc, e.chapter))}</div>` : ''}
