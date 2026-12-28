@@ -319,8 +319,8 @@ export class MachineSprites {
       .setAlpha(Math.min(1, left * 2));
   }
 
-  /** The machine being placed, under the pointer; null removes it. */
-  setGhost(id: string | null, x: number, y: number, ok: boolean): void {
+  /** The machine being placed, under the pointer or solid where a tap chose; null removes it. */
+  setGhost(id: string | null, x: number, y: number, ok: boolean, solid = false): void {
     if (this.ghost && this.ghost.id !== id) {
       this.drop(this.ghost);
       this.ghost = null;
@@ -329,7 +329,7 @@ export class MachineSprites {
     const g = (this.ghost ??= this.make(id, x, y));
     this.move(g, x, y);
     g.angle = g.rest;
-    this.draw(g, ok ? 0xc8ffd0 : 0xff7766, 0.65, 2);
+    this.draw(g, !ok ? 0xff7766 : solid ? 0xffffff : 0xc8ffd0, solid ? 1 : 0.65, 2);
   }
 
   /** A blow landed on a machine: it glows, and a barrier with an answer (spikes, floodgate, bell) plays it. */

@@ -1,4 +1,5 @@
 // The calendar loop: months, days, events, the waves on the 15th and what a wave leaves behind.
+import { L, count } from '../i18n';
 import { dateOf, dayIndexOf, formatDate, monthIndex, nextWaveDay, WAVE_DAY } from './calendar';
 import { balance, facilityDef, itemDef, machineDef } from './content';
 import { createBattle, itemsByRarity, randomRelic, stepBattle, type Battle, type BMachine } from './battle';
@@ -6,12 +7,13 @@ import { sumPacts } from './battle/setup';
 import { deliver, runProduction } from './economy';
 import { canFireEvent, nextScheduled, rollEvent } from './events';
 import { rand, weightedPick } from './rng';
+import { checkPlacement } from './placement';
 import { findPlan, openPlans } from './plans';
 import { isBlocker, log, ownedFacilities, rollCycleEventCap, uid, type Game } from './state';
 import { machineStats, sumItemStats } from './stats';
 import { townBonus } from './town';
-import type { FacilityState, Rarity, WaveReport } from './types';
-import { planWave } from './waves';
+import type { FacilityState, Machine, Rarity, WaveReport } from './types';
+import { pickTarget, planWave, townWave } from './waves';
 
 /** How often each rarity shows up in the monthly item market. */
 const MARKET_RARITY_WEIGHTS: Record<Rarity, number> = { common: 38, uncommon: 34, rare: 19, epic: 7, legendary: 2 };
@@ -44,11 +46,30 @@ export function startMonth(g: Game): void {
   rollItemShop(g);
   const date = dateOf(g.day);
   const waveDay = dayIndexOf({ ...date, day: WAVE_DAY });
-  for (const fs of ownedFacilities(g)) {
-    if (!g.nextWaves[fs.id] || g.nextWaves[fs.id].month !== monthIndex(date)) {
-      g.nextWaves[fs.id] = planWave(g.rng, fs.id, waveDay, fs.contractDay);
-    }
+  if (ownedFacilities(g).some((fs) => g.nextWaves[fs.id]?.month !== monthIndex(date))) planWaves(g, waveDay);
+}
+
+/** Plan the next wave of every town. With several of them the enemy picks one for its main force and only raids the rest. */
+function planWaves(g: Game, day: number): void {
+  const towns = ownedFacilities(g);
+  // New towns are not worth the march yet: their first waves are the small ones they always were.
+  const known = towns.filter((fs) => townWave(day, fs.contractDay) >= balance().firstMarch).map((fs) => fs.id);
+  g.target = pickTarget(g.rng, known, g.target);
+  if (g.target) log(g, L(`The scouts are back: the main force marches on ${facilityDef(g.target).name} next.`, `Zwiadowcy wrócili: następny cel głównych sił to ${facilityDef(g.target).name}.`), 'bad');
+  for (const fs of towns) {
+    const force = g.target && known.includes(fs.id) ? (fs.id === g.target ? 'main' : 'raid') : undefined;
+    g.nextWaves[fs.id] = planWave(g.rng, fs.id, day, fs.contractDay, force);
   }
+}
+
+/** A machine that comes back to a town takes the place it had there, if that is still free. */
+function backToSpot(g: Game, fs: FacilityState, m: Machine): void {
+  const spot = m.spots?.[fs.id];
+  if (!spot) return;
+  const c = checkPlacement(fs, m, spot.x, spot.y, g.day);
+  if (!c.ok) return;
+  m.pos = { x: c.x, y: c.y };
+  m.pathS = c.pathS;
 }
 
 /** Process the current day. Returns true if a wave started. */
@@ -60,12 +81,12 @@ export function processDay(g: Game): boolean {
       g.transits.splice(g.transits.indexOf(tr), 1);
       const fs = g.facilities[tr.to];
       if (fs && fs.owned && fs.alive) {
-        tr.machine.pos = null;
         fs.machines.push(tr.machine);
-        log(g, `${machineDef(tr.machine.defId).name} arrived at ${facilityDef(tr.to).name}.`, 'good');
+        backToSpot(g, fs, tr.machine);
+        log(g, L(`${machineDef(tr.machine.defId).name} arrived at ${facilityDef(tr.to).name}${tr.machine.pos ? ' and took its old place' : ''}.`, `Transport: ${machineDef(tr.machine.defId).name} → ${facilityDef(tr.to).name}${tr.machine.pos ? ' (na dawnym miejscu)' : ''}.`), 'good');
       } else {
         for (const it of Object.values(tr.machine.items)) if (it) g.inventory.push(it);
-        log(g, `A transfer had nowhere to go. Its items were returned.`, 'bad');
+        log(g, L('A transfer had nowhere to go. Its items were returned.', 'Transport nie miał dokąd trafić. Przedmioty wróciły do magazynu.'), 'bad');
       }
     }
   }
@@ -96,7 +117,7 @@ function calendarWheel(g: Game): void {
         shop.queue.splice(shop.queue.indexOf(o), 1);
         deliver(g, o.defId, o.facilityId);
         g.wheelYear[fs.id] = year;
-        log(g, `The Orrery of the Calendar Wheel turned: an order arrived just in time.`, 'good');
+        log(g, L('The Orrery of the Calendar Wheel turned: an order arrived just in time.', 'Planetarium Koła Kalendarza się obróciło: zamówienie dotarło w samą porę.'), 'good');
         break;
       }
     }
@@ -121,7 +142,7 @@ function startWaves(g: Game): void {
   g.enemyHpNext = 1;
   g.enemySpeedNext = 1;
   g.waveBoons = [];
-  log(g, `The 15th: ${Object.keys(g.battles).length} wave${Object.keys(g.battles).length === 1 ? '' : 's'} incoming.`, 'bad');
+  log(g, `${L('The 15th', 'Piętnasty')}: ${L('', 'nadchodzi ')}${count(Object.keys(g.battles).length, 'wave incoming', 'waves incoming', 'fala', 'fale', 'fal')}.`, 'bad');
 }
 
 export function stepBattles(g: Game, n: number): void {
@@ -164,7 +185,7 @@ function resolveWaves(g: Game): void {
       g.stats.wavesSurvived++;
       for (const d of rep.drops) g.inventory.push({ uid: uid(g), defId: d });
       g.stats.itemsDropped += rep.drops.length;
-      for (const d of rep.drops) if (itemDef(d).slot === 'town') { g.dry.relic = 0; g.stats.relicsFound.push(d); log(g, `A relic turned up: ${itemDef(d).name}.`, 'good'); }
+      for (const d of rep.drops) if (itemDef(d).slot === 'town') { g.dry.relic = 0; g.stats.relicsFound.push(d); log(g, L(`A relic turned up: ${itemDef(d).name}.`, `Znalazła się relikwia: ${itemDef(d).name}.`), 'good'); }
       for (let i = 0; i < bt.plans; i++) {
         const p = findPlan(g);
         if (p) { g.dry.plan = 0; rep.plans.push(p); }
@@ -187,13 +208,13 @@ function resolveWaves(g: Game): void {
           if (m.hp <= 0) {
             fs.machines.splice(fs.machines.indexOf(m), 1);
             for (const it of Object.values(m.items)) if (it) g.inventory.push(it);
-            log(g, `${d.name} at ${facilityDef(id).name} was smashed.`, 'bad');
+            log(g, L(`${d.name} at ${facilityDef(id).name} was smashed.`, `${facilityDef(id).name}: rozbito maszynę ${d.name}.`), 'bad');
           }
         } else {
           m.hp = machineStats(m, fs, g.day).hp;
         }
       }
-      log(g, `${facilityDef(id).name} held: ${bt.kills} kills, ${rep.drops.length} items, ${rep.gold} gold.`, 'good');
+      log(g, L(`${facilityDef(id).name} held: ${bt.kills} kills, ${rep.drops.length} items, ${rep.gold} gold.`, `${facilityDef(id).name}: obrona udana. Zabici: ${bt.kills}, przedmioty: ${rep.drops.length}, złoto: ${rep.gold}.`), 'good');
     }
     fs.lastWave = rep;
     reports.push(rep);
@@ -214,7 +235,7 @@ function resolveWaves(g: Game): void {
   if (ownedFacilities(g).length === 0) {
     g.phase = 'gameover';
     g.endDay = g.day;
-    log(g, `The last facility fell on ${formatDate(dateOf(g.day))}. Run over.`, 'bad');
+    log(g, L(`The last facility fell on ${formatDate(dateOf(g.day))}. Run over.`, `Ostatnia placówka padła ${formatDate(dateOf(g.day))}. Koniec rozgrywki.`), 'bad');
     return;
   }
   g.phase = 'planning';
@@ -225,7 +246,7 @@ function resolveWaves(g: Game): void {
   if (dateOf(g.day).day === 1) startMonth(g);
   // Plan next month's waves now so the player can scout them.
   const nd = nextWaveDay(g.day);
-  for (const fs of ownedFacilities(g)) g.nextWaves[fs.id] = planWave(g.rng, fs.id, nd, fs.contractDay);
+  planWaves(g, nd);
 }
 
 /** Gold a settlement's relics and active pacts bring in after a wave held. */
@@ -255,7 +276,7 @@ function loseFacility(g: Game, id: string): void {
     shop.queue = shop.queue.filter((o) => o.facilityId !== id);
   }
   delete g.nextWaves[id];
-  log(g, `${facilityDef(id).name} has fallen. ${n} machines and their items are lost.`, 'bad');
+  log(g, L(`${facilityDef(id).name} has fallen. ${n} machines and their items are lost.`, `${facilityDef(id).name}: placówka upadła. Utracone maszyny: ${n}, wraz z przedmiotami.`), 'bad');
 }
 
 // ---------- Scoring ----------

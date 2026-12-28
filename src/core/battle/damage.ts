@@ -1,4 +1,6 @@
 // Damage resolution: dodges, shields, reflection, armour, kills, drops and machine damage.
+import { L } from '../../i18n';
+import { coin } from '../../i18n/words';
 import { balance, content, enemyDef, itemDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
 import { hasEffect, type EffStats } from '../stats';
@@ -7,6 +9,12 @@ import { fx, type BEnemy, type BMachine, type Battle } from './model';
 import { swarmOn, tollOnDeath } from './plans';
 import { hitBonus, lastBreath, tricks, under } from './specials';
 import { spawnEnemy } from './setup';
+import { loot } from '../waves';
+
+/** Gold won in a wave. Every payment makes the next one a little smaller, so what a town pays levels off like its drops do. */
+export function earn(bt: Battle, gold: number): void {
+  bt.gold += (gold * loot(bt.plan)) / (1 + bt.gold / balance().waveGoldSoftCap);
+}
 
 export function applyDamage(
   bt: Battle, rng: RngState, e: BEnemy, amount: number, type: DamageType, src: BMachine | null,
@@ -19,13 +27,13 @@ export function applyDamage(
   const P: Record<string, number> = src ? tricks(src) : {};
   if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn && !P.deep) return false;
   if (opts.direct && def.abilities.includes('dodge') && !P.sure && !under(bt, e, 'mired') && !under(bt, e, 'mute') && chance(rng, def.params?.dodge ?? 0.2)) {
-    fx(bt, { k: 'text', x: e.x, y: e.y, text: 'dodge', tone: 'info' });
+    fx(bt, { k: 'text', x: e.x, y: e.y, text: L('dodge', 'unik'), tone: 'info' });
     return false;
   }
   if (src && opts.direct && def.abilities.includes('shieldFirstHit') && !P.breach && !e.shieldHit.includes(src.uid)) {
     if (!(opts.crit && st && hasEffect(st, 'critPierceShield'))) {
       e.shieldHit.push(src.uid);
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: 'block', tone: 'info' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: L('block', 'blok'), tone: 'info' });
       return false;
     }
   }
@@ -67,7 +75,7 @@ export function applyDamage(
   if (e.bellHp > 0) {
     const share = def.params?.bellShare ?? 0.3;
     e.bellHp -= amount * share;
-    if (e.bellHp <= 0) fx(bt, { k: 'text', x: e.x, y: e.y, text: 'Bell broken!', tone: 'crit' });
+    if (e.bellHp <= 0) fx(bt, { k: 'text', x: e.x, y: e.y, text: L('Bell broken!', 'Dzwon rozbity!'), tone: 'crit' });
   }
   e.hp -= amount;
   e.lastHitBy = src?.uid ?? e.lastHitBy;
@@ -82,7 +90,7 @@ export function applyDamage(
     const np = frac > 0.66 ? 0 : frac > 0.33 ? 1 : 2;
     if (np !== e.phase) {
       e.phase = np;
-      fx(bt, { k: 'text', x: e.x, y: e.y, text: `Phase ${np + 1}`, tone: 'crit' });
+      fx(bt, { k: 'text', x: e.x, y: e.y, text: `${L('Phase', 'Faza')} ${np + 1}`, tone: 'crit' });
     }
   }
   if (e.hp <= 0) killEnemy(bt, rng, e, src);
@@ -127,11 +135,11 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
       if (o) o.s = Math.max(0, o.s - Number(kp.value));
     }
     const fk = st && hasEffect(st, 'firstKillGold');
-    if (fk && !src.firstKillDone) { src.firstKillDone = true; bt.gold += Number(fk.value); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}g`, tone: 'gold' }); }
+    if (fk && !src.firstKillDone) { src.firstKillDone = true; earn(bt, Number(fk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${fk.value}${coin()}`, tone: 'gold' }); }
     const gas = st && hasEffect(st, 'gasOnKill');
     if (gas) bt.patches.push({ x: e.x, y: e.y, r: 1.1, slow: 0, until: t + 3, oil: 0, gas: Number(gas.dps), air: true, src: src.uid });
     const nk = st && hasEffect(st, 'killGoldNth');
-    if (nk && src.kills % Number(nk.n) === 0) { bt.gold += Number(nk.value); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${nk.value}g`, tone: 'gold' }); }
+    if (nk && src.kills % Number(nk.n) === 0) { earn(bt, Number(nk.value)); fx(bt, { k: 'text', x: e.x, y: e.y, text: `+${nk.value}${coin()}`, tone: 'gold' }); }
     const kf = st && hasEffect(st, 'killRepair');
     if (kf) {
       let worst: BMachine | null = null;
@@ -139,20 +147,21 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
       if (worst) worst.hp = Math.min(worst.maxHp, worst.hp + Number(kf.value));
     }
     const eg = st && hasEffect(st, 'escortKillGold');
-    if (eg && e.escort) bt.gold += Number(eg.value);
+    if (eg && e.escort) earn(bt, Number(eg.value));
   }
   // Gold per kill
-  if (st && st.goldPerKill > 0) bt.gold += def.bounty * st.goldPerKill;
-  if (e.rotUntil > t && e.timers.rotGold) bt.gold += e.timers.rotGold;
+  if (st && st.goldPerKill > 0) earn(bt, def.bounty * st.goldPerKill);
+  if (e.rotUntil > t && e.timers.rotGold) earn(bt, e.timers.rotGold);
   const near = tollOnDeath(bt, e);
-  bt.gold += def.bounty * Math.max(0, near.bounty + (bt.town.bounty ?? 0));
+  earn(bt, def.bounty * Math.max(0, near.bounty + (bt.town.bounty ?? 0)));
   swarmOn(bt, e);
   lastBreath(bt, rng, e, src);
 
   // Drops
   let p = def.dropChance * b.dropChanceMult * (1 + (st?.dropChance ?? 0)) * (1 + bt.seasonDrop) * bt.dropMult;
-  // Each drop makes the next one in the same wave a little less likely, so huge late waves don't flood the stash.
-  p /= 1 + bt.drops.length / (b.dropSoftCap ?? Infinity);
+  // Each drop makes the next one in the same wave less likely: a late wave brings a few times what a first one does, not
+  // twenty times. What a town brings in levels off, so more income takes more towns.
+  p /= (1 + bt.drops.length / b.dropSoftCap) ** b.dropFalloff;
   p *= 1 + near.salvage + e.dropBonus;
   let tier = def.dropTier;
   const rotten = e.rotUntil > t;
@@ -222,7 +231,7 @@ export function randomRelic(rng: RngState): string {
 function dropLoot(bt: Battle, rng: RngState, tier: number, x: number, y: number): void {
   const b = balance();
   if (tier <= 0) {
-    bt.gold += b.scrapGold;
+    earn(bt, b.scrapGold);
     fx(bt, { k: 'drop', x, y, rarity: 'scrap' });
     return;
   }
@@ -275,7 +284,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
   const rd = hasEffect(st, 'reflectDamage');
   if (rd && from && from.alive) applyDamage(bt, rng, from, dmg * Number(rd.value), 'physical', m, { direct: false });
   const gh = hasEffect(st, 'goldOnHitTaken');
-  if (gh && !siege) bt.gold += Number(gh.value) * 0.2;
+  if (gh && !siege) earn(bt, Number(gh.value) * 0.2);
   const ba = hasEffect(st, 'burnAttackers');
   if (ba && from?.alive) { from.burnDps = Math.max(from.burnUntil > t ? from.burnDps : 0, Number(ba.value)); from.burnUntil = t + 3; from.burnSrc = m.uid; }
   if (!siege) fx(bt, { k: 'hitMachine', uid: m.uid });
@@ -283,7 +292,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
     if ((hasEffect(st, 'reviveOnce') || tricks(m).rises) && !m.revived) {
       m.revived = true;
       m.hp = m.maxHp * 0.5;
-      fx(bt, { k: 'text', x: m.x, y: m.y, text: tricks(m).rises ? 'Up again!' : 'Restart!', tone: 'heal' });
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: tricks(m).rises ? L('Up again!', 'Znów stoi!') : L('Restart!', 'Restart!'), tone: 'heal' });
       return;
     }
     const blocks = m.behavior === 'barricade' || m.behavior === 'decoy';
@@ -291,7 +300,7 @@ export function damageMachine(bt: Battle, rng: RngState, m: BMachine, amount: nu
       if (blocks) bt.blockerRevives--;
       else bt.revives--;
       m.hp = m.maxHp * 0.5;
-      fx(bt, { k: 'text', x: m.x, y: m.y, text: 'Stands again!', tone: 'heal' });
+      fx(bt, { k: 'text', x: m.x, y: m.y, text: L('Stands again!', 'Wstaje!'), tone: 'heal' });
       return;
     }
     m.hp = 0;

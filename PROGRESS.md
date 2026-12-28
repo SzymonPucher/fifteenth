@@ -58,3 +58,38 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - The top bar takes two lines on an upright phone instead of four and folds to one (▴); the choice is remembered. With one town the town row is left out; the score moved to the Log tab on phones.
 - ⛶ puts the whole game in the browser's full screen, on the title and in the top bar. It is left out where the browser does not offer it (iPhones, some embedded pages).
 - ⤢ on the map gives it everything below the top bar. On a tall screen it opens closer. A tapped machine opens over the lower part.
+
+## 2026-12-23: more towns, and machines on the road
+- One town is no longer enough for years, and sharing machines between several is the way to last. With several towns the enemy sends its main force (and its boss) to one of them each month; the others see a raid of a fifth of the size with rich loot. The scouts name the town a month ahead. README, Several towns.
+- Moving machines costs 6 gold plus 4 per field of footprint (it was 15 and 10) and takes 3 days instead of 4. The Machines tab sends many at once, time stops when they arrive, and a machine that comes back takes its old place.
+- What a town brings in levels off: drops and wave gold get rarer the more a wave has already paid. More income takes more towns.
+- Waves grow by the same share every month instead of in a straight line between the years. The first year is as before, the second starts gently and ends in a wall, later years are harder. Contracts start at half the old price and grow 6% a month and 10% a town; advanced towns got about a quarter cheaper.
+- The bots of the older tests nearly always stayed in one town (3 of 61 full runs ever had a second), so all earlier results are about one town. They now try out the coming wave in a test battle, spread gold between towns, send guns to where they are missing and clear out a town that is about to fall.
+- Months lasted at the game's real speed, middle value: one town 21 (30 runs, none past 25), several towns without moving a machine 20 (9 runs, 13 to 64), from town to town with all machines 29 (9 runs, 8 to 52), several towns that send machines to each other 55 and 54 (18 runs; 17 of them lasted 47 months or more, 11 still stood when the test was stopped).
+- `tickRate` 12 is fine for a first look at late games but not for the first two years: there it hid that a change had made the start much harder. Check those at the normal 20.
+
+## 2026-12-24: placing by touch
+- A finger hid the spot it tapped. A tap now only shows the machine, the map comes closer, and four arrows along the map's axes move it a tenth of a field at a time (hold to keep moving). Confirm at the bottom of the screen places it; when it may not stand there the bar says why. Afterwards the map returns to the view before.
+- Dragging pans the map while placing by touch. Move on a placed machine starts from where it stands. A mouse still places with one click.
+
+## 2026-12-25: runs are saved
+- The run is saved on the player's device and the title screen offers to continue it, a wave in progress included. The menu button leads to the title and no longer ends the run. Starting a new run over a saved one takes a second press.
+- A late save with every machine in a wave and 3,000 items is under 300 KB; browsers keep about 5 MB.
+
+## 2026-12-26: longer build times
+- Every machine takes three times as long to build. Before, the bots' shops stood idle about nine days in ten. Up to the first wave the shops work three times as fast, so the opening is as it was: without that, every test run fell to the first wave.
+- 108 bot runs of up to 30 months, before and after: shops busy 5 to 10% and 17 to 25% of the time in the first year, 8 to 14% and 20 to 39% after it. Months survived hardly changed (one town: middle value 22 and 20). Bots are still short of gold more often than of days.
+- The delivery dates in the shop now count in the seasons and events of the days ahead. Bots that are safe for now start machines that take until after the wave.
+- Later the same day, at Szymon's request: five times the original build times instead of three, and five times the speed up to the first wave. 54 bot runs of up to 30 months: shops busy 19 to 38% of the time in the first year, 29 to 64% after it. One town: middle value 20 months. Of 18 balanced runs 9 fell by month 17, against 2 at three times and 8 at the original times.
+- A gatling and a palisade, all that fits before the first wave without the faster start, lost it in 11 of 12 test runs whatever the spots. Drowned Harbor and Clockwork Foundry take about three gatlings and a palisade, Frostbound Mine four and good spots.
+- Then, at Szymon's request, no faster start: a run begins with a gatling, a cannon and a palisade to place for free. Bots lose the first wave in 5 of 24 runs at Drowned Harbor, 9 or 10 at Clockwork Foundry and 17 or 18 at Frostbound Mine. With a gatling and a wall ordered on top, about one placement in ten holds at the mine. Runs that get past the first wave last as long as before.
+
+## 2026-12-26: placing during a wave
+- Machines waiting in the depot can be placed while a wave runs or is paused, by touch and by mouse. The rules allowed it before, but the button, the arrows and Confirm were hidden during a wave.
+- A machine that joins mid-wave shares auras with its neighbours, and a mirror finds its gun; before, both only worked for machines placed ahead of the wave. A smashed barricade no longer blocks its spot.
+- After placing by touch the map goes back to where it was; it used to end up off to one side.
+- The page redraws only what changed, so a button no longer loses a mouse click because the wave redrew it.
+
+## 2026-12-26: the Tally Gun
+- At Szymon's request, an expensive machine that hits harder with every kill until the wave ends: 4,000 gold, 700 damage 1.5 times a second, +10% of the base damage per kill. Only its own kills count, there is no upper limit, and the next wave starts from zero.
+- In `npm run lab -- tally --purpose` it is worth 2 to 3 times its price in small guns against most waves, much like a siege bombard, 6 against healers and 0.2 against shields. The bots know it through `worth.json`; no full bot runs were made with it.

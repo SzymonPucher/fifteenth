@@ -208,6 +208,66 @@ def gatling(v):
     return m
 
 
+# --- the tally gun -----------------------------------------------------------------
+
+def tally(v):
+    """A heavy siege rifle with an abacus standing across its breech; a shot rattles the beads over."""
+    m = Model(1.5, 1.3, dirs=32, fire=(0, 0.1), end=0.22, seed=seed(v))
+    m.kick = (0.12, 0, 0.3)
+    z = m.turntable(0.44, m.platform(cut=0.25), rim='brass')
+    m.turn('top', [(0.38, z - 0.01), (0.38, z + 0.03), (0.33, z + 0.05)], 'dark', n=32)
+    h = z + 0.5
+    # Riveted cheeks, braced in front and behind
+    for s in (1, -1):
+        y = s * 0.26
+        m.side('top', [(-0.4, z + 0.03), (0.34, z + 0.03), (0.3, z + 0.2), (0.12, h + 0.06), (0.05, h + 0.1), (-0.07, h + 0.1), (-0.14, h + 0.06), (-0.4, z + 0.24)], y, 0.06, 'iron')
+        for a, b in (((-0.4, z + 0.05), (0.34, z + 0.05)), ((0.32, z + 0.12), (0.12, h + 0.04)), ((-0.4, z + 0.22), (-0.14, h + 0.05))):
+            m.beam('top', (a[0], y, a[1]), (b[0], y, b[1]), 0.095, 0.035, 'brass', edge=0.006)
+        m.turn('top', [(0.1, -0.05), (0.1, 0.05), (0.08, 0.062)], 'dark', (0, y, h), (0, s, 0), 24)
+        m.bolt('top', (0, y + s * 0.062, h), 0.055, 'brass', (0, s, 0))
+        m.gear('top', (-0.24, y + s * 0.045, z + 0.17), 0.12, 'brass', (0, s, 0), thick=0.024)
+        m.rivets('top', [(x, y + s * 0.031, z + 0.11) for x in (-0.06, 0.06, 0.18)], 0.015, 'steel', (0, s, 0))
+    for x in (-0.36, 0.26):
+        m.box('top', (x, 0, z + 0.1), (0.08, 0.5, 0.1), 'dark')
+    m.bone('gun', 'top', (0, 0, h), (0, -4, 0))
+    m.rod('gun', (0, -0.24, 0), (0, 0.24, 0), 0.06, look='dark')
+    m.barrel('gun', [(-0.6, 0.06), (-0.57, 0.14), (-0.5, 0.2), (-0.12, 0.2), (-0.08, 0.17), (0.2, 0.155), (0.82, 0.115), (0.84, 0.15), (0.9, 0.165), (1.0, 0.165), (1.02, 0.15)], 'dark', 0.1, 0.24, n=34)
+    for x, r in ((-0.46, 0.2), (-0.16, 0.2), (0.2, 0.157)):
+        m.band('gun', x, r, 'brass', 0.055, 0.016, studs=14)
+    # Notches: one red ring after another down the barrel
+    for i in range(7):
+        x = 0.3 + i * 0.068
+        m.hoop('gun', (x, 0, 0), X, 0.155 - (x - 0.2) * 0.0645, 0.026, 0.01, 'red', 28)
+    m.turn('gun', [(0.04, 0), (0.05, 0.03), (0.07, 0.06), (0.045, 0.11), (0, 0.12)], 'brass', (-0.6, 0, 0), (-1, 0, 0), 16)
+    # The abacus, leaning back a little, faces both ways
+    f0, f1, w = 0.2, 0.68, 0.31
+    lean = lambda q: -0.3 - (q - f0) * 0.12
+    for s in (1, -1):
+        m.beam('gun', (lean(f0 - 0.04), s * w, f0 - 0.04), (lean(f1 + 0.03), s * w, f1 + 0.03), 0.055, 0.075, 'oak', X)
+        m.ball('gun', (lean(f1 + 0.06), s * w, f1 + 0.06), 0.036, 'brass', seg=(12, 8))
+        m.beam('gun', (-0.3, s * 0.16, 0.1), (lean(f0), s * (w - 0.02), f0), 0.05, 0.05, 'iron')
+    for q in (f0, f1):
+        m.beam('gun', (lean(q), -w - 0.03, q), (lean(q), w + 0.03, q), 0.05, 0.075, 'oak', X)
+    rows = [f0 + 0.1 + i * 0.095 for i in range(4)]
+    for i, q in enumerate(rows):
+        m.rod('gun', (lean(q), -w, q), (lean(q), w, q), 0.009, look='steel', seg=8)
+        m.bone(f'row{i}', 'gun', (lean(q), 0, q))
+        look = 'red' if i % 2 == 0 else 'brass'
+        n = 5 - i % 2
+        for k in range(n):
+            m.turn(f'row{i}', [(0.012, -0.027), (0.036, -0.018), (0.042, 0), (0.036, 0.018), (0.012, 0.027)], look, (0, -0.25 + k * 0.058, 0), Y, 14, edge=0)
+        m.turn('gun', [(0.012, -0.027), (0.036, -0.018), (0.042, 0), (0.036, 0.018), (0.012, 0.027)], look, (lean(q), 0.25, q), Y, 14, edge=0)
+    m.muzzle('gun', (1.02, 0, 0), 'powder', 0.56)
+
+    def pose(t):
+        k = fall(t, 0.3)
+        m.pose('gun', (0, -3 * k, 0))
+        for i in range(4):
+            m.pose(f'row{i}', loc=(0, 0.2 * k * (1 - 0.2 * (i % 3)), 0))
+    m.pose_fn = pose
+    return m
+
+
 # --- mortars -------------------------------------------------------------------------
 
 def trestle(m, z, y, look='wood', iron='iron', h=0.62):

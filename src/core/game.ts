@@ -1,7 +1,9 @@
 // The game: starting a run, scoring it, and the public API the UI, bots and tools use.
 // The reducer is split by concern: state, economy (prices and production), flow (days and waves) and actions.
+import { L } from '../i18n';
 import { dateOf, monthIndex } from './calendar';
 import { balance, content, facilityDef } from './content';
+import { deliver } from './economy';
 import { startMonth } from './flow';
 import { makeRng } from './rng';
 import { emptyStats, log, rollCycleEventCap, type Game } from './state';
@@ -32,7 +34,9 @@ export function newGame(seed: number, startFacility: string, opts: { recordFx?: 
     eventsThisCycle: 0, cycleEventCap: rollCycleEventCap(rng),
     waveBoons: [], pacts: [], extraWaveGoldNext: 0,
   };
-  log(g, `You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, 'info');
+  log(g, L(`You signed the contract for ${fdef.name}. The first wave comes on January 15th.`, `Podpisano kontrakt: ${fdef.name}. Pierwsza fala nadejdzie 15 stycznia.`), 'info');
+  // What the shops can build before the first wave would not hold it, so some machines come with the contract.
+  for (const m of b.startingMachines) deliver(g, m, startFacility);
   startMonth(g);
   return g;
 }

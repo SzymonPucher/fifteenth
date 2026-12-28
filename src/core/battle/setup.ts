@@ -7,7 +7,7 @@ import { isFireEnemy, seasonEffects } from '../season';
 import { hasEffect, machineStats } from '../stats';
 import { townBonus, type Site } from '../town';
 import type { Machine, Pact, TownBonus, WaveBoon } from '../types';
-import type { WavePlan } from '../waves';
+import { loot, type WavePlan } from '../waves';
 import type { BEnemy, BMachine, Battle } from './model';
 
 export interface BattleOptions {
@@ -51,41 +51,9 @@ function addTown(target: TownBonus, key: keyof TownBonus, val: number | undefine
   }
 }
 
-export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: BattleOptions): Battle {
-  const site = opts.site ?? { id: facilityId };
-  const pacts = opts.pacts ?? [];
-  const waveBoons = opts.waveBoons ?? [];
-  const pactTown = sumPacts(pacts);
-  const boonSum = sumWaveBoons(waveBoons);
-  const town: TownBonus = { ...townBonus(site) };
-  for (const [k, v] of Object.entries(pactTown) as [keyof TownBonus, number | undefined][]) addTown(town, k, v);
-  addTown(town, 'armorStrip', boonSum.armorStrip);
-  addTown(town, 'burnTime', boonSum.burnTime);
-  addTown(town, 'opening', boonSum.opening);
-  addTown(town, 'boss', boonSum.bossDmg);
-  addTown(town, 'air', boonSum.airDmg);
-  addTown(town, 'bounty', boonSum.bounty);
-  addTown(town, 'tierUp', boonSum.tierUp);
-  addTown(town, 'enemySlow', boonSum.enemySlow);
-  addTown(town, 'repair', boonSum.repair);
-  addTown(town, 'blockerRevive', boonSum.reviveBlockers);
-  addTown(town, 'storm', boonSum.storm);
-  addTown(town, 'toll', boonSum.toll);
-  addTown(town, 'physical', boonSum.physical);
-  addTown(town, 'explosive', boonSum.explosive);
-  addTown(town, 'electric', boonSum.electric);
-  addTown(town, 'fire', boonSum.fire);
-  addTown(town, 'frost', boonSum.frost);
-  addTown(town, 'plans', boonSum.extraPlans);
-
-  const b = balance();
-  if (town.burnTime !== undefined) town.burnTime = Math.max(-b.burnDuration + 0.5, town.burnTime);
-  if (town.enemySlow !== undefined) town.enemySlow = Math.max(-0.5, Math.min(0.5, town.enemySlow));
-  if (town.blockerRevive !== undefined) town.blockerRevive = Math.max(0, town.blockerRevive);
-  if (town.storm !== undefined) town.storm = Math.max(0, town.storm);
-  if (town.toll !== undefined) town.toll = Math.max(0, town.toll);
-
-  const g = pathOf(facilityDef(facilityId).map);
+/** The placed machines as they stand at the start of a fight, with what they do for each other. */
+function fieldMachines(rng: RngState, site: Site, day: number, machines: Machine[], pactTown: Partial<TownBonus> = {}, boonSum: Partial<WaveBoon> = {}): BMachine[] {
+  const g = pathOf(facilityDef(site.id).map);
   const bms: BMachine[] = [];
   for (const m of machines) {
     if (!m.pos || m.destroyed) continue;
@@ -149,7 +117,61 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
       if (d.params?.whole) mm.tricks = { ...machineDef(best.defId).params, ...d.params };
     }
   }
+  return bms;
+}
 
+/**
+ * A machine placed during a wave joins the fight at once. What machines do for their neighbours is worked out anew for all
+ * that still stand; their health, cooldowns and kills go on as they were.
+ */
+export function joinBattle(rng: RngState, bt: Battle, site: Site, machines: Machine[], uid: number): void {
+  const live = new Map(bt.machines.map((m) => [m.uid, m]));
+  const fresh = fieldMachines(rng, site, bt.day, machines.filter((m) => m.uid === uid || (live.has(m.uid) && !live.get(m.uid)!.dead)), sumPacts(bt.pacts), sumWaveBoons(bt.waveBoons));
+  const joined = fresh.find((m) => m.uid === uid);
+  if (!joined) return;
+  live.set(uid, joined);
+  bt.machines.push(joined);
+  for (const f of fresh) {
+    const { st, placeDamage, mirrorOf, copied, tricks } = f;
+    Object.assign(live.get(f.uid)!, { st, placeDamage, mirrorOf, copied, tricks, auraSrc: f.auraSrc.map((o) => live.get(o.uid)!) });
+  }
+}
+
+export function createBattle(rng: RngState, facilityId: string, day: number, plan: WavePlan, machines: Machine[], opts: BattleOptions): Battle {
+  const site = opts.site ?? { id: facilityId };
+  const pacts = opts.pacts ?? [];
+  const waveBoons = opts.waveBoons ?? [];
+  const pactTown = sumPacts(pacts);
+  const boonSum = sumWaveBoons(waveBoons);
+  const town: TownBonus = { ...townBonus(site) };
+  for (const [k, v] of Object.entries(pactTown) as [keyof TownBonus, number | undefined][]) addTown(town, k, v);
+  addTown(town, 'armorStrip', boonSum.armorStrip);
+  addTown(town, 'burnTime', boonSum.burnTime);
+  addTown(town, 'opening', boonSum.opening);
+  addTown(town, 'boss', boonSum.bossDmg);
+  addTown(town, 'air', boonSum.airDmg);
+  addTown(town, 'bounty', boonSum.bounty);
+  addTown(town, 'tierUp', boonSum.tierUp);
+  addTown(town, 'enemySlow', boonSum.enemySlow);
+  addTown(town, 'repair', boonSum.repair);
+  addTown(town, 'blockerRevive', boonSum.reviveBlockers);
+  addTown(town, 'storm', boonSum.storm);
+  addTown(town, 'toll', boonSum.toll);
+  addTown(town, 'physical', boonSum.physical);
+  addTown(town, 'explosive', boonSum.explosive);
+  addTown(town, 'electric', boonSum.electric);
+  addTown(town, 'fire', boonSum.fire);
+  addTown(town, 'frost', boonSum.frost);
+  addTown(town, 'plans', boonSum.extraPlans);
+
+  const b = balance();
+  if (town.burnTime !== undefined) town.burnTime = Math.max(-b.burnDuration + 0.5, town.burnTime);
+  if (town.enemySlow !== undefined) town.enemySlow = Math.max(-0.5, Math.min(0.5, town.enemySlow));
+  if (town.blockerRevive !== undefined) town.blockerRevive = Math.max(0, town.blockerRevive);
+  if (town.storm !== undefined) town.storm = Math.max(0, town.storm);
+  if (town.toll !== undefined) town.toll = Math.max(0, town.toll);
+
+  const bms = fieldMachines(rng, site, day, machines, pactTown, boonSum);
   const spawns: Battle['spawns'] = [];
   let t = 1;
   for (const grp of plan.groups) {
@@ -166,7 +188,7 @@ export function createBattle(rng: RngState, facilityId: string, day: number, pla
   return {
     facilityId, day, plan, t: 0, tick: 0, enemies: [], machines: bms, spawns, patches: [], rollers: [], fx: [], recordFx: opts.recordFx,
     done: false, fell: false, leaked: 0, leakedBy: {}, kills: 0, spawned: 0, total: spawns.length + extraSpawnEstimate(plan),
-    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: Math.max(0.1, (opts.dropMult ?? 1) + (boonSum.extraDrops ?? 0)),
+    drops: [], gold: bms.reduce((a, m) => a + Number(hasEffect(m.st, 'waveGold')?.value ?? 0), 0), nextId: 1, danger: 0, seasonDrop: se.dropChance, dropMult: Math.max(0.1, (opts.dropMult ?? 1) + (boonSum.extraDrops ?? 0)) * loot(plan),
     town, pacts, waveBoons, wavesHeld: opts.wavesHeld ?? 0, secondChances: Math.max(0, town.secondChance ?? 0), revives: Math.max(0, town.revive ?? 0), blockerRevives: Math.max(0, Math.round(town.blockerRevive ?? 0)),
     stomped: false, nextStorm: town.storm && town.storm > 0 ? 60 / town.storm : Infinity, nextToll: town.toll && town.toll > 0 ? 30 / town.toll : Infinity,
     planMult: (opts.planMult ?? 0) * Math.max(0.1, 1 + (town.plans ?? 0)), plans: 0, relicMult: opts.relicMult ?? 1,

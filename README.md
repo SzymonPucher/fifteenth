@@ -18,6 +18,10 @@ On Windows the native Rollup binary can be blocked; package.json overrides Rollu
 
 Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
 
+On a touch screen one finger drags the map and two fingers zoom it (`src/render/gestures.ts`). While placing a machine, a tap brings the map closer and only shows the machine there. The arrows around it move it (hold one to keep moving) and Confirm at the bottom places it. `src/ui/placing.ts`
+
+Machines from the depot can be placed during a wave too, also while it is paused. They fight at once (`joinBattle` in `src/core/battle/setup.ts`), and a road machine may take the place of a smashed one. Moving, selling and changing items stay between waves.
+
 ## Checks
 
 ```
@@ -29,11 +33,17 @@ npm run playtest -- --seeds 4 --months 40 --label mysweep   # bot sweep, report 
 npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 ```
 
+## Saving
+
+The current run is kept in the browser's localStorage: a moment after every change, every five seconds during a wave, and when the page goes to the background or is closed. The title screen then offers to continue it; a finished run is not kept. A save holds the whole state, a wave in progress included. `src/core/save.ts` turns a run into text and back, `src/ui/saves.ts` stores it.
+
+Saves have to survive updates. A new field of `Game` with a default in `newGame()` is filled in by itself; raise `SAVE_VERSION` only when an older save can no longer be read, because players lose their run then. Removing or renaming an id in `src/data` has the same effect on every run that uses it.
+
 ## Items, relics and plans
 
 - 1,062 items: the first 500 come from the design CSV (`scripts/import-items.ts`), the rest from the lists in `scripts/item-lists.ts` (`scripts/gen-items.ts`); `npm run items` writes them all. Each has a picture of its own, rendered in Blender.
 - 52 of them are **relics** (slot `town`): very rare, they go into one of a settlement's two relic places and work for the whole settlement. `src/core/town.ts` adds up what they do.
-- 36 of the 104 buildings need a **plan**, which tougher enemies and bosses sometimes drop. They are listed in `scripts/plan-buildings.ts`; how they fight is in `src/core/battle/plans.ts`, and which plan turns up when in `src/core/plans.ts`. The chances are in `src/data/balance.json`.
+- 36 of the 105 buildings need a **plan**, which tougher enemies and bosses sometimes drop. They are listed in `scripts/plan-buildings.ts`; how they fight is in `src/core/battle/plans.ts`, and which plan turns up when in `src/core/plans.ts`. The chances are in `src/data/balance.json`.
 
 ## Upgrades
 
@@ -43,6 +53,21 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - `npm run lab -- all --purpose` shows what each machine is for: its worth against nine kinds of waves (swarm, armor, fast, fliers, healers, shields, diggers, giants, boss).
 - `npm run lab -- shop` or `-- plans` (or a list of ids) tells what a machine is worth in play, as the gold it would take to get as strong with small guns instead. The `thrifty` bot never upgrades; `npm run playtest` shows how much longer the others last.
 
+- The Tally Gun stands outside the ladders: the dearest machine in the shop (4,000 gold, from month 12). Each attacker it kills itself adds 10% of its base damage until the wave ends (`tally` in `params`).
+
+## Build times
+
+- The shops are meant to limit what gets built, so orders have to be planned ahead or more shops opened. A cannon takes 15 days, the biggest machines 35. `BUILD_TIME` in `scripts/gen-machines.ts` multiplies every build time; run the generator after changing it.
+- A new run starts with a gatling, a cannon and a palisade waiting to be placed (`startingMachines` in `src/data/balance.json`), because the shops can add only one or two machines before the first wave.
+
+## Several towns
+
+- One town alone is not meant to last: what its waves bring in levels off (`dropSoftCap`, `dropFalloff`, `waveGoldSoftCap`), while they get tougher every month. More towns bring in more, and sharing machines makes them count twice.
+- With several towns the enemy picks one each month for its **main force**, bosses included; the others only see a **raid**: few attackers (`raidShare`) with rich loot (`raidLoot`). The scouts name the town as soon as the last wave is over. A new town is left alone for its first waves (`firstMarch`), and the same town is seldom picked twice in a row (`sameTargetChance`). See `pickTarget` and `planWave` in `src/core/waves.ts`.
+- Every town counts its own waves from 1, however late its contract is signed. Contracts get dearer with every month and every town (`contractMonthlyGrowth`, `contractCostGrowth`).
+- Machines travel for a few gold and `transferDays` days. The Machines tab sends many at once, and a machine that comes back takes its old place by itself.
+- Bots to compare ways to play: `turtle` stays in one town, `mover` goes from town to town and takes its machines along, `balanced` and `expansion` hold several towns and send machines to where the main force goes, `settler` holds several but never moves a machine.
+
 ## Events
 
 - `src/data/events.json` holds the 38 everyday events, which may come again. `src/data/stories/*.json` holds 194 stories, each told once per run; 86 of them only follow from an earlier choice.
@@ -51,6 +76,10 @@ npm run sim -- --bot balanced --start drowned_harbor --seeds 3
 - Gold is written as for the first month and grows with the run. A `find` is an uncommon item at first and a rare one later, a `treasure` rare and then epic (`findMonth`, `treasureMonth`).
 - In `src/data/balance.json`: `genericEventShare` is how often an everyday event comes instead of a story, `genericEventRest` how many days one stays away after it came.
 - Events that could weaken the defence do not come up in the first month. `npm run validate` checks that every story can be reached and every flag is used.
+
+## Languages
+
+The game speaks English and Polish; the title screen switches between them. English is written in the code and in `src/data`; Polish menus sit beside it as `L('English', 'Polski')`, and Polish names and stories are in `src/i18n/pl`. A new item, machine, enemy or event needs its entry there too (`tests/i18n.test.ts` checks that none is missing).
 
 ## Layout
 

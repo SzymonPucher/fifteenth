@@ -1,4 +1,6 @@
 // Modal dialogs (events, wave reports, game over), toasts and tooltips.
+import { L, count } from '../i18n';
+import { word } from '../i18n/words';
 import { dateOf, formatDate } from '../core/calendar';
 import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
@@ -20,7 +22,7 @@ function dropGrid(drops: string[]): string {
 
 function planFound(id: string): string {
   const d = machineDef(id);
-  return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">Plans found! You can now build:</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div></div>`;
+  return `<div class="plan q-${d.plan ?? 'rare'}">${img(`machine_${id}`, 'thumb')}<div class="grow"><div class="muted">${L('Plans found! You can now build:', 'Znalezione plany! Możesz teraz budować:')}</div><div class="name r-${d.plan ?? 'rare'}">${esc(d.name)}</div><div class="stats">${esc(machineLine(d))}</div>${trickLine(d)}</div></div>`;
 }
 
 const paragraphs = (text: string): string => text.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
@@ -42,17 +44,17 @@ function arcLabel(arc: string, chapter?: number): string {
 /** What an option asks for, on its button. */
 function optionPrice(g: Game, o: EventOption): string {
   const parts: string[] = [];
-  if (o.cost) parts.push(`${eventGold(g, o.cost)} gold`);
+  if (o.cost) parts.push(`${eventGold(g, o.cost)} ${L('gold', 'złota')}`);
   if (o.gives) {
     const it = itemToGive(g, o.gives);
-    parts.push(it ? `gives away ${itemDef(it.defId).name}` : `needs ${o.gives === 'uncommon' ? 'an' : 'a'} ${o.gives} item`);
+    parts.push(it ? L(`gives away ${itemDef(it.defId).name}`, `oddajesz: ${itemDef(it.defId).name}`) : L(`needs ${o.gives === 'uncommon' ? 'an' : 'a'} ${o.gives} item`, `wymaga: ${word(o.gives)} przedmiot`));
   }
   return parts.length ? `<span class="price">${esc(parts.join(', '))}</span>` : '';
 }
 
 function eventDialog(g: Game, pe: PendingEvent): string {
   const e = eventDef(pe.defId);
-  const kind = !e.generic ? '' : e.kind === 'positive' ? 'Good news' : e.kind === 'negative' ? 'Trouble' : 'A choice';
+  const kind = !e.generic ? '' : e.kind === 'positive' ? L('Good news', 'Dobre wieści') : e.kind === 'negative' ? L('Trouble', 'Kłopoty') : L('A choice', 'Wybór');
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
   const statusParts: string[] = [];
   if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}</span>`);
@@ -62,7 +64,7 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   return `<div class="dialog event"><div class="tale">
     ${e.arc ? `<div class="arc-badge">${esc(arcLabel(e.arc, e.chapter))}</div>` : ''}
     <h2>${esc(eventText(pe.facilityId, e.title))}</h2><div class="muted">${[kind, esc(place), formatDate(dateOf(g.day))].filter((x) => x).join(' · ')}</div>
-    ${pe.from ? `<div class="follows">Follows from “${esc(pe.from)}”</div>` : ''}
+    ${pe.from ? `<div class="follows">${L(`Follows from “${esc(pe.from)}”`, `Ciąg dalszy: „${esc(pe.from)}”`)}</div>` : ''}
     <div class="story">${paragraphs(eventText(pe.facilityId, e.text))}</div>
     ${statusParts.length ? `<div class="event-status">${statusParts.join(' ')}</div>` : ''}
   </div><div class="opts">${buttons}</div></div>`;
@@ -72,7 +74,7 @@ function outcomeDialog(o: EventOutcome): string {
   const mixed = o.lines.some((l) => l.tone === 'good') && o.lines.some((l) => l.tone === 'bad');
   return `<div class="dialog event"><div class="tale"><h2>${esc(o.title)}</h2><div class="story">${paragraphs(o.text)}</div>
     ${o.lines.length ? `<div class="came${mixed ? ' mixed' : ''}">${o.lines.map((l) => `<div class="came-line ${l.tone}">${esc(l.text)}</div>`).join('')}</div>` : ''}</div>
-    <div class="opts"><button class="btn primary" data-act="closeoutcome">Carry on</button></div></div>`;
+    <div class="opts"><button class="btn primary" data-act="closeoutcome">${L('Carry on', 'Dalej')}</button></div></div>`;
 }
 
 export function renderModal(g: Game): void {
@@ -86,12 +88,12 @@ export function renderModal(g: Game): void {
     const over = g.phase === 'gameover';
     const sc = score(g);
     const hs = store.highScore();
-    html = `<div class="dialog"><h2>${over ? 'The last facility has fallen' : `Wave report · ${formatDate(dateOf(g.lastReports[0].day))}`}</h2>
-      ${g.lastReports.map((r) => `<div class="detail"><div class="row"><b class="grow">${esc(facilityDef(r.facilityId).name)}</b>${r.fell ? '<span class="tag warn">FELL</span>' : '<span class="tag ok">HELD</span>'}</div>
-        <div class="muted">${r.kills} of ${r.enemies} killed${r.leaked ? ` · ${r.leaked} reached the base` : ''}${r.bossKilled ? ` · <b class="good">${esc(enemyDef(r.bossKilled).name)} slain</b>` : ''}</div>
-        ${r.fell ? '<div class="bad">Every machine and item there is lost.</div>' : `${r.plans.map(planFound).join('')}<div>${r.gold ? `+${r.gold} gold · ` : ''}${r.drops.length} items${r.drops.length > SHOWN ? `, the best ${SHOWN} of them:` : ''}</div>${dropGrid(r.drops)}`}</div>`).join('')}
-      ${over ? `<p>You survived <b>${sc.months} months</b> and ${sc.waves} waves${g.stats.plansFound.length ? `, and found the plans of ${g.stats.plansFound.length} building${g.stats.plansFound.length === 1 ? '' : 's'}` : ''}.${hs && hs.months <= sc.months ? ' <b class="good">A new best!</b>' : hs ? ` Best: ${hs.months} months.` : ''}</p><div class="opts"><button class="btn primary" data-act="newrun">New run</button></div>`
-        : `<div class="opts"><button class="btn primary" data-act="closereport">Back to work</button></div>`}</div>`;
+    html = `<div class="dialog"><h2>${over ? L('The last facility has fallen', 'Ostatnia placówka padła') : `${L('Wave report', 'Raport z fali')} · ${formatDate(dateOf(g.lastReports[0].day))}`}</h2>
+      ${g.lastReports.map((r) => `<div class="detail"><div class="row"><b class="grow">${esc(facilityDef(r.facilityId).name)}</b>${r.fell ? '<span class="tag warn">' + L('FELL', 'UPADŁA') + '</span>' : '<span class="tag ok">' + L('HELD', 'OBRONIONA') + '</span>'}</div>
+        <div class="muted">${L(`${r.kills} of ${r.enemies} killed`, `Zabici: ${r.kills} z ${r.enemies}`)}${r.leaked ? L(` · ${r.leaked} reached the base`, ` · do bazy dotarło: ${r.leaked}`) : ''}${r.bossKilled ? ` · <b class="good">${L(`${esc(enemyDef(r.bossKilled).name)} slain`, `Boss pokonany: ${esc(enemyDef(r.bossKilled).name)}`)}</b>` : ''}</div>
+        ${r.fell ? `<div class="bad">${L('Every machine and item there is lost.', 'Wszystkie tamtejsze maszyny i przedmioty przepadły.')}</div>` : `${r.plans.map(planFound).join('')}<div>${r.gold ? `+${r.gold} ${L('gold', 'złota')} · ` : ''}${L(`${r.drops.length} items`, `Łupy: ${r.drops.length}`)}${r.drops.length > SHOWN ? L(`, the best ${SHOWN} of them:`, `, w tym najlepsze ${SHOWN}:`) : ''}</div>${dropGrid(r.drops)}`}</div>`).join('')}
+      ${over ? `<p>${L('You survived', 'Przetrwane:')} <b>${count(sc.months, 'month', 'months', 'miesiąc', 'miesiące', 'miesięcy')}</b> ${L('and', 'i')} ${count(sc.waves, 'waves', 'waves', 'fala', 'fale', 'fal')}${g.stats.plansFound.length ? L(`, and found the plans of ${g.stats.plansFound.length} building${g.stats.plansFound.length === 1 ? '' : 's'}`, `. Znalezione plany budowli: ${g.stats.plansFound.length}`) : ''}.${hs && hs.months <= sc.months ? ` <b class="good">${L('A new best!', 'Nowy rekord!')}</b>` : hs ? L(` Best: ${hs.months} months.`, ` Rekord: ${count(hs.months, 'month', 'months', 'miesiąc', 'miesiące', 'miesięcy')}.`) : ''}</p><div class="opts"><button class="btn primary" data-act="newrun">${L('New run', 'Nowa gra')}</button></div>`
+        : `<div class="opts"><button class="btn primary" data-act="closereport">${L('Back to work', 'Do roboty')}</button></div>`}</div>`;
   }
   el.innerHTML = html;
   el.classList.toggle('on', !!html);
@@ -118,20 +120,20 @@ export function onTipMove(ev: MouseEvent): void {
   const [kind, id] = t.dataset.tip!.split(':');
   let html = '';
   if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);
-  else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · speed ${d.speed} · armor ${Math.round(d.armor * 100)}%${d.flying ? ' · flying' : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
-  else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}Footprint ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
+  else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · ${L('speed', 'prędkość')} ${d.speed} · ${L('armor', 'pancerz')} ${Math.round(d.armor * 100)}%${d.flying ? L(' · flying', ' · lata') : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
+  else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}${L('Footprint', 'Zajmuje')} ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
   else if (kind === 'pacts') {
     const list = store.game.pacts;
-    html = `<b>Active pacts (${list.length})</b>${list.map((p) => `<br>• <b>${esc(p.label)}</b>${p.desc ? ` <span class="muted">— ${esc(p.desc)}</span>` : ''}`).join('')}`;
+    html = `<b>${L(`Active pacts (${list.length})`, `Aktywne pakty (${list.length})`)}</b>${list.map((p) => `<br>• <b>${esc(p.label)}</b>${p.desc ? ` <span class="muted">— ${esc(p.desc)}</span>` : ''}`).join('')}`;
   } else if (kind === 'boons') {
     const bt = id === 'battle' ? store.game.battles[store.view.facility] : undefined;
     const list = bt ? bt.waveBoons : store.game.waveBoons;
-    const lines = list.map((b) => `<br>• <b>${esc(b.label ?? 'Wave effect')}</b>: ${esc(formatWaveBoon(b).join(', '))}`);
+    const lines = list.map((b) => `<br>• <b>${esc(b.label ?? L('Wave effect', 'Efekt fali'))}</b>: ${esc(formatWaveBoon(b).join(', '))}`);
     if (!bt && store.game.extraWaveGoldNext !== 0) {
       const amt = store.game.extraWaveGoldNext;
-      lines.push(`<br>• <b>Wave gold pledge</b>: ${amt > 0 ? '+' : ''}${amt} gold if wave holds`);
+      lines.push(`<br>• <b>${L('Wave gold pledge', 'Złoto za utrzymanie fali')}</b>: ${amt > 0 ? '+' : ''}${amt}`);
     }
-    html = `<b>${bt ? 'Active wave effects' : 'Queued for next wave'}</b>${lines.join('')}`;
+    html = `<b>${bt ? L('Active wave effects', 'Aktywne efekty fali') : L('Queued for next wave', 'Efekty na następną falę')}</b>${lines.join('')}`;
   }
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;
   tip.style.display = 'block';

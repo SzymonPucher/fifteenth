@@ -11,6 +11,7 @@ import works
 _FAMILIES = {
     guns.cannon: ('cannon', 'long_cannon', 'twin_cannon', 'siege_bombard'),
     guns.gatling: ('gatling', 'rotary_gun', 'heavy_gatling', 'flak_gatling'),
+    guns.tally: ('tally',),
     guns.mortar: ('mortar', 'heavy_mortar', 'scatter_mortar', 'incendiary_mortar'),
     turrets.sniper: ('sniper', 'marksman_nest', 'railgun', 'spotter_tower'),
     turrets.antiair: ('antiair', 'skyhook', 'flak_battery', 'dual_purpose'),
