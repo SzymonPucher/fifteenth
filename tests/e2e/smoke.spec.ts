@@ -327,6 +327,18 @@ test('by touch a tap only shows the machine; arrows move it and Confirm places i
     await page.waitForTimeout(100);
   }
 
+  // Tapping right next to an arrow or between them does not jump the machine; tapping further away does.
+  const arrowBox = (await page.getByRole('button', { name: 'Move down right' }).boundingBox())!;
+  const arrowY = arrowBox.y + arrowBox.height / 2;
+  await page.touchscreen.tap(arrowBox.x + arrowBox.width + 12, arrowY);
+  await page.waitForTimeout(100);
+  expect((await state(uid)).at).toEqual(first.at);
+  const stageBox = (await page.locator('#stage').boundingBox())!;
+  const farX = arrowBox.x + arrowBox.width + 80 < stageBox.x + stageBox.width - 10 ? arrowBox.x + arrowBox.width + 80 : stageBox.x + 20;
+  await page.touchscreen.tap(farX, arrowY);
+  await page.waitForTimeout(100);
+  expect((await state(uid)).at).not.toEqual(first.at);
+
   // Held down it keeps moving, even into a corner of the map, where all arrows stay on the map and it cannot be confirmed.
   await page.evaluate(() => (window as any).fifteenth.store.set({ placeAt: { x: 0.8, y: 3 } }));
   await page.getByRole('button', { name: 'Move up left' }).dispatchEvent('pointerdown', { button: 0 });

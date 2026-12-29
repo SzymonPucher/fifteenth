@@ -9,7 +9,7 @@ import type { Battle, Fx } from '../core/battle';
 import type { Patch } from '../core/battle/model';
 import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
-import { checkAt, layArrows, placeHere, placingMachine, previewAt, reach, round, setStep } from '../ui/placing';
+import { checkAt, layArrows, nearArrows, placeHere, placingMachine, previewAt, reach, round, setStep } from '../ui/placing';
 import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { allMapOverlays, assetUrl, mapBackground, mapOverlayDef } from './assets';
@@ -183,8 +183,9 @@ export class MapScene extends Phaser.Scene {
     }
     if (store.view.placing) {
       // A finger hides the spot it taps, so a tap only shows the machine there.
-      if (touch || store.view.placeAt) previewAt(t.x, t.y);
-      else placeHere(round(t.x), round(t.y));
+      if (touch || store.view.placeAt) {
+        if (!nearArrows(x, y)) previewAt(t.x, t.y);
+      } else placeHere(round(t.x), round(t.y));
       return;
     }
     // Select a machine under the pointer

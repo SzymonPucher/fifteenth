@@ -96,8 +96,15 @@ export function mountArrows(): void {
   });
 }
 
+/** Half an arrow button (23 px) plus a touch margin so a stray tap beside an arrow does not jump the machine there. */
+export const ARROW_DEADZONE = 23 + 34;
+
+/** Where the arrows are currently laid out on the map canvas, in layout pixels. */
+let arrowsAt: { x: number; y: number; size: number } | null = null;
+
 /** Set the arrows around the machine: its middle and its size on screen, in layout pixels. Null hides them. */
 export function layArrows(at: { x: number; y: number; size: number } | null): void {
+  arrowsAt = at;
   const box = document.getElementById('nudge')!;
   box.classList.toggle('on', !!at);
   if (!at) return;
@@ -112,6 +119,15 @@ export function layArrows(at: { x: number; y: number; size: number } | null): vo
 
 /** How far from the machine's middle the arrows' middles are. */
 export const reach = (size: number): { x: number; y: number } => ({ x: size * 16 + 38, y: size * 8 + 30 });
+
+/** Whether a tap at `(x, y)` in layout pixels falls in the deadzone around the machine and its arrows. */
+export function nearArrows(x: number, y: number, at = store.view.placeAt ? arrowsAt : null): boolean {
+  if (!at) return false;
+  const r = reach(at.size);
+  const dx = Math.max(0, Math.abs(x - at.x) - r.x);
+  const dy = Math.max(0, Math.abs(y - at.y) - r.y);
+  return Math.hypot(dx, dy) <= ARROW_DEADZONE;
+}
 
 export function renderPlaceBar(): void {
   const bar = document.getElementById('placebar')!;
