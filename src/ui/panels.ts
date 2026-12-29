@@ -3,7 +3,7 @@ import { L, count, forms } from '../i18n';
 import { Word, coin, word } from '../i18n/words';
 import { dateOf, formatDate, monthIndex, monthName, nextWaveDay, yearName } from '../core/calendar';
 import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
-import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, type Game } from '../core/game';
+import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, transferRoute, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { machineStats } from '../core/stats';
 import { tallied } from '../core/battle/specials';
@@ -142,15 +142,17 @@ function sendBar(g: Game, fs: FacilityState): string {
   const to = others.find((f) => f.id === sel.sendTo) ?? others.find((f) => f.id === g.target) ?? others[0];
   sel.sendTo = to.id;
   const chosen = fs.machines.filter((m) => sel.send!.has(m.uid));
-  const cost = chosen.reduce((a, m) => a + transferCost(m, fs, to), 0);
-  const there = g.day + transferDays(fs, to) + 1;
+  const cost = chosen.reduce((a, m) => a + transferCost(m, fs, to, g.pacts), 0);
+  const days = transferDays(fs, to, g.pacts);
+  const there = g.day + days + 1;
   const late = there > nextWaveDay(g.day);
+  const routeText = transferRoute(fs.id, to.id).biomes.map((b) => biomeDef(b).name).join(' → ');
   return `<div class="sellbar sendbar"><span class="grow">${L(`Tap machines to pick them · ${chosen.length} picked`, `Stukaj w maszyny · wybrane: ${chosen.length}`)}</span>
     <button class="btn small" data-act="sendall">${chosen.length === fs.machines.length ? L('None', 'Żadne') : L('All', 'Wszystkie')}</button>
-    <select id="sendTo" class="btn small">${others.map((f) => `<option value="${f.id}" ${f === to ? 'selected' : ''}>${L('to', 'do:')} ${esc(facilityDef(f.id).name)}${f.id === g.target ? ' ⚔' : ''}</option>`).join('')}</select>
+    <select id="sendTo" class="btn small">${others.map((f) => `<option value="${f.id}" ${f === to ? 'selected' : ''}>${L('to', 'do:')} ${esc(facilityDef(f.id).name)} (${count(transferDays(fs, f, g.pacts), 'day', 'days', 'dzień', 'dni', 'dni')})${f.id === g.target ? ' ⚔' : ''}</option>`).join('')}</select>
     <button class="btn small primary" data-act="send" ${chosen.length && cost <= g.gold ? '' : 'disabled'}>${L('Send', 'Wyślij')} ${chosen.length} (${cost}${coin()})</button>
     <button class="btn small" data-act="sendmode">${L('Done', 'Gotowe')}</button></div>
-    <div class="${late ? 'bad' : 'muted'}">${late ? L('⚠ They would come too late for the 15th.', '⚠ Nie zdążą na piętnastego.') : L(`There by ${formatDate(dateOf(there))}.`, `Dotrą: ${formatDate(dateOf(there))}.`)} ${L('A machine that comes back takes its old place again.', 'Maszyna, która wraca, zajmuje swoje dawne miejsce.')}</div>`;
+    <div class="${late ? 'bad' : 'muted'}">${late ? L('⚠ They would come too late for the 15th.', '⚠ Nie zdążą na piętnastego.') : L(`There by ${formatDate(dateOf(there))}.`, `Dotrą: ${formatDate(dateOf(there))}.`)} ${L('Route', 'Trasa')}: ${esc(routeText)}. ${L('A machine that comes back takes its old place again.', 'Maszyna, która wraca, zajmuje swoje dawne miejsce.')}</div>`;
 }
 
 /** The two places a settlement has for relics. */

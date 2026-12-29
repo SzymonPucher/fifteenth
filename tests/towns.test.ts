@@ -4,7 +4,7 @@ import { earn } from '../src/core/battle/damage';
 import type { Battle } from '../src/core/battle/model';
 import { dayIndexOf, isBossMonth } from '../src/core/calendar';
 import { balance, enemyDef } from '../src/core/content';
-import { contractPrice, dispatch, newGame, type Game } from '../src/core/game';
+import { contractPrice, dispatch, newGame, transferCost, transferDays, transferRoute, type Game } from '../src/core/game';
 import { candidateSpots } from '../src/core/placement';
 import { makeRng } from '../src/core/rng';
 import { enemyCost, pickTarget, planWave } from '../src/core/waves';
@@ -102,19 +102,51 @@ describe('moving machines', () => {
     dispatch(g, { type: 'place', facility: HOME, machine: m.uid, x: spot.x, y: spot.y });
     const old = { ...m.pos! };
     const send = (from: string, to: string): void => {
+      const expectedDays = transferDays(g.facilities[from], g.facilities[to], g.pacts);
       expect(dispatch(g, { type: 'transfer', from, machine: m.uid, to }).ok).toBe(true);
       const day = g.day;
       while (g.transits.length) {
         if (g.pendingEvent) dispatch(g, { type: 'chooseEvent', option: 0 });
         else expect(dispatch(g, { type: 'advanceToDelivery' }).ok).toBe(true);
       }
-      expect(g.day - day).toBeLessThanOrEqual(balance().transferDays + 1);
+      expect(g.day - day).toBeLessThanOrEqual(expectedDays + 1);
       expect(g.phase).toBe('planning');
     };
     send(HOME, OTHER);
     expect(g.facilities[OTHER].machines[0].pos).toBeNull();
     send(OTHER, HOME);
     expect(town.machines[0].pos).toEqual(old);
+  });
+
+  it('scales transfer cost and time proportionally to distance and terrain between towns', () => {
+    const g = newGame(1, HOME);
+    const m = g.facilities[HOME].machines[0];
+    const f = (id: string) => g.facilities[id];
+
+    // Symmetry: A -> B equals B -> A
+    expect(transferDays(f('glacier_citadel'), f('obsidian_spire'))).toBe(transferDays(f('obsidian_spire'), f('glacier_citadel')));
+    expect(transferCost(m, f('glacier_citadel'), f('obsidian_spire'))).toBe(transferCost(m, f('obsidian_spire'), f('glacier_citadel')));
+
+    // Distance proportionality: nearby towns cost less and take fewer days than opposite corners of the map
+    const nearDays = transferDays(f('frostbound_mine'), f('glacier_citadel'));
+    const farDays = transferDays(f('glacier_citadel'), f('obsidian_spire'));
+    const nearCost = transferCost(m, f('frostbound_mine'), f('glacier_citadel'));
+    const farCost = transferCost(m, f('glacier_citadel'), f('obsidian_spire'));
+    expect(farDays).toBeGreaterThan(nearDays);
+    expect(farCost).toBeGreaterThan(nearCost * 2);
+
+    // Terrain proportionality: ashfall_forge <-> obsidian_spire is slightly shorter than clockwork_foundry <-> ashfall_forge,
+    // yet costs more and takes longer because it crosses harsher ashlands rather than paved clockwork roads.
+    const easyRoute = transferRoute('clockwork_foundry', 'ashfall_forge');
+    const harshRoute = transferRoute('ashfall_forge', 'obsidian_spire');
+    expect(harshRoute.distance).toBeLessThan(easyRoute.distance);
+    expect(harshRoute.terrain).toBeGreaterThan(easyRoute.terrain);
+    expect(transferDays(f('ashfall_forge'), f('obsidian_spire'))).toBeGreaterThan(transferDays(f('clockwork_foundry'), f('ashfall_forge')));
+    expect(transferCost(m, f('ashfall_forge'), f('obsidian_spire'))).toBeGreaterThan(transferCost(m, f('clockwork_foundry'), f('ashfall_forge')));
+
+    // Intermediate biomes are sampled along the route between distant towns
+    const crossMap = transferRoute('glacier_citadel', 'obsidian_spire');
+    expect(crossMap.biomes).toEqual(['frostmarch', 'clockwork', 'ashlands']);
   });
 });
 

@@ -266,6 +266,8 @@ export interface BiomeDef {
   opposite?: BiomeId;
   /** How strongly each season's effect applies here (1 = base). */
   seasonIntensity: Record<Season, number>;
+  /** How hard it is to haul machines across this terrain (1 = paved roads, higher = rougher terrain). */
+  travelCost: number;
   colors: { ground: string; ground2: string; path: string; accent: string };
   flavor: string;
 }

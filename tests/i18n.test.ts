@@ -1,7 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { content } from '../src/core/content';
+import { formatWaveBoon, optionEffects } from '../src/core/events';
 import { useLanguage } from '../src/i18n/content';
+import { boonLabel, pactText } from '../src/i18n/effects';
 import { forms } from '../src/i18n';
+import effects from '../src/i18n/pl/effects.json';
 import events from '../src/i18n/pl/events.json';
 import enemies from '../src/i18n/pl/enemies.json';
 import facilities from '../src/i18n/pl/facilities.json';
@@ -37,6 +40,32 @@ describe('Polish', () => {
     expect(same).toEqual([]);
     useLanguage('en');
     expect(names()).toEqual(english);
+  });
+
+  it('has a Polish translation for every pact and wave boon', () => {
+    for (const e of content.events) {
+      for (const o of e.options) {
+        for (const fx of optionEffects(o)) {
+          if (fx.type === 'pact') {
+            const id = String(fx.id);
+            expect(effects.pacts, `pact ${id} in ${e.id}`).toHaveProperty([id]);
+          }
+          if (fx.type === 'waveBoon' && typeof fx.label === 'string' && fx.label) {
+            expect(effects.boons, `boon "${fx.label}" in ${e.id}`).toHaveProperty([fx.label]);
+          }
+        }
+      }
+    }
+    useLanguage('pl');
+    expect(pactText({ id: 'macro_debt', label: 'Legacy Macro Pact', desc: '+15% fire rate, -8% order discount' })).toEqual({
+      label: 'Pakt starego makra',
+      desc: '+15% szybkostrzelności, -8% zniżki na zamówienia',
+    });
+    expect(boonLabel('Brisk Opening')).toBe('Żwawe otwarcie');
+    expect(formatWaveBoon({ fireRate: 0.15, bossDmg: 0.2 })).toEqual(['+20% obrażeń w bossów', '+15% szybkostrzelności']);
+    useLanguage('en');
+    expect(pactText({ id: 'macro_debt', label: 'Legacy Macro Pact', desc: '+15% fire rate, -8% order discount' }).label).toBe('Legacy Macro Pact');
+    expect(boonLabel('Brisk Opening')).toBe('Brisk Opening');
   });
 
   it('counts the Polish way', () => {

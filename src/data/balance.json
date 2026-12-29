@@ -11,6 +11,7 @@
   "transferGoldPerMachine": 6,
   "transferGoldPerFootprint": 4,
   "transferDays": 3,
+  "transferRefEffort": 0.5,
   "contractPriceStart": 0.5,
   "contractCostGrowth": 1.1,
   "contractMonthlyGrowth": 1.06,

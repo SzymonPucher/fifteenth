@@ -1,5 +1,6 @@
 // Events: everyday ones that may come again, stories told once per run, and what earlier choices set in motion.
 import { L, count } from '../i18n';
+import { boonLabel, pactText } from '../i18n/effects';
 import { dateOf, monthIndex, nextWaveDay, seasonOf } from './calendar';
 import { balance, content, enemyDef, eventDef, facilityDef, itemDef, machineDef } from './content';
 import { applySpeedup, deliver } from './economy';
@@ -467,7 +468,8 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         }
       }
       g.waveBoons.push(boon);
-      const prefix = boon.label ? L(`Next wave — ${boon.label}: `, `Następna fala — ${boon.label}: `) : L('Next wave: ', 'Następna fala: ');
+      const lbl = boon.label ? boonLabel(boon.label) : '';
+      const prefix = lbl ? L(`Next wave — ${lbl}: `, `Następna fala — ${lbl}: `) : L('Next wave: ', 'Następna fala: ');
       if (goodParts.length) note(g, `${prefix}${goodParts.join(', ')}.`, 'good');
       if (badParts.length) note(g, `${goodParts.length ? L('Drawback: ', 'Koszt: ') : prefix}${badParts.join(', ')}.`, 'bad');
       break;
@@ -492,7 +494,8 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
       if (idx >= 0) g.pacts[idx] = pact;
       else g.pacts.push(pact);
       const tone: Tone = pos > 0 && neg > 0 ? 'info' : neg > 0 ? 'bad' : 'good';
-      note(g, `${L('Pact sealed', 'Zawarto pakt')}: ${label}${desc ? ` — ${desc}` : ''}`, tone);
+      const pt = pactText(pact);
+      note(g, `${L('Pact sealed', 'Zawarto pakt')}: ${pt.label}${pt.desc ? ` — ${pt.desc}` : ''}`, tone);
       break;
     }
     case 'upgradeItem': {

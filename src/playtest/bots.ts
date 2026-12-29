@@ -2,7 +2,7 @@
 import { dateOf, dayIndexOf, monthIndex, WAVE_DAY } from '../core/calendar';
 import { balance, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
 import {
-  contractPrice, dispatch, itemBuyPrice, itemSellPrice, machineUnlocked, newGame, orderETAs, orderPrice, ownedFacilities, score, shopPrice, transferCost, type Game,
+  contractPrice, dispatch, itemBuyPrice, itemSellPrice, machineUnlocked, newGame, orderETAs, orderPrice, ownedFacilities, score, shopPrice, transferCost, transferDays, type Game,
 } from '../core/game';
 import { createBattle, stepBattle } from '../core/battle';
 import { candidateSpots } from '../core/placement';
@@ -480,8 +480,14 @@ function expansionReserve(g: Game, cfg: BotConfig): number {
   return c && (cfg.expand === 'greedy' || g.gold >= c.price * 0.5) ? c.price + FIRST_GUNS : 0;
 }
 
+/** The longest transfer from any held town, so moves still finish with a day to spare before the wave. */
+const maxTransferDays = (g: Game): number =>
+  Math.max(
+    balance().transferDays,
+    ...heldTowns(g).flatMap((a) => Object.values(g.facilities).filter((b) => b.id !== a.id).map((b) => transferDays(a, b, g.pacts))),
+  );
 /** The last day on which a machine sent to another town still gets there with a day to spare before the wave. */
-const lastMoveDay = (g: Game): number => waveDayIndex(g) - balance().transferDays - 1;
+const lastMoveDay = (g: Game): number => waveDayIndex(g) - maxTransferDays(g) - 1;
 
 const reinforced = new WeakMap<Game, number>();
 /** Once a month: send what the safe towns can spare to the one the main force marches on, and to any other that would not hold. */
@@ -494,6 +500,7 @@ function reinforce(g: Game, cfg: BotConfig): void {
   for (const to of needy) {
     for (const fs of heldTowns(g).filter((o) => !needy.includes(o)).sort((a, b) => townWorth(b) - townWorth(a))) {
       if (margin(g, to, cfg) >= wanted(to)) break;
+      if (g.day + transferDays(fs, to, g.pacts) >= waveDayIndex(g)) continue;
       sendSpare(g, fs, to, month);
     }
   }
@@ -502,11 +509,11 @@ function reinforce(g: Game, cfg: BotConfig): void {
 /** Send the dearest guns a town can do without. */
 function sendSpare(g: Game, fs: FacilityState, to: FacilityState, month: number): void {
   const cost = (m: Machine) => machineDef(m.defId).cost;
-  const dear = fs.machines.filter((m) => cost(m) >= 2.5 * transferCost(m, fs, to) && machineDef(m.defId).damage > 0 && machineDef(m.defId).placement === 'off' && !helps(m)).sort((a, b) => cost(b) - cost(a));
+  const dear = fs.machines.filter((m) => cost(m) >= 2.5 * transferCost(m, fs, to, g.pacts) && machineDef(m.defId).damage > 0 && machineDef(m.defId).placement === 'off' && !helps(m)).sort((a, b) => cost(b) - cost(a));
   let n = dear.length;
   const left = () => fs.machines.filter((m) => !dear.slice(0, n).includes(m));
   while (n > 0 && !holds(g, fs, SPARED, left())) n = Math.floor(n / 2);
-  for (const m of dear.slice(0, n)) if (g.gold >= transferCost(m, fs, to)) dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
+  for (const m of dear.slice(0, n)) if (g.gold >= transferCost(m, fs, to, g.pacts)) dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });
   if (n) trials.get(g)?.set(fs.id, { month, margin: SPARED, worth: Math.max(1, townWorth(fs)) });
 }
 /** How much tougher than scouted a raid may be for the machines that stay behind. */
@@ -541,7 +548,7 @@ function abandonLost(g: Game, cfg: BotConfig): void {
     g.shops.forEach((sh, shop) => { for (const o of sh.queue.filter((x) => x.facilityId === fs.id)) dispatch(g, { type: 'cancelOrder', shop, order: o.uid }); });
     // The dearest first; small guns pay for the carts.
     if (!cfg.settled) for (const m of fs.machines.slice().sort((a, b) => machineDef(b.defId).cost - machineDef(a.defId).cost)) {
-      const fare = transferCost(m, fs, to);
+      const fare = transferCost(m, fs, to, g.pacts);
       if (!fs.machines.includes(m) || machineDef(m.defId).cost * (1 - balance().machineSellRefund) < fare) continue;
       while (g.gold < fare && fs.machines.length > 1 && sellWorst());
       dispatch(g, { type: 'transfer', from: fs.id, machine: m.uid, to: to.id });

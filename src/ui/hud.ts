@@ -61,8 +61,8 @@ export function renderStageHud(g: Game): void {
     for (const s of bt.spawns) counts.set(s.defId, (counts.get(s.defId) ?? 0) + 1);
     const boss = bt.enemies.find((e) => e.boss && e.alive);
     const activeTags = [
-      bt.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${L(`${bt.pacts.length} pact${bt.pacts.length === 1 ? '' : 's'}`, `${bt.pacts.length} ${bt.pacts.length === 1 ? 'pakt' : 'pakty'}`)}</span>` : '',
-      bt.waveBoons.length ? `<span class="tag boon-chip" data-tip="boons:battle">${L(`${bt.waveBoons.length} wave effect${bt.waveBoons.length === 1 ? '' : 's'}`, `${bt.waveBoons.length} ${bt.waveBoons.length === 1 ? 'efekt fali' : 'efekty fali'}`)}</span>` : '',
+      bt.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${count(bt.pacts.length, 'pact', 'pacts', 'pakt', 'pakty', 'paktów')}</span>` : '',
+      bt.waveBoons.length ? `<span class="tag boon-chip" data-tip="boons:battle">${count(bt.waveBoons.length, 'wave effect', 'wave effects', 'efekt fali', 'efekty fali', 'efektów fali')}</span>` : '',
     ].filter(Boolean).join('');
     html += `<div class="wavebar"><span class="lbl">${bt.done ? L('Wave over', 'Koniec fali') : L(`Wave: ${alive.length + bt.spawns.length} remaining · ${bt.kills} killed · ${bt.drops.length} drops`, `Fala: zostało ${alive.length + bt.spawns.length} · zabici ${bt.kills} · łupy ${bt.drops.length}`)}</span>
       ${[...counts].map(([id, n]) => `<span class="enemy-chip">${img(`enemy_${id}`)}${n}</span>`).join('')}
@@ -84,8 +84,8 @@ export function renderStageHud(g: Game): void {
       const se = describeSeason(seasonEffects(fid, wd));
       const boonCount = g.waveBoons.length + (g.extraWaveGoldNext !== 0 ? 1 : 0);
       const planTags = [
-        g.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${L(`${g.pacts.length} pact${g.pacts.length === 1 ? '' : 's'}`, `${g.pacts.length} ${g.pacts.length === 1 ? 'pakt' : 'pakty'}`)}</span>` : '',
-        boonCount ? `<span class="tag boon-chip" data-tip="boons:all">${L(`${boonCount} wave effect${boonCount === 1 ? '' : 's'}`, `${boonCount} ${boonCount === 1 ? 'efekt fali' : 'efekty fali'}`)}</span>` : '',
+        g.pacts.length ? `<span class="tag pact-chip" data-tip="pacts:all">${count(g.pacts.length, 'pact', 'pacts', 'pakt', 'pakty', 'paktów')}</span>` : '',
+        boonCount ? `<span class="tag boon-chip" data-tip="boons:all">${count(boonCount, 'wave effect', 'wave effects', 'efekt fali', 'efekty fali', 'efektów fali')}</span>` : '',
       ].filter(Boolean).join('');
       html += `<div class="wavebar"><span class="lbl">${L('Scouts report for', 'Zwiad na')} ${fifteenth(dateOf(wd).month)} · ${L('wave', 'fala')} ${plan.wave}${plan.boss ? ': <b class="bad">BOSS</b>' : plan.elite ? `: <b class="bad">${L('elite wave', 'elitarna')}</b>` : ''}${plan.force === 'main' ? ` · <b class="bad">${L('the main force comes here', 'idą tu główne siły')}</b>` : plan.force === 'raid' ? ` · <b class="good">${L('a raid with rich loot', 'najazd z bogatym łupem')}</b>` : ''}</span>
         ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}

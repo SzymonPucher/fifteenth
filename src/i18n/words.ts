@@ -13,6 +13,7 @@ const WORDS: Record<string, string> = {
   // ground that cannot be built on
   highground: 'wzniesieniu', rock: 'skale', water: 'wodzie', ice: 'lodzie', ridge: 'grani', gears: 'trybach', scrap: 'złomie',
   dune: 'wydmie', lava: 'lawie', mushrooms: 'grzybach', trees: 'drzewach', canyon: 'kanionie',
+  ruins: 'ruinach', crystal: 'krysztale', reeds: 'trzcinach', snow: 'śniegu', bones: 'kościach', fog: 'mgle',
 };
 
 /** A data id as a word for the player. */

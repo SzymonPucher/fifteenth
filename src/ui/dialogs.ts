@@ -1,6 +1,7 @@
 // Modal dialogs (events, wave reports, game over), toasts and tooltips.
 import { L, count } from '../i18n';
-import { word } from '../i18n/words';
+import { boonLabel, pactText } from '../i18n/effects';
+import { coin, word } from '../i18n/words';
 import { dateOf, formatDate } from '../core/calendar';
 import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
@@ -58,9 +59,9 @@ function eventDialog(g: Game, pe: PendingEvent): string {
   const kind = !e.generic ? '' : e.kind === 'positive' ? L('Good news', 'Dobre wieści') : e.kind === 'negative' ? L('Trouble', 'Kłopoty') : L('A choice', 'Wybór');
   const place = pe.facilityId ? facilityDef(pe.facilityId).name : '';
   const statusParts: string[] = [];
-  if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${L(`${g.pacts.length} active pact${g.pacts.length === 1 ? '' : 's'}`, `${g.pacts.length} ${g.pacts.length === 1 ? 'aktywny pakt' : 'aktywne pakty'}`)}</span>`);
+  if (g.pacts.length) statusParts.push(`<span class="tag pact-chip" data-tip="pacts:all">${count(g.pacts.length, 'active pact', 'active pacts', 'aktywny pakt', 'aktywne pakty', 'aktywnych paktów')}</span>`);
   const boonCount = g.waveBoons.length + (g.extraWaveGoldNext !== 0 ? 1 : 0);
-  if (boonCount) statusParts.push(`<span class="tag boon-chip" data-tip="boons:all">${L(`${boonCount} wave effect${boonCount === 1 ? '' : 's'} queued`, `${boonCount} ${boonCount === 1 ? 'efekt na falę' : 'efekty na falę'}`)}</span>`);
+  if (boonCount) statusParts.push(`<span class="tag boon-chip" data-tip="boons:all">${count(boonCount, 'wave effect queued', 'wave effects queued', 'efekt na falę', 'efekty na falę', 'efektów na falę')}</span>`);
   const buttons = e.options.map((o, i) => (optionOffered(g, o) ? `<button class="btn" data-act="event" data-i="${i}" ${optionBlocked(g, o) ? 'disabled' : ''}><span class="grow">${esc(eventText(pe.facilityId, o.label))}</span>${optionPrice(g, o)}</button>` : '')).join('');
   return `<div class="dialog event"><div class="tale">
     ${e.arc ? `<div class="arc-badge">${esc(arcLabel(e.arc, e.chapter))}</div>` : ''}
@@ -125,14 +126,17 @@ export function onTipMove(ev: MouseEvent): void {
   else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}${L('Footprint', 'Zajmuje')} ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
   else if (kind === 'pacts') {
     const list = store.game.pacts;
-    html = `<b>${L(`Active pacts (${list.length})`, `Aktywne pakty (${list.length})`)}</b>${list.map((p) => `<br>• <b>${esc(p.label)}</b>${p.desc ? ` <span class="muted">— ${esc(p.desc)}</span>` : ''}`).join('')}`;
+    html = `<b>${L(`Active pacts (${list.length})`, `Aktywne pakty (${list.length})`)}</b>${list.map((p) => {
+      const pt = pactText(p);
+      return `<br>• <b>${esc(pt.label)}</b>${pt.desc ? ` <span class="muted">— ${esc(pt.desc)}</span>` : ''}`;
+    }).join('')}`;
   } else if (kind === 'boons') {
     const bt = id === 'battle' ? store.game.battles[store.view.facility] : undefined;
     const list = bt ? bt.waveBoons : store.game.waveBoons;
-    const lines = list.map((b) => `<br>• <b>${esc(b.label ?? L('Wave effect', 'Efekt fali'))}</b>: ${esc(formatWaveBoon(b).join(', '))}`);
+    const lines = list.map((b) => `<br>• <b>${esc(boonLabel(b.label))}</b>: ${esc(formatWaveBoon(b).join(', '))}`);
     if (!bt && store.game.extraWaveGoldNext !== 0) {
       const amt = store.game.extraWaveGoldNext;
-      lines.push(`<br>• <b>${L('Wave gold pledge', 'Złoto za utrzymanie fali')}</b>: ${amt > 0 ? '+' : ''}${amt}`);
+      lines.push(`<br>• <b>${L('Wave gold pledge', 'Złoto za utrzymanie fali')}</b>: ${amt > 0 ? '+' : ''}${amt}${coin()}`);
     }
     html = `<b>${bt ? L('Active wave effects', 'Aktywne efekty fali') : L('Queued for next wave', 'Efekty na następną falę')}</b>${lines.join('')}`;
   }

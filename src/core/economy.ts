@@ -2,12 +2,12 @@
 import { L } from '../i18n';
 import { sumPacts } from './battle/setup';
 import { dateOf, monthIndex } from './calendar';
-import { balance, facilityDef, itemDef, machineDef } from './content';
+import { balance, biomeDef, content, facilityDef, itemDef, machineDef } from './content';
 import { seasonEffects } from './season';
 import { log, uid, type Game } from './state';
 import { sumItemStats } from './stats';
 import { townBonus, townSum } from './town';
-import type { FacilityState, Machine, Order, Pact } from './types';
+import type { BiomeId, FacilityState, Machine, Order, Pact } from './types';
 
 export function itemBuyPrice(g: Game, defId: string): number {
   const it = itemDef(defId);
@@ -49,15 +49,69 @@ export function orderPrice(g: Game, machine: string, facility: string): number {
   return Math.max(1, Math.round(price * (1 - Math.max(-0.5, Math.min(0.5, disc)))));
 }
 
+export interface TransferRoute {
+  /** Straight-line distance between the two towns on the region map (0..~1.4). */
+  distance: number;
+  /** Average terrain travel difficulty along the route (1 = paved roads, higher = rougher terrain). */
+  terrain: number;
+  /** Proportionality multiplier applied to base transfer cost and days. */
+  factor: number;
+  /** Ordered biomes crossed from origin to destination. */
+  biomes: BiomeId[];
+}
+
+const ROUTE_SAMPLES = 24;
+
+function biomeAt(x: number, y: number): BiomeId {
+  let best = content.facilities[0];
+  let bestDist = Infinity;
+  for (const f of content.facilities) {
+    const d = Math.hypot(x - f.mapPos[0], y - f.mapPos[1]);
+    if (d < bestDist) { bestDist = d; best = f; }
+  }
+  return best.biome;
+}
+
+/** Distance and terrain difficulty between two towns on the region map. Symmetric in `fromId` and `toId`. */
+export function transferRoute(fromId: string, toId: string): TransferRoute {
+  const from = facilityDef(fromId);
+  const to = facilityDef(toId);
+  const [x1, y1] = from.mapPos;
+  const [x2, y2] = to.mapPos;
+  const distance = Math.hypot(x2 - x1, y2 - y1);
+  if (fromId === toId || distance === 0) {
+    return { distance: 0, terrain: biomeDef(from.biome).travelCost, factor: 0, biomes: [from.biome] };
+  }
+  let terrainSum = 0;
+  const biomes: BiomeId[] = [];
+  for (let i = 0; i < ROUTE_SAMPLES; i++) {
+    const t = (i + 0.5) / ROUTE_SAMPLES;
+    const b = biomeAt(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+    terrainSum += biomeDef(b).travelCost;
+    if (biomes[biomes.length - 1] !== b) biomes.push(b);
+  }
+  const terrain = terrainSum / ROUTE_SAMPLES;
+  const factor = (distance * terrain) / balance().transferRefEffort;
+  return { distance, terrain, factor, biomes };
+}
+
 const freeRoads = (a?: FacilityState, b?: FacilityState, pacts?: Pact[]): boolean =>
   [a, b].some((f) => f && townBonus(f).freeTransfer) || !!(pacts && (sumPacts(pacts).freeTransfer ?? 0) > 0);
-export const transferDays = (from?: FacilityState, to?: FacilityState, pacts?: Pact[]): number => (freeRoads(from, to, pacts) ? 1 : balance().transferDays);
+
+export function transferDays(from?: FacilityState, to?: FacilityState, pacts?: Pact[]): number {
+  if (freeRoads(from, to, pacts)) return 1;
+  const base = balance().transferDays;
+  if (!from || !to || from.id === to.id) return base;
+  return Math.max(1, Math.round(base * transferRoute(from.id, to.id).factor));
+}
 
 export function transferCost(machine: Machine, from?: FacilityState, to?: FacilityState, pacts?: Pact[]): number {
   if (freeRoads(from, to, pacts)) return 0;
   const b = balance();
   const d = machineDef(machine.defId);
-  return Math.round(b.transferGoldPerMachine + d.footprint.w * d.footprint.h * b.transferGoldPerFootprint);
+  const base = b.transferGoldPerMachine + d.footprint.w * d.footprint.h * b.transferGoldPerFootprint;
+  const factor = from && to && from.id !== to.id ? transferRoute(from.id, to.id).factor : 1;
+  return Math.max(1, Math.round(base * factor));
 }
 
 export function machineUnlocked(g: Game, machine: string): boolean {
