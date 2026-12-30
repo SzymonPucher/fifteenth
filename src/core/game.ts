@@ -11,6 +11,7 @@ import { RELIC_SLOTS, type FacilityState } from './types';
 
 export type { Action } from './actions';
 export { dispatch } from './actions';
+export { townUnderAttack } from './flow';
 export { contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderETAs, orderPrice, productionRate, shopPrice, transferCost, transferDays, transferRoute, type TransferRoute } from './economy';
 export { findPlan, knowsPlan, openPlans, planBuildings } from './plans';
 export { findMachine, isBlocker, log, ownedFacilities, uid, type Game, type GameExtras, type Result } from './state';

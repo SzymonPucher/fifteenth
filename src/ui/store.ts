@@ -1,6 +1,7 @@
 // UI store: holds the current run and view state, routes player actions to core, notifies views.
 import { L } from '../i18n';
-import { dispatch, newGame, ownedFacilities, type Action, type Game } from '../core/game';
+import { facilityDef } from '../core/content';
+import { dispatch, newGame, ownedFacilities, townUnderAttack, type Action, type Game } from '../core/game';
 import { score } from '../core/game';
 import { forgetRun, readRun, writeRun } from './saves';
 
@@ -71,6 +72,7 @@ export class Store {
     this.game = game;
     const facility = view.facility ?? (ownedFacilities(game)[0]?.id || game.startFacility);
     this.view = { ...this.view, speed: 1, tab: 'build', showReport: false, showOutcome: false, ...view, facility, selected: null, placing: null, placeAt: null, hover: null, panelFull: false, mapFull: false };
+    this.followWave();
     this.changed();
     return true;
   }
@@ -109,8 +111,15 @@ export class Store {
     }, this.game.phase === 'battle' ? SAVE_AFTER_IN_WAVE : SAVE_AFTER);
   }
 
+  /** During a wave the view stays on the town it has come to. */
+  private followWave(): void {
+    const facility = townUnderAttack(this.game!);
+    if (facility && facility !== this.view.facility) Object.assign(this.view, { facility, selected: null, placing: null, placeAt: null, hover: null });
+  }
+
   act(a: Action, quiet = false): boolean {
     if (!this.game) return false;
+    const townBefore = townUnderAttack(this.game);
     const phaseBefore = this.game.phase;
     const r = dispatch(this.game, a);
     if (r.ok) this.saveSoon();
@@ -132,6 +141,13 @@ export class Store {
       const alive = ownedFacilities(this.game);
       if (alive.length) Object.assign(this.view, { facility: alive[0].id, selected: null, placing: null, placeAt: null });
     }
+    this.followWave();
+    const town = townUnderAttack(this.game);
+    if (town && townBefore && town !== townBefore) {
+      const [was, next] = [facilityDef(townBefore).name, facilityDef(town).name];
+      if (this.game.battles[townBefore].fell) this.toast(L(`${was} fell. The next wave comes to ${next}.`, `${was}: placówka upadła. Następna fala: ${next}.`), 'bad');
+      else this.toast(L(`${was} held. The next wave comes to ${next}.`, `${was}: obrona udana. Następna fala: ${next}.`), 'good');
+    }
     if (a.type !== 'tick') this.changed();
     else this.changedSoon();
     return r.ok;
@@ -143,6 +159,11 @@ export class Store {
   }
 
   set(v: Partial<ViewState>): void {
+    const town = this.game && townUnderAttack(this.game);
+    if (town && v.facility && v.facility !== town) {
+      this.toast(L(`The view stays on ${facilityDef(town).name} until its wave is over`, `Widok zostaje do końca fali tutaj: ${facilityDef(town).name}`));
+      return;
+    }
     // Placing a machine happens on the map, so a full-screen panel steps aside.
     if (v.placing != null) v = { ...v, panelFull: false };
     // Another machine, or none, starts without a chosen spot.

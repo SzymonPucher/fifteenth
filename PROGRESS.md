@@ -93,3 +93,7 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 ## 2026-12-26: the Tally Gun
 - At Szymon's request, an expensive machine that hits harder with every kill until the wave ends: 4,000 gold, 700 damage 1.5 times a second, +10% of the base damage per kill. Only its own kills count, there is no upper limit, and the next wave starts from zero.
 - In `npm run lab -- tally --purpose` it is worth 2 to 3 times its price in small guns against most waves, much like a siege bombard, 6 against healers and 0.2 against shields. The bots know it through `worth.json`; no full bot runs were made with it.
+
+## 2026-12-30: one wave after another
+- The waves of a 15th no longer run at the same time (issue #1). They come in the order of the town tabs; the next begins when the one before is over, and the view stays on the town under attack.
+- Skip ends only the current town's wave. The report, gold and drops still come after the last one.

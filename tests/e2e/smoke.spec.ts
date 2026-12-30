@@ -227,6 +227,46 @@ test('the top bar keeps its lines on a narrow phone with a lot of gold', async (
   expect(await height()).toBeLessThan(100);
 });
 
+test('waves come to one town after another and the view goes with them', async ({ page }, info) => {
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('button.start').first().click();
+  const towns = await page.evaluate(() => {
+    const st = (window as any).fifteenth.store;
+    const g = st.game;
+    g.pendingEvent = null;
+    g.gold = 5000;
+    st.act({ type: 'buyContract', facility: st.view.facility === 'clockwork_foundry' ? 'drowned_harbor' : 'clockwork_foundry' });
+    for (let i = 0; i < 20 && g.phase !== 'battle'; i++) {
+      // Start from the town whose wave comes last.
+      st.set({ facility: Object.values(g.facilities).filter((f: any) => f.owned).map((f: any) => f.id).pop() });
+      st.act(g.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' });
+    }
+    st.set({ speed: 0, showOutcome: false });
+    return Object.keys(g.battles);
+  });
+  expect(towns).toHaveLength(2);
+  const view = () => page.evaluate(() => (window as any).fifteenth.store.view.facility);
+  const tab = (id: string) => page.locator(`#factabs [data-act="fac"][data-id="${id}"]`);
+  expect(await view()).toBe(towns[0]);
+  await expect(tab(towns[0])).toContainText('left');
+  await expect(tab(towns[1])).toContainText('to come');
+  await expect(tab(towns[1])).toBeDisabled();
+  await page.keyboard.press('e');
+  expect(await view()).toBe(towns[0]);
+  await page.screenshot({ path: `test-results/sequence-${info.project.name}.png` });
+  // The first town's last enemy is gone: the view moves on by itself.
+  await page.evaluate((id) => { const st = (window as any).fifteenth.store; Object.assign(st.game.battles[id], { spawns: [], enemies: [] }); st.set({ speed: 1 }); }, towns[0]);
+  // The clock only runs once the map's pictures have loaded.
+  await expect.poll(view, { timeout: 60_000 }).toBe(towns[1]);
+  await expect(tab(towns[0])).toContainText('held');
+  await expect(tab(towns[1])).toContainText('left');
+  await expect(page.locator('#toast')).toContainText('The next wave comes to');
+  await page.evaluate(() => (window as any).fifteenth.store.act({ type: 'finishTown' }));
+  await expect(page.locator('.dialog')).toBeVisible();
+  expect(errs).toEqual([]);
+});
+
 test('machines are sent to the town the main force marches on', async ({ page }, info) => {
   const errs = await errorsOf(page);
   await page.goto('/');

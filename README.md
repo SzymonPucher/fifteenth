@@ -16,11 +16,13 @@ On Windows the native Rollup binary can be blocked; package.json overrides Rollu
 
 ## Keys
 
-Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
+Space next delivery / pause · Enter skip to the 15th · N one day · P place next machine · Q / E switch facility (between waves) · 0–4 battle speed · Esc cancel · Delete sell · 1–6 answer an event · mouse wheel zoom · drag to pan
 
 On a touch screen one finger drags the map and two fingers zoom it (`src/render/gestures.ts`). While placing a machine, a tap brings the map closer and only shows the machine there. The arrows around it move it (hold one to keep moving) and Confirm at the bottom places it. `src/ui/placing.ts`
 
 Machines from the depot can be placed during a wave too, also while it is paused. They fight at once (`joinBattle` in `src/core/battle/setup.ts`), and a road machine may take the place of a smashed one. Moving, selling and changing items stay between waves.
+
+With several towns the waves of a 15th come one after another, in the order of the town tabs (`stepBattles` in `src/core/flow.ts`). The view stays on the town under attack and moves on by itself, and Skip ends only that town's wave. The report comes after the last one.
 
 ## Checks
 
