@@ -145,16 +145,24 @@ function startWaves(g: Game): void {
   log(g, `${L('The 15th', 'Piętnasty')}: ${L('', 'nadchodzi ')}${count(Object.keys(g.battles).length, 'wave incoming', 'waves incoming', 'fala', 'fale', 'fal')}.`, 'bad');
 }
 
+/** The town whose wave is running. The waves of a 15th come one after another; the other towns wait or are done. */
+export function townUnderAttack(g: Game): string | undefined {
+  return g.phase === 'battle' ? Object.keys(g.battles).find((id) => !g.battles[id].done) : undefined;
+}
+
 export function stepBattles(g: Game, n: number): void {
+  let id = townUnderAttack(g);
   for (let i = 0; i < n && g.phase === 'battle'; i++) {
-    let allDone = true;
-    for (const id of Object.keys(g.battles)) {
-      const bt = g.battles[id];
-      if (!bt.done) stepBattle(bt, g.rng);
-      if (!bt.done) allDone = false;
-    }
-    if (allDone) resolveWaves(g);
+    if (id) stepBattle(g.battles[id], g.rng);
+    if (!id || g.battles[id].done) id = townUnderAttack(g);
+    if (!id) resolveWaves(g);
   }
+}
+
+/** Run the current town's wave to its end. The next town's wave, if there is one, has not begun yet. */
+export function finishTown(g: Game): void {
+  const id = townUnderAttack(g);
+  while (g.phase === 'battle' && townUnderAttack(g) === id) stepBattles(g, 1);
 }
 
 /** Share of a wall's damage made good after the wave: by its own masons, or by a crane that still stands near it. */

@@ -7,7 +7,7 @@ import { balance, facilityDef, itemDef, machineDef } from './content';
 import { joinBattle } from './battle/setup';
 import { applySpeedup, contractPrice, itemBuyPrice, itemSellPrice, machineUnlocked, orderPrice, shopPrice, transferCost, transferDays } from './economy';
 import { applyEventOption, canFireEvent, rollEvent } from './events';
-import { processDay, stepBattles } from './flow';
+import { processDay, finishTown, stepBattles } from './flow';
 import { checkPlacement } from './placement';
 import { rand } from './rng';
 import { fail, findMachine, isBlocker, log, OK, uid, type Game, type Result } from './state';
@@ -20,6 +20,7 @@ export type Action =
   | { type: 'advanceToDelivery' }
   | { type: 'advanceToWave' }
   | { type: 'tick'; n: number }
+  | { type: 'finishTown' }
   | { type: 'finishBattle' }
   | { type: 'order'; shop: number; machine: string; facility: string }
   | { type: 'cancelOrder'; shop: number; order: number }
@@ -114,6 +115,13 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
     const blocked = duringWave(g);
     if (blocked) return blocked;
     stepBattles(g, a.n);
+    return OK;
+  },
+
+  finishTown(g) {
+    const blocked = duringWave(g);
+    if (blocked) return blocked;
+    finishTown(g);
     return OK;
   },
 

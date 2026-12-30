@@ -4,7 +4,7 @@ import { earn } from '../src/core/battle/damage';
 import type { Battle } from '../src/core/battle/model';
 import { dayIndexOf, isBossMonth } from '../src/core/calendar';
 import { balance, enemyDef } from '../src/core/content';
-import { contractPrice, dispatch, newGame, transferCost, transferDays, transferRoute, type Game } from '../src/core/game';
+import { contractPrice, dispatch, newGame, transferCost, transferDays, transferRoute, townUnderAttack, type Game } from '../src/core/game';
 import { candidateSpots } from '../src/core/placement';
 import { makeRng } from '../src/core/rng';
 import { enemyCost, pickTarget, planWave } from '../src/core/waves';
@@ -71,6 +71,45 @@ describe('main force', () => {
     expect(bosses('main')).toBe(bosses());
     expect(bosses('main')).toBeGreaterThan(0);
     expect(bosses('raid')).toBe(0);
+  });
+});
+
+describe('the waves of a 15th', () => {
+  const onThe15th = (): Game => {
+    const g = twoTowns();
+    for (let i = 0; i < 50 && g.phase !== 'battle'; i++) dispatch(g, g.pendingEvent ? { type: 'chooseEvent', option: 0 } : { type: 'advanceToWave' });
+    expect(Object.keys(g.battles).sort()).toEqual([HOME, OTHER].sort());
+    return g;
+  };
+
+  it('come one after another: the second town waits until the first is done', () => {
+    const g = onThe15th();
+    const [first, second] = Object.keys(g.battles);
+    expect(townUnderAttack(g)).toBe(first);
+    dispatch(g, { type: 'tick', n: 50 });
+    expect([g.battles[first].tick, g.battles[second].tick]).toEqual([50, 0]);
+    // Nobody is left in the first town, so its wave ends on the next step and the other one begins.
+    Object.assign(g.battles[first], { spawns: [], enemies: [] });
+    dispatch(g, { type: 'tick', n: 11 });
+    expect(g.battles[first].done).toBe(true);
+    expect(townUnderAttack(g)).toBe(second);
+    expect([g.battles[first].tick, g.battles[second].tick]).toEqual([51, 10]);
+  });
+
+  it('can be skipped one town at a time, and are reported together after the last, even if the first town fell', () => {
+    const g = onThe15th();
+    const [first, second] = Object.keys(g.battles);
+    // Nobody defends the first town.
+    g.battles[first].machines = [];
+    dispatch(g, { type: 'finishTown' });
+    expect(g.phase).toBe('battle');
+    expect(g.battles[first].fell).toBe(true);
+    expect([townUnderAttack(g), g.battles[second].tick]).toEqual([second, 0]);
+    Object.assign(g.battles[second], { spawns: [], enemies: [] });
+    dispatch(g, { type: 'finishTown' });
+    expect(g.phase).toBe('planning');
+    expect(townUnderAttack(g)).toBeUndefined();
+    expect(g.lastReports.map((r) => [r.facilityId, r.fell])).toEqual([[first, true], [second, false]]);
   });
 });
 

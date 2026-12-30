@@ -3,7 +3,7 @@ import { L, count } from '../i18n';
 import { Word } from '../i18n/words';
 import { dateOf, fifteenth, formatDate, nextWaveDay, seasonOf } from '../core/calendar';
 import { enemyDef, facilityDef, machineDef } from '../core/content';
-import { score, type Game } from '../core/game';
+import { score, townUnderAttack, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
 import { fullscreenButton } from './fullscreen';
 import { placingMachine, renderPlaceBar, touchOnly } from './placing';
@@ -37,13 +37,14 @@ export function renderHud(g: Game): void {
 
 export function renderFacTabs(g: Game): void {
   const list = Object.values(g.facilities).filter((f) => f.owned);
+  const front = townUnderAttack(g);
   put($('factabs'), list.map((fs) => {
     const bt = g.battles[fs.id];
     const left = bt ? bt.enemies.filter((e) => e.alive).length + bt.spawns.length : 0;
     const waiting = fs.machines.filter((m) => !m.pos).length;
-    return `<button class="ftab ${store.view.facility === fs.id ? 'on' : ''}" data-act="fac" data-id="${fs.id}" ${fs.alive ? '' : 'disabled style="opacity:.4;text-decoration:line-through"'}>
-      <span class="dot ${bt && !bt.done ? 'war' : ''}" style="${fs.alive ? '' : 'background:#555'}"></span>${esc(facilityDef(fs.id).name)}
-      ${bt && !bt.done ? `<span class="hud-sub">${L(`${left} left`, `zostało ${left}`)}</span>` : ''}${!bt && fs.alive && g.target === fs.id ? `<span class="tag warn" title="${L('The main force marches here this month', 'W tym miesiącu idą tu główne siły')}">⚔ ${L('main force', 'główne siły')}</span>` : ''}${waiting ? `<span class="tag warn">${L(`${waiting} to place`, `do postawienia: ${waiting}`)}</span>` : ''}</button>`;
+    return `<button class="ftab ${store.view.facility === fs.id ? 'on' : ''}" data-act="fac" data-id="${fs.id}" ${!fs.alive ? 'disabled style="opacity:.4;text-decoration:line-through"' : front && fs.id !== front ? 'disabled style="opacity:.6"' : ''}>
+      <span class="dot ${fs.id === front ? 'war' : ''}" style="${fs.alive && !bt?.fell ? '' : 'background:#555'}"></span>${esc(facilityDef(fs.id).name)}
+      ${bt ? `<span class="hud-sub">${fs.id === front ? L(`${left} left`, `zostało ${left}`) : bt.fell ? L('fell', 'upadła') : bt.done ? L('held', 'obroniona') : L(`${left} to come`, `nadejdzie ${left}`)}</span>` : ''}${!bt && fs.alive && g.target === fs.id ? `<span class="tag warn" title="${L('The main force marches here this month', 'W tym miesiącu idą tu główne siły')}">⚔ ${L('main force', 'główne siły')}</span>` : ''}${waiting ? `<span class="tag warn">${L(`${waiting} to place`, `do postawienia: ${waiting}`)}</span>` : ''}</button>`;
   }).join('') + `<button class="ftab" data-act="tab" data-v="contracts">+ ${L('Contract', 'Kontrakt')}</button>`);
 }
 

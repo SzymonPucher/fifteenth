@@ -103,7 +103,7 @@ export function onClick(ev: MouseEvent): void {
   if (!g) return;
   switch (act) {
     case 'speed': store.set({ speed: Number(t.dataset.v) }); break;
-    case 'skip': store.act({ type: 'finishBattle' }); break;
+    case 'skip': store.act({ type: 'finishTown' }); break;
     case 'day': store.act({ type: 'advance', days: 1 }); break;
     case 'delivery': store.act({ type: 'advanceToDelivery' }); break;
     case 'towave': toWave(); break;
