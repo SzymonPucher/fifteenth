@@ -84,7 +84,7 @@ const byHand = content.enemies.filter((e) => !rows.has(e.id));
 content.enemies = [...byHand, ...[...rows.values()].map((r) => r.def)];
 reindex();
 for (const { def } of rows.values()) {
-  const cost = enemyCost(def);
+  const cost = enemyCost(def, true);
   const own = def as Partial<EnemyDef>;
   own.dropChance ??= tidy(Math.min(0.85, Math.max(0.06, round(-0.05 + 0.165 * Math.log(cost), 0.01))));
   own.dropTier ??= cost < 4 ? 0 : cost < 20 ? 1 : cost < 95 ? 2 : 3;

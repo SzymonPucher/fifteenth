@@ -377,7 +377,32 @@
   "enemy_walking_confessional": "enemy_walking_confessional.webp",
   "enemy_weaver_beetle": "enemy_weaver_beetle.webp",
   "enemy_worm_crown": "enemy_worm_crown.webp",
-  "enemy_yellow_door": "enemy_yellow_door.webp"
+  "enemy_yellow_door": "enemy_yellow_door.webp",
+  "enemy_arson_hydrant": "enemy_arson_hydrant.webp",
+  "enemy_bookcase_gorilla": "enemy_bookcase_gorilla.webp",
+  "enemy_bottle_dachshund": "enemy_bottle_dachshund.webp",
+  "enemy_bottle_postman": "enemy_bottle_postman.webp",
+  "enemy_can_hen": "enemy_can_hen.webp",
+  "enemy_candelabra_deer": "enemy_candelabra_deer.webp",
+  "enemy_chairlift_goat": "enemy_chairlift_goat.webp",
+  "enemy_crane_tortoise": "enemy_crane_tortoise.webp",
+  "enemy_crown_jelly": "enemy_crown_jelly.webp",
+  "enemy_hearse_horse": "enemy_hearse_horse.webp",
+  "enemy_hopping_hymnal": "enemy_hopping_hymnal.webp",
+  "enemy_key_scorpion": "enemy_key_scorpion.webp",
+  "enemy_marshmallow_lancer": "enemy_marshmallow_lancer.webp",
+  "enemy_mower_lizard": "enemy_mower_lizard.webp",
+  "enemy_parachute_hedgehog": "enemy_parachute_hedgehog.webp",
+  "enemy_sarcophagus_croc": "enemy_sarcophagus_croc.webp",
+  "enemy_sawfish_logger": "enemy_sawfish_logger.webp",
+  "enemy_shovel_flamingo": "enemy_shovel_flamingo.webp",
+  "enemy_sleeping_bag_slug": "enemy_sleeping_bag_slug.webp",
+  "enemy_stamp_kangaroo": "enemy_stamp_kangaroo.webp",
+  "enemy_stapler_pup": "enemy_stapler_pup.webp",
+  "enemy_toaster_terrier": "enemy_toaster_terrier.webp",
+  "enemy_urn_duck": "enemy_urn_duck.webp",
+  "enemy_vane_rooster": "enemy_vane_rooster.webp",
+  "enemy_wheelbarrow_mole": "enemy_wheelbarrow_mole.webp"
  },
  "sheets": {
   "orc_raider": {
@@ -2889,6 +2914,256 @@
    "scale": 1.044,
    "originY": 0.8331,
    "top": 0.716
+  },
+  "arson_hydrant": {
+   "file": "enemysheet_arson_hydrant.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.214,
+   "originY": 0.7006,
+   "top": 0.443
+  },
+  "bookcase_gorilla": {
+   "file": "enemysheet_bookcase_gorilla.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.154,
+   "originY": 0.7672,
+   "top": 0.556
+  },
+  "bottle_dachshund": {
+   "file": "enemysheet_bottle_dachshund.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.179,
+   "originY": 0.6944,
+   "top": 0.413
+  },
+  "bottle_postman": {
+   "file": "enemysheet_bottle_postman.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.884,
+   "originY": 0.8752,
+   "top": 0.766
+  },
+  "can_hen": {
+   "file": "enemysheet_can_hen.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.102,
+   "originY": 0.7147,
+   "top": 0.504
+  },
+  "candelabra_deer": {
+   "file": "enemysheet_candelabra_deer.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.496,
+   "originY": 0.7972,
+   "top": 0.578
+  },
+  "chairlift_goat": {
+   "file": "enemysheet_chairlift_goat.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 0,
+   "dirs": 8,
+   "scale": 1.16,
+   "originY": 0.8161,
+   "top": 0.738
+  },
+  "crane_tortoise": {
+   "file": "enemysheet_crane_tortoise.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.091,
+   "originY": 0.7732,
+   "top": 0.597
+  },
+  "crown_jelly": {
+   "file": "enemysheet_crown_jelly.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 0,
+   "dirs": 8,
+   "scale": 0.888,
+   "originY": 0.8988,
+   "top": 0.832
+  },
+  "hearse_horse": {
+   "file": "enemysheet_hearse_horse.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.096,
+   "originY": 0.8061,
+   "top": 0.611
+  },
+  "hopping_hymnal": {
+   "file": "enemysheet_hopping_hymnal.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.859,
+   "originY": 0.7278,
+   "top": 0.482
+  },
+  "key_scorpion": {
+   "file": "enemysheet_key_scorpion.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.943,
+   "originY": 0.7472,
+   "top": 0.591
+  },
+  "marshmallow_lancer": {
+   "file": "enemysheet_marshmallow_lancer.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.313,
+   "originY": 0.7475,
+   "top": 0.486
+  },
+  "mower_lizard": {
+   "file": "enemysheet_mower_lizard.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.044,
+   "originY": 0.6443,
+   "top": 0.363
+  },
+  "parachute_hedgehog": {
+   "file": "enemysheet_parachute_hedgehog.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 0,
+   "dirs": 8,
+   "scale": 0.848,
+   "originY": 0.9025,
+   "top": 0.832
+  },
+  "sarcophagus_croc": {
+   "file": "enemysheet_sarcophagus_croc.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.23,
+   "originY": 0.643,
+   "top": 0.311
+  },
+  "sawfish_logger": {
+   "file": "enemysheet_sawfish_logger.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.177,
+   "originY": 0.8341,
+   "top": 0.557
+  },
+  "shovel_flamingo": {
+   "file": "enemysheet_shovel_flamingo.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.332,
+   "originY": 0.8026,
+   "top": 0.584
+  },
+  "sleeping_bag_slug": {
+   "file": "enemysheet_sleeping_bag_slug.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.427,
+   "originY": 0.6906,
+   "top": 0.355
+  },
+  "stamp_kangaroo": {
+   "file": "enemysheet_stamp_kangaroo.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.098,
+   "originY": 0.854,
+   "top": 0.627
+  },
+  "stapler_pup": {
+   "file": "enemysheet_stapler_pup.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.035,
+   "originY": 0.6784,
+   "top": 0.44
+  },
+  "toaster_terrier": {
+   "file": "enemysheet_toaster_terrier.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.834,
+   "originY": 0.7877,
+   "top": 0.643
+  },
+  "urn_duck": {
+   "file": "enemysheet_urn_duck.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 0.875,
+   "originY": 0.8571,
+   "top": 0.709
+  },
+  "vane_rooster": {
+   "file": "enemysheet_vane_rooster.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.158,
+   "originY": 0.8821,
+   "top": 0.663
+  },
+  "wheelbarrow_mole": {
+   "file": "enemysheet_wheelbarrow_mole.webp",
+   "cell": 128,
+   "walk": 8,
+   "attack": 8,
+   "dirs": 8,
+   "scale": 1.103,
+   "originY": 0.6892,
+   "top": 0.502
   }
  }
 }

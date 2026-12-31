@@ -146,14 +146,12 @@ for (const e of content.enemies) {
   if (!enemyArt.final[`enemy_${e.id}`] || !existsSync(new URL(enemyArt.final[`enemy_${e.id}`], PUBLIC))) err(`enemy ${e.id}: no portrait`);
 }
 const comesTo = new Map<string, number>();
-// The twelve oldest enemies used to be everywhere
-const OLDEST = content.enemies.slice(0, 12).map((e) => e.id);
 for (const f of content.facilities) for (const id of new Set(f.enemies)) comesTo.set(id, (comesTo.get(id) ?? 0) + 1);
-for (const id of OLDEST) if ((comesTo.get(id) ?? 0) > 3) err(`enemy ${id}: comes to ${comesTo.get(id)} towns, at most 3`);
+for (const [id, n] of comesTo) if (n > 3) err(`enemy ${id}: comes to ${n} towns, at most 3`);
 for (const f of content.facilities) {
   const kinds = new Set(f.enemies);
   const shared = [...kinds].filter((id) => comesTo.get(id)! > 1);
-  if (kinds.size < 27 || kinds.size > 30) err(`facility ${f.id}: ${kinds.size} kinds of enemies, expected 27 to 30`);
+  if (kinds.size !== 30) err(`facility ${f.id}: ${kinds.size} kinds of enemies, expected 30`);
   if (shared.length > 7) err(`facility ${f.id}: shares ${shared.length} enemies with other towns, at most 7`);
   if (!f.trait) err(`facility ${f.id}: nothing said about what its attackers have in common`);
   if (!existsSync(new URL(`maps/${f.id}_small.webp`, PUBLIC))) err(`facility ${f.id}: no small picture, run art/maps/previews.py`);

@@ -843,3 +843,123 @@ def magma_hippo():
         for i, b in enumerate(bubbles):
             r.pose(b, loc=(0, 0, .031*sin(2*p+i/6)), scale=.78+.28*cos(2*p+i/6))
     return r, pose
+
+
+def toaster_terrier():
+    r = model(.23, .38, .24)
+    trot = quadruped(r, B, .19, .13, .2, .055, WOOD, WHITE)
+    r.box(B, (-.04, 0, .15), (.52, .34, .32), '#c3d0dd', bevel=.08, metal=1)
+    r.box(B, (-.04, 0, .02), (.54, .36, .06), IRON)
+    for s in S:
+        r.box(B, (-.04, s*.075, .313), (.38, .065, .02), HOT, glow=1.6, outline=False)
+    r.box(B, (-.32, .1, .16), (.05, .06, .05), RED)
+    toast = [r.bone('toast'+str(s), B, (-.04, s*.075, .3)) for s in S]
+    for t in toast:
+        r.box(t, (0, 0, .03), (.31, .06, .27), '#b86a2c', bevel=.03)
+        r.box(t, (0, 0, .035), (.24, .068, .19), '#f4c777', bevel=.02, outline=False)
+    head = r.bone('head', B, (.27, 0, .24))
+    r.ball(head, (.03, 0, .06), (.17, .16, .16), WOOD)
+    r.ball(head, (.18, 0, .01), (.13, .1, .085), WHITE)
+    r.ball(head, (.3, 0, .045), .05, INK)
+    eyes(r, head, .14, .08, .13, .05, WHITE)
+    for s in S:
+        r.cone(head, (0, s*.1, .16), (.02, s*.15, .34), .075, .012, '#a4622e')
+    tail = r.bone('tail', B, (-.3, 0, .22))
+    r.path(tail, [O, (-.12, 0, .06), (-.16, 0, .2)], .035, .02, INK)
+    r.box(tail, (-.16, 0, .24), (.08, .1, .07), WHITE)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        trot(p, 30)
+        r.pose('base')
+        r.pose(B, (3*sin(p), 7*min(0, k), 0), (0, 0, .03*abs(sin(p))-.04*max(0, -k)))
+        for i, t in enumerate(toast):
+            r.pose(t, loc=(0, 0, .05+.045*sin(2*p+i/2) if not attack else -.05*max(0, -k)+.27*max(0, k)))
+        r.pose(head, (0, 6*sin(2*p)-14*k, 0))
+        r.pose(tail, (28*sin(2*p), 0, 0))
+    return r, pose
+
+
+def marshmallow_lancer():
+    r = model(.2, .3, .28)
+    r.lathe(B, [(.22, 0), (.28, .04), (.265, .32), (.285, .6), (.22, .66), (.02, .67)], WHITE)
+    r.lathe(B, [(.292, .57), (.295, .61), (.23, .68), (.02, .69)], '#a85c25')
+    for i in range(7):
+        r.ball(B, (.285*cos(i/7), .285*sin(i/7), .575-.03*(i % 2)), (.045, .06, .06), '#c87b34', outline=False)
+    fire = r.bone('fire', B, (-.02, 0, .67))
+    for x, y, h, c in ((0, 0, .3, FIRE), (.08, .08, .19, '#ff7a1c'), (-.08, -.07, .2, FIRE)):
+        r.cone(fire, (x, y, -.02), (x-.05, y, h), .105, .004, c, glow=1.2)
+    r.cone(fire, (.05, -.03, 0), (.02, -.03, .16), .065, .004, HOT, glow=1.6)
+    eyes(r, B, .255, .1, .4, .06, INK, None)
+    for s in S:
+        r.ball(B, (.308, s*.1, .425), .018, WHITE, glow=1, outline=False)
+        r.cone(B, (.285, s*.045, .465), (.26, s*.16, .52), .02, .02, INK, outline=False)
+        r.ball(B, (.235, s*.16, .31), (.03, .045, .03), PINK, outline=False)
+    mouth(r, B, (.265, 0, .28), .05, .025)
+    feet = pair(r, 'foot', 0, .13, .06, 'root')
+    for f in feet:
+        r.cone(f, O, (0, 0, .16), .055, .06, STEEL)
+        r.ball(f, (.04, 0, -.01), (.13, .09, .06), STEEL, metal=1)
+    arm = r.bone('lance', B, (.05, -.32, .2))
+    r.ball(arm, O, .085, WHITE)
+    r.cone(arm, (-.3, 0, -.04), (.55, 0, .07), .034, .028, '#c08a52')
+    r.cone(arm, (.53, 0, .068), (.71, 0, .09), .06, .003, '#ff8a2a', glow=1.3)
+    r.cone(arm, (.06, 0, .01), (.13, 0, .018), .13, .06, STEEL, metal=1)
+    shield = r.bone('shield', B, (.1, .33, .2))
+    r.box(shield, O, (.24, .05, .26), '#d99a4e', bevel=.03)
+    r.box(shield, (0, .03, 0), (.05, .02, .24), RED)
+    r.box(shield, (0, .03, 0), (.22, .02, .05), RED)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose('base')
+        waddle(r, B, feet, p, .8*k, roll=8)
+        r.pose(fire, (9*sin(2*p), -8+7*cos(p), 0), scale=(1+.08*sin(2*p), 1, 1+.16*sin(3*p)))
+        r.pose(arm, (0, -6+4*sin(2*p)*(1-abs(k))+6*k, 0), (.17*k, 0, 0))
+        r.pose(shield, (6*sin(p), 0, 0))
+    return r, pose
+
+
+def arson_hydrant():
+    r = model(.17, .32, .3)
+    r.lathe(B, [(.29, 0), (.29, .06), (.21, .08), (.2, .44), (.27, .46), (.27, .52), (.2, .62), (.1, .69), (.03, .7)], RED)
+    r.lathe(B, [(.06, 0), (.065, .09), (.02, .1)], HOT, (0, 0, .69), n=6, smooth=False)
+    r.ring(B, (0, 0, .15), .205, .02, '#ff8a80')
+    for i in range(8):
+        r.ball(B, (.27*cos(i/8), .27*sin(i/8), .53), .03, STEEL)
+    r.cone(B, (.15, 0, .25), (.36, 0, .25), .135, .135, '#a31e26')
+    r.ring(B, (.36, 0, .25), .125, .03, STEEL, (0, 90, 0))
+    r.ball(B, (.37, 0, .25), (.03, .105, .105), HOT, glow=1.8, outline=False)
+    eyes(r, B, .21, .1, .43, .075, WHITE)
+    for s in S:
+        r.cone(B, (.27, s*.03, .48), (.25, s*.19, .55), .028, .028, INK)
+    arms = pair(r, 'cap', 0, .2, .3)
+    for s, a in zip(S, arms):
+        r.cone(a, O, (0, s*.13, 0), .09, .09, '#a31e26')
+        r.cone(a, (0, s*.13, 0), (0, s*.22, 0), .13, .13, STEEL, seg=6, metal=1)
+        r.ring(a, (0, s*.24, -.07), .055, .017, IRON, (0, 90, 0))
+    feet = pair(r, 'foot', 0, .14, .06, 'root')
+    for f in feet:
+        r.cone(f, O, (0, 0, .13), .08, .08, IRON)
+        r.box(f, (.05, 0, -.015), (.28, .17, .09), IRON, bevel=.03)
+    jet = r.bone('jet', B, (.37, 0, .25))
+    r.cone(jet, O, (.2, 0, .02), .1, .13, HOT, glow=1.7)
+    r.cone(jet, (.12, 0, .01), (.42, 0, .07), .14, .01, FIRE, glow=1.3)
+    r.cone(jet, (.1, .05, .04), (.3, .08, .17), .07, .006, FIRE, glow=1.3)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose('base')
+        waddle(r, B, feet, p, .8*k, roll=8)
+        f = .34+.1*sin(3*p)
+        r.pose(jet, (0, 4*sin(2*p), 6*sin(3*p)), scale=(max(.05, f*(1-max(0, -k))+.8*max(0, k)), .7+.3*max(0, k), .7+.3*max(0, k)))
+        for s, a in zip(S, arms):
+            r.pose(a, (0, 360*p*s, 0))
+    return r, pose
+
+
+ENEMIES.update({
+    'toaster_terrier': (toaster_terrier, 128, 1.6, True),
+    'marshmallow_lancer': (marshmallow_lancer, 128, 1.6, True),
+    'arson_hydrant': (arson_hydrant, 128, 1.6, True),
+})

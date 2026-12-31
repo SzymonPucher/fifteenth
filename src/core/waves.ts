@@ -31,19 +31,20 @@ export interface WavePlan {
   label: string;
 }
 
-/** Threat cost of one enemy in budget units (before HP scaling). A slow one costs less: the guns have longer to shoot at it. */
-export function enemyCost(def: EnemyDef): number {
-  let c = (def.hp * (1 + def.armor) * (0.35 + 0.31 * def.speed)) / 10;
+/** Threat cost of one enemy in budget units (before HP scaling). A slow one costs less: the guns have longer to shoot at it.
+ * `reward` gives what it is worth in gold and loot instead: that stayed as it was when the budgets of the waves were tuned. */
+export function enemyCost(def: EnemyDef, reward = false): number {
+  let c = (def.hp * (1 + def.armor) * (reward ? 0.55 + 0.22 * def.speed : 0.35 + 0.31 * def.speed)) / 10;
   if (def.flying) c *= 1.3;
   if (def.abilities.includes('spillCorpses')) c += 20;
   if (def.abilities.includes('choirHeal')) c *= 1.3;
   if (def.abilities.includes('dodge')) c *= 1.15;
   if (def.abilities.includes('hasteAura')) c *= 1.4;
-  for (const a of def.abilities) c *= (ODD_COST[a]?.(def) ?? 1) ** ODD_WEIGHT;
+  for (const a of def.abilities) c *= (ODD_COST[a]?.(def) ?? 1) ** (reward ? 1 : ODD_WEIGHT);
   if (def.takes) c /= DAMAGE_MIX.reduce((sum, [type, share]) => sum + share * (def.takes![type] ?? 1), 0);
   // Whoever it carries has to be fought as well.
   if (def.spawn && def.spawn !== def.id) {
-    const one = enemyCost(enemyDef(def.spawn));
+    const one = enemyCost(enemyDef(def.spawn), reward);
     if (def.abilities.includes('spill')) c += one * oddNum(def, 'count') * 0.9;
     if (def.abilities.includes('brood')) c += one * oddNum(def, 'broodMax') * 0.6;
   }

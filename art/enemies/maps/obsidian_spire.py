@@ -1307,3 +1307,141 @@ def calendar_cyclops():
             q = (p + i / 3) % 1
             r.pose(b, (150 * q, 40 * sin(q), 210 * q), (-.36 * q, .08 * sin(q), .24 * sin(q / 2)), max(.02, min(1, 5 * q, 5 * (1 - q))))
     return r, pose
+
+
+def stamp_kangaroo():
+    r = model(0, .27, .25)
+    r.box(B, (0, 0, .05), (.42, .5, .1), RED, bevel=.015)
+    r.box(B, (0, 0, .15), (.46, .54, .1), '#c98a4e', bevel=.02)
+    r.lathe(B, [(.07, 0), (.045, .06), (.045, .12), (.075, .17), (.03, .2)], '#8a4a24', (0, 0, .19))
+    roo = r.bone('roo', B, (0, 0, .4))
+    r.ball(roo, (-.03, 0, .13), (.17, .165, .23), ORANGE)
+    r.ball(roo, (.07, 0, .1), (.11, .13, .17), CREAM)
+    r.box(roo, (.17, 0, .13), (.02, .17, .16), WHITE, (0, 12, 8))
+    r.box(roo, (.185, .02, .12), (.02, .15, .14), PAPER, (0, 12, -8))
+    r.ball(roo, (.14, 0, .04), (.09, .13, .08), '#d9601a')
+    head = r.bone('head', roo, (.03, 0, .37))
+    r.ball(head, (.02, 0, .05), (.13, .11, .11), ORANGE)
+    r.cone(head, (.08, 0, .03), (.24, 0, -.01), .085, .055, CREAM)
+    r.ball(head, (.25, 0, .01), .04, INK)
+    eyes(r, head, .1, .08, .09, .048, WHITE)
+    ears = pair(r, 'ear', -.03, .065, .13, head)
+    for s, e in zip(S, ears):
+        r.ball(e, (0, s*.02, .12), (.045, .06, .15), ORANGE)
+        r.ball(e, (.03, s*.02, .12), (.025, .035, .1), PINK, outline=False)
+    tail = r.bone('tail', roo, (-.14, 0, .02))
+    r.path(tail, [O, (-.15, 0, -.04), (-.28, 0, .03), (-.35, 0, .15)], .08, .025, ORANGE)
+    for s in S:
+        r.limb(roo, (.02, s*.13, .03), (.12, s*.13, -.07), .085, .06, ORANGE)
+        r.ball(roo, (.13, s*.12, -.12), (.15, .055, .04), '#d9601a')
+        r.limb(roo, (.06, s*.14, .24), (.17, s*.1, .2), .04, .035, ORANGE)
+        r.limb(roo, (.17, s*.1, .2), (.18, s*.06, .27), .035, .03, ORANGE)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        if attack:
+            r.pose(B, (0, -8*max(0, -k), 0), (.09*k, 0, .2*max(0, -k)), (1+.08*max(0, k), 1+.08*max(0, k), 1-.12*max(0, k)))
+        else:
+            hop(r, B, p, .2)
+        r.pose(roo, (0, 6*sin(p, -.1), 0), (0, 0, .02*sin(p)-.05*max(0, k)))
+        r.pose(head, (0, -9*sin(p, -.1)+14*k, 0))
+        for s, e in zip(S, ears):
+            r.pose(e, (-s*(9+12*sin(p, -.15)), -14*sin(p, -.2), 0))
+        r.pose(tail, (0, 20*sin(p, -.15), 0))
+    return r, pose
+
+
+def key_scorpion():
+    r = model(.2, .42, .34)
+    step = scuttle(r, B, 3, .19, .33, .17, '#7a43b0', .036)
+    r.ball(B, (.02, 0, .04), (.27, .19, .12), VIOLET)
+    for i in range(3):
+        r.ball(B, (-.12+.12*i, 0, .1), (.055, .17-.02*abs(i-1), .08), '#7a43b0')
+    eyes(r, B, .25, .075, .12, .06, FLAME, INK)
+    mouth(r, B, (.285, 0, .025), .05, .022)
+    tail = r.bone('tail', B, (-.22, 0, .08))
+    r.path(tail, [O, (-.17, 0, .12), (-.2, 0, .3), (-.1, 0, .45)], .09, .06, VIOLET)
+    for x, z in ((-.17, .12), (-.2, .3)):
+        r.ball(tail, (x, 0, z), .105, '#7a43b0')
+    k0 = r.bone('key', tail, (-.08, 0, .48))
+    r.ring(k0, (0, 0, .06), .125, .045, GOLD, (90, 0, 90))
+    r.cone(k0, (.02, 0, .03), (.52, 0, -.08), .045, .04, GOLD)
+    r.box(k0, (.47, 0, -.16), (.075, .055, .18), GOLD)
+    r.box(k0, (.34, 0, -.12), (.07, .055, .15), GOLD)
+    claws = pair(r, 'claw', .18, .17, .03)
+    shackles = []
+    for s, c in zip(S, claws):
+        r.limb(c, O, (.12, s*.14, .02), .05, .045, VIOLET)
+        r.box(c, (.24, s*.16, .02), (.2, .2, .17), BRASS, bevel=.03)
+        r.ball(c, (.345, s*.16, .03), (.015, .035, .035), INK, outline=False)
+        r.box(c, (.345, s*.16, -.01), (.015, .025, .06), INK, outline=False, bevel=0)
+        h = r.bone('shackle'+str(s), c, (.24, s*.16, .1))
+        r.path(h, [(0, -.065, 0), (0, -.065, .08), (0, 0, .13), (0, .065, .08), (0, .065, .02)], .026, .026, STEEL)
+        shackles.append(h)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        step(p)
+        r.pose(B, (3*sin(2*p), 0, 0), (.05*k, 0, .018*abs(sin(2*p))))
+        r.pose(tail, (0, 5*sin(p)*(1-abs(k))+15*k, 7*sin(p, -.1)*(1-abs(k))))
+        r.pose(k0, (70*k, 6*sin(p, -.15), 0))
+        for s, c, h in zip(S, claws, shackles):
+            r.pose(c, (0, 5*sin(p, s*.25), s*9*sin(p, s*.2)))
+            r.pose(h, (0, 0, 0), (0, 0, .03+.03*sin(2*p, s*.25)))
+    return r, pose
+
+
+def bookcase_gorilla():
+    r = model(.27, .4, .36)
+    fur, wood = '#4a4f78', '#a8622f'
+    torso = r.bone('torso', B, (-.03, 0, .06), (0, 12, 0))
+    r.box(torso, (0, 0, .22), (.26, .6, .54), wood, bevel=.03)
+    r.box(torso, (.115, 0, .22), (.05, .53, .47), '#5a3020', outline=False)
+    for z in (0, .22, .45):
+        r.box(torso, (.12, 0, z), (.09, .58, .035), '#d18a4a')
+    books = []
+    for row, z in enumerate((.02, .24)):
+        for i in range(6):
+            b = r.bone(f'book{row}{i}', torso, (.12, -.215+.086*i, z))
+            h = .13+.045*((i*3+row*2) % 3)/2
+            r.box(b, (0, 0, h/2), (.1, .072, h), (RED, FLAME, BLUE, GREEN, WHITE, VIOLET)[(i+row*2) % 6], bevel=.008)
+            books.append(b)
+    head = r.bone('head', torso, (.08, 0, .53))
+    r.ball(head, (0, 0, .07), (.18, .18, .17), fur)
+    r.ball(head, (-.03, 0, .19), (.12, .1, .1), fur)
+    r.ball(head, (.12, 0, .02), (.12, .13, .095), '#c9a68a')
+    r.box(head, (.12, 0, .15), (.09, .28, .045), fur, bevel=.02)
+    mouth(r, head, (.235, 0, -.015), .07, .014)
+    for s in S:
+        r.ball(head, (.16, s*.075, .095), (.03, .05, .05), WHITE, outline=False)
+        r.ball(head, (.19, s*.07, .09), .022, INK, outline=False)
+        r.ring(head, (.19, s*.078, .095), .062, .015, GOLD, (0, 90, 0))
+    arms = pair(r, 'arm', .0, .33, .46, torso)
+    for s, a in zip(S, arms):
+        r.ball(a, O, .14, fur)
+        r.limb(a, O, (.12, s*.1, -.26), .11, .095, fur)
+        r.limb(a, (.12, s*.1, -.26), (.24, s*.08, -.53), .1, .1, fur)
+        r.ball(a, (.27, s*.08, -.6), (.125, .11, .1), '#c9a68a')
+    feet = pair(r, 'foot', -.06, .17, .07, 'root')
+    for f in feet:
+        r.limb(f, (0, 0, .15), O, .1, .08, fur)
+        r.ball(f, (.06, 0, -.01), (.15, .1, .06), '#c9a68a')
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        up, hit = max(0, -k), max(0, k)
+        r.pose(B, (4*sin(p), 0, 4*sin(p)), (.04*hit, 0, .02*abs(sin(p))))
+        r.pose(torso, (0, -12*up+8*hit, 0))
+        r.pose(head, (0, 5*sin(2*p)-8*up, 8*sin(p)*(1-abs(k))))
+        for s, a in zip(S, arms):
+            r.pose(a, (0, 17*s*sin(p)*(1-abs(k))-75*up-14*hit, 0), (0, 0, .04*max(0, s*cos(p))*(1-abs(k))))
+        for s, f in zip(S, feet):
+            r.pose(f, loc=(-s*.08*sin(p)*(1-abs(k)), 0, .05*max(0, -s*cos(p))*(1-abs(k))))
+        for i, b in enumerate(books):
+            r.pose(b, (3*sin(p, i*.23), 0, 0), (.03*max(0, sin(p, i*.23))+.05*hit*(i % 3 == 0), 0, .012*abs(sin(p, i*.17))))
+    return r, pose
+
+
+ENEMIES['stamp_kangaroo'] = (stamp_kangaroo, 128, 1.6, True)
+ENEMIES['key_scorpion'] = (key_scorpion, 128, 1.6, True)
+ENEMIES['bookcase_gorilla'] = (bookcase_gorilla, 128, 1.6, True)

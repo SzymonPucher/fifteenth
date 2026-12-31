@@ -133,20 +133,20 @@ test('the knowledge base is a page of its own, with filters, links and a way bac
   const kb = page.locator('#kb');
   const cards = kb.locator('.kbcard');
   const count = kb.getByRole('status');
-  await expect(count).toHaveText('251 of 251');
+  await expect(count).toHaveText('276 of 276');
   await expect(page).toHaveURL(/#knowledge\/monsters$/);
 
   // Filters: folded away on phones
   const fold = kb.locator('button.kbfold');
   if (await fold.isVisible()) await fold.click();
   await kb.getByRole('button', { name: 'Boss', exact: true }).click();
-  await expect(count).toHaveText('4 of 251');
+  await expect(count).toHaveText('4 of 276');
   await expect(cards).toHaveCount(4);
   await expect(kb.locator('.kbmore')).toBeHidden();
   await kb.getByLabel('Town').selectOption({ label: 'Frostbound Mine' });
-  await expect(count).toHaveText('1 of 251');
+  await expect(count).toHaveText('1 of 276');
   await kb.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(count).toHaveText('251 of 251');
+  await expect(count).toHaveText('276 of 276');
   await kb.getByRole('searchbox').fill('sledding seal');
   await expect(cards.first()).toContainText('Sledding Seal');
 
@@ -159,7 +159,7 @@ test('the knowledge base is a page of its own, with filters, links and a way bac
   await expect(cards.first()).toContainText('Sledding Seal');
 
   // The long list grows as it is scrolled, and nothing sticks out sideways in any tab
-  for (const [name, n] of [['Items', 1062], ['Machines', 105], ['Maps', 10], ['Monsters', 251]] as const) {
+  for (const [name, n] of [['Items', 1062], ['Machines', 105], ['Maps', 10], ['Monsters', 276]] as const) {
     await kb.locator('.kbtabs').getByRole('link', { name }).click();
     await expect(kb.locator('.kbtabs [aria-current]')).toContainText(name);
     if (name !== 'Monsters') await expect(count).toHaveText(`${n} of ${n}`);

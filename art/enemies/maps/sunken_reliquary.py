@@ -1273,3 +1273,127 @@ def rib_galleon():
         for i, b in enumerate(crew):
             r.pose(b, (0, 0, 40 * sin(p, i / 3)), (0, 0, .03 * abs(sin(p, i / 3))))
     return r, pose
+
+
+def urn_duck():
+    r = model(.16, .27, .24)
+    r.lathe(B, [(.12, 0), (.15, .03), (.27, .18), (.28, .28), (.2, .42), (.15, .46), (.18, .5)], '#2f62b5')
+    r.ring(B, (0, 0, .2), .268, .026, GOLD)
+    r.ring(B, (0, 0, .33), .25, .022, GOLD)
+    for i in range(8):
+        r.ball(B, (.285*cos(i/8), .285*sin(i/8), .265), .032, WHITE, outline=False)
+    r.ring(B, (0, 0, .49), .175, .026, GOLD)
+    for s in S:
+        r.ring(B, (0, s*.27, .35), .075, .025, GOLD, (0, 90, 0))
+    head = r.bone('head', B, (.04, 0, .5))
+    r.cone(head, (0, 0, -.1), (.02, 0, .1), .05, .05, OLD)
+    r.ball(head, (.04, 0, .16), (.145, .13, .125), BONE)
+    for s in S:
+        r.ball(head, (.13, s*.075, .18), (.05, .045, .055), MARROW, outline=False)
+        r.ball(head, (.165, s*.08, .18), .022, GLOW, glow=1.6, outline=False)
+    r.ball(head, (.23, 0, .125), (.14, .09, .03), '#ff9a2e')
+    bill = r.bone('bill', head, (.12, 0, .1))
+    r.ball(bill, (.09, 0, -.015), (.12, .075, .025), '#d97a1c')
+    lid = r.bone('lid', head, (-.02, 0, .26))
+    r.lathe(lid, [(.19, 0), (.18, .035), (.1, .08), (.03, .1)], '#2f62b5')
+    r.ring(lid, (0, 0, .01), .18, .02, GOLD)
+    r.ball(lid, (0, 0, .13), .05, GOLD)
+    feet = pair(r, 'foot', .02, .11, .035, 'root')
+    for f in feet:
+        r.cone(f, O, (0, 0, .16), .035, .035, '#ff9a2e')
+        r.ball(f, (.06, 0, -.01), (.15, .1, .03), '#ff9a2e')
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        waddle(r, B, feet, p, k, roll=13)
+        r.pose(head, (0, 28*max(0, k), 0), (.05*max(0, k), 0, .03*sin(2*p)*(1-abs(k))-.14*max(0, -k)))
+        r.pose(bill, (0, 9+9*sin(2*p) if not attack else 24*max(0, -k), 0))
+        r.pose(lid, (9*sin(2*p, -.1), -9-14*max(0, k), 0), (0, 0, .02+.02*sin(2*p, -.1)))
+    return r, pose
+
+
+def crown_jelly():
+    r = model(.66, .22, .2)
+    bell = r.bone('bell', B)
+    r.lathe(bell, [(.27, -.05), (.31, .02), (.28, .16), (.18, .27), (.03, .31)], '#b06be0', alpha=.72)
+    r.ring(bell, (0, 0, -.035), .28, .035, '#7a3bb0')
+    r.ball(bell, (0, 0, .07), (.17, .17, .13), '#e7a6ff', glow=.7, outline=False)
+    eyes(r, bell, .27, .1, .07, .065, WHITE)
+    mouth(r, bell, (.305, 0, -.01), .04, .02)
+    crown = r.bone('crown', bell, (0, 0, .25))
+    r.lathe(crown, [(.2, 0), (.215, .03), (.215, .11), (.2, .11)], GOLD)
+    r.ring(crown, (0, 0, .015), .205, .03, '#e69a1f')
+    for i in range(7):
+        x, y = .2*cos(i/7), .2*sin(i/7)
+        r.cone(crown, (x, y, .09), (1.15*x, 1.15*y, .27), .068, .012, GOLD, seg=8)
+        r.ball(crown, (1.16*x, 1.16*y, .28), .034, RED)
+        r.ball(crown, (1.1*x, 1.1*y, .065), .033, (RED, GLOW)[i % 2], outline=False)
+    arms = []
+    for i in range(6):
+        a = i/6
+        up = r.bone(f'arm{i}', B, (.18*cos(a), .18*sin(a), -.06))
+        lo = r.bone(f'low{i}', up, (0, 0, -.2))
+        c = ('#d58bff', '#8f4ac8')[i % 2]
+        r.limb(up, O, (0, 0, -.2), .04, .033, c)
+        r.limb(lo, O, (0, 0, -.2), .033, .012, c)
+        if i % 2:
+            r.cone(lo, (-.07, 0, -.09), (.07, 0, -.05), .02, .02, BONE)
+            for x, z in ((-.08, -.093), (.08, -.047)):
+                r.ball(lo, (x, 0, z), .033, BONE)
+        arms.append((up, lo, a))
+
+    def pose(p, attack):
+        u = sin(p)
+        r.pose(B, (3*cos(p), 3*u, 0), (0, 0, .045*sin(p, -.15)))
+        r.pose(bell, scale=(1+.08*u, 1+.08*u, 1-.1*u))
+        r.pose(crown, (4*sin(p, -.2), 4*cos(p, -.2), 0), (0, 0, .015*sin(p, -.2)))
+        for up, lo, a in arms:
+            r.pose(up, (-sin(a)*(-14*sin(p, -.1)), -cos(a)*(8+14*sin(p, -.1)), 0))
+            r.pose(lo, (13*sin(p, a), 16*sin(p, -.3+a), 0))
+    return r, pose
+
+
+def sarcophagus_croc():
+    r = model(.2, .55, .25)
+    blue = '#2656b8'
+    trot = quadruped(r, B, .25, .2, .17, .065, LINEN, GREEN)
+    r.box(B, (-.08, 0, .08), (.72, .36, .2), GOLD, bevel=.05)
+    for i in range(5):
+        r.box(B, (-.35+.14*i, 0, .085), (.055, .375, .215), blue, bevel=.03)
+    r.box(B, (-.08, 0, .2), (.6, .2, .06), GOLD, bevel=.02)
+    r.ball(B, (-.05, 0, .235), (.08, .08, .03), RED)
+    for s in S:
+        r.plate(B, [(0, 0), (.26, .1), (.2, -.07), (.08, -.08)], .025, '#36c0c8', (-.02, s*.02, .235), (0, 0, 90*s))
+    tail = [r.bone('tail0', B, (-.43, 0, .08))]
+    r.cone(tail[0], O, (-.2, 0, -.03), .13, .085, GREEN)
+    r.ring(tail[0], (-.07, 0, 0), .115, .025, LINEN, (0, 90, 0))
+    tail.append(r.bone('tail1', tail[0], (-.2, 0, -.03)))
+    r.cone(tail[1], O, (-.25, 0, -.03), .085, .01, GREEN)
+    r.box(B, (.42, 0, .035), (.42, .27, .08), GREEN, (0, 0, 0), bevel=.03)
+    r.box(B, (.42, 0, .078), (.36, .2, .02), RED, outline=False)
+    lid = r.bone('lid', B, (.24, 0, .13))
+    r.box(lid, (.2, 0, .04), (.44, .29, .1), GOLD, bevel=.04)
+    for i in range(3):
+        r.box(lid, (.1+.12*i, 0, .045), (.045, .3, .11), blue, bevel=.03)
+    for s in S:
+        r.ball(lid, (.06, s*.1, .12), .085, GOLD)
+        r.ball(lid, (.12, s*.11, .13), .055, WHITE, outline=False)
+        r.ball(lid, (.16, s*.12, .135), .028, INK, outline=False)
+        r.ball(lid, (.4, s*.06, .1), .035, GOLD)
+        for i in range(4):
+            r.cone(lid, (.14+.085*i, s*.125, 0), (.14+.085*i, s*.13, -.09), .032, .004, WHITE, seg=6)
+            r.cone(B, (.34+.085*i, s*.11, .07), (.34+.085*i, s*.115, .145), .028, .004, WHITE, seg=6)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        trot(p, 20)
+        r.pose(B, (3*sin(p), 0, 4*sin(p)*(1-abs(k))), (.08*k, 0, .015*abs(sin(p))))
+        r.pose(lid, (0, -14-7*sin(p) if not attack else -14-32*max(0, -k)+13*max(0, k), 0))
+        for i, t in enumerate(tail):
+            r.pose(t, (0, 0, 20*sin(p, -.15*i-.1)))
+    return r, pose
+
+
+ENEMIES['urn_duck'] = (urn_duck, 128, 1.6, True)
+ENEMIES['crown_jelly'] = (crown_jelly, 128, 1.6, False)
+ENEMIES['sarcophagus_croc'] = (sarcophagus_croc, 128, 1.6, True)

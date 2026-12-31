@@ -921,4 +921,55 @@ def compost_elephant():
     return r, pose
 
 
+def wheelbarrow_mole():
+    r = model(.13, .5, .28)
+    r.ball(B, (-.27, 0, .22), (.24, .25, .3), '#4b3a5c')
+    r.ball(B, (-.17, 0, .17), (.17, .2, .22), '#7d6590')
+    head = r.bone('head', B, (-.18, 0, .47))
+    r.ball(head, O, (.18, .17, .15), '#4b3a5c')
+    r.cone(head, (.1, 0, 0), (.27, 0, -.02), .1, .05, '#7d6590')
+    r.ball(head, (.28, 0, -.01), .065, '#ff8fa0')
+    eyes(r, head, .12, .09, .07, .045, W)
+    r.lathe(head, [(.3, 0), (.29, .025), (.16, .04), (.14, .15), (.02, .17)], Y, (-.02, 0, .09))
+    r.ring(head, (-.02, 0, .145), .15, .022, R)
+    feet = pair(r, 'foot', -.27, .13, .05, 'root')
+    for f in feet:
+        r.ball(f, (.04, 0, 0), (.14, .09, .06), '#ff8fa0')
+    cart = r.bone('cart', B, (.36, 0, .02))
+    r.plate(cart, [(-.27, .12), (.24, .12), (.34, .36), (-.34, .36)], .42, G, rot=SIDE)
+    r.box(cart, (0, 0, .345), (.6, .36, .05), D, outline=False)
+    for s in S:
+        r.cone(cart, (-.2, s*.21, .2), (-.5, s*.21, .28), .03, .03, T)
+        r.ball(cart, (-.5, s*.21, .28), (.07, .06, .055), '#ff8fa0')
+        r.limb(cart, (-.5, s*.21, .28), (-.6, s*.22, .3), .055, .07, '#4b3a5c')
+        r.cone(cart, (-.18, s*.13, .13), (-.2, s*.13, -.08), .026, .026, T)
+    tyre = r.bone('tyre', cart, (.22, 0, .01))
+    r.ring(tyre, O, .105, .04, INK, SIDE)
+    for a in (0, 90):
+        r.box(tyre, O, (.18, .04, .035), Y, (0, a, 0))
+    load = [r.bone(f'load{i}', cart, (x, y, .38)) for i, (x, y) in enumerate(((.17, .08), (-.06, -.09), (-.17, .1), (.12, -.12)))]
+    for i, b in enumerate(load):
+        if i == 1:
+            r.cone(b, O, (0, 0, .15), .055, .05, W)
+            r.lathe(b, [(.16, 0), (.15, .05), (.09, .12), (.02, .14)], R, (0, 0, .12))
+            for x, y in ((.09, -.06), (.1, .06), (0, -.11)):
+                r.ball(b, (x, y, .185), .026, W, outline=False)
+        else:
+            r.ball(b, (0, 0, .04), (.13, .12, .12), L)
+            eyes(r, b, .1, .055, .07, .04, INK, None)
+            r.ball(b, (0, 0, .16), (.045, .045, .04), R)
 
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose(B, (3*sin(p), 0, 0), (.09*k, 0, .015*abs(sin(p))))
+        r.pose(head, (0, 6*sin(2*p)+7*k, 5*sin(p)))
+        for s, f in zip(S, feet):
+            r.pose(f, (0, 0, 0), (s*.09*sin(p), 0, .06*max(0, s*cos(p))))
+        r.pose(cart, (0, 3*sin(2*p)-9*max(0, -k)+4*max(0, k), 0))
+        r.pose(tyre, (0, 180*p, 0))
+        for i, b in enumerate(load):
+            r.pose(b, (7*sin(p, i/4), 6*cos(p, i/4), 0), (0, 0, .025*abs(sin(p, i/4))+.05*max(0, k)))
+    return r, pose
+
+
+ENEMIES['wheelbarrow_mole'] = (wheelbarrow_mole, 128, 1.6, True)

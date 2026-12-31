@@ -1240,3 +1240,88 @@ ENEMIES = {
     'chandelier_drake': (chandelier_drake, 128, 1.6, False),
     'zeppelin_whale': (zeppelin_whale, 128, 1.6, False),
 }
+
+
+def parachute_hedgehog():
+    r = model(.42, .2, .18)
+    r.ball(B, O, (.24, .22, .22), L)
+    for i, (x, w) in enumerate(((.06, .2), (-.05, .21), (-.15, .16), (-.215, .06))):
+        for j in range(9 if i < 3 else 5):
+            u = (j-4)/11 if i < 3 else j/5
+            y, z = w*sin(u), w*cos(u)
+            r.cone(B, (x, y, z), (x-.11-.03*i, 1.62*y, 1.62*z), .05, .004, ('#e0b070', '#5a3a2c')[(i+j) % 2], seg=6)
+    r.ball(B, (.14, 0, -.02), (.12, .13, .12), P)
+    r.cone(B, (.2, 0, -.03), (.32, 0, -.01), .065, .02, P)
+    r.ball(B, (.33, 0, -.005), .04, N)
+    goggles(r, B, .22, .08, .06, .075)
+    feet = pair(r, 'foot', .03, .09, -.15)
+    for f in feet:
+        r.cone(f, O, (.02, 0, -.09), .035, .035, P)
+        r.ball(f, (.05, 0, -.1), (.08, .05, .035), A)
+    dome = r.bone('dome', B, (0, 0, .5))
+    n = 10
+    for i in range(n):
+        a, b = i/n, (i+1)/n
+        rows = [(.35, -.03), (.32, .08), (.2, .18), (.03, .22)]
+        for (r1, z1), (r2, z2) in zip(rows, rows[1:]):
+            m, c = (a+b)/2, (R, W)[i % 2]
+            r.cone(dome, (r1*cos(m), r1*sin(m), z1), (r2*cos(m), r2*sin(m), z2), .33*r1, max(.03, .33*r2), c, outline=False)
+            r.ball(dome, (r1*cos(m), r1*sin(m), z1), .331*r1, c, outline=False)
+    r.ball(dome, (0, 0, .225), .05, G)
+    r.ring(dome, (0, 0, -.06), .42, .022, N, n=30)
+    for i in range(4):
+        a = i/4+.125
+        r.cone(dome, (.36*cos(a), .36*sin(a), -.05), (.05*cos(a), .08*sin(a), -.42), .013, .013, W, outline=False)
+
+    def pose(p, attack):
+        r.pose(B, (9*sin(p), 5*cos(p), 0), (0, .03*sin(p), .05*sin(p, .2)))
+        r.pose(dome, (-6*sin(p, -.1), -4*cos(p, -.1), 0), scale=(1+.05*sin(2*p), 1+.05*sin(2*p), 1-.07*sin(2*p)))
+        for s, f in zip(SIDES, feet):
+            r.pose(f, (0, 30*s*sin(2*p), 0))
+    return r, pose
+
+
+def chairlift_goat():
+    r = model(.42, .27, .2)
+    r.box(B, (0, 0, -.06), (.34, .56, .07), R, bevel=.03)
+    r.box(B, (-.17, 0, .14), (.06, .56, .33), R, (0, -10, 0), bevel=.03)
+    r.path(B, [(-.17, .3, -.05), (-.2, .33, .35), (-.12, .22, .72), (0, 0, .8)], .032, .032, S)
+    r.path(B, [(-.17, -.3, -.05), (-.2, -.33, .35), (-.12, -.22, .72), (0, 0, .8)], .032, .032, S)
+    pulley = r.bone('pulley', B, (0, 0, .88))
+    r.ring(pulley, O, .09, .035, G, (90, 0, 0))
+    r.box(pulley, O, (.17, .03, .035), N)
+    r.box(pulley, O, (.035, .03, .17), N)
+    r.cone(B, (-.38, 0, .985), (.38, 0, .985), .02, .02, N)
+    goat = r.bone('goat', B, (.0, 0, .0))
+    r.ball(goat, (-.02, 0, .13), (.17, .18, .2), W)
+    r.ring(goat, (.03, 0, .27), .11, .04, D)
+    head = r.bone('head', goat, (.05, 0, .37))
+    r.ball(head, O, (.14, .12, .13), W)
+    r.cone(head, (.08, 0, -.02), (.24, 0, -.07), .09, .06, P)
+    r.ball(head, (.25, 0, -.06), (.035, .05, .035), N, outline=False)
+    r.cone(head, (.17, 0, -.1), (.16, 0, -.25), .05, .008, S)
+    eyes(r, head, .1, .085, .05, .05, G)
+    for s in SIDES:
+        r.path(head, [(-.02, s*.07, .09), (-.06, s*.13, .2), (-.17, s*.18, .23), (-.25, s*.2, .14)], .045, .015, L)
+        r.ball(head, (-.03, s*.16, .0), (.035, .08, .03), P, (s*-15, 0, 0))
+    legs = pair(r, 'leg', .15, .1, -.02)
+    for b in legs:
+        r.limb(b, O, (.1, 0, -.2), .055, .04, W)
+        r.ball(b, (.11, 0, -.23), (.06, .05, .05), N)
+        r.box(b, (.13, 0, -.285), (.6, .075, .03), T, bevel=.01)
+        r.cone(b, (.42, 0, -.285), (.5, 0, -.23), .032, .02, T)
+
+    def pose(p, attack):
+        r.pose(B, (6*sin(p), 7*cos(p), 0), (0, 0, .03*sin(2*p)))
+        r.pose(pulley, (0, 180*p, 0))
+        r.pose(goat, (-4*sin(p, -.1), 0, 0))
+        r.pose(head, (0, 8*sin(2*p), 12*sin(p)))
+        for s, b in zip(SIDES, legs):
+            r.pose(b, (0, 13*s*sin(p)+6*cos(p, -.15), 0))
+    return r, pose
+
+
+ENEMIES.update({
+    'parachute_hedgehog': (parachute_hedgehog, 128, 1.6, False),
+    'chairlift_goat': (chairlift_goat, 128, 1.6, False),
+})

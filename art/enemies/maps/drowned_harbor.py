@@ -880,3 +880,85 @@ def gulls_in_coat():
     return r, pose
 
 
+def bottle_postman():
+    r = model(.2, .27, .25)
+    r.lathe(B, [(.2, 0), (.245, .03), (.25, .4), (.2, .5), (.09, .58), (.085, .7)], '#4fd39a', alpha=.5)
+    r.ring(B, (0, 0, .025), .225, .03, '#1c7a58')
+    r.ring(B, (0, 0, .43), .235, .018, '#1c7a58')
+    r.ring(B, (0, 0, .7), .088, .03, '#1c7a58')
+    r.cone(B, (-.03, 0, .06), (-.03, 0, .5), .15, .15, PAPER)
+    r.ring(B, (-.03, 0, .24), .15, .022, RED)
+    r.cone(B, (0, 0, .69), (0, 0, .8), .07, .095, '#d99a5b')
+    cap = r.bone('cap', B, (0, 0, .8))
+    r.lathe(cap, [(.13, 0), (.135, .05), (.185, .1), (.17, .135), (.02, .15)], BLUE)
+    r.ball(cap, (.13, 0, .025), (.13, .13, .02), INK)
+    r.ball(cap, (.165, 0, .09), .035, YELLOW, outline=False)
+    eyes(r, B, .232, .095, .37, .07, WHITE)
+    mouth(r, B, (.25, 0, .245), .065, .035)
+    bag = r.bone('bag', B, (0, .27, .2))
+    r.box(bag, (0, .03, -.03), (.25, .1, .2), WOOD, bevel=.03)
+    r.box(bag, (.02, .085, .01), (.24, .02, .1), RUST)
+    feet = pair(r, 'boot', 0, .115, .07, 'root')
+    for f in feet:
+        r.cone(f, O, (0, 0, .15), .06, .07, UMBER7)
+        r.ball(f, (.05, 0, -.02), (.13, .085, .06), UMBER7)
+    arm = r.bone('arm', B, (.03, -.25, .3))
+    r.limb(arm, O, (.16, -.07, -.05), .04, .035, BLUE)
+    r.ball(arm, (.18, -.07, -.04), .055, PEACH)
+    r.box(arm, (.25, -.08, .03), (.035, .27, .18), WHITE, bevel=.008)
+    r.plate(arm, [(-.12, .08), (.12, .08), (0, -.03)], .012, RED, (.272, -.08, .03), (90, 0, 90))
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        waddle(r, B, feet, p, k, roll=9)
+        r.pose(cap, (0, 6*sin(p, -.15), 0), (0, 0, .03*max(0, k)))
+        r.pose(bag, (12*sin(p, -.15), 0, 0))
+        r.pose(arm, (0, 10*sin(p)-55*max(0, -k)+25*max(0, k), 35*k), (.05*max(0, k), 0, 0))
+    return r, pose
+
+
+ENEMIES['bottle_postman'] = (bottle_postman, 128, 1.6, True)
+
+
+def sawfish_logger():
+    r = model(.3, .34, .3)
+    r.ball(B, (0, 0, .2), (.25, .28, .34), '#4f8fc4')
+    r.lathe(B, [(.22, -.1), (.29, .02), (.3, .24), (.21, .4)], RED)
+    for z in (.0, .13, .26):
+        r.ring(B, (0, 0, z), .287-.04*(z > .2), .017, INK)
+    for a in (-.45, .45):
+        r.box(B, (.27, a*.42, .14), (.035, .035, .33), INK, (0, -4, 0), outline=False)
+    head = r.bone('head', B, (.06, 0, .5))
+    r.ball(head, (.02, 0, 0), (.27, .22, .19), '#4f8fc4')
+    r.ball(head, (.05, 0, -.07), (.23, .19, .12), WHITE)
+    r.box(head, (.5, 0, 0), (.62, .11, .05), IRON, bevel=.015)
+    for i in range(6):
+        for s in S:
+            r.cone(head, (.27+.1*i, s*.045, 0), (.29+.1*i, s*.15, 0), .036, .004, WHITE, seg=6)
+    eyes(r, head, .15, .15, .1, .065, WHITE)
+    r.lathe(head, [(.17, 0), (.18, .06), (.12, .13), (.02, .15)], '#3a3f55', (-.07, 0, .13))
+    r.ball(head, (-.07, 0, .3), .045, RED)
+    r.plate(B, [(0, 0), (-.27, .1), (-.2, -.16)], .05, '#326a9e', (-.2, 0, .3), (90, 0, 0))
+    tail = r.bone('tail', B, (-.2, 0, -.02))
+    r.limb(tail, O, (-.18, 0, -.06), .13, .06, '#4f8fc4')
+    r.plate(tail, [(0, 0), (-.18, .2), (-.12, 0), (-.18, -.13)], .05, '#326a9e', (-.17, 0, -.05), (90, 0, 0))
+    arms = pair(r, 'arm', .03, .27, .25)
+    for s, a in zip(S, arms):
+        r.limb(a, O, (.1, s*.07, -.2), .075, .06, RED)
+        r.ball(a, (.12, s*.07, -.25), (.09, .07, .07), '#4f8fc4')
+    feet = pair(r, 'boot', 0, .14, .08, 'root')
+    for f in feet:
+        r.cone(f, O, (0, 0, .2), .08, .09, '#324a80')
+        r.ball(f, (.06, 0, -.02), (.15, .095, .07), WOOD)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        waddle(r, B, feet, p, .5*k, roll=7)
+        r.pose(head, (0, 5*sin(2*p)+32*k, 8*sin(p)*(1-abs(k))))
+        r.pose(tail, (0, 0, 20*sin(p, -.15)))
+        for s, a in zip(S, arms):
+            r.pose(a, (0, 22*s*sin(p)*(1-abs(k))-35*abs(k), 0))
+    return r, pose
+
+
+ENEMIES['sawfish_logger'] = (sawfish_logger, 128, 1.6, True)

@@ -1400,3 +1400,105 @@ def pumpkin_coach():
         for a, u in legs:
             r.pose(a, (0, -34*sin(p+u), 0), (0, 0, .05*max(0, cos(p+u))))
     return r, pose
+
+
+def can_hen():
+    r = model(.27, .36, .23)
+    r.lathe(B, [(.23, 0), (.24, .02), (.21, .3), (.19, .34)], U, (-.05, 0, -.02))
+    r.ring(B, (-.05, 0, .02), .23, .025, I)
+    r.ring(B, (-.05, 0, .31), .195, .028, I)
+    r.ball(B, (-.05, 0, .3), (.18, .18, .03), '#5cc8f0', outline=False)
+    r.path(B, [(-.1, 0, .31), (-.13, 0, .5), (-.3, 0, .5), (-.36, 0, .3), (-.25, 0, .1)], .028, .028, I)
+    neck = r.bone('neck', B, (.12, 0, .07))
+    r.cone(neck, O, (.27, 0, .36), .07, .045, U)
+    r.ring(neck, (.13, 0, .175), .064, .018, I, (0, 37, 0))
+    head = r.bone('head', neck, (.28, 0, .38))
+    r.ball(head, O, (.13, .125, .125), W)
+    r.cone(head, (.09, 0, -.01), (.15, 0, -.02), .06, .1, A)
+    r.ball(head, (.155, 0, -.02), (.022, .095, .095), Y)
+    for y, z in ((0, 0), (.045, .03), (-.045, .03), (.03, -.045), (-.03, -.045)):
+        r.ball(head, (.178, y, z-.02), .013, K, outline=False)
+    eyes(r, head, .05, .095, .065, .045, W)
+    for x, h in ((-.06, .08), (0, .11), (.06, .08)):
+        r.ball(head, (x, 0, .12), (.045, .035, h), R)
+    wings = pair(r, 'wing', -.03, .22, .17)
+    for s, w in zip(S, wings):
+        r.ball(w, (-.06, s*.02, -.03), (.18, .045, .11), W)
+        r.ball(w, (-.17, s*.02, -.03), (.09, .035, .06), T)
+    for i in (-1, 0, 1):
+        r.cone(B, (-.24, i*.06, .16), (-.45, i*.13, .27), .06, .02, (W, T, W)[i+1])
+    legs = pair(r, 'leg', -.03, .09, 0)
+    for g in legs:
+        r.cone(g, O, (0, 0, -.23), .032, .026, A)
+        r.ball(g, (.05, 0, -.25), (.11, .075, .025), A)
+    drops = [r.bone(f'drop{i}', head, (.18, 0, -.03)) for i in range(3)]
+    for b in drops:
+        r.ball(b, O, (.03, .03, .04), '#5cc8f0')
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose(B, (5*sin(p), 8*k, 0), (.05*k, 0, .05*abs(sin(p))))
+        for s, g in zip(S, legs):
+            r.pose(g, (0, 44*s*sin(p)*(1-abs(k))-8*k, 0), (0, 0, .06*max(0, s*cos(p))*(1-abs(k))))
+        r.pose(neck, (0, 7*sin(2*p)*(1-abs(k))+34*k, 0))
+        r.pose(head, (0, -5*sin(2*p)-12*k, 0))
+        flap(r, wings, 2*p, 16, 12)
+        for i, b in enumerate(drops):
+            q = (p+i/3) % 1
+            r.pose(b, loc=(.09*q, (i-1)*.06, -.3*q*q), scale=max(.02, sin(q/2)))
+    return r, pose
+
+
+def mower_lizard():
+    r = model(.17, .5, .26)
+    legs = []
+    r.ball(B, (-.06, 0, .06), (.3, .15, .12), L)
+    for i in range(4):
+        r.cone(B, (-.24+.12*i, 0, .15), (-.29+.12*i, 0, .27), .05, .005, G)
+    tail = [r.bone('tail0', B, (-.3, 0, .06))]
+    r.limb(tail[0], O, (-.2, 0, -.02), .1, .07, L)
+    tail.append(r.bone('tail1', tail[0], (-.2, 0, -.02)))
+    r.limb(tail[1], O, (-.22, 0, 0), .07, .02, G)
+    r.box(B, (.27, 0, .09), (.32, .44, .15), R, bevel=.05)
+    r.box(B, (.21, 0, .2), (.17, .2, .13), K, bevel=.03)
+    r.ball(B, (.16, 0, .28), (.05, .05, .03), Y)
+    for s in S:
+        r.cone(B, (.27, s*.16, .15), (.27, s*.16, .28), .07, .07, L)
+        r.ball(B, (.29, s*.16, .3), .095, W)
+        r.ball(B, (.37, s*.17, .31), .045, K, outline=False)
+    reel = r.bone('reel', B, (.47, 0, .03))
+    r.cone(reel, (0, -.21, 0), (0, .21, 0), .035, .035, K)
+    for i in range(5):
+        a = i/5
+        r.box(reel, (.075*cos(a), 0, .075*sin(a)), (.12, .4, .025), I, (0, -72*i+15, 0), metal=1)
+    for s in S:
+        w = r.bone('wheel'+str(s), B, (.27, s*.26, -.05))
+        r.cone(w, (0, -.035, 0), (0, .035, 0), .12, .12, K)
+        r.cone(w, (0, -.042, 0), (0, .042, 0), .06, .06, Y)
+        r.box(w, (.045, 0, 0), (.03, .09, .03), R)
+        g = r.bone('leg'+str(s), B, (-.2, s*.13, .03))
+        r.limb(g, O, (.02, s*.1, -.08), .055, .045, G)
+        r.ball(g, (.05, s*.11, -.17), (.1, .06, .035), L)
+        r.cone(g, (.02, s*.1, -.08), (.02, s*.11, -.17), .04, .035, G)
+        legs.append(g)
+    bits = [r.bone(f'bit{i}', B, (.4, .08*(i-1.5), .12)) for i in range(4)]
+    for b in bits:
+        r.box(b, O, (.09, .03, .03), G, bevel=0)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose(B, (3*sin(2*p), -9*max(0, -k), 5*sin(p)*(1-abs(k))), (.1*k, 0, .012*abs(sin(2*p))))
+        r.pose(reel, (0, 360*p, 0))
+        for i, t in enumerate(tail):
+            r.pose(t, (0, 0, 24*sin(p, -.12*i-.1)))
+        for s, g in zip(S, legs):
+            r.pose('wheel'+str(s), (0, 360*p, 0))
+            r.pose(g, (0, 38*s*sin(p), 0), (0, 0, .04*max(0, s*cos(p))))
+        for i, b in enumerate(bits):
+            q = (p+i/4) % 1
+            r.pose(b, (300*q, 200*q, 0), (-.3*q, 0, .34*sin(q/2)), max(.02, sin(q/2)))
+    return r, pose
+
+
+ENEMIES['can_hen'] = (can_hen, 128, 1.6, True)
+ENEMIES['mower_lizard'] = (mower_lizard, 128, 1.6, True)

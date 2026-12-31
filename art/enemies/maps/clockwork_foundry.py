@@ -943,3 +943,105 @@ ENEMIES = {
     'vise_gator': (vise_gator, 128, 1.6, True),
     'tram_centipede': (tram_centipede, 128, 1.6, True),
 }
+
+
+def stapler_pup():
+    r = model(.2, .38, .2)
+    legs = quadruped(r, B, .23, .11, .19, .05, TIN, INK)
+    r.box(B, (0, 0, .03), (.72, .23, .08), SLATE7, bevel=.03)
+    r.box(B, (.3, 0, .085), (.13, .16, .04), TIN, metal=1)
+    jaw = r.bone('jaw', B, (-.28, 0, .1))
+    r.box(jaw, (.31, 0, .1), (.72, .24, .13), RED, (0, 0, 0), bevel=.05)
+    r.box(jaw, (.33, 0, .015), (.64, .17, .06), TIN, metal=1)
+    r.ball(jaw, (.66, 0, .1), (.09, .12, .075), '#ff6a70')
+    for s in S:
+        r.cone(jaw, (.62, s*.07, .01), (.62, s*.07, -.09), .025, .006, PAPER)
+        r.plate(jaw, [(0, 0), (-.16, .06), (-.06, .17)], .04, '#a3202f', (.18, s*.12, .13), SIDE)
+    eyes(r, jaw, .47, .09, .19, .075, PAPER)
+    r.cone(B, (-.28, -.15, .1), (-.28, .15, .1), .055, .055, GOLD)
+    tail = r.bone('tail', B, (-.36, 0, .08))
+    for i in range(5):
+        r.ring(tail, (-.035*i, 0, .055*i), .05, .016, GOLD, (0, -35, 0))
+    r.ball(tail, (-.18, 0, .3), .05, RED)
+    k0 = key(r, -.36, .02, 2)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        legs(p, 32)
+        r.pose(B, (4*sin(p), 0, 0), (.08*k, 0, .035*abs(sin(p))))
+        r.pose(jaw, (0, -14-9*sin(2*p) if not attack else -14-30*max(0, -k)+14*max(0, k), 0))
+        r.pose(tail, (24*sin(2*p), 0, 0))
+        r.pose(k0, (360*p, 0, 0))
+    return r, pose
+
+
+def vane_rooster():
+    r = model(0, .27, .25)
+    r.lathe(B, [(.22, 0), (.22, .05), (.1, .1), (.05, .16)], SLATE7)
+    r.cone(B, (0, 0, .1), (0, 0, .72), .036, .03, GOLD)
+    cross = r.bone('cross', B, (0, 0, .32))
+    for a in (0, 90):
+        r.cone(cross, (-.3 if a == 0 else 0, -.3 if a else 0, 0), (.3 if a == 0 else 0, .3 if a else 0, 0), .024, .024, TIN)
+    r.cone(cross, (.27, 0, 0), (.42, 0, 0), .085, .004, RED)
+    r.box(cross, (-.3, 0, 0), (.13, .03, .15), RED)
+    for s in S:
+        r.ball(cross, (0, .31*s, 0), .055, GOLD)
+    bird = r.bone('bird', B, (0, 0, .62))
+    r.plate(bird, [(-.12, -.02), (.12, -.02), (.24, .12), (.25, .33), (.33, .4), (.25, .46), (.21, .53), (.1, .5), (.08, .33), (-.06, .2), (-.18, .24), (-.22, .42), (-.36, .5), (-.44, .36), (-.4, .16), (-.28, .03)], .1, COPPER, rot=SIDE)
+    r.plate(bird, [(-.13, .05), (.08, .05), (.12, .15), (-.02, .18), (-.17, .15)], .16, '#ee9a5c', rot=SIDE)
+    r.plate(bird, [(.07, .48), (.05, .6), (.12, .56), (.15, .65), (.19, .57), (.26, .6), (.23, .48)], .07, RED, rot=SIDE)
+    r.plate(bird, [(.24, .36), (.33, .33), (.26, .23)], .07, RED, rot=SIDE)
+    r.cone(bird, (.26, 0, .41), (.42, 0, .37), .06, .005, GOLD)
+    for s in S:
+        r.ball(bird, (.18, .06*s, .43), .058, PAPER)
+        r.ball(bird, (.2, .1*s, .43), .03, INK, outline=False)
+    for i, z in enumerate((.42, .3, .18)):
+        r.plate(bird, [(-.36+.03*i, z), (-.58+.03*i, z+.12), (-.5+.03*i, z-.05)], .06, JADE, rot=SIDE)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        hop(r, B, p if not attack else .02, .13, .07*k)
+        r.pose(cross, (0, 0, 360*p))
+        r.pose(bird, (0, 7*sin(p, -.1)+28*k, 16*sin(p)*(1-abs(k))))
+    return r, pose
+
+
+def crane_tortoise():
+    r = model(.2, .42, .32)
+    legs = quadruped(r, B, .25, .24, .17, .085, JADE, '#185244')
+    r.lathe(B, [(.38, 0), (.4, .06), (.34, .2), (.2, .31), (.03, .34)], '#ffc02e', rot=(0, 0, 0), n=12, smooth=False)
+    r.ring(B, (0, 0, .04), .38, .04, INK)
+    for i in range(8):
+        r.ball(B, (.33*cos(i/8), .33*sin(i/8), .17), .03, SLATE7, outline=False)
+    head = r.bone('head', B, (.36, 0, .07))
+    r.limb(head, O, (.13, 0, .06), .09, .1, JADE)
+    r.ball(head, (.19, 0, .1), (.14, .13, .12), '#35a184')
+    eyes(r, head, .26, .085, .15, .05, PAPER)
+    mouth(r, head, (.325, 0, .06), .06, .014)
+    r.lathe(head, [(.16, 0), (.13, .05), (.1, .11), (.02, .13)], '#ffc02e', (.17, 0, .18))
+    boom = r.bone('boom', B, (-.08, 0, .32))
+    r.box(boom, (0, 0, .05), (.22, .22, .14), RED)
+    r.cone(boom, (0, 0, .08), (.36, 0, .56), .045, .032, RED)
+    r.cone(boom, (-.1, 0, .08), (.36, 0, .56), .025, .02, RED)
+    r.cone(boom, (.36, -.06, .56), (.36, .06, .56), .065, .065, GOLD)
+    ball = r.bone('ball', boom, (.4, 0, .54))
+    for i in range(3):
+        r.ring(ball, (0, 0, -.05-.075*i), .035, .016, TIN, (90, 0, 90*(i % 2)))
+    r.ball(ball, (0, 0, -.38), .165, '#3c3c4c', metal=1)
+    r.ball(ball, (.07, -.09, -.31), .035, PAPER, outline=False)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        legs(p, 18)
+        r.pose(B, (4*sin(p), 3*k, 0), (0, 0, .015*abs(sin(p))))
+        r.pose(head, (0, 5*sin(2*p)-10*k, 7*sin(p)))
+        r.pose(boom, (0, 12*k, 10*sin(p)*(1-abs(k))))
+        r.pose(ball, (13*sin(p, -.2)*(1-abs(k)), 9*cos(p, -.2)*(1-abs(k))+(40*-k if k < 0 else -45*k), 0))
+    return r, pose
+
+
+ENEMIES.update({
+    'stapler_pup': (stapler_pup, 128, 1.6, True),
+    'vane_rooster': (vane_rooster, 128, 1.6, True),
+    'crane_tortoise': (crane_tortoise, 128, 1.6, True),
+})

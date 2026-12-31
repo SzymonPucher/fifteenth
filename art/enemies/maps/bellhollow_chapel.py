@@ -932,3 +932,145 @@ def organ_spider():
             r.pose(b, scale=(1+.12*hit, 1+.12*hit, 1+.085*sin(2*q)*still-.08*back+.1*hit))
             r.pose(puff, loc=(0, 0, .173*q*still+.13*hit), scale=max(.001, sin(.5*q)*still*(1-back)+1.55*hit))
     return r, pose
+
+
+def hopping_hymnal():
+    r = model(0, .3, .25)
+    low = r.bone('low', B, (-.22, 0, .12))
+    top = r.bone('top', B, (-.22, 0, .2))
+    r.cone(B, (-.24, -.27, .16), (-.24, .27, .16), .085, .085, '#5c2790')
+    r.box(low, (.26, 0, -.05), (.54, .58, .055), V, bevel=.02)
+    r.box(low, (.26, 0, .015), (.48, .52, .09), IV, bevel=.01)
+    r.box(top, (.26, 0, .1), (.54, .58, .055), V, bevel=.02)
+    r.box(top, (.26, 0, .035), (.48, .52, .09), IV, bevel=.01)
+    r.box(top, (.27, 0, .133), (.24, .055, .02), G)
+    r.box(top, (.31, 0, .134), (.055, .19, .02), G)
+    for s in S:
+        for b, z in ((low, -.05), (top, .1)):
+            r.box(b, (.49, s*.25, z), (.1, .1, .075), G)
+        for i in range(3):
+            y = s*(.05+.085*i)
+            r.cone(top, (.49, y, .0), (.5, y, -.09), .036, .004, W, seg=6)
+            r.cone(low, (.49, y, .05), (.5, y, .13), .034, .004, W, seg=6)
+    eyes(r, top, .45, .14, .2, .085, W)
+    tongue = r.bone('tongue', low, (.3, 0, .075))
+    r.box(tongue, (.16, 0, 0), (.36, .13, .025), RED, bevel=.01)
+    tip = r.bone('tip', tongue, (.33, 0, 0))
+    r.plate(tip, [(0, -.065), (.15, -.075), (.1, 0), (.15, .075), (0, .065)], .025, RED)
+    feet = pair(r, 'foot', .02, .15, .05)
+    for f in feet:
+        r.ball(f, (.03, 0, -.02), (.12, .075, .05), BLACK)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        hop(r, B, p, .13, .1*k)
+        o = 26+13*sin(p) if not attack else 28+20*max(0, -k)-26*max(0, k)
+        r.pose(top, (0, -o, 0))
+        r.pose(low, (0, 5, 0))
+        r.pose(tongue, (0, -5+7*sin(p, -.1), 7*sin(p)))
+        r.pose(tip, (0, 40+18*sin(p, -.2), 0))
+        for f in feet:
+            r.pose(f)
+    return r, pose
+
+
+def candelabra_deer():
+    from bodies import quadruped
+    r = model(.38, .36, .2)
+    trot = quadruped(r, B, .2, .09, .36, .042, W, BLACK)
+    r.ball(B, (0, 0, .06), (.3, .16, .17), W)
+    r.ball(B, (.02, 0, .15), (.2, .165, .1), L)
+    r.ring(B, (.21, 0, .16), .135, .025, G, (0, 50, 0))
+    r.ball(B, (-.3, 0, .13), (.08, .06, .06), W)
+    neck = r.bone('neck', B, (.22, 0, .13))
+    r.limb(neck, O, (.13, 0, .25), .1, .075, W)
+    r.ball(neck, (.16, 0, .29), (.13, .105, .1), W)
+    r.cone(neck, (.2, 0, .27), (.35, 0, .21), .08, .05, W)
+    r.ball(neck, (.36, 0, .215), .045, V)
+    eyes(r, neck, .22, .082, .32, .045, BLACK, None)
+    for s in S:
+        r.ball(neck, (.08, s*.14, .33), (.04, .09, .035), P, (s*20, 0, 0))
+    flames = []
+    for s in S:
+        r.path(neck, [(.12, s*.04, .37), (.1, s*.12, .47), (.08, s*.3, .5), (.08, s*.36, .57)], .036, .03, G)
+        r.path(neck, [(.1, s*.12, .47), (.09, s*.19, .58), (.09, s*.2, .66)], .032, .028, G)
+        r.path(neck, [(.11, s*.07, .42), (.12, s*.06, .6), (.12, s*.06, .74)], .032, .028, G)
+        for x, y, z in ((.08, .36, .57), (.09, .2, .67), (.12, .06, .75)):
+            r.cone(neck, (x, s*y, z), (x, s*y, z+.03), .06, .065, G)
+            r.cone(neck, (x, s*y, z+.03), (x, s*y, z+.14), .038, .036, IV)
+            f = r.bone(f'fl{len(flames)}', neck, (x, s*y, z+.15))
+            r.ball(f, (0, 0, .045), (.04, .04, .07), '#ff9d2e', glow=1.5, outline=False)
+            r.ball(f, (.012, -.012, .035), (.024, .024, .04), W, glow=1.8, outline=False)
+            flames.append(f)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        trot(p, 24)
+        r.pose(B, (0, 3*sin(2*p)+4*k, 0), (.06*k, 0, .03*abs(sin(p))))
+        r.pose(neck, (0, 4*sin(2*p, -.1)-10*max(0, -k)+42*max(0, k), 0))
+        for i, f in enumerate(flames):
+            r.pose(f, (12*sin(2*p, i*.3), -12+10*cos(p, i*.2)-30*max(0, k), 0), scale=(1, 1, 1+.22*sin(3*p, i*.3)))
+    return r, pose
+
+
+def hearse_horse():
+    r = model(.36, .52, .28)
+    r.box(B, (-.22, 0, -.02), (.56, .4, .1), BLACK, bevel=.03)
+    r.box(B, (-.22, 0, .33), (.6, .44, .07), BLACK, bevel=.03)
+    r.box(B, (-.22, 0, .38), (.4, .28, .06), V, bevel=.02)
+    for x in (-.47, .03):
+        for s in S:
+            r.cone(B, (x, s*.18, .02), (x, s*.18, .31), .03, .03, G)
+            r.ball(B, (x, s*.2, .4), .045, G)
+    skulls = [r.bone(f'skull{i}', B, (-.35+.23*(i % 2), .1*(1 if i > 1 else -1), .12)) for i in range(4)]
+    for i, b in enumerate(skulls):
+        s = 1 if i > 1 else -1
+        r.ball(b, O, (.095, .09, .09), IV)
+        for x in (-.035, .04):
+            r.ball(b, (x, s*.08, .01), .026, BLACK, outline=False)
+        r.box(b, (0, s*.055, -.08), (.09, .06, .045), IV)
+    wheels = pair(r, 'wheel', -.28, .25, .22, 'root')
+    for w in wheels:
+        r.ring(w, O, .19, .03, G, SIDE)
+        for a in (0, 60, 120):
+            r.box(w, O, (.36, .03, .03), G, (0, a, 0))
+        r.ball(w, O, .05, V)
+    chest = r.bone('chest', B, (.18, 0, .05))
+    r.ball(chest, O, (.19, .16, .18), BLACK)
+    neck = r.bone('neck', chest, (.08, 0, .08))
+    r.limb(neck, O, (.13, 0, .26), .125, .09, BLACK)
+    r.ball(neck, (.17, 0, .32), (.12, .1, .1), BLACK)
+    r.cone(neck, (.2, 0, .31), (.4, 0, .21), .09, .06, BLACK)
+    r.ball(neck, (.4, 0, .21), (.05, .065, .055), GREY)
+    eyes(r, neck, .24, .08, .355, .042, L, None, 1.5)
+    r.ring(neck, (.3, 0, .265), .078, .015, G, (0, 62, 0))
+    for s in S:
+        r.cone(neck, (.12, s*.05, .39), (.11, s*.07, .5), .035, .005, BLACK)
+    for i in range(4):
+        r.ball(neck, (-.03+.045*i, 0, .1+.09*i), (.07, .04, .08), GREY)
+    plume = r.bone('plume', neck, (.15, 0, .41))
+    r.path(plume, [O, (-.01, 0, .13), (-.09, 0, .22), (-.19, 0, .2)], .045, .075, V)
+    legs = pair(r, 'leg', .02, .09, -.1, chest)
+    for g in legs:
+        r.cone(g, O, (0, 0, -.27), .06, .038, BLACK)
+        r.ball(g, (.015, 0, -.28), (.06, .055, .04), GREY)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        up = max(0, -k)
+        r.pose(B, (2*sin(p), 0, 0), (.06*max(0, k), 0, .015*abs(sin(2*p))))
+        r.pose(chest, (0, -16*up, 0), (0, 0, .06*up+.02*abs(sin(p))))
+        r.pose(neck, (0, 7*sin(2*p)*(1-abs(k))-10*up+25*max(0, k), 0))
+        r.pose(plume, (0, 14*sin(2*p, -.15), 0))
+        for s, g in zip(S, legs):
+            r.pose(g, (0, 30*s*sin(p)*(1-abs(k))-50*up-15*max(0, k), 0), (0, 0, .05*max(0, s*cos(p))*(1-abs(k))))
+        for w in wheels:
+            r.pose(w, (0, 60*p, 0))
+        for i, b in enumerate(skulls):
+            r.pose(b, (0, 0, 12*sin(p, i/4)), (0, 0, .03*abs(sin(p, i/4))))
+    return r, pose
+
+
+ENEMIES['hopping_hymnal'] = (hopping_hymnal, 128, 1.6, True)
+ENEMIES['candelabra_deer'] = (candelabra_deer, 128, 1.6, True)
+ENEMIES['hearse_horse'] = (hearse_horse, 128, 1.6, True)

@@ -891,3 +891,116 @@ ENEMIES = {
     'pantry_golem': (pantry_golem, 128, 1.6, True),
     'minecart_mammoth': (minecart_mammoth, 128, 1.6, True),
 }
+
+
+def shovel_flamingo():
+    r = model(.62, .25, .2)
+    r.ball(B, O, (.23, .155, .16), PINK)
+    for s in SIDES:
+        r.ball(B, (-.05, s*.125, .02), (.2, .05, .11), '#d9577c', (0, -12, 0))
+    for i in (-1, 0, 1):
+        r.cone(B, (-.2, i*.05, .04), (-.42, i*.1, .13), .06, .012, '#d9577c')
+    neck = r.bone('neck', B, (.19, 0, .05))
+    r.path(neck, [O, (.13, 0, .07), (.15, 0, .2), (.04, 0, .33), (-.01, 0, .46), (.07, 0, .57)], .055, .048, PINK)
+    r.ring(neck, (.13, 0, .22), .07, .036, BLUE, (0, -35, 0))
+    r.box(neck, (.07, -.1, .13), (.05, .06, .19), BLUE, (14, 0, 0))
+    head = r.bone('head', neck, (.08, 0, .59))
+    r.ball(head, O, (.13, .11, .11), PINK)
+    eyes(r, head, .07, .085, .04, .05, SNOW)
+    r.cone(head, (.08, 0, 0), (.18, 0, -.09), .045, .035, UMBER3)
+    r.plate(head, [(-.05, -.09), (.05, -.17), (.27, -.17), (.33, 0), (.27, .17), (.05, .17), (-.05, .09)], .035, SLATE4, (.17, 0, -.1), (0, 52, 0), metal=1)
+    r.box(head, (.36, 0, -.345), (.05, .32, .05), SNOW, (0, 52, 0))
+    legs = pair(r, 'leg', 0, .07, -.1)
+    for g in legs:
+        r.cone(g, O, (0, 0, -.47), .036, .03, '#ff9db5')
+        r.ball(g, (0, 0, -.24), .06, ICE)
+        r.ball(g, (.05, 0, -.49), (.12, .08, .03), ORANGE)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        r.pose(B, (4*sin(p), 8*k, 0), (.04*k, 0, .03*abs(cos(p))))
+        for s, g in zip(SIDES, legs):
+            r.pose(g, (0, 28*s*sin(p)*(1-abs(k))-8*k, 0), (0, 0, .07*max(0, s*cos(p))*(1-abs(k))))
+        r.pose(neck, (0, 7*sin(2*p)*(1-abs(k))+24*min(0, k)+48*max(0, k), 0))
+        r.pose(head, (0, -7*sin(2*p, -.1)*(1-abs(k))-34*k, 0))
+    return r, pose
+
+
+def bottle_dachshund():
+    r = model(.2, .5, .24)
+    trot = quadruped(r, B, .3, .13, .17, .055, '#a82230', INK)
+    r.ball(B, (0, 0, .1), (.47, .22, .15), RED)
+    for i in range(-3, 4):
+        r.ring(B, (i*.1, 0, .1), .17-.004*i*i, .022, '#ef6a68', (0, 90, 0))
+    r.cone(B, (-.42, 0, .12), (-.53, 0, .15), .09, .075, RED)
+    plug = r.bone('plug', B, (-.53, 0, .15))
+    r.cone(plug, O, (-.08, 0, .02), .095, .095, INK)
+    r.ring(plug, (-.13, 0, .05), .05, .018, SNOW, (90, 0, 0))
+    head = r.bone('head', B, (.42, 0, .22))
+    r.ball(head, (.02, 0, .04), (.16, .14, .14), RED)
+    r.cone(head, (.08, 0, .01), (.32, 0, -.02), .1, .06, '#ef6a68')
+    r.ball(head, (.33, 0, 0), .055, INK)
+    eyes(r, head, .12, .085, .1, .055, SNOW)
+    ears = pair(r, 'ear', 0, .13, .1, head)
+    for s, e in zip(SIDES, ears):
+        r.ball(e, (0, s*.03, -.12), (.08, .035, .16), '#a82230')
+    steam = [r.bone(f'steam{i}', plug, (-.05, 0, .1)) for i in range(3)]
+    for b in steam:
+        r.ball(b, O, .075, SNOW, alpha=.6)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        trot(p)
+        r.pose(B, (3*sin(p), 5*k, 5*sin(p)), (.07*k, 0, .025*abs(sin(p))), (1+.03*sin(2*p), 1, 1-.05*sin(2*p)))
+        r.pose(head, (0, 6*sin(2*p)-16*max(0, -k)+14*max(0, k), 0))
+        r.pose(plug, (0, 0, 22*sin(2*p)))
+        for s, e in zip(SIDES, ears):
+            r.pose(e, (s*(12+12*sin(2*p, -.15)), 0, 0))
+        for i, b in enumerate(steam):
+            q = (p+i/3) % 1
+            r.pose(b, loc=(-.12*q, .03*sin(q), .28*q), scale=max(.02, sin(q/2)))
+    return r, pose
+
+
+def sleeping_bag_slug():
+    r = model(0, .5, .27)
+    segs = [r.bone(f'seg{i}', B, (-.36+.18*i, 0, 0)) for i in range(5)]
+    for i, b in enumerate(segs):
+        w = (.15, .22, .245, .24, .22)[i]
+        r.ball(b, (0, 0, w*.85), (.15, w, w*.9), ('#2c5fa8', '#3d7fd0')[i % 2])
+    r.ring(segs[4], (.06, 0, .22), .19, .05, SNOW, (0, 78, 0))
+    for i, b in enumerate(segs[:4]):
+        w = (.15, .22, .245, .24)[i]
+        r.box(b, (0, -w*.55, w*1.55), (.19, .035, .03), GOLD, outline=False)
+    neck = r.bone('neck', segs[4], (.06, 0, .22))
+    r.limb(neck, O, (.12, 0, .17), .16, .15, YELLOW)
+    r.ball(neck, (.17, 0, .24), (.18, .17, .16), YELLOW)
+    mouth(r, neck, (.345, 0, .2), .05, .035)
+    for s in SIDES:
+        r.cone(neck, (.2, s*.09, .34), (.26, s*.13, .5), .03, .026, YELLOW)
+        r.ball(neck, (.27, s*.13, .53), .07, SNOW)
+        r.ball(neck, (.33, s*.14, .51), .035, INK, outline=False)
+        r.ball(neck, (.265, s*.13, .555), (.08, .08, .055), '#d9a520')
+    cap = r.bone('cap', neck, (.1, 0, .37))
+    r.lathe(cap, [(.14, 0), (.14, .05)], SNOW)
+    r.cone(cap, (0, 0, .04), (-.1, 0, .22), .12, .06, RED)
+    tip = r.bone('tip', cap, (-.1, 0, .22))
+    r.cone(tip, O, (-.2, 0, -.06), .06, .02, RED)
+    r.ball(tip, (-.22, 0, -.07), .06, SNOW)
+
+    def pose(p, attack):
+        k = swing(p) if attack else 0
+        for i, b in enumerate(segs):
+            q = p-i*.17
+            r.pose(b, (0, 0, 0), (.035*cos(q)+(.05*k if i > 1 else 0), 0, .035*max(0, sin(q))), (1-.09*sin(q), 1, 1+.09*sin(q)))
+        r.pose(neck, (5*sin(p), 5*cos(p)+28*k, 0))
+        r.pose(cap, (0, 0, 0))
+        r.pose(tip, (12*sin(p, -.2), 14*cos(p, -.2)-22*k, 0))
+    return r, pose
+
+
+ENEMIES.update({
+    'shovel_flamingo': (shovel_flamingo, 128, 1.6, True),
+    'bottle_dachshund': (bottle_dachshund, 128, 1.6, True),
+    'sleeping_bag_slug': (sleeping_bag_slug, 128, 1.6, True),
+})
