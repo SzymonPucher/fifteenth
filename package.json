@@ -12,6 +12,7 @@
     "sim": "tsx src/sim/cli.ts",
     "playtest": "tsx src/playtest/cli.ts",
     "lab": "tsx src/playtest/lab.ts",
+    "enemies": "tsx scripts/gen-enemies.ts",
     "items": "tsx scripts/import-items.ts && tsx scripts/gen-items.ts",
     "placeholders": "tsx scripts/gen-placeholders.ts",
     "validate": "tsx scripts/validate-content.ts",

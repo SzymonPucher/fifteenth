@@ -69,6 +69,7 @@ export function renderTitle(): void {
         <h3>${esc(f.name)}</h3>
         <div class="muted">${esc(b.name)} · ${esc(b.position)}</div>
         <p style="font-size:13px">${esc(f.flavor)}</p>
+        ${f.trait ? `<p class="trait">${esc(f.trait)}</p>` : ''}
         <div class="row" style="flex-wrap:wrap;gap:4px">${enemies.map((e) => `<span class="enemy-chip">${img(`enemy_${e}`)}${esc(enemyDef(e).name)}</span>`).join('')}</div>
         <p class="muted">${f.bosses.length ? `${L('Seasonal boss', 'Sezonowy boss')}: ${esc(f.bosses.map((x) => enemyDef(x).name).join(', '))}` : L('No seasonal boss here; its boss months bring elite waves instead.', 'Nie ma tu sezonowego bossa; w miesiącach bossów nadchodzą elitarne fale.')}<br>${esc(b.flavor)}</p>
       </button>`;

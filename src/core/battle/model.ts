@@ -55,6 +55,24 @@ export interface BEnemy {
   /** What machines did to it, see specials.ts; and how far its rot jumps when it dies. */
   on?: Partial<Record<Condition, { v: number; until: number; src: number }>>;
   rotJump?: number;
+  /** What the odd ones are up to (oddities.ts): cover from others, worked out anew every tick; */
+  guard?: number;
+  veil?: number;
+  /** what is left of its shell and what it was; whether it got up, dropped its armor, jumped; */
+  ward?: number;
+  wardMax?: number;
+  risen?: boolean;
+  /** lies on the ground until then, before it gets up: nothing can touch it and it does nothing; */
+  downUntil?: number;
+  molted?: boolean;
+  vaulted?: number;
+  hopUntil?: number;
+  /** a sprint, a push from someone who died, meals eaten and little ones let out. */
+  dashUntil?: number;
+  surge?: number;
+  surgeUntil?: number;
+  grown?: number;
+  brood?: number;
 }
 
 export interface BMachine {
@@ -159,6 +177,9 @@ export type Fx =
   | { k: 'cone'; from: number; x: number; y: number; a: number; arc: number; r: number; type: 'fire' | 'wind' }
   | { k: 'beam'; from: number; x1: number; y1: number; x2: number; y2: number; to: number; toDef: string; type: DamageType; heat: number }
   | { k: 'bite'; from: number; pts: [number, number][]; type: DamageType }
+  | { k: 'spit'; x1: number; y1: number; x2: number; y2: number; defId: string }
+  | { k: 'breath'; x: number; y: number; a: number; r: number; defId: string }
+  | { k: 'puff'; x: number; y: number; defId: string }
   | { k: 'hitMachine'; uid: number }
   | { k: 'leak'; x: number; y: number };
 
@@ -214,6 +235,9 @@ export const DT = (): number => 1 / balance().tickRate;
 export function fx(bt: Battle, f: Fx): void {
   if (bt.recordFx) bt.fx.push(f);
 }
+
+/** Down, and about to get up again. */
+export const lying = (bt: Battle, e: BEnemy): boolean => (e.downUntil ?? 0) > bt.t;
 
 export function nearestMachine(bt: Battle, x: number, y: number, r: number): BMachine | null {
   let best: BMachine | null = null;

@@ -97,3 +97,11 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 ## 2026-12-30: one wave after another
 - The waves of a 15th no longer run at the same time (issue #1). They come in the order of the town tabs; the next begins when the one before is over, and the view stays on the town under attack.
 - Skip ends only the current town's wave. The report, gold and drops still come after the last one.
+
+## 2026-12-30: thirty enemies in every town
+- 233 new enemies, 251 with the old ones. Every town sends 30 kinds, 23 of them its own and at most 7 met elsewhere. All of them have turned up by a town's 17th wave; one comes at a time at first, then two a month, and a wave mixes one to five kinds, ten in the December waves from the third year on.
+- Every town has one thing most of its enemies share, shown on the map tab with their faces: the harbor is soaked and conducts, nothing flies in the mine and fire bites there, the foundry's are wound up and run down, Ashfall burns and goes out with a bang, Sporehollow is slow and stuffed with others, Bellhollow sings and shields, almost everything at the Glacier Citadel flies, Thornmantle hops and sprints, the Reliquary's get back up unless burned or blown apart, and the Spire takes all comers.
+- New abilities: spit, breath, broods, charges, blinks, vaulting over walls, bombs, shells that break, armor that drops off, wards, veils, menders, scavengers, the risen. Hides that take more or less from a kind of damage. Each enemy falls apart into what it was made of (feathers, gears, paper, bones and so on) in its own colours, and some leave a trail.
+- The enemies are written in `scripts/bestiary/<town>.txt` and turned into the game's data with `npm run enemies`. The models are Blender scripts in `art/enemies/maps`, one file per town, with rules for making more in `art/enemies/MODELLING.md`.
+- 20 new stories about them, in the manner of the others.
+- 27 pairs of bot runs of 12 months in the three starting towns, old enemies against new: 11 and 15 lasted the year, which so few runs cannot tell apart. The first try was easier (17), as slow enemies and odd abilities cost too much of a wave's budget; both cost less now. The seven later towns were not measured this way after that change.

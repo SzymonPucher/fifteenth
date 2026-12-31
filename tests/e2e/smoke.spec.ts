@@ -8,6 +8,9 @@ async function errorsOf(page: Page): Promise<string[]> {
   return errs;
 }
 
+/** The map is there. Loading its pictures takes longer than any fixed wait when the machine is busy. */
+const mapReady = (page: Page) => page.waitForFunction(() => !!(window as any).fifteenth.game.scene.getScene('map')?.world);
+
 test('a run starts, a wave is fought and reported', async ({ page }) => {
   const errs = await errorsOf(page);
   await page.goto('/');
@@ -327,6 +330,7 @@ test('by touch a tap only shows the machine; arrows move it and Confirm places i
   const confirm = page.getByRole('button', { name: 'Confirm' });
   await page.locator('[data-act="placenext"]').tap();
   await expect(confirm).toBeDisabled();
+  await mapReady(page);
   await page.waitForTimeout(1500);
 
   const zoom = () => page.evaluate(() => (window as any).fifteenth.game.scene.getScene('map').world.scaleX as number);
@@ -416,6 +420,7 @@ test('a mouse places with one click', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
   await page.locator('button.start').first().click();
+  await mapReady(page);
   await page.waitForTimeout(1500);
   const at = await page.evaluate(async () => {
     const { game, store: st } = (window as any).fifteenth;

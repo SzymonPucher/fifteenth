@@ -50,6 +50,7 @@ function polish(): void {
     const t = (facilities as Pairs)[f.id];
     put(f, 'name', t?.[0]);
     put(f, 'flavor', t?.[1]);
+    put(f, 'trait', t?.[2]);
   }
   for (const i of content.items) {
     put(i, 'name', (items.names as Record<string, string>)[i.name]);

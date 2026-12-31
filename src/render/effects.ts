@@ -6,6 +6,7 @@ import { hex } from './color';
 import { iso, isoCircle } from './iso';
 import { AIR, type Muzzle } from './machines';
 import { addMover, moversReady, poseMover, sentBy } from './movers';
+import { burst, spawnOddFx } from './oddfx';
 
 export interface LiveFx {
   g: Phaser.GameObjects.GameObject;
@@ -19,6 +20,8 @@ export interface FxLink {
   from?: Muzzle | null;
   /** The shot it is, or for a blast the shot that causes it. */
   flight?: Flight | null;
+  /** How high the middle of the enemy it is about is above the ground, in map pixels. */
+  high?: number;
 }
 
 /** A shot under way. In the battle it hits at once; on screen it flies, follows its target, and its blast waits for it. */
@@ -291,7 +294,7 @@ function blueprint(scene: Phaser.Scene, world: Phaser.GameObjects.Container, c: 
 }
 
 /** Create the visuals for one battle event and push them onto `out`. Events with no visual are ignored. */
-export function spawnFx(scene: Phaser.Scene, world: Phaser.GameObjects.Container, f: Fx, now: number, out: LiveFx[], { from = null, flight = null }: FxLink = {}): void {
+export function spawnFx(scene: Phaser.Scene, world: Phaser.GameObjects.Container, f: Fx, now: number, out: LiveFx[], { from = null, flight = null, high = 0 }: FxLink = {}): void {
   switch (f.k) {
     case 'shot':
       if (f.behavior === 'roller') break; // it is seen rolling: movers.ts
@@ -373,8 +376,14 @@ export function spawnFx(scene: Phaser.Scene, world: Phaser.GameObjects.Container
           gr.fillEllipse(c.x, c.y - 6 - k * 10, 26 + k * 26, 12 + k * 10);
         },
       });
+      burst(scene, world, f, high, now, out);
       break;
     }
+    case 'spit':
+    case 'breath':
+    case 'puff':
+      spawnOddFx(scene, world, f, high, now, out);
+      break;
     case 'drop': {
       const c = iso(f.x, f.y);
       const gr = scene.add.graphics().setDepth(5500);

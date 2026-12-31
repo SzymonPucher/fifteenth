@@ -72,12 +72,20 @@ Saves have to survive updates. A new field of `Game` with a default in `newGame(
 
 ## Events
 
-- `src/data/events.json` holds the 38 everyday events, which may come again. `src/data/stories/*.json` holds 194 stories, each told once per run; 86 of them only follow from an earlier choice.
+- `src/data/events.json` holds the 28 everyday events, which may come again. `src/data/stories/*.json` holds 205 stories, each told once per run; 62 of them only follow from an earlier choice. `beasts.json` has two for every town about the creatures that come there.
 - A story has a `trigger` (`periodic`, `expansion` for a new settlement, `chain` for one that only an earlier choice brings), optional limits (`minMonth`, `months`, `seasons`, `biomes`, `facilities`) and options. An option has a label, an `outcome` to read, `effects`, and maybe a `cost` in gold or an item it `gives` away.
 - To let a choice matter later: `{ "type": "schedule", "event": "...", "days": 30, "spread": 10 }` brings a chain event, and `{ "type": "flag", "flag": "..." }` is remembered. Events (`requiresFlags`, `forbidsFlags`) and single options (`requires`, `forbids`) can depend on flags.
 - Gold is written as for the first month and grows with the run. A `find` is an uncommon item at first and a rare one later, a `treasure` rare and then epic (`findMonth`, `treasureMonth`).
 - In `src/data/balance.json`: `genericEventShare` is how often an everyday event comes instead of a story, `genericEventRest` how many days one stays away after it came.
 - Events that could weaken the defence do not come up in the first month. `npm run validate` checks that every story can be reached and every flag is used.
+
+## Enemies
+
+- Every town has 30 kinds of attackers, at least 23 of them its own, and most of those have something in common: nothing flies at Frostbound Mine and most of it hates fire, almost everything at Glacier Citadel flies, Thornmantle Warren is fast and frail, Sporehollow Depot slow, huge and full of others. The contract panel and the title screen say what (`trait`).
+- The lists are in `scripts/bestiary/<town>.txt`: one line per enemy with its numbers, abilities, names, flavor and how it looks. `npm run enemies` writes them into `enemies.json`, `facilities.json` and the Polish files; the first lines of `scripts/gen-enemies.ts` explain the format. The first eighteen enemies are written by hand in `enemies.json`.
+- The order of a list is the order in which the town meets them: one new kind in each of the first three months, then two, all of them by month 16.
+- What they do is in `src/core/battle/oddities.ts` (spit, breathe, sprint, jump walls, get up again, let others out, cover each other and so on); the first eighteen have theirs in `enemies.ts` and `damage.ts`. `takes` says how much of a kind of damage gets through. A new ability needs its share in `ODD_COST` (`src/core/waves.ts`), so that waves stay fair, and a sentence in `src/ui/enemies.ts`.
+- `tone` and `burst` choose the colour of what an enemy spits, breathes and trails and what it falls apart into (`src/render/oddfx.ts`).
 
 ## Languages
 
@@ -97,14 +105,14 @@ The game speaks English and Polish; the title screen switches between them. Engl
 
 ## Enemy sprites
 
-The enemies are modelled and animated by script in Blender (5.3 or later) and rendered to sprite sheets: eight facings, a walk loop and an attack loop. `enemies.py` holds the models and poses, `rig.py` the modelling kit, camera and light. To change one, edit it, then:
+The enemies are modelled and animated by script in Blender (5.3 or later) and rendered to sprite sheets: eight facings, a walk loop and an attack loop. `maps/<town>.py` holds the models and poses of a town's own enemies, `enemies.py` those of the first eighteen, `bodies.py` ways to walk, hop, flap and crawl, `rig.py` the modelling kit, camera and light. `MODELLING.md` tells how to make one that reads at the size of the game. To change one, edit it, then:
 
 ```
-blender -b --factory-startup -P art/enemies/render.py -- --out art/out --only orc_raider
-blender -b --factory-startup -P art/enemies/pack.py -- --src art/out --assets public/assets
+blender -b --factory-startup -P art/enemies/render.py -- --out art/out/sheets --only orc_raider
+python art/enemies/pack.py --src art/out/sheets
 ```
 
-Add `--preview` to the first command for a quick look at a few frames. The second writes the WebP files and their entries in `public/assets/manifest.json`; an enemy without a sheet falls back to its SVG placeholder.
+Add `--preview` to the first command for a quick look at a few frames, and `--map frostbound_mine` for all of a town's own; `contact.py` puts previews on one picture. It renders on the graphics card if Blender can use it (about 20 seconds a sheet), else on the processor. The second command writes the WebP files and their entries in `public/assets/manifest.json`. The game loads only the sheets of the wave to come, and shows the still portrait until a sheet is there.
 
 ## Item icons
 

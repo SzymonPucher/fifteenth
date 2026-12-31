@@ -6,7 +6,7 @@ import { pathOf, pointAt } from '../core/path';
 import { machineStats } from '../core/stats';
 import type { PlaceCheck } from '../core/placement';
 import type { Battle, Fx } from '../core/battle';
-import type { Patch } from '../core/battle/model';
+import { lying, type Patch } from '../core/battle/model';
 import type { Machine } from '../core/types';
 import { PALETTE as P } from '../ui/palette';
 import { checkAt, layArrows, nearArrows, placeHere, placingMachine, previewAt, reach, round, setStep } from '../ui/placing';
@@ -14,9 +14,11 @@ import { store } from '../ui/store';
 import { iso, isoCircle, unIso, TW } from './iso';
 import { allMapOverlays, assetUrl, mapBackground, mapOverlayDef } from './assets';
 import { EnemySprites } from './enemies';
+import { toneOf } from './oddfx';
 import { Movers } from './movers';
 import { MachineSprites } from './machines';
 import { hex } from './color';
+import { auraReach } from '../core/battle/oddities';
 import { paintTerrain } from './terrain';
 import { followGestures } from './gestures';
 import { flightTime, spawnFx, type Flight, type LiveFx } from './effects';
@@ -235,6 +237,7 @@ export class MapScene extends Phaser.Scene {
       }
     } else this.tickAcc = 0;
     this.syncMachines((Math.min(deltaMs, 100) / 1000) * (g.phase === 'battle' ? store.view.speed : 1));
+    this.enemies.expect(g.battles[store.view.facility]?.plan ?? g.nextWaves[store.view.facility]);
     this.enemies.sync(g.battles[store.view.facility], store.view.facility);
     this.movers.sync(g.battles[store.view.facility], store.view.facility);
     this.consumeFx();
@@ -255,7 +258,7 @@ export class MapScene extends Phaser.Scene {
     this.machines.enterFacility(fid, store.game?.facilities[fid]?.machines.map((m) => m.defId) ?? []);
     this.movers.want(store.game?.facilities[fid]?.machines.map((m) => m.defId) ?? []);
     const plan = store.game?.battles[fid]?.plan ?? store.game?.nextWaves[fid];
-    this.enemies.enterFacility(fid, plan?.groups.map((x) => x.defId) ?? []);
+    this.enemies.enterFacility(plan);
     for (const f of this.fx) f.g.destroy();
     this.fx = [];
     this.missing.clear();
@@ -463,7 +466,8 @@ export class MapScene extends Phaser.Scene {
     else if (f.k === 'leak') this.cameras.main.shake(300, 0.01);
     else {
       const from = 'from' in f && f.from !== undefined ? this.machines.muzzle(f.from) : null;
-      spawnFx(this, this.world, f, this.time.now, this.fx, { from, flight });
+      const high = 'defId' in f ? this.enemies.height(f.defId) * (enemyDef(f.defId).flying ? 0.75 : 0.45) : 0;
+      spawnFx(this, this.world, f, this.time.now, this.fx, { from, flight, high });
     }
   }
 
@@ -568,6 +572,17 @@ export class MapScene extends Phaser.Scene {
         o.fillStyle(hex(p.glue ? P.paperDim : p.oil > 0 ? P.umber500 : P.ink), p.glue ? 0.3 : 0.45);
         o.fillPoints(isoCircle(p.x, p.y, p.r, 20).map((q) => new Phaser.Math.Vector2(q.x, q.y)), true);
       }
+      // Those who cover, hide, hasten or heal others: how far that reaches is drawn on the ground around them
+      for (const e of bt.enemies) {
+        const reach = e.alive && !lying(bt, e) ? auraReach(enemyDef(e.defId)) : 0;
+        if (!reach) continue;
+        const [dark, main] = toneOf(enemyDef(e.defId));
+        const pts = isoCircle(e.x, e.y, reach * (0.97 + 0.03 * Math.sin(bt.t * 3 + e.id)), 32).map((q) => new Phaser.Math.Vector2(q.x, q.y));
+        o.fillStyle(dark, 0.1);
+        o.fillPoints(pts, true);
+        o.lineStyle(1.5, main, 0.45);
+        o.strokePoints(pts, true);
+      }
       const path = pathOf(facilityDef(fs.id).map);
       for (const m of bt.machines) {
         if (this.machines.hasLaid(m.defId)) continue;
@@ -584,7 +599,7 @@ export class MapScene extends Phaser.Scene {
       }
       // HP bars
       for (const e of bt.enemies) {
-        if (!e.alive || e.hp >= e.maxHp) continue;
+        if (!e.alive || (e.hp >= e.maxHp && (!e.ward || e.ward <= 0 || e.ward >= (e.wardMax ?? 0)))) continue;
         const def = enemyDef(e.defId);
         const q = iso(e.x, e.y);
         const w = def.boss ? 70 : 30;
@@ -593,6 +608,10 @@ export class MapScene extends Phaser.Scene {
         bars.fillRect(q.x - w / 2 - 1, y - 1, w + 2, 6);
         bars.fillStyle(hex(def.boss ? P.ochre : P.bad), 1);
         bars.fillRect(q.x - w / 2, y, w * Math.max(0, e.hp / e.maxHp), 4);
+        if (e.ward && e.ward > 0) {
+          bars.fillStyle(hex(P.frost), 1);
+          bars.fillRect(q.x - w / 2, y - 6, w * Math.min(1, e.ward / (e.wardMax ?? e.ward)), 3);
+        }
         if (e.bellHp > 0) {
           bars.fillStyle(hex(P.gold), 1);
           bars.fillRect(q.x - w / 2, y - 6, w * Math.max(0, e.bellHp / ((def.params?.bellHp ?? 1) * bt.plan.hpMult)), 3);

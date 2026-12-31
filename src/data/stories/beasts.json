@@ -1,0 +1,1266 @@
+[
+  {
+    "id": "b_octorilla_lodger",
+    "title": "The gorilla takes a room",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 2,
+    "facilities": [
+      "drowned_harbor"
+    ],
+    "text": "Something with a gorilla's shoulders and an octopus where its head ought to be has rented the corner room above the harbour chandler, paid a month ahead and asked for extra buckets. It carries crates with six arms too many and writes its thank-you notes in its own ink. The other lodgers object only to the bath.",
+    "options": [
+      {
+        "label": "Hire it for the night shift",
+        "outcome": "Crates fly and orders pile up finished by the door, though every third bolt is stuck fast with ink. Its cousins hear there is work at the harbour and come in force.",
+        "effects": [
+          {
+            "type": "speedOrders",
+            "days": 4
+          },
+          {
+            "type": "joinWave",
+            "enemy": "octorilla",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Ask it to ink the road at low tide",
+        "outcome": "The slick holds boots beautifully. It also holds your mason's, who leaves half the wall unfinished.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Inked Road",
+            "enemySlow": 0.16
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Refund the rent and show it the pier",
+        "cost": 45,
+        "outcome": "It leaves a damp, dignified letter of complaint, and its relatives strike your harbour off their list.",
+        "effects": [
+          {
+            "type": "cutWave",
+            "enemy": "octorilla",
+            "share": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_three_gulls",
+    "title": "One adult ticket",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "drowned_harbor"
+    ],
+    "text": "A very tall gentleman in a long coat asks the ferryman for one adult ticket to the gate, in three voices that disagree about the change. Feathers drop out of his left sleeve whenever the wind turns. He would also like to know, purely hypothetically, where you keep the sardines.",
+    "options": [
+      {
+        "label": "Sell him the ticket at full fare",
+        "outcome": "He pays in other people's coins, tips badly, and tells everyone at sea how easy it was.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 70
+          },
+          {
+            "type": "joinWave",
+            "enemy": "gulls_in_coat",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Offer the top gull a post as lookout",
+        "outcome": "It sees everything that comes by air and reports it by screaming, which keeps a whole workshop awake and useless until Thursday.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Coat-Top Lookout",
+            "airDmg": 0.35,
+            "range": 0.08
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          }
+        ]
+      },
+      {
+        "label": "Open a tin of sardines at the far end of the pier",
+        "outcome": "The coat walks off in three directions at once, and half the flock follows the smell. Something shiny leaves your stores with them.",
+        "effects": [
+          {
+            "type": "cutWave",
+            "share": 0.15
+          },
+          {
+            "type": "loseItem"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_canary_cousin",
+    "title": "Augusta has a cousin",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "frostbound_mine"
+    ],
+    "text": "A canary the size of a stove squeezed into the cage one morning, asked after Augusta, and has eaten with the early shift ever since. When it sings, forty men shovel in time without noticing; when it stops, they notice their backs. The cook reports that it is now wearing boots.",
+    "options": [
+      {
+        "label": "Let it sing all month",
+        "outcome": "Output has never been better. The enemy, it turns out, also marches better to music.",
+        "effects": [
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.15,
+            "days": 22
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.08
+          }
+        ]
+      },
+      {
+        "label": "Put it on a diet and a strict timetable",
+        "outcome": "It sings one thin, resentful note a day, exactly on the hour. Your gunners set their hands by it, and it writes home about you.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Canary Metronome",
+            "fireRate": 0.12
+          },
+          {
+            "type": "joinWave",
+            "enemy": "boots_canary",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Send it home with a packed lunch",
+        "cost": 40,
+        "outcome": "It hugs the foreman, which he survives, and leaves behind something it had been sitting on all along.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "cutWave",
+            "enemy": "boots_canary",
+            "share": 0.12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_frozen_shift",
+    "title": "Forty years late for supper",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 3,
+    "facilities": [
+      "frostbound_mine"
+    ],
+    "text": "Level Four gives up a block of clear ice with three miners in it, caught mid-stride with their lamps still lit. One of them has definitely turned his head since morning. The foreman has found their old pay sheets and gone rather pale.",
+    "options": [
+      {
+        "label": "Thaw them by the big stove",
+        "outcome": "They thank you, eat for nine and go straight back to work. The owner of the stove, four-legged and horned, comes looking for his heat.",
+        "effects": [
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.14,
+            "days": 24
+          },
+          {
+            "type": "joinWave",
+            "enemy": "stove_muskox",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Pay the forty years of overtime",
+        "cost": 85,
+        "outcome": "The block cracks with a long, contented sigh. What they had been digging for rolls out along with them.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "treasure"
+          }
+        ]
+      },
+      {
+        "label": "Stand the block across the road",
+        "outcome": "It makes an excellent wall with an accusing look. Nobody cares to pick through what falls in front of it.",
+        "effects": [
+          {
+            "type": "machine",
+            "machine": "wall",
+            "count": 2
+          },
+          {
+            "type": "nextWaveDrops",
+            "mult": 0.88
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_spare_keys",
+    "title": "A crate of winding keys",
+    "trigger": "periodic",
+    "weight": 13,
+    "minMonth": 1,
+    "facilities": [
+      "clockwork_foundry"
+    ],
+    "text": "Everything that marches on the Clockwork Foundry has a key in its back, and this morning a crate of spare ones stood at the gate with no sender. They fit. The apprentice has already wound the office clock, the kettle and, by mistake, the watchman.",
+    "options": [
+      {
+        "label": "Creep out and wind them backwards",
+        "outcome": "They crawl and creak and arrive in a very bad temper. All that spring has to go somewhere, and it goes into their plates.",
+        "effects": [
+          {
+            "type": "nextWaveSpeed",
+            "mult": 0.88
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.07
+          }
+        ]
+      },
+      {
+        "label": "Wind your own guns",
+        "outcome": "They tick, they hum, they hardly stop to load. The shaking brings down a good deal of mortar.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Borrowed Springs",
+            "fireRate": 0.18
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.16
+          }
+        ]
+      },
+      {
+        "label": "Sell the keys back at the gate",
+        "outcome": "They queue politely, pay in brass and wind each other tight as drums before they leave.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 80
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_walking_tram",
+    "title": "The number nine has feet",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 5,
+    "facilities": [
+      "clockwork_foundry"
+    ],
+    "text": "The number nine tram has not been seen since it left the depot on foot. Passengers describe a smooth ride, a hundred polished shoes and a conductor who would not meet their eye. Every evening it stops outside your gate, rings, and waits for exactly two minutes.",
+    "options": [
+      {
+        "label": "Ride it to the end of the line",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 60,
+                "text": "The line ends in a depot full of lost property, and nobody minds you helping yourself.",
+                "effects": [
+                  {
+                    "type": "item",
+                    "rarity": "treasure"
+                  }
+                ]
+              },
+              {
+                "weight": 40,
+                "text": "It ends at your own gate, eleven hours later, with the enemy in the seats behind you.",
+                "effects": [
+                  {
+                    "type": "item",
+                    "rarity": "find"
+                  },
+                  {
+                    "type": "joinWave",
+                    "enemy": "tram_centipede",
+                    "share": 0.12
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Polish all hundred shoes",
+        "cost": 35,
+        "outcome": "It purrs. For one evening it runs your deliveries, and stops only where it is told to.",
+        "effects": [
+          {
+            "type": "finishOrder"
+          },
+          {
+            "type": "speedOrders",
+            "days": 2
+          }
+        ]
+      },
+      {
+        "label": "Take up the rails",
+        "outcome": "It stands about for a while, hurt, and goes to tell the others. You do get a wall out of the iron.",
+        "effects": [
+          {
+            "type": "machine",
+            "machine": "spiked",
+            "count": 2
+          },
+          {
+            "type": "joinWave",
+            "enemy": "tin_drummer",
+            "share": 0.12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_flying_pigs",
+    "title": "What was promised about pigs",
+    "trigger": "periodic",
+    "weight": 13,
+    "minMonth": 2,
+    "facilities": [
+      "ashfall_forge"
+    ],
+    "text": "The smiths at the Ashfall Forge had each promised something for the day pigs would fly: a raise, an apology, one marriage. At noon the first one went over, low and content, with a furnace grate for a belly and smoke rings trailing behind. Now there is a queue at your door, and everybody in it remembers what you promised.",
+    "options": [
+      {
+        "label": "Honour every promise",
+        "cost": 75,
+        "outcome": "Morale has never been so high or so expensive. The wedding is on Saturday.",
+        "effects": [
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.22,
+            "days": 30
+          }
+        ]
+      },
+      {
+        "label": "Hang a trough under the chimney",
+        "outcome": "They land in good order to eat, breathing politely on your coke until shells leave the mould faster than the guns can eat them. By the fifteenth they consider the place theirs.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Pig Iron",
+            "fireRate": 0.14
+          },
+          {
+            "type": "joinWave",
+            "enemy": "furnace_pig",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Swear they were very large pigeons",
+        "outcome": "Nobody believes you, but it holds up in writing and the money stays in the box. The smiths sulk for a fortnight.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 60
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_budget_phoenix",
+    "title": "Phoenix, barely used",
+    "trigger": "periodic",
+    "weight": 11,
+    "minMonth": 1,
+    "facilities": [
+      "ashfall_forge"
+    ],
+    "text": "A salesman in a singed hat offers you a phoenix at a third of the price, risen only once and hardly smoking. The warranty is one line long, and most of it is the word EXCEPT. The bird looks at you the way a second-hand kettle would.",
+    "options": [
+      {
+        "label": "Buy it for the battery",
+        "cost": 70,
+        "outcome": "It roosts on the breech, sheds sparks into every shell and sets light to the palisade about once a week.",
+        "effects": [
+          {
+            "type": "pact",
+            "id": "second_hand_flame",
+            "label": "Second-hand Flame",
+            "desc": "+15% fire damage, -8% barricade HP",
+            "town": {
+              "fire": 0.15,
+              "blockerHp": -0.08
+            }
+          }
+        ]
+      },
+      {
+        "label": "Test it first, twice",
+        "outcome": "The second test is the one the warranty mentions. You keep the ashes, which make excellent powder, and its relatives keep your address.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Warranty Ashes",
+            "explosive": 0.3
+          },
+          {
+            "type": "joinWave",
+            "enemy": "budget_phoenix",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Report him to the guild",
+        "outcome": "The guild pays its reward and shuts his stall. He had been supplying the other side too, and they come lighter in the pockets.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 65
+          },
+          {
+            "type": "nextWaveDrops",
+            "mult": 0.88
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_totem_dispute",
+    "title": "The owl resigns",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 2,
+    "facilities": [
+      "sporehollow_depot"
+    ],
+    "text": "Three animals have stood on each other's shoulders in front of the Sporehollow Depot since before there was a depot, and today the owl on top has asked for whoever is in charge. It is tired of the view, the badger is tired of the owl, and the toad has not said a word since 1840. They would like you to settle the order.",
+    "options": [
+      {
+        "label": "Put the toad on top",
+        "outcome": "It sees the sky, weeps, and gives you what it has been keeping under its tongue. The badger takes it badly and tells his side of the story on the road.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "totem_duo",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Make them take turns",
+        "outcome": "Fresh eyes on top every night see a long way. Drawing up the roster takes a week, and the enemy spends it eating.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Totem Watch",
+            "range": 0.13,
+            "opening": 0.12
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.06
+          }
+        ]
+      },
+      {
+        "label": "Offer all three a desk job",
+        "cost": 50,
+        "outcome": "The owl does the accounts, the badger does the shouting and the toad, it turns out, does beautiful joinery.",
+        "effects": [
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": 0.16,
+            "days": 26
+          },
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_sofa_grows",
+    "title": "The sofa is getting longer",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 3,
+    "facilities": [
+      "sporehollow_depot"
+    ],
+    "text": "The night clerk swears the sofa in the depot office was a two-seater when he was hired. This morning it had eleven legs, a contented rumble and somebody's missing umbrella between the cushions. It has also begun to spin.",
+    "options": [
+      {
+        "label": "Let everyone nap on it",
+        "outcome": "Nobody gets anything done for two weeks. Then again, rested gunners do not miss.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Rested Gunners",
+            "critChance": 0.16,
+            "critMult": 0.25
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 14
+          }
+        ]
+      },
+      {
+        "label": "Search between the cushions",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 62,
+                "text": "Coins, two rings, a door key and the clerk's umbrella, in that order.",
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 95
+                  }
+                ]
+              },
+              {
+                "weight": 38,
+                "text": "It turns out to be ticklish, and says so with the whole office.",
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 30
+                  },
+                  {
+                    "type": "shopClosed",
+                    "days": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Carry it out and light it",
+        "outcome": "It goes up beautifully and part of the forest thinks better of coming. Every moth for miles, though, flies over to look.",
+        "effects": [
+          {
+            "type": "cutWave",
+            "share": 0.16
+          },
+          {
+            "type": "joinWave",
+            "enemy": "sofa_moth",
+            "share": 0.09
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_third_pew_listener",
+    "title": "An audience of one",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 3,
+    "facilities": [
+      "bellhollow_chapel"
+    ],
+    "text": "Someone has sat in the third pew of Bellhollow Chapel through every battle, hands folded, all ears in the strictest sense. After each shot it nods, and after the good ones it grows a little. The verger would like to know whether to charge admission.",
+    "options": [
+      {
+        "label": "Charge it by the shot",
+        "outcome": "It pays gladly, in old silver, and brings a friend along to the next performance.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Ticketed Battle",
+            "bounty": 0.25
+          },
+          {
+            "type": "joinWave",
+            "enemy": "the_listener",
+            "share": 0.1
+          }
+        ]
+      },
+      {
+        "label": "Play it something quiet",
+        "outcome": "It shrinks to the size of a hymn book, sighs and leaves a donation. The gunners have found they like the piano better than the guns.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.08,
+            "days": 14
+          }
+        ]
+      },
+      {
+        "label": "Stop its ears with candle wax",
+        "cost": 30,
+        "outcome": "All nineteen of them. Without its nodding, the choir on the road cannot keep time and arrives late and out of tune.",
+        "effects": [
+          {
+            "type": "nextWaveSpeed",
+            "mult": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_pews_leave",
+    "title": "The pews vote with their feet",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "bellhollow_chapel"
+    ],
+    "text": "On Monday the front pews of the chapel had moved a yard closer to the door. By Thursday the third row, left, was found on the stairs, kneeling. The sexton thinks they have simply heard enough sermons.",
+    "options": [
+      {
+        "label": "Preach a much shorter one",
+        "outcome": "They settle back with a groan of relief, and every beam in the place stands firmer for it. The carpenters take the afternoon off too, and the day after.",
+        "effects": [
+          {
+            "type": "repairAllBarricades",
+            "frac": 0.4
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          }
+        ]
+      },
+      {
+        "label": "Nail them across the road",
+        "outcome": "Solid oak, four hundred years seasoned. The rest of the row comes to ask after them.",
+        "effects": [
+          {
+            "type": "machine",
+            "machine": "wall",
+            "count": 3
+          },
+          {
+            "type": "joinWave",
+            "enemy": "pew_crawler",
+            "share": 0.14
+          }
+        ]
+      },
+      {
+        "label": "Open the door for them",
+        "outcome": "They file out in good order, leaving behind the hats, the umbrellas and eleven years of dropped collection. The procession outside is glad of the numbers.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 80
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.07
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_penguin_plan",
+    "title": "Step nineteen: landing",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "glacier_citadel"
+    ],
+    "text": "A penguin with cardboard wings has been found under the north wall of the Glacier Citadel, unconscious and smiling. In its satchel is a plan in nineteen steps, of which eighteen are crossed out and the last says LANDING, with a question mark. The sentries stopped laughing when they noticed that the sums are right.",
+    "options": [
+      {
+        "label": "Correct step nineteen and send it home",
+        "outcome": "The first proper flight drops you its cargo in thanks. Everybody else on the glacier has copied the correction and comes in faster.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "nextWaveSpeed",
+            "mult": 1.1
+          }
+        ]
+      },
+      {
+        "label": "Copy the sums for your gunners",
+        "outcome": "Your guns now lead a flying target to the inch. Half the colony comes for the original.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Penguin Arithmetic",
+            "airDmg": 0.35
+          },
+          {
+            "type": "joinWave",
+            "enemy": "strapped_penguin",
+            "share": 0.14
+          }
+        ]
+      },
+      {
+        "label": "Give it a post and a whistle",
+        "outcome": "It whistles at everything in the air, which includes the enemy, the snow and the delivery sledge.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Early Whistle",
+            "opening": 0.2,
+            "range": 0.06
+          },
+          {
+            "type": "shopClosed",
+            "days": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_moored_whale",
+    "title": "Mind the gap",
+    "trigger": "periodic",
+    "weight": 11,
+    "minMonth": 9,
+    "facilities": [
+      "glacier_citadel"
+    ],
+    "text": "Fog came down on the Glacier Citadel last night, and by morning a whale was moored to the flagpole. It is the size of the granary, filled with something lighter than air, and has a gangway. A notice by the door asks passengers to mind the gap.",
+    "options": [
+      {
+        "label": "Board with a lantern and a sack",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 58,
+                "text": "First class is empty and so, shortly afterwards, is its silver drawer.",
+                "effects": [
+                  {
+                    "type": "item",
+                    "rarity": "treasure"
+                  },
+                  {
+                    "type": "gold",
+                    "amount": 40
+                  }
+                ]
+              },
+              {
+                "weight": 42,
+                "text": "The lantern was a mistake. You come down in the yard, and so does a good part of the lounge.",
+                "effects": [
+                  {
+                    "type": "damageBarricades",
+                    "frac": 0.25
+                  },
+                  {
+                    "type": "item",
+                    "rarity": "find"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Charge it harbour dues",
+        "outcome": "It pays without a word, and comes back on the fifteenth to dispute the bill.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 110
+          },
+          {
+            "type": "joinWave",
+            "enemy": "zeppelin_whale",
+            "share": 0.08
+          }
+        ]
+      },
+      {
+        "label": "Cut the rope and wave",
+        "outcome": "It drifts off east with the flagpole, the flag and all of the cloud. You can see for miles, and be seen.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Sky Swept Clean",
+            "range": 0.14,
+            "airDmg": 0.12
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_gnome_leaves",
+    "title": "Gone fishing properly",
+    "trigger": "periodic",
+    "weight": 13,
+    "minMonth": 1,
+    "facilities": [
+      "thornmantle_warren"
+    ],
+    "text": "For forty years the gnome stood by the pond with his little rod and caught nothing. On Sunday the rod was found stuck in the lawn with a note: GONE FISHING PROPERLY. The petty cash is missing, so is the wheelbarrow, and he has been seen on the road doing thirty.",
+    "options": [
+      {
+        "label": "Chase him with everything you have",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 60,
+                "text": "You corner him by the well. He hands over the cash, the barrow and a very old grudge.",
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 95
+                  }
+                ]
+              },
+              {
+                "weight": 40,
+                "text": "He knows every hedge in the warren, and now your men do too, closely.",
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 20
+                  },
+                  {
+                    "type": "damageBarricades",
+                    "frac": 0.18
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Put up WANTED posters",
+        "outcome": "The price on small, fast heads goes up. Every gnome in the valley is flattered and turns up in person.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Gnome Bounty",
+            "bounty": 0.3
+          },
+          {
+            "type": "joinWave",
+            "enemy": "runaway_gnome",
+            "share": 0.12
+          }
+        ]
+      },
+      {
+        "label": "Wish him luck and water the lawn",
+        "outcome": "A postcard arrives, then a parcel. The lawn has gone to pieces without him, and what lives under it is out.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "find"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "bramble_hare",
+            "share": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_pumpkin_stays",
+    "title": "Past midnight, still a coach",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 3,
+    "facilities": [
+      "thornmantle_warren"
+    ],
+    "text": "The ball ended at midnight and so, by every account, should the coach. At breakfast it is still standing in the lane at the Thornmantle Warren, orange and steaming slightly, with six mice in harness waiting for instructions. A glass slipper is wedged under the back wheel.",
+    "options": [
+      {
+        "label": "Give the mice the week off",
+        "outcome": "The empty coach makes a solid roadblock. The mice spend their holiday in your stores and leave with a souvenir.",
+        "effects": [
+          {
+            "type": "machine",
+            "machine": "gate",
+            "count": 2
+          },
+          {
+            "type": "loseItem"
+          }
+        ]
+      },
+      {
+        "label": "Send it round with the deliveries",
+        "outcome": "It does the whole round in eleven minutes and has never learned to stop. Everything is delivered, some of it through a wall.",
+        "effects": [
+          {
+            "type": "speedOrders",
+            "days": 5
+          },
+          {
+            "type": "damageBarricades",
+            "frac": 0.18
+          }
+        ]
+      },
+      {
+        "label": "Try on the slipper",
+        "outcome": "It fits. Nobody explains what happens now, but a gift arrives unsigned, followed by the other guests at a gallop.",
+        "effects": [
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "squirrel_cavalry",
+            "share": 0.14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_other_sock",
+    "title": "The other sock",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "sunken_reliquary"
+    ],
+    "text": "Perpetua dusts the small saint in the side chapel every week, and this week he asked her whether the other sock was ready. He has one already, grey wool, darned at the heel by someone long dead. She has put the kettle on and sent for you.",
+    "options": [
+      {
+        "label": "Buy the wool and knit it tonight",
+        "cost": 30,
+        "outcome": "He pulls it on, sighs and lies down for good, and a good few of his neighbours lie down with him.",
+        "effects": [
+          {
+            "type": "cutWave",
+            "enemy": "sock_saint",
+            "share": 0.18
+          }
+        ]
+      },
+      {
+        "label": "Tell him the truth about the wool",
+        "outcome": "He takes it like a martyr and walks off to look for himself, with company. Nobody is guarding the alms box now.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 75
+          },
+          {
+            "type": "joinWave",
+            "enemy": "sock_saint",
+            "share": 0.14
+          }
+        ]
+      },
+      {
+        "label": "Give him one of yours",
+        "outcome": "You stand watch with one foot bare on wet stone, which sharpens the aim wonderfully and does nothing for the paperwork.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Cold Foot",
+            "critChance": 0.14,
+            "critMult": 0.3
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.08,
+            "days": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_ballot_bites",
+    "title": "Votes after closing",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 3,
+    "facilities": [
+      "sunken_reliquary"
+    ],
+    "text": "The ballot box in the crypt was emptied, sealed and locked away, and it has bitten the man who locked it. Since then it follows people about the nave with its lid ajar, hopeful, rattling with votes nobody remembers casting. The tally in its throat is said to be very close.",
+    "options": [
+      {
+        "label": "Feed it a blank ballot",
+        "outcome": "It chews, considers and declares you elected. The office comes with a chain, a good view and a standing order for the poor.",
+        "effects": [
+          {
+            "type": "pact",
+            "id": "crypt_mandate",
+            "label": "Crypt Mandate",
+            "desc": "+10% range & +6% crit chance, -10% bounty",
+            "town": {
+              "range": 0.1,
+              "critChance": 0.06,
+              "bounty": -0.1
+            }
+          }
+        ]
+      },
+      {
+        "label": "Reach in for a recount",
+        "effects": [
+          {
+            "type": "roll",
+            "outcomes": [
+              {
+                "weight": 58,
+                "text": "One hundred and seven for, and the odd vote turns out not to be paper.",
+                "effects": [
+                  {
+                    "type": "item",
+                    "rarity": "treasure"
+                  }
+                ]
+              },
+              {
+                "weight": 42,
+                "text": "It is a secret ballot, and the box feels strongly about that.",
+                "effects": [
+                  {
+                    "type": "loseItem"
+                  },
+                  {
+                    "type": "gold",
+                    "amount": 35
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Chain it to the gate as a toll box",
+        "outcome": "Everything that passes pays, or loses a finger. Its brothers hear of the arrangement and want the same.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Biting Toll",
+            "bounty": 0.25
+          },
+          {
+            "type": "joinWave",
+            "enemy": "ballot_mimic",
+            "share": 0.12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_former_contractor",
+    "title": "The previous contractor",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 1,
+    "facilities": [
+      "obsidian_spire"
+    ],
+    "text": "There is a name scratched into the door frame of your office in the Obsidian Spire, under several others, and this morning its owner came to ask for it back. He is transparent at the edges and has kept all his receipts. He held this place for nine months, he says, and would like to show you where you are going wrong.",
+    "options": [
+      {
+        "label": "Listen to him until dawn",
+        "outcome": "He is right about the guns, the wall and your handwriting. Nobody within earshot sleeps, and the workshops feel it.",
+        "effects": [
+          {
+            "type": "waveBoon",
+            "label": "Nine Months' Advice",
+            "opening": 0.22,
+            "bossDmg": 0.15
+          },
+          {
+            "type": "modifier",
+            "kind": "production",
+            "value": -0.1,
+            "days": 14
+          }
+        ]
+      },
+      {
+        "label": "Plane the frame smooth",
+        "outcome": "The names are gone and so is he, until the fifteenth. Behind the wood lies his last month's pay, uncollected.",
+        "effects": [
+          {
+            "type": "gold",
+            "amount": 95
+          },
+          {
+            "type": "joinWave",
+            "enemy": "former_contractor",
+            "share": 0.14
+          }
+        ]
+      },
+      {
+        "label": "Carve his name again, deeper",
+        "outcome": "He touches the letters, nods and hands you his keys. Somewhere below, a cabinet he had been leaning on comes open.",
+        "effects": [
+          {
+            "type": "item",
+            "rarity": "treasure"
+          },
+          {
+            "type": "joinWave",
+            "enemy": "drawer_crab",
+            "share": 0.13
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b_monster_applications",
+    "title": "Applications are open",
+    "trigger": "periodic",
+    "weight": 12,
+    "minMonth": 2,
+    "facilities": [
+      "obsidian_spire"
+    ],
+    "text": "The queue outside the Obsidian Spire goes twice round the base: a shark in ballet shoes, a cow standing on the wrong side of a ceiling, something that is mostly eyes. Each holds a numbered form headed MONSTER, GENERAL, and the clerk stamps them all without looking up. At noon he pushes the stamp across the desk to you and goes to lunch.",
+    "options": [
+      {
+        "label": "Reject every fifth form",
+        "outcome": "They take it well, by their standards. The clerk finds that his numbers do not add up and shuts one of the shops until they do.",
+        "effects": [
+          {
+            "type": "cutWave",
+            "share": 0.18
+          },
+          {
+            "type": "shopClosed",
+            "days": 3
+          }
+        ]
+      },
+      {
+        "label": "Give the ballerina an audition",
+        "outcome": "It is held on the road, in front of your guns, and people pay to watch. She brings the whole company.",
+        "effects": [
+          {
+            "type": "extraWaveGold",
+            "amount": 80
+          },
+          {
+            "type": "joinWave",
+            "enemy": "ballerina_shark",
+            "share": 0.14
+          }
+        ]
+      },
+      {
+        "label": "Fill in a form yourself",
+        "outcome": "You are graded ADEQUATE and issued with claws, which the workshop fits to something. Those behind you in the queue take it personally.",
+        "effects": [
+          {
+            "type": "upgradeItem",
+            "minRarity": "uncommon"
+          },
+          {
+            "type": "nextWaveHp",
+            "mult": 1.07
+          }
+        ]
+      }
+    ]
+  }
+]

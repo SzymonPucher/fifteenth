@@ -103,12 +103,8 @@ export function assetUrl(key: string): string {
   return finalArt[key] ? `assets/${finalArt[key]}` : `assets/${key}.svg`;
 }
 
-export function allAssetKeys(): string[] {
-  const keys: string[] = [];
-  for (const m of content.machines) keys.push(`machine_${m.id}`);
-  for (const e of content.enemies) keys.push(`enemy_${e.id}`);
-  return keys;
-}
+/** What the map needs from the start. Enemies come later, with the wave that brings them: there are hundreds. */
+export const allAssetKeys = (): string[] => content.machines.map((m) => `machine_${m.id}`);
 
 export const enemySheetUrl = (s: EnemySheet): string => `assets/${s.file}`;
 export const machineSheetUrl = (s: MachineSheet): string => `assets/${s.file}`;

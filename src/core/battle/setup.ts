@@ -9,6 +9,7 @@ import { townBonus, type Site } from '../town';
 import type { Machine, Pact, TownBonus, WaveBoon } from '../types';
 import { loot, type WavePlan } from '../waves';
 import type { BEnemy, BMachine, Battle } from './model';
+import { oddNum } from './oddities';
 
 export interface BattleOptions {
   recordFx: boolean;
@@ -218,9 +219,17 @@ function placeEffects(bms: BMachine[], day: number): void {
   }
 }
 
+/** How many come out of one of these when it dies, and out of those in turn. */
+function carried(defId: string): number {
+  const d = enemyDef(defId);
+  if (d.abilities.includes('spillCorpses')) return d.params?.corpses ?? 4;
+  if (!d.spawn || !d.abilities.includes('spill')) return 0;
+  return oddNum(d, 'count') * (1 + carried(d.spawn));
+}
+
 function extraSpawnEstimate(plan: WavePlan): number {
   let n = 0;
-  for (const g of plan.groups) if (g.defId === 'pale_ferryman') n += 4 * g.count;
+  for (const g of plan.groups) n += carried(g.defId) * g.count;
   return n;
 }
 
@@ -244,6 +253,7 @@ export function spawnEnemy(bt: Battle, rng: RngState, defId: string, s: number, 
     blocked: false, haste: 0, lastHitBy: -1,
     fearUntil: 0, held: 0, stuck: 0, sting: 0, stingUntil: 0, stingSrc: -1, tolled: false, dropBonus: 0,
   };
+  if (def.abilities.includes('ward')) e.ward = e.wardMax = hp * oddNum(def, 'ward');
   bt.enemies.push(e);
   if (def.boss) bt.bossId = e.id;
   return e;

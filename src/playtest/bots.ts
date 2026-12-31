@@ -11,7 +11,7 @@ import { itemScore as scoreItem } from '../core/itemscore';
 import { machineStats } from '../core/stats';
 import { eventDef } from '../core/content';
 import { optionBlocked, optionOffered } from '../core/events';
-import type { FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
+import type { EnemyDef, FacilityState, ItemInstance, Machine, TownBonus } from '../core/types';
 import { enemyCost, townWave, waveBudget } from '../core/waves';
 import worth from './worth.json';
 
@@ -81,10 +81,18 @@ function bestHome(g: Game, inst: ItemInstance): { fac: string; m: Machine; gain:
  * `npm run lab -- all --purpose`. Their tricks are too different for one formula.
  */
 const WORTH = worth as Record<string, Record<string, number>>;
-const KIND: Record<string, string> = {
-  orc_raider: 'swarm', corpse: 'swarm', iron_sentinel: 'armor', elf_skirmisher: 'fast', cinder_wisp: 'fast', ticking_gull: 'fliers', gasmoth_shepherd: 'fliers',
-  hollow_choir: 'healers', orc_shield: 'shields', crab_hermit: 'shields', sporecap_mite: 'diggers', rust_leech: 'diggers', mossback_stagbeast: 'giants', pale_ferryman: 'giants',
-};
+/** Which of the nine an enemy counts as: what it does decides first, then what it is. */
+function kindOf(d: EnemyDef): string {
+  const does = (...abs: string[]): boolean => abs.some((a) => d.abilities.includes(a));
+  if (d.boss) return 'boss';
+  if (d.flying) return 'fliers';
+  if (does('choirHeal', 'mend', 'wardAura', 'veilAura', 'hasteAura')) return 'healers';
+  if (does('shieldFirstHit', 'reflect', 'ward')) return 'shields';
+  if (does('burrow', 'leechBite')) return 'diggers';
+  if (d.hp >= 600) return 'giants';
+  if (d.armor >= 0.35) return 'armor';
+  return d.speed >= 2.6 ? 'fast' : 'swarm';
+}
 /** Its worth against any wave at all; money makers have none. */
 const usual = (id: string): number => {
   const v = Object.values(WORTH[id] ?? {}).map((x) => Math.max(0, x));
@@ -126,7 +134,7 @@ export function facilityThreat(g: Game, fid: string): number {
 function needs(g: Game, fid: string, owned: string[]): Map<string, number> {
   const out = new Map<string, number>();
   for (const grp of g.nextWaves[fid]?.groups ?? []) {
-    const kind = KIND[grp.defId] ?? 'boss';
+    const kind = kindOf(enemyDef(grp.defId));
     out.set(kind, (out.get(kind) ?? 0) + enemyCost(enemyDef(grp.defId)) * grp.count);
   }
   let all = 0;

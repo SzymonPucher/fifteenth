@@ -4,10 +4,11 @@ import { balance, enemyDef, machineDef } from '../content';
 import { dirAt, pointAt, type PathGeom } from '../path';
 import { rand, type RngState } from '../rng';
 import { hasEffect } from '../stats';
-import { applyDamage, damageMachine } from './damage';
+import { applyDamage, damageMachine, killEnemy } from './damage';
 import { damageMult } from './machines';
-import { fx, nearestMachine, type BEnemy, type Battle } from './model';
+import { fx, lying, nearestMachine, type BEnemy, type Battle } from './model';
 import { spawnEnemy } from './setup';
+import { due, goOff, meetsWall, odd, pace } from './oddities';
 import { atWall, mined, tricks, under, wade } from './specials';
 
 export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number, g: PathGeom): void {
@@ -15,13 +16,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
   const P = def.params ?? {};
   const abilities = def.phases ? def.phases[e.phase].abilities : def.abilities;
   const t = bt.t;
-  if (under(bt, e, 'mute')) return;
-  const timer = (k: string, every: number) => {
-    const v = (e.timers[k] ?? every * 0.6) - dt;
-    if (v <= 0) { e.timers[k] = every; return true; }
-    e.timers[k] = v;
-    return false;
-  };
+  if (under(bt, e, 'mute') || lying(bt, e)) return;
   for (const ab of abilities) {
     switch (ab) {
       case 'burnAura':
@@ -35,7 +30,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         for (const o of bt.enemies) if (o.alive && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= (P.auraRange ?? 3)) o.haste = Math.max(o.haste, P.haste ?? 0.25);
         break;
       case 'choirHeal':
-        if (timer('heal', P.every ?? 3)) {
+        if (due(e, dt, 'heal', P.every ?? 3)) {
           for (const o of bt.enemies) {
             if (o.alive && o !== e && o.defId === e.defId && !under(bt, o, 'chill') && Math.hypot(o.x - e.x, o.y - e.y) <= (P.healRange ?? 3) && o.hp < o.maxHp) {
               o.hp = Math.min(o.maxHp, o.hp + (P.heal ?? 10) * bt.plan.hpMult);
@@ -51,7 +46,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         }
         break;
       case 'leechBite':
-        if (timer('bite', P.biteEvery ?? 1.5)) {
+        if (due(e, dt, 'bite', P.biteEvery ?? 1.5)) {
           const m = nearestMachine(bt, e.x, e.y, P.biteRange ?? 1.3);
           if (m) {
             damageMachine(bt, rng, m, P.biteDamage ?? 8, e);
@@ -61,7 +56,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         }
         break;
       case 'grab':
-        if (timer('grab', P.grabEvery ?? 8)) {
+        if (due(e, dt, 'grab', P.grabEvery ?? 8)) {
           const m = nearestMachine(bt, e.x, e.y, P.grabRange ?? 3);
           if (m) {
             m.stunUntil = t + (P.grabStun ?? 2.5);
@@ -71,7 +66,7 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         }
         break;
       case 'spores':
-        if (timer('spores', P.sporeEvery ?? 5)) {
+        if (due(e, dt, 'spores', P.sporeEvery ?? 5)) {
           const cands = bt.machines.filter((m) => !m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.sporeRange ?? 4));
           if (cands.length) {
             const m = cands[Math.floor(rand(rng) * cands.length)];
@@ -81,21 +76,23 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
         }
         break;
       case 'shards':
-        if (timer('shards', P.shardEvery ?? 4)) {
+        if (due(e, dt, 'shards', P.shardEvery ?? 4)) {
           for (const m of bt.machines) if (!m.dead && Math.hypot(m.x - e.x, m.y - e.y) <= (P.shardRange ?? 2.2)) damageMachine(bt, rng, m, P.shardDamage ?? 18, e);
           fx(bt, { k: 'pulse', x: e.x, y: e.y, r: P.shardRange ?? 2.2, type: 'physical' });
         }
         break;
       case 'summon':
-        if (e.bellHp > 0 && timer('summon', P.summonEvery ?? 10)) {
+        if (e.bellHp > 0 && due(e, dt, 'summon', P.summonEvery ?? 10)) {
           for (let i = 0; i < (P.summonCount ?? 2); i++) spawnEnemy(bt, rng, 'hollow_choir', Math.max(0, e.s - 0.4 - i * 0.3), true);
         }
         break;
       case 'summonMites':
-        if (e.hp / e.maxHp < 0.5 && timer('mites', P.miteEvery ?? 6)) {
+        if (e.hp / e.maxHp < 0.5 && due(e, dt, 'mites', P.miteEvery ?? 6)) {
           for (let i = 0; i < (P.miteCount ?? 4); i++) spawnEnemy(bt, rng, 'sporecap_mite', Math.max(0, e.s - 0.3 - i * 0.2), true);
         }
         break;
+      default:
+        odd(bt, rng, e, ab, def, dt, g);
     }
   }
 }
@@ -103,8 +100,8 @@ export function enemyAbilities(bt: Battle, rng: RngState, e: BEnemy, dt: number,
 export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom): void {
   const b = balance();
   const t = bt.t;
-  // On-path blockers, sorted by s
-  const blockers = bt.machines.filter((m) => m.onPath && !m.dead && (m.behavior === 'barricade' || m.behavior === 'decoy'));
+  // On-path blockers, in the order they are met
+  const blockers = bt.machines.filter((m) => m.onPath && !m.dead && (m.behavior === 'barricade' || m.behavior === 'decoy')).sort((a, b) => a.s - b.s);
   const fields = bt.machines.filter((m) => !m.dead && hasEffect(m.st, 'slowField'));
   const layers = bt.machines.filter((m) => m.behavior === 'mines');
   let front = 0;
@@ -112,7 +109,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     if (!e.alive) continue;
     if (e.s > front) front = e.s;
     const def = enemyDef(e.defId);
-    if (e.stunUntil > t) continue;
+    if (e.stunUntil > t || lying(bt, e)) continue;
     let slow = e.slowUntil > t ? e.slow : 0;
     let mud = 0;
     for (const p of bt.patches) if (p.until > t && !e.flying && Math.hypot(p.x - e.x, p.y - e.y) <= p.r) { mud = Math.max(mud, p.slow); wade(bt, e, p); }
@@ -126,7 +123,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
     if (e.boss) slow *= 0.5;
     slow = Math.min(b.slowCap, slow);
     const phaseMult = def.phases?.[e.phase]?.speedMult ?? 1;
-    let v = e.speed * (1 - slow) * (1 + e.haste) * phaseMult * (1 - (bt.town.enemySlow ?? 0));
+    let v = e.speed * (1 - slow) * (1 + e.haste) * phaseMult * pace(bt, e, def, g) * (1 - (bt.town.enemySlow ?? 0));
     if (e.burrowUntil > t) v *= 1.1;
     const scared = e.fearUntil > t;
     let ns = scared ? Math.max(0, e.s - v * dt) : e.s + v * dt;
@@ -135,6 +132,9 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
       for (const m of blockers) {
         if (m.dead) continue;
         if (m.s > e.s - 0.05 && m.s < ns + 0.35) {
+          const met = meetsWall(bt, e, def, m);
+          if (met === 'over') { e.s = ns = m.s + 0.36; continue; } // the next wall may be right behind this one
+          if (met === 'boom') { goOff(bt, rng, e, def); killEnemy(bt, rng, e, null); break; }
           ns = Math.min(ns, m.s - 0.35);
           if (ns < e.s) ns = e.s;
           e.blocked = true;
@@ -157,6 +157,7 @@ export function moveEnemies(bt: Battle, rng: RngState, dt: number, g: PathGeom):
         }
       }
     }
+    if (!e.alive) continue; // blew up at the wall
     e.s = ns;
     const p = pointAt(g, e.s);
     e.x = p.x;

@@ -6,7 +6,7 @@ import { content } from '../src/core/content';
 import icons from '../src/data/item-icons.json';
 import { pathOf, pointAt, pointInPoly } from '../src/core/path';
 import { optionEffects } from '../src/core/events';
-import { RARITIES, SLOTS, type EventDef, type EventEffect, type EventOption } from '../src/core/types';
+import { BURSTS, RARITIES, SLOTS, TONES, type EventDef, type EventEffect, type EventOption } from '../src/core/types';
 import { enemyCost } from '../src/core/waves';
 
 const errors: string[] = [];
@@ -120,12 +120,39 @@ for (const f of families) {
 
 // Enemies
 dupes('enemy', content.enemies);
+const DAMAGE_TYPES = ['physical', 'explosive', 'electric', 'fire', 'frost'] as const;
+const enemyArt = JSON.parse(readFileSync(new URL('manifest.json', PUBLIC), 'utf8')) as { final: Record<string, string>; sheets: Record<string, { file: string }> };
 for (const e of content.enemies) {
   if (!(e.hp > 0) || !(e.speed > 0)) err(`enemy ${e.id}: hp and speed must be positive`);
   if (e.armor < 0 || e.armor > 0.6) err(`enemy ${e.id}: armor ${e.armor} outside 0..0.6`);
   if (e.dropChance < 0 || e.dropChance > 1) err(`enemy ${e.id}: dropChance outside 0..1`);
   if (e.boss && (!e.season || !e.phases || e.phases.length !== 3)) err(`boss ${e.id}: needs a season and three phases`);
   if (!Number.isFinite(enemyCost(e))) err(`enemy ${e.id}: cost is not finite`);
+  if (!e.flavor) err(`enemy ${e.id}: no flavor text`);
+  if (e.tone && !TONES.includes(e.tone)) err(`enemy ${e.id}: unknown tone ${e.tone}`);
+  if (e.burst && !BURSTS.includes(e.burst)) err(`enemy ${e.id}: unknown burst ${e.burst}`);
+  for (const [k, v] of Object.entries(e.takes ?? {})) if (!DAMAGE_TYPES.includes(k as never) || !(v >= 0.25 && v <= 2.5)) err(`enemy ${e.id}: takes ${k} ${v}`);
+  const lets = e.abilities.includes('spill') || e.abilities.includes('brood');
+  if (lets !== !!e.spawn) err(`enemy ${e.id}: ${lets ? 'lets out nobody' : 'names somebody it never lets out'}`);
+  // Whoever comes out of it may let out others, but never itself again
+  const line = [e.id];
+  for (let s = e.spawn; s; s = content.enemies.find((x) => x.id === s)?.spawn) {
+    if (!enemyIds.has(s)) { err(`enemy ${e.id}: lets out unknown ${s}`); break; }
+    if (line.includes(s) || line.length > 3) { err(`enemy ${e.id}: ${[...line, s].join(' > ')} has no end`); break; }
+    line.push(s);
+  }
+  const sheet = enemyArt.sheets[e.id];
+  if (!sheet || !existsSync(new URL(sheet.file, PUBLIC))) err(`enemy ${e.id}: no sprite sheet`);
+  if (!enemyArt.final[`enemy_${e.id}`] || !existsSync(new URL(enemyArt.final[`enemy_${e.id}`], PUBLIC))) err(`enemy ${e.id}: no portrait`);
+}
+const comesTo = new Map<string, number>();
+for (const f of content.facilities) for (const id of new Set(f.enemies)) comesTo.set(id, (comesTo.get(id) ?? 0) + 1);
+for (const f of content.facilities) {
+  const kinds = new Set(f.enemies);
+  const shared = [...kinds].filter((id) => comesTo.get(id)! > 1);
+  if (kinds.size !== 30) err(`facility ${f.id}: ${kinds.size} kinds of enemies, expected 30`);
+  if (shared.length > 7) err(`facility ${f.id}: shares ${shared.length} enemies with other towns, at most 7`);
+  if (!f.trait) err(`facility ${f.id}: nothing said about what its attackers have in common`);
 }
 const seasonsWithBoss = new Set(content.enemies.filter((e) => e.boss).map((e) => e.season));
 for (const s of ['winter', 'spring', 'summer', 'autumn']) if (!seasonsWithBoss.has(s as never)) err(`bosses: none for ${s}`);
@@ -164,6 +191,7 @@ if (starters.length !== 3) err(`facilities: expected three starting facilities, 
 const EVENT_FILES = [
   'events.json',
   'stories/arrivals.json',
+  'stories/beasts.json',
   'stories/machines.json',
   'stories/omens.json',
   'stories/places.json',
