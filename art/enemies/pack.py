@@ -1,63 +1,68 @@
 """Turn rendered sheets into the game's files: WebP sheets, WebP portraits, and their entries in public/assets/manifest.json.
 
-  blender -b --factory-startup -P pack.py -- --src DIR --assets public/assets [--quality 84]"""
+Plain Python with Pillow and numpy, no Blender: a whole town takes a few seconds.
+
+  python art/enemies/pack.py --src art/out/sheets [--assets public/assets] [--only a,b] [--quality 74] [--alpha 60]
+
+Without --only it packs every sheet in the source folder that is newer than the packed one."""
 import argparse
 import json
 import os
-import sys
+from concurrent.futures import ThreadPoolExecutor
 
-import bpy
 import numpy as np
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from enemies import ENEMIES  # noqa: E402
+from PIL import Image
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--src', required=True)
-ap.add_argument('--assets', required=True)
-ap.add_argument('--quality', type=int, default=84)
-a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
+ap.add_argument('--assets', default='public/assets')
+ap.add_argument('--only', default='', help='these, instead of everyone rendered into the source folder')
+# At these two a sheet weighs about half of what it does at 84 and 100, and looks the same enlarged three times.
+ap.add_argument('--quality', type=int, default=74)
+ap.add_argument('--alpha', type=int, default=60)
+a = ap.parse_args()
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-sc.view_settings.view_transform = 'Standard'
-sc.render.image_settings.file_format = 'WEBP'
-sc.render.image_settings.color_mode = 'RGBA'
-sc.render.image_settings.quality = a.quality
 
-mpath = os.path.join(a.assets, 'manifest.json')
-with open(mpath) as f:
-    man = json.load(f)
-sheets = man.setdefault('sheets', {})
-total = 0
-for eid in ENEMIES:
-    src = os.path.join(a.src, f'{eid}.png')
-    if not os.path.exists(src):
-        print('[pack] missing', eid)
-        continue
+def rendered():
+    for f in sorted(os.listdir(a.src)):
+        eid = f[:-5]
+        if f.endswith('.json') and all(os.path.exists(os.path.join(a.src, eid + end)) for end in ('.png', '_portrait.png')):
+            out = os.path.join(a.assets, f'enemysheet_{eid}.webp')
+            if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(os.path.join(a.src, f)):
+                yield eid
+
+
+def pack(eid):
     with open(os.path.join(a.src, f'{eid}.json')) as f:
         meta = json.load(f)
-    im = bpy.data.images.load(src)
-    w, h = im.size
-    px = np.empty(w * h * 4, dtype=np.float32)
-    im.pixels.foreach_get(px)
-    alpha = px.reshape(h, w, 4)[::-1, :, 3]
+    im = Image.open(os.path.join(a.src, f'{eid}.png')).convert('RGBA')
+    alpha = np.asarray(im)[:, :, 3] / 255
     c = meta['cell']
     # Height of the figure over its ground point while walking, as a share of the cell: where the health bar goes.
     tops = [np.argmax((alpha[r * c:(r + 1) * c, k * c:(k + 1) * c] > 0.6).any(axis=1)) for r in range(meta['dirs']) for k in range(meta['walk'])]
     edge = max(alpha[::c].max(), alpha[c - 1::c].max(), alpha[:, ::c].max(), alpha[:, c - 1::c].max())
-    if edge > 0.3:
-        print(f'[pack] {eid} touches the edge of its cell ({edge:.2f})')
     out = os.path.join(a.assets, f'enemysheet_{eid}.webp')
-    im.save_render(out, scene=sc)
-    port = bpy.data.images.load(os.path.join(a.src, f'{eid}_portrait.png'))
-    port.save_render(os.path.join(a.assets, f'enemy_{eid}.webp'), scene=sc)
-    total += os.path.getsize(out)
+    im.save(out, 'WEBP', quality=a.quality, alpha_quality=a.alpha, method=6)
+    Image.open(os.path.join(a.src, f'{eid}_portrait.png')).convert('RGBA').save(
+        os.path.join(a.assets, f'enemy_{eid}.webp'), 'WEBP', quality=84, method=6)
+    size = os.path.getsize(out)
+    entry = {'file': f'enemysheet_{eid}.webp', 'cell': c, 'walk': meta['walk'], 'attack': meta['attack'], 'dirs': meta['dirs'],
+             'scale': meta['scale'], 'originY': meta['originY'], 'top': round(float(meta['originY'] - np.median(tops) / c), 3)}
+    warn = f', TOUCHES THE EDGE OF ITS CELL ({edge:.2f})' if edge > 0.3 else ''
+    print(f'[pack] {eid} {size // 1024} KB top {entry["top"]}{warn}')
+    return eid, entry, size
+
+
+ids = a.only.split(',') if a.only else list(rendered())
+with ThreadPoolExecutor(2) as pool:
+    done = list(pool.map(pack, ids))
+mpath = os.path.join(a.assets, 'manifest.json')
+with open(mpath) as f:
+    man = json.load(f)
+for eid, entry, _ in done:
     man['final'][f'enemy_{eid}'] = f'enemy_{eid}.webp'
-    sheets[eid] = {'file': f'enemysheet_{eid}.webp', 'cell': c, 'walk': meta['walk'], 'attack': meta['attack'], 'dirs': meta['dirs'],
-                   'scale': meta['scale'], 'originY': meta['originY'], 'top': round(float(meta['originY'] - np.median(tops) / c), 3)}
-    print(f'[pack] {eid} {w}x{h} {os.path.getsize(out) // 1024} KB top {sheets[eid]["top"]}')
+    man.setdefault('sheets', {})[eid] = entry
 with open(mpath, 'w', newline='\n') as f:
     json.dump(man, f, indent=1)
     f.write('\n')
-print(f'[pack] {total // 1024} KB of sheets')
+print(f'[pack] {len(done)} enemies, {sum(d[2] for d in done) // 1024} KB of sheets')

@@ -1,12 +1,12 @@
 // Machine behaviour: targeting, firing, the strange machines, and on-hit item effects.
 import { L } from '../../i18n';
-import { balance, facilityDef, machineDef } from '../content';
+import { balance, enemyDef, facilityDef, machineDef } from '../content';
 import { pathOf, pointAt, type PathGeom } from '../path';
 import { chance, rand, type RngState } from '../rng';
 import { seasonEffects } from '../season';
 import { hasEffect, type EffStats } from '../stats';
 import { applyDamage } from './damage';
-import { fx, type BEnemy, type BMachine, type Battle } from './model';
+import { fx, lying, type BEnemy, type BMachine, type Battle } from './model';
 import { grip, isPlanBehavior, planMachine } from './plans';
 import { afterHit, chillWith, afterShot, preference, put, shotBonus, shove, spin, standing, tallied, tricks, volley } from './specials';
 
@@ -51,7 +51,7 @@ function fireRateMult(bt: Battle, m: BMachine): number {
 
 export function targetable(bt: Battle, st: EffStats, e: BEnemy): boolean {
   if (!e.alive) return false;
-  if (e.burrowUntil > bt.t && !bt.town.reveal && !hasEffect(st, 'revealHidden')) return false;
+  if (lying(bt, e) || (e.burrowUntil > bt.t && !bt.town.reveal && !hasEffect(st, 'revealHidden'))) return false;
   if (st.targets === 'ground' && e.flying) return false;
   if (st.targets === 'air' && !e.flying) return false;
   return true;
@@ -70,11 +70,20 @@ export function inRange(m: BMachine, st: EffStats, e: BEnemy, range: number): bo
   return d2 <= (range + 0.15) ** 2 && d2 >= st.minRange ** 2;
 }
 
+/** Nobody can look away from these. */
+export const taunts = (e: BEnemy): boolean => enemyDef(e.defId).abilities.includes('taunt');
+/** Whoever may be picked: only those who taunt, when there are any. */
+export function heed(near: BEnemy[]): BEnemy[] {
+  const loud = near.filter(taunts);
+  return loud.length ? loud : near;
+}
+
 export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null {
   const range = effRange(bt, m, st);
   const fam = machineDef(m.defId).family;
   let best: BEnemy | null = null;
   let bestScore = -Infinity;
+  let bestLoud = false;
   const weakest = !!hasEffect(st, 'targetWeakest');
   const biggest = m.behavior === 'magnet' || fam === 'sniper' || (hasEffect(st, 'nthBiggest') && m.shots % Number(hasEffect(st, 'nthBiggest')!.n) === 0);
   for (const e of bt.enemies) {
@@ -86,7 +95,8 @@ export function pickTarget(bt: Battle, m: BMachine, st: EffStats): BEnemy | null
     else if (weakest) score = -e.hp;
     else score = e.s;
     score += preference(m, e);
-    if (score > bestScore) { bestScore = score; best = e; }
+    const loud = taunts(e);
+    if (loud === bestLoud ? score > bestScore : loud) { bestScore = score; best = e; bestLoud = loud; }
   }
   return best;
 }

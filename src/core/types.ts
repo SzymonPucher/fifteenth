@@ -226,7 +226,23 @@ export interface EnemyDef {
   phases?: BossPhase[];
   size: number; // collision/visual radius in tiles
   flavor: string;
+  /** How much of each kind of damage gets through, where it is not all of it: 1.5 hurts half as much again. */
+  takes?: Partial<Record<DamageType, number>>;
+  /** Whom it lets out when it dies (`spill`) or on the way (`brood`). */
+  spawn?: string;
+  /** What it is made of, for the colour of what it spits, trails and bursts into, and the shape of the pieces. */
+  tone?: Tone;
+  burst?: Burst;
+  /** Leaves bits of itself in the air as it goes. */
+  trail?: boolean;
+  /** Floats along instead of stepping. */
+  hover?: boolean;
 }
+
+export const TONES = ['water', 'ink', 'spore', 'frost', 'spark', 'fire', 'acid', 'gold', 'ghost', 'glass', 'leaf', 'steam', 'blood'] as const;
+export type Tone = (typeof TONES)[number];
+export const BURSTS = ['splash', 'feathers', 'bones', 'paper', 'coins', 'gears', 'shards', 'leaves', 'spores', 'embers', 'ghost', 'goo'] as const;
+export type Burst = (typeof BURSTS)[number];
 
 export interface MapFeature {
   kind:
@@ -256,6 +272,8 @@ export interface FacilityDef {
   difficulty: number; // threat multiplier
   map: MapDef;
   flavor: string;
+  /** What most attackers here have in common. */
+  trait?: string;
   mapPos: [number, number]; // position on the region map (0..1)
 }
 

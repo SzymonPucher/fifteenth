@@ -8,8 +8,8 @@ import { chance, type RngState } from '../rng';
 import type { EffStats } from '../stats';
 import type { MachineDef } from '../types';
 import { applyDamage, earn } from './damage';
-import { damageMult, effRange, fireAt, inRange, onHitEffects, pickTarget, targetable } from './machines';
-import { fx, type BEnemy, type BMachine, type Battle, type Roller } from './model';
+import { damageMult, effRange, fireAt, heed, inRange, onHitEffects, pickTarget, targetable, taunts } from './machines';
+import { fx, lying, type BEnemy, type BMachine, type Battle, type Roller } from './model';
 import { afterHit, put, under } from './specials';
 
 /** What holding an enemy back is worth the next time: every shove, scare or grip tires the trick out a little. */
@@ -64,6 +64,9 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     if (!e || !targetable(bt, st, e) || !inRange(m, st, e, r)) {
       e = pickTarget(bt, m, st) ?? undefined;
       m.beamSince = bt.t;
+    } else if (!taunts(e)) {
+      const loud = pickTarget(bt, m, st);
+      if (loud && taunts(loud)) { e = loud; m.beamSince = bt.t; }
     }
     m.beamOn = e?.id ?? -1;
     if (!e) return false;
@@ -116,14 +119,15 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
   execute(bt, rng, m, st, d) {
     const P = d.params!;
     const r = effRange(bt, m, st);
-    const near = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r));
-    if (!near.length) return false;
+    const all = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r));
+    if (!all.length) return false;
+    const near = P.all ? all : heed(all);
     const doomed = near.filter((e) => !e.boss && e.hp <= e.maxHp * P.threshold).sort((a, b) => b.hp - a.hp);
     if (doomed.length) {
       for (const e of P.all ? doomed : doomed.slice(0, 1)) {
         if (P.dropBonus) e.dropBonus = Math.max(e.dropBonus, P.dropBonus);
         fx(bt, { k: 'text', x: e.x, y: e.y, text: '†', tone: 'crit' });
-        applyDamage(bt, rng, e, e.hp + 1, st.damageType, m, { direct: false, pure: true, crit: true });
+        applyDamage(bt, rng, e, e.hp + 1, st.damageType, m, { direct: false, pure: true, beheads: true, crit: true });
       }
     }
     const { dmg, crit } = swing(bt, rng, m, st);
@@ -173,7 +177,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     const P = d.params!;
     const r = effRange(bt, m, st);
     let near = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r) && (!e.boss || st.damage > 0 || !!P.mark));
-    if (P.one) near = near.filter((e) => e.fearUntil <= bt.t).sort((a, b) => b.hp - a.hp).slice(0, 1);
+    if (P.one) near = heed(near.filter((e) => e.fearUntil <= bt.t)).sort((a, b) => b.hp - a.hp).slice(0, 1);
     if (!near.length) return false;
     const dmg = st.damage * damageMult(bt, m);
     for (const e of near) {
@@ -203,7 +207,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     if (!near.length) return false;
     near.sort(P.biggest ? (a, b) => b.hp - a.hp : (a, b) => b.s - a.s);
     for (let i = 0; i < P.salvo; i++) {
-      const left = near.filter((e) => e.alive);
+      const left = heed(near.filter((e) => e.alive));
       if (!left.length) break;
       fireAt(bt, rng, m, st, left[i % left.length], false);
     }
@@ -221,7 +225,7 @@ const DOES: Record<string, (bt: Battle, rng: RngState, m: BMachine, st: EffStats
     }
     const free = bt.enemies.filter((e) => targetable(bt, st, e) && inRange(m, st, e, r) && (P.hold ? !e.boss && e.stunUntil <= bt.t : e.stingUntil <= bt.t));
     if (!free.length) return false;
-    const e = free.reduce((a, b) => (b.hp > a.hp ? b : a));
+    const e = heed(free).reduce((a, b) => (b.hp > a.hp ? b : a));
     fx(bt, { k: 'shot', from: m.uid, x1: m.x, y1: m.y, x2: e.x, y2: e.y, type: st.damageType, behavior: 'swarm', to: e.id, toDef: e.defId });
     if (P.hold) {
       const { dmg, crit } = swing(bt, rng, m, st);
@@ -285,7 +289,7 @@ function rollOn(bt: Battle, rng: RngState, r: Roller, dt: number, g: PathGeom): 
   r.left -= step;
   const p = pointAt(g, Math.max(0, r.s));
   for (const e of bt.enemies) {
-    if (!e.alive || e.flying || e.burrowUntil > bt.t || Math.abs(e.s - r.s) > 0.45 || r.hits.includes(e.id)) continue;
+    if (!e.alive || e.flying || e.burrowUntil > bt.t || lying(bt, e) || Math.abs(e.s - r.s) > 0.45 || r.hits.includes(e.id)) continue;
     r.hits.push(e.id);
     const { dmg, crit } = swing(bt, rng, m, st);
     if (P.burst) {

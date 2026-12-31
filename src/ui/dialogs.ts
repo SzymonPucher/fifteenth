@@ -3,6 +3,7 @@ import { L, count } from '../i18n';
 import { boonLabel, pactText } from '../i18n/effects';
 import { coin, word } from '../i18n/words';
 import { dateOf, formatDate } from '../core/calendar';
+import { enemyTip } from './enemies';
 import { enemyDef, eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { score, type Game } from '../core/game';
 import { eventGold, eventText, formatWaveBoon, itemToGive, optionBlocked, optionOffered } from '../core/events';
@@ -122,7 +123,7 @@ export function onTipMove(ev: MouseEvent): void {
   const [kind, id] = t.dataset.tip!.split(':');
   let html = '';
   if (kind === 'item') html = itemDetail(id, store.game.facilities[store.view.facility], store.game.day);
-  else if (kind === 'enemy') { const d = enemyDef(id); html = `<b>${esc(d.name)}</b><br>${d.hp} HP · ${L('speed', 'prędkość')} ${d.speed} · ${L('armor', 'pancerz')} ${Math.round(d.armor * 100)}%${d.flying ? L(' · flying', ' · lata') : ''}<br><span class="muted">${esc(d.flavor)}</span>`; }
+  else if (kind === 'enemy') html = enemyTip(id);
   else if (kind === 'machine') { const d = machineDef(id); html = `<b>${esc(d.name)}</b><br>${esc(machineLine(d))}${trickLine(d)}${L('Footprint', 'Zajmuje')} ${d.footprint.w}×${d.footprint.h} · ${d.hp} HP<br><span class="muted">${esc(d.flavor)}</span>`; }
   else if (kind === 'pacts') {
     const list = store.game.pacts;
@@ -143,7 +144,7 @@ export function onTipMove(ev: MouseEvent): void {
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;
   tip.style.display = 'block';
   const x = Math.min(window.innerWidth - 310, ev.clientX + 14);
-  const y = Math.min(window.innerHeight - 140, ev.clientY + 14);
+  const y = Math.max(4, Math.min(window.innerHeight - tip.offsetHeight - 6, ev.clientY + 14));
   tip.style.left = `${x}px`;
   tip.style.top = `${y}px`;
 }

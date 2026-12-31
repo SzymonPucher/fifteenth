@@ -1,12 +1,12 @@
 {
-"drowned_harbor":["Zatopiony Port","Połowa doków jest pod wodą. Druga połowa jest atakowana."],
-"frostbound_mine":["Lodowa Kopalnia","Lodowe grzbiety wymuszają na drodze serpentyny aż do wejścia do kopalni."],
-"clockwork_foundry":["Trybowa Odlewnia","Droga wije się spiralą przez warsztaty do serca pieca."],
-"ashfall_forge":["Kuźnia Popiołów","Droga kluczy między wydmami popiołu ku bramom kuźni."],
-"sporehollow_depot":["Skład w Grzybowym Jarze","Przez korzenne tunele w dół, do starego składu zaopatrzenia."],
-"bellhollow_chapel":["Kaplica Dzwonów","Droga kanionem do kaplicy, której dzwon bije sam."],
-"glacier_citadel":["Lodowcowa Cytadela","Twierdza wykuta w lodowcu, dostępna od wschodu."],
-"thornmantle_warren":["Cierniowy Labirynt","Plątanina ciernistych żywopłotów, w której elfy znają każdy zakręt."],
-"sunken_reliquary":["Zatopiony Relikwiarz","Kości świętych w zalanej krypcie. Coś chce je odzyskać."],
-"obsidian_spire":["Obsydianowa Iglica","Wszystkie koszmary Rubieży wspinają się po tej szklanej spirali. Płaca jest niezwykła."]
+"drowned_harbor":["Zatopiony Port","Połowa doków jest pod wodą. Druga połowa jest atakowana.","Przemoczeni do kości: większość obrywa o 50% mocniej od prądu, a ogień po nich spływa."],
+"frostbound_mine":["Lodowa Kopalnia","Lodowe grzbiety wymuszają na drodze serpentyny aż do wejścia do kopalni.","Tu nic nie lata. Większość jest zamarznięta na kość: ogień boli ją o 75% bardziej, mróz o połowę mniej."],
+"clockwork_foundry":["Trybowa Odlewnia","Droga wije się spiralą przez warsztaty do serca pieca.","Nakręceni przy bramie: większość rusza szybko i po drodze zwalnia. Opancerzeni, ale wybuchy ich rozkręcają."],
+"ashfall_forge":["Kuźnia Popiołów","Droga kluczy między wydmami popiołu ku bramom kuźni.","Większość z tego, co tu przychodzi, już się pali i odchodzi z hukiem. Ogień ledwie łaskocze, mróz boli o 50% bardziej."],
+"sporehollow_depot":["Skład w Grzybowym Jarze","Przez korzenne tunele w dół, do starego składu zaopatrzenia.","Powolni, ogromni i nadziani: gdy większość z nich pada, coś innego wyłazi. Ogień boli ich o 30% bardziej."],
+"bellhollow_chapel":["Kaplica Dzwonów","Droga kanionem do kaplicy, której dzwon bije sam.","To zgromadzenie: śpiewają, leczą się i osłaniają, a kule ranią ich o ćwierć słabiej. Hałas ich łamie: wybuchy bolą o 30% bardziej."],
+"glacier_citadel":["Lodowcowa Cytadela","Twierdza wykuta w lodowcu, dostępna od wschodu.","Droga to lód, więc przylatują: prawie wszystko tu przelatuje nad murami. Weź działa, które strzelają w górę."],
+"thornmantle_warren":["Cierniowy Labirynt","Plątanina ciernistych żywopłotów, w której elfy znają każdy zakręt.","Tu nikt nie chodzi: większość jest szybka, krucha i trudna do przyszpilenia. Mróz boli ich o 30% bardziej i spowalnia."],
+"sunken_reliquary":["Zatopiony Relikwiarz","Kości świętych w zalanej krypcie. Coś chce je odzyskać.","Tu nic nie umiera raz: większość wstaje. Wybuch albo ogień kładzie ich na dobre."],
+"obsidian_spire":["Obsydianowa Iglica","Wszystkie koszmary Rubieży wspinają się po tej szklanej spirali. Płaca jest niezwykła.","Nie ma dwóch takich samych: mury, skrzydła, sprinterzy i olbrzymy na zmianę. Iglica przyjmuje wszystkich."]
 }

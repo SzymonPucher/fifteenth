@@ -2,6 +2,7 @@
 import { L, count, forms } from '../i18n';
 import { Word, coin, word } from '../i18n/words';
 import { dateOf, formatDate, monthIndex, monthName, nextWaveDay, yearName } from '../core/calendar';
+import { enemyFaces } from './enemies';
 import { biomeDef, content, enemyDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { contractPrice, itemBuyPrice, itemSellPrice, knowsPlan, machineUnlocked, orderETAs, orderPrice, ownedFacilities, planBuildings, productionRate, score, shopPrice, transferCost, transferDays, transferRoute, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
@@ -339,7 +340,7 @@ function contractsTab(g: Game): string {
   const price = contractPrice(g, f.id);
   const ses = describeSeason(seasonEffects(f.id, g.day));
   html += `<div class="detail"><div class="name">${esc(f.name)} <span class="muted">· ${esc(b.name)} · ${word(f.tier)}</span></div><p style="margin:4px 0">${esc(f.flavor)}</p>
-    <div class="row" style="flex-wrap:wrap;gap:4px">${[...new Set(f.enemies)].map((e) => `<span class="enemy-chip">${img(`enemy_${e}`)}${esc(enemyDef(e).name)}</span>`).join('')}</div>
+    ${f.trait ? `<div class="trait">${esc(f.trait)}</div>` : ''}${enemyFaces([...new Set(f.enemies)])}
     <div class="muted">${f.bosses.length ? `${L('Bosses', 'Bossowie')}: ${f.bosses.map((x) => `${enemyDef(x).name} (${word(enemyDef(x).season!)})`).join(', ')}` : L('No seasonal boss: elite waves in boss months.', 'Bez sezonowego bossa: w miesiącach bossów elitarne fale.')} · ${L('Threat', 'Zagrożenie')} ×${f.difficulty}</div>
     <div class="muted">${L('Season now', 'Pora roku')}: ${ses.length ? esc(ses.join(', ')) : L('no effect', 'bez wpływu')}</div>
     ${fs.owned ? (fs.alive ? `<div class="good">${L('Yours since', 'Twoja od')} ${formatDate(dateOf(fs.contractDay ?? 1))} · ${L('waves held', 'odparte fale')}: ${fs.wavesSurvived} · ${L('machines', 'maszyny')}: ${fs.machines.length}</div><button class="btn small" data-act="fac" data-id="${f.id}">${L('View', 'Pokaż')}</button>` : `<div class="bad">${L(`Fell on ${formatDate(dateOf(fs.lostDay ?? 1))}. The contract is gone for this run.`, `Upadła ${formatDate(dateOf(fs.lostDay ?? 1))}. Ten kontrakt przepadł w tej rozgrywce.`)}</div>`)

@@ -5,8 +5,9 @@ import { balance, content, enemyDef, itemDef } from '../content';
 import { chance, rand, weightedPick, type RngState } from '../rng';
 import { hasEffect, type EffStats } from '../stats';
 import { RARITIES, type DamageType, type ItemDef, type Rarity } from '../types';
-import { fx, type BEnemy, type BMachine, type Battle } from './model';
+import { fx, lying, type BEnemy, type BMachine, type Battle } from './model';
 import { swarmOn, tollOnDeath } from './plans';
+import { getsUp, lastWill, shed, soften } from './oddities';
 import { hitBonus, lastBreath, tricks, under } from './specials';
 import { spawnEnemy } from './setup';
 import { loot } from '../waves';
@@ -18,15 +19,16 @@ export function earn(bt: Battle, gold: number): void {
 
 export function applyDamage(
   bt: Battle, rng: RngState, e: BEnemy, amount: number, type: DamageType, src: BMachine | null,
-  opts: { direct: boolean; crit?: boolean; isBurn?: boolean; pure?: boolean },
+  opts: { direct: boolean; crit?: boolean; isBurn?: boolean; pure?: boolean; beheads?: boolean },
 ): boolean {
-  if (!e.alive || amount <= 0) return false;
+  if (!e.alive || amount <= 0 || lying(bt, e)) return false;
   const t = bt.t;
   const def = enemyDef(e.defId);
   const st = src ? (src.copied ?? src.st) : null;
   const P: Record<string, number> = src ? tricks(src) : {};
   if (e.burrowUntil > t && !bt.town.reveal && !(st && hasEffect(st, 'revealHidden')) && !opts.isBurn && !P.deep) return false;
-  if (opts.direct && def.abilities.includes('dodge') && !P.sure && !under(bt, e, 'mired') && !under(bt, e, 'mute') && chance(rng, def.params?.dodge ?? 0.2)) {
+  const slip = Math.max(def.abilities.includes('dodge') ? def.params?.dodge ?? 0.2 : 0, e.veil ?? 0);
+  if (opts.direct && slip > 0 && !P.sure && !under(bt, e, 'mired') && !under(bt, e, 'mute') && chance(rng, slip)) {
     fx(bt, { k: 'text', x: e.x, y: e.y, text: L('dodge', 'unik'), tone: 'info' });
     return false;
   }
@@ -72,6 +74,8 @@ export function applyDamage(
     if (e.flying && bt.town.air) amount *= Math.max(0.1, 1 + bt.town.air);
     if (e.boss && bt.town.boss) amount *= Math.max(0.1, 1 + bt.town.boss);
   }
+  // An executioner does not ask what hide or shell is in the way.
+  amount = opts.beheads ? Math.max(amount, e.hp + 1) : soften(bt, e, def, amount, type);
   if (e.bellHp > 0) {
     const share = def.params?.bellShare ?? 0.3;
     e.bellHp -= amount * share;
@@ -93,7 +97,8 @@ export function applyDamage(
       fx(bt, { k: 'text', x: e.x, y: e.y, text: `${L('Phase', 'Faza')} ${np + 1}`, tone: 'crit' });
     }
   }
-  if (e.hp <= 0) killEnemy(bt, rng, e, src);
+  shed(bt, e, def);
+  if (e.hp <= 0 && !getsUp(bt, e, def, type)) killEnemy(bt, rng, e, src);
   return true;
 }
 
@@ -112,7 +117,7 @@ function aimedBonus(e: BEnemy, m: BMachine, st: EffStats): number {
   return add;
 }
 
-function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): void {
+export function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): void {
   const b = balance();
   const def = enemyDef(e.defId);
   const t = bt.t;
@@ -197,6 +202,7 @@ function killEnemy(bt: Battle, rng: RngState, e: BEnemy, src: BMachine | null): 
   if (def.abilities.includes('spillCorpses')) {
     for (let i = 0; i < (P.corpses ?? 4); i++) spawnEnemy(bt, rng, 'corpse', Math.max(0, e.s - i * 0.25), e.escort);
   }
+  lastWill(bt, rng, e, def);
   // Burning enemies explode (Sunmaw Tooth)
   if (e.burnUntil > t) {
     const burner = bt.machines.find((m) => m.uid === e.burnSrc);

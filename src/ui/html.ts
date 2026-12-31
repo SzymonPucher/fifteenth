@@ -42,7 +42,7 @@ export const sel: {
   shown: number;
 } = { item: null, market: null, site: null, many: null, send: null, sendTo: null, slot: 'all', sort: 'value', shown: PAGE };
 
-const STAT_NAMES: Record<StatKey, [string, string]> = {
+export const STAT_NAMES: Record<StatKey, [string, string]> = {
   damage: ['Damage', 'Obrażenia'], fireRate: ['Fire rate', 'Szybkostrzelność'], range: ['Range', 'Zasięg'], armorPiercing: ['Armor-piercing', 'Przebicie pancerza'],
   critChance: ['Critical chance', 'Szansa na krytyk'], splashRadius: ['Splash radius', 'Promień wybuchu'], burnDamage: ['Burn damage', 'Obrażenia od ognia'],
   chainTargets: ['Chain targets', 'Cele łańcucha'], machineHp: ['Machine HP', 'HP maszyny'], armor: ['Armor', 'Pancerz'], slow: ['Slow', 'Spowolnienie'],

@@ -4,7 +4,8 @@ import { dateOf, isBossMonth, monthIndex, nextWaveDay, seasonOf } from './calend
 import { balance, enemyDef, facilityDef } from './content';
 import { pick, rand, randInt, shuffle, type RngState } from './rng';
 import { isFireEnemy, seasonEffects } from './season';
-import type { EnemyDef } from './types';
+import { oddNum } from './battle/oddities';
+import type { DamageType, EnemyDef } from './types';
 
 export interface WaveGroup {
   defId: string;
@@ -30,52 +31,54 @@ export interface WavePlan {
   label: string;
 }
 
-const GENERIC_INTRO: [string, number][] = [
-  ['orc_raider', 0],
-  ['elf_skirmisher', 2],
-  ['orc_shield', 4],
-  ['iron_sentinel', 7],
-  ['cinder_wisp', 9],
-];
-
-/** Threat cost of one enemy in budget units (before HP scaling). */
+/** Threat cost of one enemy in budget units (before HP scaling). A slow one costs less: the guns have longer to shoot at it. */
 export function enemyCost(def: EnemyDef): number {
-  let c = (def.hp * (1 + def.armor) * (0.55 + 0.22 * def.speed)) / 10;
+  let c = (def.hp * (1 + def.armor) * (0.35 + 0.31 * def.speed)) / 10;
   if (def.flying) c *= 1.3;
   if (def.abilities.includes('spillCorpses')) c += 20;
   if (def.abilities.includes('choirHeal')) c *= 1.3;
   if (def.abilities.includes('dodge')) c *= 1.15;
   if (def.abilities.includes('hasteAura')) c *= 1.4;
+  for (const a of def.abilities) c *= (ODD_COST[a]?.(def) ?? 1) ** ODD_WEIGHT;
+  if (def.takes) c /= DAMAGE_MIX.reduce((sum, [type, share]) => sum + share * (def.takes![type] ?? 1), 0);
+  // Whoever it carries has to be fought as well.
+  if (def.spawn && def.spawn !== def.id) {
+    const one = enemyCost(enemyDef(def.spawn));
+    if (def.abilities.includes('spill')) c += one * oddNum(def, 'count') * 0.9;
+    if (def.abilities.includes('brood')) c += one * oddNum(def, 'broodMax') * 0.6;
+  }
   return c;
 }
 
-/** Enemy types a facility has introduced by a given month, in introduction order. */
+/** What the odd abilities add to a threat, as a factor. */
+const ODD_COST: Record<string, (d: EnemyDef) => number> = {
+  spit: () => 1.12, breath: () => 1.15, charge: () => 1.2, vault: () => 1.15, blink: () => 1.2, wind: () => 1.05,
+  enrage: (d) => 1 + oddNum(d, 'rage') * 0.3, molt: () => 1.15, regen: (d) => 1 + oddNum(d, 'regen') * 10,
+  ward: (d) => 1 + oddNum(d, 'ward'), rise: (d) => 1 + oddNum(d, 'rise') * 0.85,
+  wardAura: () => 1.35, veilAura: () => 1.3, mend: () => 1.3, rally: () => 1.1, scavenge: () => 1.2, taunt: () => 1.2, bomb: () => 1.2,
+};
+/** How much of that counts. In full, the waves came out lighter than their budget and test runs lasted longer than before. */
+const ODD_WEIGHT = 0.6;
+/** What a mixed town shoots with, roughly. */
+const DAMAGE_MIX: [DamageType, number][] = [['physical', 0.46], ['explosive', 0.17], ['electric', 0.14], ['fire', 0.12], ['frost', 0.11]];
+
+/** The month in which a town meets the enemy at this place of its list: one new kind in each of the first three, then two. */
+const introMonth = (i: number): number => (i < 3 ? i : 3 + Math.floor((i - 3) / 2));
+
+/** Enemy types a facility has introduced by a given month, in the order of its list. Everyone has turned up by month 16. */
 export function introducedTypes(facilityId: string, month: number): string[] {
-  const fac = facilityDef(facilityId);
-  const intro: [string, number][] = [];
-  // Facility-specific enemies arrive early and in order, one new type per wave at most in year 1.
-  const specific = fac.enemies.filter((e) => !enemyDef(e).boss);
-  const slots = [1, 3, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17];
-  specific.forEach((e, i) => intro.push([e, slots[i] ?? 12 + i]));
-  for (const [e, m] of GENERIC_INTRO) {
-    if (!intro.some(([x]) => x === e)) intro.push([e, m]);
-  }
-  // Avoid two new types in the same month during year 1.
-  intro.sort((a, b) => a[1] - b[1]);
-  // A town's first wave always has someone to send, even when its own list starts with a generic enemy.
-  if (intro.length && intro[0][1] > 0) intro[0][1] = 0;
-  let last = -1;
-  for (const it of intro) {
-    if (it[1] < 12 && it[1] <= last) it[1] = last + 1;
-    last = Math.max(last, it[1]);
-  }
-  return intro.filter(([, m]) => m <= month).map(([e]) => e);
+  return facilityDef(facilityId).enemies.filter((_, i) => introMonth(i) <= month);
 }
 
-export function newestType(facilityId: string, month: number): string | undefined {
-  const now = introducedTypes(facilityId, month);
-  const before = introducedTypes(facilityId, month - 1);
-  return now.find((e) => !before.includes(e));
+/** Which of a town's waves is the first that may have this enemy in it, 1 for the one after its contract; 0 if it never comes on its own. */
+export const firstWave = (facilityId: string, enemy: string): number => {
+  const i = facilityDef(facilityId).enemies.indexOf(enemy);
+  return i < 0 ? 0 : introMonth(i) + 1;
+};
+
+/** Those who come for the first time this month. */
+export function newTypes(facilityId: string, month: number): string[] {
+  return facilityDef(facilityId).enemies.filter((_, i) => introMonth(i) === month);
 }
 
 export function waveBudget(facilityId: string, month: number): number {
@@ -151,21 +154,16 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   }
 
   const pool = introducedTypes(facilityId, month);
-  const newest = newestType(facilityId, month);
-  let types: string[];
-  if (monthOfYear === 11 && year >= 3) {
-    types = pool.slice(); // the year-end full mix
-  } else {
-    const n = Math.min(pool.length, year === 1 ? (month === 0 ? 1 : 2) : year === 2 ? randInt(rng, 2, 3) : randInt(rng, 3, 4));
-    const rest = shuffle(rng, pool.filter((e) => e !== newest));
-    types = newest ? [newest, ...rest.slice(0, n - 1)] : rest.slice(0, n);
-    if (types.length === 0) types = [pool[0]];
-  }
+  const fresh = newTypes(facilityId, month);
+  // How many kinds come at once. Never all thirty: a phone has to keep the pictures of everyone in a wave.
+  const n = Math.min(pool.length, monthOfYear === 11 && year >= 3 ? 10 : month === 0 ? 1 : month < 3 ? 2 : year === 1 ? 3 : year === 2 ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
+  const rest = shuffle(rng, pool.filter((e) => !fresh.includes(e)));
+  const types = [...fresh, ...rest].slice(0, n);
 
-  // Split the budget across the chosen types; the newest gets a fair share so it is noticed.
+  // Split the budget across the chosen types; the new ones get a fair share so they are noticed.
   const shares = types.map(() => 0.6 + rand(rng));
-  // A brand-new enemy type never makes up more than half of a wave.
-  if (newest && types.length > 1) shares[0] = Math.min(shares[0], shares.slice(1).reduce((a, c) => a + c, 0));
+  // A single brand-new enemy type never makes up more than half of a wave.
+  if (fresh.length === 1 && types.length > 1) shares[0] = Math.min(shares[0], shares.slice(1).reduce((a, c) => a + c, 0));
   const total = shares.reduce((a, c) => a + c, 0);
   types.forEach((id, i) => {
     const def = enemyDef(id);

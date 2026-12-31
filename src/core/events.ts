@@ -5,7 +5,7 @@ import { dateOf, monthIndex, nextWaveDay, seasonOf } from './calendar';
 import { balance, content, enemyDef, eventDef, facilityDef, itemDef, machineDef } from './content';
 import { applySpeedup, deliver } from './economy';
 import { rand, weightedPick } from './rng';
-import { RARITIES, type EventDef, type EventEffect, type EventOption, type FacilityState, type ItemInstance, type Pact, type Rarity, type TownBonus, type WaveBoon } from './types';
+import { RARITIES, type EnemyDef, type EventDef, type EventEffect, type EventOption, type FacilityState, type ItemInstance, type Pact, type Rarity, type TownBonus, type WaveBoon } from './types';
 import type { Game, Result } from './game';
 import { isBlocker, log, ownedFacilities, uid } from './game';
 import { MAX_EVENTS_PER_CYCLE } from './state';
@@ -239,7 +239,7 @@ interface Telling {
   told: string[];
 }
 
-function applyEffects(g: Game, effects: EventEffect[], t: Telling): void {
+export function applyEffects(g: Game, effects: EventEffect[], t: Telling): void {
   for (const fx of effects) applyEffect(g, fx, t);
 }
 
@@ -280,10 +280,20 @@ function coming(g: Game, facilityId: string) {
   return { plan, groups, threat: groups.reduce((a, x) => a + x.count * enemyCost(enemyDef(x.defId)), 0) };
 }
 
+/** Where nothing flies, nothing flies in either: whoever walks there and is worth about as much comes instead. */
+function localFor(facilityId: string, enemy: string): string {
+  const d = enemyDef(enemy);
+  const here = facilityDef(facilityId).enemies.map(enemyDef);
+  if (!d.flying || here.some((x) => x.flying)) return enemy;
+  const far = (x: EnemyDef): number => Math.abs(enemyCost(x) - enemyCost(d));
+  return here.reduce((a, b) => (far(b) < far(a) ? b : a)).id;
+}
+
 /** More enemies of one kind in the next wave, worth a share of its threat. */
 function joinWave(g: Game, facilityId: string, enemy: string, share: number): void {
   const c = coming(g, facilityId);
   if (!c) return;
+  enemy = localFor(facilityId, enemy);
   const d = enemyDef(enemy);
   const count = Math.max(1, Math.round((c.threat * share) / enemyCost(d)));
   for (let left = count; left > 0; left -= d.group) c.plan.groups.push({ defId: enemy, count: Math.min(d.group, left) });

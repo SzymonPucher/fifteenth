@@ -7,7 +7,7 @@ import { applyDamage } from './battle/damage';
 import { enemyAbilities, moveEnemies } from './battle/enemies';
 import { machineTick } from './battle/machines';
 import { gasAndStings, moveRollers, tollGates } from './battle/plans';
-import { DT, fx, type Battle } from './battle/model';
+import { DT, fx, lying, type Battle } from './battle/model';
 import { spawnEnemy } from './battle/setup';
 
 export type { BEnemy, BMachine, Battle, Fx, Patch, Roller } from './battle/model';
@@ -31,7 +31,7 @@ export function stepBattle(bt: Battle, rng: RngState): void {
 
   // Auras from enemies onto machines
   for (const m of bt.machines) m.machineSlow = 0;
-  for (const e of bt.enemies) if (e.alive) e.haste = 0;
+  for (const e of bt.enemies) if (e.alive) e.haste = e.guard = e.veil = 0;
   for (const e of bt.enemies) {
     if (!e.alive) continue;
     enemyAbilities(bt, rng, e, dt, g);
@@ -78,7 +78,7 @@ export function stepBattle(bt: Battle, rng: RngState): void {
 function relicWeather(bt: Battle, rng: RngState): void {
   if (bt.t >= bt.nextStorm) {
     bt.nextStorm = bt.t + 60 / bt.town.storm!;
-    const alive = bt.enemies.filter((e) => e.alive && e.burrowUntil <= bt.t);
+    const alive = bt.enemies.filter((e) => e.alive && e.burrowUntil <= bt.t && !lying(bt, e));
     if (alive.length) {
       const e = alive.reduce((a, b) => (b.hp > a.hp ? b : a));
       fx(bt, { k: 'chain', pts: [[e.x - 2.5, e.y - 2.5], [e.x, e.y]] });

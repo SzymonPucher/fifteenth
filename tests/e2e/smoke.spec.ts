@@ -8,6 +8,9 @@ async function errorsOf(page: Page): Promise<string[]> {
   return errs;
 }
 
+/** The map is there. Loading its pictures takes longer than any fixed wait when the machine is busy. */
+const mapReady = (page: Page) => page.waitForFunction(() => !!(window as any).fifteenth.game.scene.getScene('map')?.world);
+
 test('a run starts, a wave is fought and reported', async ({ page }) => {
   const errs = await errorsOf(page);
   await page.goto('/');
@@ -120,6 +123,68 @@ test('without storage the game still plays and says that it is not saved', async
   await page.locator('[data-act="menu"]').click();
   await expect(page.locator('#hud')).toBeVisible();
   await expect(page.locator('.title')).toHaveCount(0);
+});
+
+test('the knowledge base is a page of its own, with filters, links and a way back', async ({ page }) => {
+  const errs = await errorsOf(page);
+  await page.goto('/');
+  await page.locator('#seed').fill('4242');
+  await page.locator('.title').getByRole('link', { name: 'Knowledge base' }).click();
+  const kb = page.locator('#kb');
+  const cards = kb.locator('.kbcard');
+  const count = kb.getByRole('status');
+  await expect(count).toHaveText('251 of 251');
+  await expect(page).toHaveURL(/#knowledge\/monsters$/);
+
+  // Filters: folded away on phones
+  const fold = kb.locator('button.kbfold');
+  if (await fold.isVisible()) await fold.click();
+  await kb.getByRole('button', { name: 'Boss', exact: true }).click();
+  await expect(count).toHaveText('4 of 251');
+  await expect(cards).toHaveCount(4);
+  await expect(kb.locator('.kbmore')).toBeHidden();
+  await kb.getByLabel('Town').selectOption({ label: 'Frostbound Mine' });
+  await expect(count).toHaveText('1 of 251');
+  await kb.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(count).toHaveText('251 of 251');
+  await kb.getByRole('searchbox').fill('sledding seal');
+  await expect(cards.first()).toContainText('Sledding Seal');
+
+  // A town named on a card leads to its map, and back again to the same search
+  await cards.first().getByRole('link', { name: 'Frostbound Mine' }).click();
+  await expect(kb.locator('.kbcard.here h3')).toHaveText('Frostbound Mine');
+  await expect(kb.locator('.kbcard.here h3')).toBeInViewport();
+  await page.goBack();
+  await expect(kb.getByRole('searchbox')).toHaveValue('sledding seal');
+  await expect(cards.first()).toContainText('Sledding Seal');
+
+  // The long list grows as it is scrolled, and nothing sticks out sideways in any tab
+  for (const [name, n] of [['Items', 1062], ['Machines', 105], ['Maps', 10], ['Monsters', 251]] as const) {
+    await kb.locator('.kbtabs').getByRole('link', { name }).click();
+    await expect(kb.locator('.kbtabs [aria-current]')).toContainText(name);
+    if (name !== 'Monsters') await expect(count).toHaveText(`${n} of ${n}`);
+    const wide = await page.evaluate(() => ['.kb', '.kbtop', '.kbbody', '.kbmain'].filter((s) => { const e = document.querySelector(s)!; return e.scrollWidth > e.clientWidth + 1; }));
+    expect(wide, name).toEqual([]);
+    if (name !== 'Items') continue;
+    await expect(cards).toHaveCount(60);
+    await kb.locator('.kbbody').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+    await expect.poll(() => cards.count()).toBeGreaterThan(60);
+  }
+
+  // The address alone opens it too; the menu gives the title back as it was left
+  await kb.getByRole('button', { name: 'Main menu' }).click();
+  await expect(kb).toHaveCount(0);
+  await expect(page.locator('#seed')).toHaveValue('4242');
+  await page.goto('/#knowledge/machines/cannon');
+  await page.reload();
+  await expect(kb.locator('.kbcard.here h3')).toHaveText('Cannon');
+  await page.keyboard.press('Escape');
+  await expect(kb).toHaveCount(0);
+  await page.locator('button.start').first().click();
+  await expect(page.locator('.title')).toHaveCount(0);
+  await page.goBack();
+  await expect(kb).toHaveCount(0);
+  expect(errs).toEqual([]);
 });
 
 test('layout fits the screen without sideways scrolling', async ({ page }) => {
@@ -327,6 +392,7 @@ test('by touch a tap only shows the machine; arrows move it and Confirm places i
   const confirm = page.getByRole('button', { name: 'Confirm' });
   await page.locator('[data-act="placenext"]').tap();
   await expect(confirm).toBeDisabled();
+  await mapReady(page);
   await page.waitForTimeout(1500);
 
   const zoom = () => page.evaluate(() => (window as any).fifteenth.game.scene.getScene('map').world.scaleX as number);
@@ -416,6 +482,7 @@ test('a mouse places with one click', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
   await page.locator('button.start').first().click();
+  await mapReady(page);
   await page.waitForTimeout(1500);
   const at = await page.evaluate(async () => {
     const { game, store: st } = (window as any).fifteenth;

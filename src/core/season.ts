@@ -1,7 +1,7 @@
 // Seasonal rules, scaled by each facility's biome.
 import { L } from '../i18n';
 import { dateOf, seasonOf, type Season } from './calendar';
-import { balance, biomeDef, facilityDef } from './content';
+import { balance, biomeDef, enemyDef, facilityDef } from './content';
 
 export interface SeasonEffects {
   season: Season;
@@ -15,7 +15,7 @@ export interface SeasonEffects {
 }
 
 const FIRE_ENEMIES = new Set(['cinder_wisp', 'glasshorn_serpent']);
-export const isFireEnemy = (id: string) => FIRE_ENEMIES.has(id);
+export const isFireEnemy = (id: string) => FIRE_ENEMIES.has(id) || enemyDef(id).tone === 'fire';
 
 export function seasonEffects(facilityId: string, day: number): SeasonEffects {
   const b = balance();

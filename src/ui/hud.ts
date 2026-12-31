@@ -2,6 +2,7 @@
 import { L, count } from '../i18n';
 import { Word } from '../i18n/words';
 import { dateOf, fifteenth, formatDate, nextWaveDay, seasonOf } from '../core/calendar';
+import { enemyAbout } from './enemies';
 import { enemyDef, facilityDef, machineDef } from '../core/content';
 import { score, townUnderAttack, type Game } from '../core/game';
 import { describeSeason, seasonEffects } from '../core/season';
@@ -66,14 +67,14 @@ export function renderStageHud(g: Game): void {
       bt.waveBoons.length ? `<span class="tag boon-chip" data-tip="boons:battle">${count(bt.waveBoons.length, 'wave effect', 'wave effects', 'efekt fali', 'efekty fali', 'efektów fali')}</span>` : '',
     ].filter(Boolean).join('');
     html += `<div class="wavebar"><span class="lbl">${bt.done ? L('Wave over', 'Koniec fali') : L(`Wave: ${alive.length + bt.spawns.length} remaining · ${bt.kills} killed · ${bt.drops.length} drops`, `Fala: zostało ${alive.length + bt.spawns.length} · zabici ${bt.kills} · łupy ${bt.drops.length}`)}</span>
-      ${[...counts].map(([id, n]) => `<span class="enemy-chip">${img(`enemy_${id}`)}${n}</span>`).join('')}
+      ${[...counts].map(([id, n]) => `<span class="enemy-chip" data-tip="enemy:${id}">${img(`enemy_${id}`)}${n}</span>`).join('')}
       ${boss ? `<span class="tag warn">${esc(enemyDef(boss.defId).name)} ${Math.ceil((boss.hp / boss.maxHp) * 100)}% · ${L('phase', 'faza')} ${boss.phase + 1}${boss.bellHp > 0 ? L(' · bell intact', ' · dzwon cały') : ''}</span>` : ''}${activeTags}</div>`;
     const h = store.view.hover;
     if (h?.kind === 'enemy') {
       const e = bt.enemies.find((x) => x.id === h.id && x.alive);
       if (e) {
         const d = enemyDef(e.defId);
-        html += `<div class="hoverbox"><b>${esc(d.name)}</b> · ${Math.ceil(e.hp)}/${e.maxHp} HP · ${L('armor', 'pancerz')} ${Math.round(e.armor * 100)}% · ${L('speed', 'prędkość')} ${e.speed.toFixed(1)}${d.flying ? L(' · flying', ' · lata') : ''}<br><span class="muted">${esc(d.flavor)}</span></div>`;
+        html += `<div class="hoverbox"><b>${esc(d.name)}</b> · ${Math.ceil(e.hp)}/${e.maxHp} HP · ${L('armor', 'pancerz')} ${Math.round(e.armor * 100)}% · ${L('speed', 'prędkość')} ${e.speed.toFixed(1)}${d.flying ? L(' · flying', ' · lata') : ''}${enemyAbout(d)}</div>`;
       }
     }
   } else if (g.phase === 'planning') {

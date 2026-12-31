@@ -40,7 +40,7 @@ export const tricks = (m: BMachine): Record<string, number> => m.tricks ?? machi
 const say = (bt: Battle, at: { x: number; y: number }, text: string, tone: 'info' | 'crit' | 'heal' = 'info') => fx(bt, { k: 'text', x: at.x, y: at.y, text, tone });
 
 /** Attackers that make the others stronger or wear machines down. */
-const PREY = new Set(['choirHeal', 'hasteAura', 'leechBite', 'burnAura', 'mossAura', 'reflect']);
+const PREY = new Set(['choirHeal', 'hasteAura', 'leechBite', 'burnAura', 'mossAura', 'reflect', 'mend', 'wardAura', 'veilAura', 'brood', 'spit']);
 export const isPrey = (e: BEnemy): boolean => enemyDef(e.defId).abilities.some((a) => PREY.has(a));
 
 /** Extra damage against this very attacker, as a share: how far, how armored, how stuck, and what it is. */
