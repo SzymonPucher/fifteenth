@@ -1,6 +1,7 @@
 // The bestiary: who comes to which town, what they have in common there, and that every odd thing they do happens in battle
 // and is told in the interface.
 import { afterAll, describe, expect, it } from 'vitest';
+import { dayIndexOf } from '../src/core/calendar';
 import { createBattle, stepBattle, type Battle, type BEnemy } from '../src/core/battle';
 import { applyDamage, killEnemy } from '../src/core/battle/damage';
 import { ODD } from '../src/core/battle/oddities';
@@ -11,7 +12,8 @@ import { newGame } from '../src/core/game';
 import { pathOf, pointAt } from '../src/core/path';
 import { makeRng, type RngState } from '../src/core/rng';
 import type { DamageType, EnemyDef, Machine } from '../src/core/types';
-import { introducedTypes, type WavePlan } from '../src/core/waves';
+import { enemyCost, introducedTypes, limitKinds, MAX_KINDS, planWave, type WavePlan } from '../src/core/waves';
+import { loadGame, saveGame } from '../src/core/save';
 import { useLanguage } from '../src/i18n/content';
 import { enemyTip, enemyTricks, untold } from '../src/ui/enemies';
 
@@ -87,6 +89,51 @@ describe('the bestiary', () => {
       expect(introducedTypes(f.id, 0).length, f.id).toBeGreaterThan(0);
       expect(new Set(introducedTypes(f.id, 17)).size, f.id).toBe(new Set(f.enemies).size);
     }
+  });
+
+  it('sends at most five kinds in a wave, the boss included', () => {
+    const kinds = (p: WavePlan): number => new Set(p.groups.map((x) => x.defId)).size;
+    expect(MAX_KINDS).toBe(5);
+    let most = 0;
+    for (const f of content.facilities) {
+      for (let month = 0; month < 60; month++) {
+        const day = dayIndexOf({ year: 1 + Math.floor(month / 12), month: month % 12, day: 15 });
+        for (const force of [undefined, 'main', 'raid'] as const) {
+          for (let seed = 1; seed <= 5; seed++) {
+            const n = kinds(planWave(makeRng(seed), f.id, day, 1, force));
+            expect(n, `${f.id} month ${month}`).toBeLessThanOrEqual(5);
+            most = Math.max(most, n);
+          }
+        }
+      }
+    }
+    expect(most).toBe(5);
+  });
+
+  it('keeps to five kinds when a story or an old save has more', () => {
+    const town = content.facilities.find((f) => f.bosses.length)!.id;
+    const g = newGame(3, town);
+    const ids = at(town).slice(0, 8).map((d) => d.id);
+    const boss = facilityDef(town).bosses[0];
+    const kinds = (): string[] => [...new Set(g.nextWaves[town].groups.map((x) => x.defId))];
+    const threat = (p: WavePlan): number => p.groups.reduce((a, x) => a + x.count * enemyCost(enemyDef(x.defId)), 0);
+    const full = () => [...ids.slice(0, 4).map((defId) => ({ defId, count: 30 })), { defId: boss, count: 1 }];
+    for (const fx of [{ type: 'joinWave', enemy: ids[6], share: 0.1 }, { type: 'swapEnemy', to: ids[6], count: 1 }]) {
+      // Two groups of each, so that a swap leaves some of the old kind behind.
+      g.nextWaves[town].groups = [...full(), ...full().slice(0, 4)];
+      applyEffects(g, [fx], { title: '', facilityId: town, told: [] } as never);
+      expect(kinds()).toHaveLength(5);
+      expect(kinds()).toContain(ids[6]);
+      expect(kinds()).toContain(boss);
+    }
+    g.nextWaves[town].groups = [...ids.map((defId) => ({ defId, count: 30 })), { defId: boss, count: 1 }];
+    const before = threat(g.nextWaves[town]);
+    const loaded = loadGame(saveGame(g))!.nextWaves[town];
+    expect(new Set(loaded.groups.map((x) => x.defId)).size).toBe(5);
+    expect(loaded.groups.filter((x) => x.defId === boss)).toHaveLength(1);
+    expect(threat(loaded) / before).toBeCloseTo(1, 1);
+    limitKinds(loaded);
+    expect(new Set(loaded.groups.map((x) => x.defId)).size).toBe(5);
   });
 
   it('never lets a story bring fliers where nothing flies', () => {

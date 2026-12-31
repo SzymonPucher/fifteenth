@@ -117,3 +117,6 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 ## 2026-12-31: twenty-five more enemies
 - Every town is back to 30 kinds, 276 enemies in all. The corpse and the pale ferryman come to three towns each as well; the corpse stays where others let corpses out.
 - `npm run enemies` works out gold and loot on the curve they were tuned on (`enemyCost(def, true)`), so running it no longer changes the rewards of the old enemies.
+
+## 2026-12-31: five kinds in a wave at most
+- No town gets more than five kinds of enemies in one wave, its boss included. The December waves from a town's third year on had ten, and stories could add a kind to a full wave; now the weakest kind gives way to it. Waves are worth as much as before.

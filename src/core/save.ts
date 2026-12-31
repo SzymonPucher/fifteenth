@@ -4,6 +4,7 @@ import type { BMachine } from './battle';
 import { content } from './content';
 import { newGame } from './game';
 import { emptyStats, type Game } from './state';
+import { limitKinds } from './waves';
 
 /** Raise this when an older save can no longer be read. A field added to Game with a default in newGame() needs no raise. */
 export const SAVE_VERSION = 1;
@@ -33,6 +34,8 @@ export function loadGame(text: string): Game | null {
     // What this version has and the saved one did not, such as a new town, comes from a new run.
     const fresh = newGame(game.seed, game.startFacility);
     const g: Game = { ...fresh, ...game, facilities: { ...fresh.facilities, ...game.facilities }, stats: { ...emptyStats(), ...game.stats }, dry: { ...fresh.dry, ...game.dry } };
+    // Waves planned by an older version could have more kinds.
+    for (const plan of Object.values(g.nextWaves)) limitKinds(plan);
     for (const bt of Object.values(g.battles)) {
       const byUid = new Map(bt.machines.map((m) => [m.uid, m]));
       for (const m of bt.machines) m.auraSrc = (m.auraSrc as unknown as number[]).flatMap((u) => byUid.get(u) ?? []);

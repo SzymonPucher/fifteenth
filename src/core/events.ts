@@ -11,7 +11,7 @@ import { isBlocker, log, ownedFacilities, uid } from './game';
 import { MAX_EVENTS_PER_CYCLE } from './state';
 import { itemsByRarity, randomRelic } from './battle';
 import { findPlan, learnPlan } from './plans';
-import { enemyCost } from './waves';
+import { enemyCost, limitKinds } from './waves';
 
 type Tone = 'good' | 'bad' | 'info';
 
@@ -297,6 +297,7 @@ function joinWave(g: Game, facilityId: string, enemy: string, share: number): vo
   const d = enemyDef(enemy);
   const count = Math.max(1, Math.round((c.threat * share) / enemyCost(d)));
   for (let left = count; left > 0; left -= d.group) c.plan.groups.push({ defId: enemy, count: Math.min(d.group, left) });
+  limitKinds(c.plan, enemy);
   note(g, L(`${count} more will join the next wave at ${facilityDef(facilityId).name}: ${d.name}.`, `Następna fala (${facilityDef(facilityId).name}) będzie większa o ${count}: ${d.name}.`), 'bad');
 }
 
@@ -582,6 +583,7 @@ function applyEffect(g: Game, fx: EventEffect, t: Telling): void {
         swapped++;
       }
       if (swapped > 0) {
+        limitKinds(plan, toId);
         const label = swapped === 1 ? L(`A group of ${oldName}`, `Oddział (${oldName})`) : L(`${swapped} groups`, `${swapped} oddziały`);
         note(g, L(`${label} in the next wave at ${facilityDef(fid).name} shifted into ${toDef.name}.`, `${label} w następnej fali pod ${facilityDef(fid).name} zmienił się w: ${toDef.name}.`), 'info');
       }

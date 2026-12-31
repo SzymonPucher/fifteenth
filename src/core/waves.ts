@@ -13,6 +13,9 @@ export interface WaveGroup {
   escort?: boolean;
 }
 
+/** The most kinds of enemies in one wave of a town, its boss included. Those that others carry or call for do not count. */
+export const MAX_KINDS = 5;
+
 export interface WavePlan {
   facilityId: string;
   month: number; // calendar month index the wave falls in
@@ -126,7 +129,6 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   // Difficulty follows the town's own wave count; seasons and boss months follow the calendar.
   const month = townWave(day, contractDay);
   const year = Math.floor(month / 12) + 1;
-  const monthOfYear = month % 12;
   // Enemy HP climbs smoothly through each year towards the next year's value, so there is no cliff in January.
   const hpMult = climb(b.yearHpMult, month);
   const speedMult = b.enemySpeedMult * (1 + b.speedPerYear * (year - 1)) * (1 + se.enemySpeed);
@@ -156,8 +158,8 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
 
   const pool = introducedTypes(facilityId, month);
   const fresh = newTypes(facilityId, month);
-  // How many kinds come at once. Never all of them: a phone has to keep the pictures of everyone in a wave.
-  const n = Math.min(pool.length, monthOfYear === 11 && year >= 3 ? 10 : month === 0 ? 1 : month < 3 ? 2 : year === 1 ? 3 : year === 2 ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
+  // How many kinds come at once. A boss is one of them.
+  const n = Math.min(pool.length, MAX_KINDS - (plan.boss ? 1 : 0), month === 0 ? 1 : month < 3 ? 2 : year === 1 ? 3 : year === 2 ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
   const rest = shuffle(rng, pool.filter((e) => !fresh.includes(e)));
   const types = [...fresh, ...rest].slice(0, n);
 
@@ -194,6 +196,26 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
   const names = [...new Set(plan.groups.map((g) => enemyDef(g.defId).name))];
   plan.label = (plan.boss ? 'BOSS ' : plan.elite ? 'Elite: ' : '') + names.join(', ');
   return plan;
+}
+
+/** Keep a wave that was changed to MAX_KINDS: the kinds that threaten least give way to `into`, or to the next weakest, worth as much. */
+export function limitKinds(plan: WavePlan, into?: string): void {
+  for (;;) {
+    if (new Set(plan.groups.map((x) => x.defId)).size <= MAX_KINDS) return;
+    const threat = new Map<string, number>();
+    for (const x of plan.groups) {
+      const d = enemyDef(x.defId);
+      if (!d.boss) threat.set(x.defId, (threat.get(x.defId) ?? 0) + x.count * enemyCost(d));
+    }
+    const weakest = [...threat.keys()].filter((id) => id !== into).sort((a, b) => threat.get(a)! - threat.get(b)!);
+    const out = weakest[0];
+    const to = enemyDef(into ?? weakest[1]);
+    const escort = plan.groups.find((x) => x.defId === out)!.escort;
+    plan.groups = plan.groups.filter((x) => x.defId !== out);
+    for (let left = Math.max(1, Math.round(threat.get(out)! / enemyCost(to))); left > 0; left -= to.group) {
+      plan.groups.push({ defId: to.id, count: Math.min(to.group, left), escort });
+    }
+  }
 }
 
 /** Rough threat preview for the UI, without consuming the game RNG. */
