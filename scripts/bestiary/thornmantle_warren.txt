@@ -4,7 +4,6 @@ bramble_hare|Bramble Hare|Jeżynowy zając|68 3.0 0 5||leaf/leaves|Late for some
 weaver_beetle|Weaver Beetle|Żuk tkacz|24 3.0 0.15 12||gold/shards|Palm-sized. Palms everywhere.|Mieści się w dłoni. Dłoni brakuje.|Shiny bronze palm-sized beetle dragging a loop of green briar wire, six quick legs, pincers like tiny pliers. Attack: snips.
 =elf_skirmisher
 runaway_gnome|Runaway Gnome|Krasnal uciekinier|110 3.3 0.3 2|purse purse=10 dodge|gold/coins|Forty years by the pond. He took the petty cash.|Czterdzieści lat przy oczku wodnym. Wziął kasę podręczną.|Painted ceramic garden gnome with red pointed hat and chipped white beard sprinting in panic, pushing a tiny wheelbarrow full of gold coins. Attack: swings the wheelbarrow.
-=orc_raider
 stilt_fox|Stilt Fox|Lis na szczudłach|120 2.9 0 4|vault|leaf/feathers|Climbed out of its burrow and kept climbing.|Wyszedł z nory i jakoś tak szedł coraz wyżej.|Orange fox balancing on four very long thin thorny twig stilts, one on each paw, tail straight back, looking smug. Springy long strides. Attack: hops and stabs with a stilt.
 thimble_wasp|Thimble Wasp|Osa w naparstku|32 3.4 0.1 8|fly|gold/gears|Armored, tailored, furious.|Opancerzona, dopasowana, wściekła.|Small wasp wearing a silver sewing thimble as body armor and a needle for a stinger, thread trailing, blurred wings.
 =cinder_wisp
@@ -13,7 +12,6 @@ hat_tendril|Your Old Hat|Twój stary kapelusz|140 2.6 0 3|burrow burrowTime=1.6 
 =sporecap_mite
 slingshot_frog|Slingshot Frog|Żaba z procy|150 2.6 0 3|blink blink=2.2 blinkEvery=4|leaf/goo|Bends two saplings back and lets go of itself.|Napina dwie gałązki i puszcza samą siebie.|Bright green tree frog with a Y-shaped slingshot branch strapped to its back, elastic pulled by its own toes, red flight cap. Attack: flings itself.
 cartwheel_hedgehog|Cartwheel Hedgehog|Jeż kołowrotek|160 3.4 0.25 3|leechBite biteDamage=7|leaf/shards|Rolls over things until they are flat or sorry.|Toczy się po rzeczach, aż będą płaskie albo skruszone.|Hedgehog curled into a spinning wheel of rose thorns and spines, little face and paws passing by as it rolls. Attack: unrolls and slams its back.
-=ticking_gull
 barrel_elf|Elf in a Barrel|Elf w beczce|130 2.7 0.05 3|ward ward=0.6|leaf/shards|Strategy: hill.|Strategia: górka.|Grinning elf with pointed ears running inside an oak wine barrel rolling on its side, arms and head sticking out, hoops of iron. Attack: bumps with the barrel end.
 hose_viper|Hose Viper|Żmija wąż ogrodowy|170 2.7 0 3|spit jam=1.2 spit=5 spitEvery=5|water+/splash|Coiled by the tap since spring, waiting.|Od wiosny leżała zwinięta przy kranie i czekała.|Green rubber garden hose as a snake with a brass spray-nozzle head, hood like a cobra made of a watering-can rose, water dribbling. Slithers fast. Attack: rears and sprays.
 squirrel_cavalry|Squirrel Cavalry|Wiewiórcza kawaleria|190 3.1 0.1 3|charge|leaf/feathers|For king, acorn and country.|Za króla, żołądź i ojczyznę.|Red squirrel knight in a walnut-shell helmet with a twig lance riding a long sleek brown weasel with a leaf saddle. Bounding gallop. Attack: lance jab.

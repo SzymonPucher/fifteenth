@@ -47,10 +47,20 @@ class Fight {
 }
 
 describe('the bestiary', () => {
-  it('sends thirty kinds to every town, no more than seven of them shared', () => {
+  it('sends 27 to 30 kinds to every town, no more than seven of them shared', () => {
     for (const f of content.facilities) {
-      expect(new Set(f.enemies).size, f.id).toBe(30);
-      expect(30 - own(f.id).length, f.id).toBeLessThanOrEqual(7);
+      const kinds = new Set(f.enemies).size;
+      expect(kinds, f.id).toBeGreaterThanOrEqual(27);
+      expect(kinds, f.id).toBeLessThanOrEqual(30);
+      expect(kinds - own(f.id).length, f.id).toBeLessThanOrEqual(7);
+    }
+  });
+
+  it('sends each of the twelve oldest enemies to one to three towns', () => {
+    for (const e of content.enemies.slice(0, 12)) {
+      const towns = content.facilities.filter((f) => f.enemies.includes(e.id)).length;
+      expect(towns, e.id).toBeGreaterThan(0);
+      expect(towns, e.id).toBeLessThanOrEqual(3);
     }
   });
 
@@ -77,7 +87,7 @@ describe('the bestiary', () => {
   it('brings them all within a year and a half', () => {
     for (const f of content.facilities) {
       expect(introducedTypes(f.id, 0).length, f.id).toBeGreaterThan(0);
-      expect(new Set(introducedTypes(f.id, 17)).size, f.id).toBe(30);
+      expect(new Set(introducedTypes(f.id, 17)).size, f.id).toBe(new Set(f.enemies).size);
     }
   });
 

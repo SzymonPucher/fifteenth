@@ -1,14 +1,12 @@
 @trait No two alike: walls, wings, sprinters and giants by turns. The Spire takes all applicants.|Nie ma dwóch takich samych: mury, skrzydła, sprinterzy i olbrzymy na zmianę. Iglica przyjmuje wszystkich.
 filed_complaint|Filed Complaint|Złożona skarga|110 1.9 0 5||ink/paper|In triplicate. The other two are right behind it.|W trzech egzemplarzach. Dwa pozostałe idą tuż za nią.|Walking stack of yellowed papers tied with red ribbon, two big ink-blot eyes, legs of rolled forms, an ink-stamped RECEIVED on the chest, sheets flying off. Attack: slaps with a folder.
 glass_gnat|Obsidian Gnat|Obsydianowy komar|24 2.7 0.05 12|fly|glass/shards|The Spire sheds them in dry weather.|Iglica sypie nimi w suche dni.|Tiny gnat of sharp black volcanic glass with purple-tinted transparent wings and a needle nose.
-=orc_raider
 =elf_skirmisher
 loose_knight|Loose Knight|Samotny skoczek|190 1.6 0.3 3|blink blink=2 blinkEvery=4|ghost/shards|Two forward, one across, into your flank.|Dwa do przodu, jedno w bok, prosto w twoją flankę.|Black polished chess knight piece, a horse head with a flared mane on a round base, green felt under it, hopping with a base bounce. Attack: hops up and lands.
 ballerina_shark|Ballerina Shark|Rekin baletnica|210 2.5 0.05 3|dodge dodge=0.3|water+/splash|Swan Lake, with changes.|Jezioro łabędzie, ze zmianami.|Upright grey shark in a pink tutu dancing on pointe in satin slippers, fins arched gracefully, toothy grin, small tiara. Spins as it goes. Attack: pirouette bite.
 =cinder_wisp
 ink_clerk|Ink Clerk|Kancelista kałamarz|260 1.5 0.05 2|spit jam=1.6 spit=5|ink+/goo|Your cannon has been stamped CLOSED until further notice.|Twoje działo otrzymało stempel ZAMKNIĘTE do odwołania.|Navy-blue octopus in a clerk's waistcoat, sleeve garters and green eyeshade, a rubber stamp in every arm, ink bottle on its head. Walks on four arms. Attack: stamps wildly.
 lava_peacock|Lava Peacock|Paw lawowy|300 1.8 0.1 2|breath breath=15 fire=0.4 frost=1.5|fire+/feathers|Look at it. That is how it gets you.|Popatrz na niego. Tak właśnie cię dopada.|Black basalt peacock with glowing orange cracks; its fanned tail is a wall of flame feathers with molten eyes, crest of sparks. Struts. Attack: snaps the tail fan forward.
-=rust_leech
 upside_cow|Upside-Down Cow|Krowa do góry nogami|340 1.6 0.05 2|fly ward ward=0.3|leaf/feathers|Gravity filed its objection too late.|Grawitacja złożyła sprzeciw po terminie.|Black-and-white cow floating upside down in the air, legs up and slowly walking on nothing, udder on top, bell hanging toward the sky, calm chewing face.
 hourglass_widow|Hourglass Widow|Wdowa klepsydra|230 1.9 0.1 3|timerReset resetRange=2.2 resetTime=2.5|gold+/shards|Turn her over and your guns start again.|Odwróć ją, a twoje działa zaczną od nowa.|Glossy black spider whose abdomen is a glass hourglass in a brass frame with red sand running, eight needle legs. Attack: tips forward and stabs.
 =hollow_choir

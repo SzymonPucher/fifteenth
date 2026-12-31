@@ -155,7 +155,7 @@ export function planWave(rng: RngState, facilityId: string, day: number, contrac
 
   const pool = introducedTypes(facilityId, month);
   const fresh = newTypes(facilityId, month);
-  // How many kinds come at once. Never all thirty: a phone has to keep the pictures of everyone in a wave.
+  // How many kinds come at once. Never all of them: a phone has to keep the pictures of everyone in a wave.
   const n = Math.min(pool.length, monthOfYear === 11 && year >= 3 ? 10 : month === 0 ? 1 : month < 3 ? 2 : year === 1 ? 3 : year === 2 ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
   const rest = shuffle(rng, pool.filter((e) => !fresh.includes(e)));
   const types = [...fresh, ...rest].slice(0, n);

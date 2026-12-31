@@ -110,3 +110,6 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - The title screen has a button to a knowledge base: 251 monsters, 10 maps, 105 machines and 1,062 items, each on a card with its description, numbers and effects, in both languages. Search (Polish letters optional), filters and orders for each tab; monsters link to their towns and towns to their monsters. The browser's back button returns to the same place in the same list.
 - The four bosses' phase abilities were not described anywhere. They are now, in the knowledge base and in the tooltips during a run.
 - The page only draws 60 cards at a time and uses small map pictures (about 40 KB instead of 2 MB each, `art/maps/previews.py`).
+
+## 2026-12-31: the oldest enemies in fewer towns
+- The first twelve enemies of the knowledge base, Orc Raider to Rust Leech, come to three towns each at most; the raider used to come to eight. Nobody took the empty places, so towns now have 27 to 30 kinds instead of 30.
