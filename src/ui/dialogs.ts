@@ -144,7 +144,7 @@ export function onTipMove(ev: MouseEvent): void {
   tip.innerHTML = `<div class="hoverbox">${html}</div>`;
   tip.style.display = 'block';
   const x = Math.min(window.innerWidth - 310, ev.clientX + 14);
-  const y = Math.min(window.innerHeight - 140, ev.clientY + 14);
+  const y = Math.max(4, Math.min(window.innerHeight - tip.offsetHeight - 6, ev.clientY + 14));
   tip.style.left = `${x}px`;
   tip.style.top = `${y}px`;
 }

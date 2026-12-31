@@ -153,6 +153,7 @@ for (const f of content.facilities) {
   if (kinds.size !== 30) err(`facility ${f.id}: ${kinds.size} kinds of enemies, expected 30`);
   if (shared.length > 7) err(`facility ${f.id}: shares ${shared.length} enemies with other towns, at most 7`);
   if (!f.trait) err(`facility ${f.id}: nothing said about what its attackers have in common`);
+  if (!existsSync(new URL(`maps/${f.id}_small.webp`, PUBLIC))) err(`facility ${f.id}: no small picture, run art/maps/previews.py`);
 }
 const seasonsWithBoss = new Set(content.enemies.filter((e) => e.boss).map((e) => e.season));
 for (const s of ['winter', 'spring', 'summer', 'autumn']) if (!seasonsWithBoss.has(s as never)) err(`bosses: none for ${s}`);

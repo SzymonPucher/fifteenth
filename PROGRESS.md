@@ -105,3 +105,8 @@ Progress log for the from-scratch rebuild that follows docs/design-plan.md.
 - The enemies are written in `scripts/bestiary/<town>.txt` and turned into the game's data with `npm run enemies`. The models are Blender scripts in `art/enemies/maps`, one file per town, with rules for making more in `art/enemies/MODELLING.md`.
 - 20 new stories about them, in the manner of the others.
 - 27 pairs of bot runs of 12 months in the three starting towns, old enemies against new: 11 and 15 lasted the year, which so few runs cannot tell apart. The first try was easier (17), as slow enemies and odd abilities cost too much of a wave's budget; both cost less now. The seven later towns were not measured this way after that change.
+
+## 2026-12-31: the knowledge base
+- The title screen has a button to a knowledge base: 251 monsters, 10 maps, 105 machines and 1,062 items, each on a card with its description, numbers and effects, in both languages. Search (Polish letters optional), filters and orders for each tab; monsters link to their towns and towns to their monsters. The browser's back button returns to the same place in the same list.
+- The four bosses' phase abilities were not described anywhere. They are now, in the knowledge base and in the tooltips during a run.
+- The page only draws 60 cards at a time and uses small map pictures (about 40 KB instead of 2 MB each, `art/maps/previews.py`).

@@ -1,6 +1,7 @@
 // Mouse and keyboard input for the DOM UI.
 import { L } from '../i18n';
 import { chooseLanguage } from './language';
+import { onKnowledgeClick, onKnowledgeKey, redrawKnowledge } from './knowledge';
 import { redrawTitle } from './title';
 import { eventDef, facilityDef, itemDef, machineDef } from '../core/content';
 import { optionOffered } from '../core/events';
@@ -60,6 +61,7 @@ export function onClick(ev: MouseEvent): void {
   const id = t.dataset.id;
   const g = store.game;
   const fid = store.view.facility;
+  if (act.startsWith('kb')) { onKnowledgeClick(act, t, ev); return; }
   switch (act) {
     case 'start': {
       const seed = Number((document.getElementById('seed') as HTMLInputElement)?.value) || Date.now() % 1e6;
@@ -83,6 +85,7 @@ export function onClick(ev: MouseEvent): void {
       chooseLanguage(t.dataset.v === 'pl' ? 'pl' : 'en');
       // The title is built once, so it is taken down to be written again; the seed stays.
       redrawTitle();
+      redrawKnowledge();
       return;
     case 'newrun':
       store.game = null;
@@ -233,7 +236,8 @@ function placeNext(): void {
 
 export function onKey(ev: KeyboardEvent): void {
   const g = store.game;
-  if (!g || (ev.target as HTMLElement).tagName === 'INPUT') return;
+  if (!g) { onKnowledgeKey(ev); return; }
+  if ((ev.target as HTMLElement).tagName === 'INPUT') return;
   if (g.pendingEvent && g.phase === 'planning' && /^[1-6]$/.test(ev.key)) {
     // The number is the button's place in the list; options that are not offered are not counted.
     const offered = eventDef(g.pendingEvent.defId).options.flatMap((o, i) => (optionOffered(g, o) ? [i] : []));

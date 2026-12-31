@@ -4,6 +4,7 @@ import { renderModal, renderToast, onTipMove } from './dialogs';
 import { onFullscreenChange } from './fullscreen';
 import { renderFacTabs, renderHud, renderStageHud } from './hud';
 import { onChange, onClick, onKey } from './input';
+import { leaveKnowledge, mountKnowledge, renderKnowledge } from './knowledge';
 import { renderPanel } from './panels';
 import { mountArrows } from './placing';
 import { store } from './store';
@@ -20,6 +21,7 @@ export function mountUI(): void {
   document.addEventListener('keydown', onKey);
   document.addEventListener('mousemove', onTipMove);
   mountArrows();
+  mountKnowledge();
   // Phones often close a page in the background without another word, so going there counts as leaving.
   document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush(); });
   window.addEventListener('pagehide', () => store.flush());
@@ -39,10 +41,12 @@ function renderAll(): void {
   const g = store.game;
   if (!g) {
     renderTitle();
+    renderKnowledge();
     renderToast();
     return;
   }
   document.querySelector('.title')?.remove();
+  leaveKnowledge();
   renderHud(g);
   renderFacTabs(g);
   renderStageHud(g);

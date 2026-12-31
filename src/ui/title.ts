@@ -9,6 +9,7 @@ import { ownedFacilities } from '../core/game';
 import { readRun } from './saves';
 import { store } from './store';
 import { esc, img } from './html';
+import { knowledgeButton } from './knowledge';
 
 const howTo = (): string => L(`      <b>How it plays.</b> The run starts on January 1st. Every 15th, a wave walks the road at each facility you defend. If a single enemy reaches the base, that facility falls, with every machine and item in it.<br>
       <b>Between waves</b> you order machines from your shops. Each shop builds one machine at a time, so an order only helps if it lands before the 15th. Time moves only when you say so.<br>
@@ -60,7 +61,7 @@ export function renderTitle(): void {
     <div class="tagline">${L('They come on the fifteenth of every month. You are the contractor who makes sure the facilities are still standing on the sixteenth.', 'Przychodzą piętnastego każdego miesiąca. Twój kontrakt: placówki mają jeszcze stać szesnastego.')}</div>
     ${hs ? `<div class="detail">${L('Best run', 'Najlepsza gra')}: <b>${count(hs.months, 'month', 'months', 'miesiąc', 'miesiące', 'miesięcy')}</b> ${L('survived', 'przetrwania')}, ${count(hs.waves, 'waves', 'waves', 'fala', 'fale', 'fal')}, ${L('starting at', 'pierwsza placówka:')} ${esc(facilityDef(hs.facility).name)} (${hs.date}).</div>` : ''}
     ${saved}
-    ${fullscreenButton(true)}
+    <div class="row titlebtns">${knowledgeButton()}${fullscreenButton(true)}</div>
     <h3>${L('Choose your first contract', 'Wybierz pierwszy kontrakt')}</h3>
     <div class="starts">${starts.map((f) => {
       const b = biomeDef(f.biome);

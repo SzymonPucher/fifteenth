@@ -41,6 +41,12 @@ The current run is kept in the browser's localStorage: a moment after every chan
 
 Saves have to survive updates. A new field of `Game` with a default in `newGame()` is filled in by itself; raise `SAVE_VERSION` only when an older save can no longer be read, because players lose their run then. Removing or renaming an id in `src/data` has the same effect on every run that uses it.
 
+## Knowledge base
+
+The title screen leads to a page with every monster, map, machine and item, what each does, a search and filters. It is written from the game's own data, so new content shows up in it by itself. `src/ui/knowledge.ts` is the page, `knowledge-cards.ts` what a card says, `knowledge-filters.ts` the search, filters and orders; `tests/knowledge.test.ts` checks that everything has a card and that no filter comes up empty. Each tab and card has an address (`#knowledge/monsters/orc_raider`). After changing a map picture run `python art/maps/previews.py`, which makes the small ones shown there.
+
+A new enemy ability needs a sentence in `DOES` and a short name in `ABILITY_NAMES`, both in `src/ui/enemies.ts`; a test names those that are missing.
+
 ## Items, relics and plans
 
 - 1,062 items: the first 500 come from the design CSV (`scripts/import-items.ts`), the rest from the lists in `scripts/item-lists.ts` (`scripts/gen-items.ts`); `npm run items` writes them all. Each has a picture of its own, rendered in Blender.

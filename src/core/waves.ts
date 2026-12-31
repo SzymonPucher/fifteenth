@@ -70,6 +70,12 @@ export function introducedTypes(facilityId: string, month: number): string[] {
   return facilityDef(facilityId).enemies.filter((_, i) => introMonth(i) <= month);
 }
 
+/** Which of a town's waves is the first that may have this enemy in it, 1 for the one after its contract; 0 if it never comes on its own. */
+export const firstWave = (facilityId: string, enemy: string): number => {
+  const i = facilityDef(facilityId).enemies.indexOf(enemy);
+  return i < 0 ? 0 : introMonth(i) + 1;
+};
+
 /** Those who come for the first time this month. */
 export function newTypes(facilityId: string, month: number): string[] {
   return facilityDef(facilityId).enemies.filter((_, i) => introMonth(i) === month);
