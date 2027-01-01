@@ -20,6 +20,7 @@ ap.add_argument('--only', default='', help='these, instead of everyone rendered 
 # At these two a sheet weighs about half of what it does at 84 and 100, and looks the same enlarged three times.
 ap.add_argument('--quality', type=int, default=74)
 ap.add_argument('--alpha', type=int, default=60)
+ap.add_argument('--method', type=int, choices=range(7), default=6, help='WebP encoder effort, 0 (fast) to 6 (small)')
 a = ap.parse_args()
 
 
@@ -42,7 +43,17 @@ def pack(eid):
     tops = [np.argmax((alpha[r * c:(r + 1) * c, k * c:(k + 1) * c] > 0.6).any(axis=1)) for r in range(meta['dirs']) for k in range(meta['walk'])]
     edge = max(alpha[::c].max(), alpha[c - 1::c].max(), alpha[:, ::c].max(), alpha[:, c - 1::c].max())
     out = os.path.join(a.assets, f'enemysheet_{eid}.webp')
-    im.save(out, 'WEBP', quality=a.quality, alpha_quality=a.alpha, method=6)
+    # Keep 256 px boss cells within a 4096 px texture. Phaser numbers frames
+    # left to right, then top to bottom, so walk and attack retain their indices.
+    if im.width > 4096:
+        assert im.width == 8192 and im.height * 2 <= 4096
+        square = Image.new('RGBA', (4096, im.height * 2))
+        for row in range(meta['dirs']):
+            for half in range(2):
+                x, y = half * 4096, row * c
+                square.paste(im.crop((x, y, x + 4096, y + c)), (0, (row * 2 + half) * c))
+        im = square
+    im.save(out, 'WEBP', quality=a.quality, alpha_quality=a.alpha, method=a.method)
     Image.open(os.path.join(a.src, f'{eid}_portrait.png')).convert('RGBA').save(
         os.path.join(a.assets, f'enemy_{eid}.webp'), 'WEBP', quality=84, method=6)
     size = os.path.getsize(out)

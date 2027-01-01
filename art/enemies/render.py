@@ -24,8 +24,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rig as K  # noqa: E402
 from roster import ENEMIES, MAPS  # noqa: E402
 
-# 16 columns by 8 rows of 128 px (or 256 px) keeps every sheet a power of two, so the game can mipmap it.
-WALK, ATTACK, DIRS = 8, 8, 8
+# Rigs use 8 or 16 frames per cycle so the sheets stay power-of-two for mipmapping.
+DIRS = 8
 
 
 @contextmanager
@@ -129,6 +129,7 @@ def main():
     ap.add_argument('--map', default='', help='all enemies modelled in maps/<map>.py')
     ap.add_argument('--preview', action='store_true', help='four facings, five frames')
     ap.add_argument('--samples', type=int, default=24)
+    ap.add_argument('--portrait-samples', type=int, help='override the sample count for the larger portraits')
     ap.add_argument('--cpu', action='store_true', help='leave the graphics card alone')
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
     a.out = os.path.abspath(a.out)  # Blender and Python do not agree on where a relative path starts
@@ -169,7 +170,10 @@ def main():
             use_gpu()
         r, pose = build()
         r.merge()
-        frames = [(i / WALK, False) for i in range(WALK)] + ([(i / ATTACK, True) for i in range(ATTACK)] if has_attack else [])
+        steps = r.cycle_frames
+        frames = [(i / steps, False) for i in range(steps)]
+        if has_attack:
+            frames += [(i / steps, True) for i in range(steps)]
         dirs = list(range(DIRS))
         # Fit the cell to everything the model does, in every facing.
         side = top = low = 0.0
@@ -182,7 +186,7 @@ def main():
         view = max(side * 2, top - low) * 1.05
         origin = 0.5 + (top + low) / 2 / view
         if a.preview:
-            frames = [frames[i] for i in ((0, 2, 4, 11, 14) if has_attack else (0, 2, 4, 6))]
+            frames = [frames[i * steps // 8] for i in ((0, 2, 4, 11, 14) if has_attack else (0, 2, 4, 6))]
             dirs = [0, 1, 3, 6]
         cols, rows = len(frames), len(dirs)
         stage = Stage(r)
@@ -203,15 +207,17 @@ def main():
                 sheet[at] = paint_shadow(sheet[at], view, origin, r.shade, -d * np.pi / 4)
         save(sheet, os.path.join(a.out, f'{eid}.png'))
         if not a.preview:
-            r.root.rotation_euler[2] = -0.2 * np.pi
+            if a.portrait_samples:
+                bpy.context.scene.cycles.samples = a.portrait_samples
+            r.root.rotation_euler[2] = np.deg2rad(r.portrait_yaw)
             pose(0.12, False)
             side, top, low = K.screen_bounds(r)
             pv = max(side * 2, top - low) * 1.04
             stage.add(0, (0.5 - (0.5 + (top + low) / 2 / pv)) * pv, 0)
             with turn():
-                save(stage.shoot(tmp, 1, 1, 128, pv, 0.5), os.path.join(a.out, f'{eid}_portrait.png'))
+                save(stage.shoot(tmp, 1, 1, r.portrait_size, pv, 0.5), os.path.join(a.out, f'{eid}_portrait.png'))
             with open(os.path.join(a.out, f'{eid}.json'), 'w') as f:
-                json.dump({'cell': cell, 'scale': round(view / nominal, 3), 'walk': WALK, 'attack': ATTACK if has_attack else 0, 'dirs': DIRS, 'originY': round(origin, 4)}, f)
+                json.dump({'cell': cell, 'scale': round(view / nominal, 3), 'walk': steps, 'attack': steps if has_attack else 0, 'dirs': DIRS, 'originY': round(origin, 4)}, f)
         print(f'[enemy] {eid} {cols * rows} frames in {time.time() - t0:.1f}s, of which posing {t1 - t0:.1f}, waiting {t2 - t1:.1f}, rendering {t3 - t2:.1f}', flush=True)
 
 

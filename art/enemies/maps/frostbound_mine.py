@@ -1,8 +1,8 @@
 """Frostbound Mine: the graveyard shift."""
 from math import asin, atan2, degrees, dist
-from rig import Rig
+from carving import CarvedRig, eyes, mouth
 from enemies import sin, cos, swing, INK, SLATE7, SLATE4, UMBER7, UMBER3, GOLD, PAPER, RUST
-from bodies import eyes, mouth, waddle, quadruped, hop, scuttle, flap, sway, wheel, bob, topple
+from bodies import waddle, quadruped, hop, scuttle, flap, sway, wheel, bob, topple
 
 SNOW, ICE, BLUE = '#edfaff', '#80cbe9', '#77ebff'
 RED, ORANGE, PINK, YELLOW = '#ce343e', '#fa8629', '#ee899b', '#ffcf36'
@@ -12,7 +12,7 @@ B = 'body'
 
 
 def model(z, x=.32, y=.28):
-    r = Rig(.015)
+    r = CarvedRig()
     r.shadow(x, y)
     r.bone(B, loc=(0, 0, z))
     return r
@@ -24,7 +24,7 @@ def pair(r, name, x, y, z, parent=B):
 
 def helmet(r, b, loc, size, color=GOLD):
     h = r.bone('hat'+b, b, loc)
-    r.lathe(h, [(size*1.14, 0), (size*1.14, .14*size), (size, .16*size),
+    r.fluted(h, [(size*1.14, 0), (size*1.14, .14*size), (size, .16*size),
                 (.87*size, .58*size), (.53*size, .85*size), (.2*size, .86*size)], color, n=10)
     r.ball(h, (size, 0, .35*size), (.24*size, .43*size, .43*size), SLATE7)
     r.ball(h, (1.17*size, 0, .35*size), size*.32, '#ffec9b', glow=1.6, outline=False)
@@ -32,7 +32,7 @@ def helmet(r, b, loc, size, color=GOLD):
 
 def boots(r, feet, color=UMBER7):
     for f in feet:
-        r.box(f, (.044, 0, -.024), (.29, .19, .13), color, bevel=.05)
+        r.bind(f, (.044, 0, -.024), (.29, .19, .13), color, bevel=.05)
         r.box(f, (.044, 0, -.09), (.3, .2, .043), INK)
         r.cone(f, O, (0, 0, .135), .09, .11, color)
         r.ring(f, (0, 0, .123), .1, .023, UMBER3)
@@ -42,13 +42,13 @@ def boots(r, feet, color=UMBER7):
 
 def pick_penguin():
     r = model(.46)
-    r.ball(B, O, (.27, .285, .4), INK)
+    r.plume(B, O, (.27, .285, .4), INK)
     r.ball(B, (.13, 0, -.035), (.17, .24, .33), SNOW)
-    r.ball(B, (.035, 0, .31), .221, INK)
+    r.plume(B, (.035, 0, .31), .221, INK)
     helmet(r, B, (.02, 0, .41), .246)
     feet = pair(r, 'web', .05, .145, .05, 'root')
     arm = r.bone('flipper', B, (0, -.24, .17))
-    r.ball(arm, (0, -.05, -.15), (.089, .059, .245), INK, (-23, -18, 0))
+    r.plume(arm, (0, -.05, -.15), (.089, .059, .245), INK, (-23, -18, 0))
     r.ball(B, (0, .284, .018), (.089, .059, .245), INK, (23, 18, 0))
     for s, f in zip(SIDES, feet):
         r.ball(f, (.027, 0, 0), (.17, .105, .05), ORANGE)
@@ -67,15 +67,14 @@ def pick_penguin():
         hit, back = max(0, k), max(0, -k)
         r.pose(arm, (0, 14*sin(p)*(1-abs(k))-88*back-38*hit, 0), scale=1+.1*abs(k))
         r.pose(tool, (0, -46+7*sin(p)*(1-abs(k))+62*back+134*hit, 0))
-    return r, pose
+    return r, r.animate(pose, 1.04, -5)
 
 
 def snowling():
     r = model(0, .24, .2)
-    r.outline = .011
-    r.ball(B, (0, 0, .31), (.276, .275, .25), SNOW)
+    r.crag(B, (0, 0, .31), (.276, .275, .25), SNOW)
     for i in range(7):
-        r.ball(B, (.18*cos(i/7), .18*sin(i/7), .34+.087*cos(i*2/7)), .111, SNOW, outline=False)
+        r.crag(B, (.18*cos(i/7), .18*sin(i/7), .34+.087*cos(i*2/7)), .111, SNOW, outline=False)
     eyes(r, B, .251, .101, .362, .047, INK, None)
     r.path(B, [(.245, -.113, .234), (.286, .025, .27), (.253, .108, .217)], .017, .015, UMBER7)
     for s in SIDES:
@@ -85,16 +84,16 @@ def snowling():
     def pose(p, attack):
         k = swing(p) if attack else 0
         hop(r, B, p, .12, .17*k)
-    return r, pose
+    return r, r.animate(pose, .7, -11)
 
 
 def lamp_mole():
     r = model(.278, .46, .37)
     fur = '#3a304a'
-    r.ball(B, (-.098, 0, .019), (.426, .305, .276), fur)
+    r.fur(B, (-.098, 0, .019), (.426, .305, .276), fur)
     for i in range(5):
-        r.ball(B, (-.225+.1*cos(i/5), .136*sin(i/5), .24), (.14, .11, .073), ICE, outline=False)
-    r.ball(B, (.21, 0, .055), .278, fur)
+        r.crag(B, (-.225+.1*cos(i/5), .136*sin(i/5), .24), (.14, .11, .073), ICE, outline=False)
+    r.mane(B, (.21, 0, .055), .278, fur)
     mouth(r, B, (.46, 0, .017), .19, .146)
     for i in range(-3, 4):
         for s in SIDES:
@@ -107,7 +106,7 @@ def lamp_mole():
     r.ball(lure, (.36, 0, .208), .098, BLUE, glow=1.35)
     arms = pair(r, 'paw', .046, .24, .01)
     for s, a in zip(SIDES, arms):
-        r.ball(a, (.145, s*.117, -.048), (.192, .136, .13), PINK)
+        r.paw(a, (.145, s*.117, -.048), (.192, .136, .13), PINK)
         for j in (-1, 0, 1):
             r.cone(a, (.217, s*.131+j*.078, -.058), (.432-.035*abs(j), s*.157+j*.09, -.226), .055, .004, PAPER)
         r.ball(B, (-.27, .19*s, -.206), (.133, .092, .074), PINK)
@@ -118,21 +117,21 @@ def lamp_mole():
         r.pose(lure, (9*cos(p), 13*sin(p, -.16), 0))
         for s, a in zip(SIDES, arms):
             r.pose(a, (0, -26+29*k if attack else -12+s*14*sin(p), 18*s*cos(p)))
-    return r, pose
+    return r, r.animate(pose, 1.17, 2)
 
 
 def sled_seal():
     r = model(.106, .53, .28)
     grey = '#a4b4c6'
-    r.plate(B, [(-.35, -.25), (.43, -.31), (.59, -.22), (.59, .22), (.43, .31), (-.35, .25)], .07, SLATE7, (0, 0, -.061))
-    r.box(B, (.538, 0, -.015), (.16, .51, .053), SLATE4, (0, -26, 0))
+    r.shroud(B, [(-.35, -.25), (.43, -.31), (.59, -.22), (.59, .22), (.43, .31), (-.35, .25)], .07, SLATE7, (0, 0, -.061))
+    r.boards(B, (.538, 0, -.015), (.16, .51, .053), SLATE4, (0, -26, 0))
     r.cone(B, (-.26, 0, 0), (-.66, 0, .156), .043, .037, UMBER3)
     r.ring(B, (-.702, 0, .17), .091, .022, RUST, (0, 21, 0))
-    r.ball(B, (0, 0, .156), (.435, .22, .18), grey)
+    r.fur(B, (0, 0, .156), (.435, .22, .18), grey)
     r.ring(B, (.239, 0, .301), .18, .046, RED, (0, 24, 0))
     scarf = r.bone('scarf', B, (.22, -.156, .35))
-    r.plate(scarf, [(0, 0), (-.34, .22), (-.65, .19), (-.57, .13), (-.64, .07), (-.34, .1), (0, -.08)], .05, RED, rot=(90, 0, 0))
-    r.ball(B, (.318, 0, .438), .213, grey)
+    r.shroud(scarf, [(0, 0), (-.34, .22), (-.65, .19), (-.57, .13), (-.64, .07), (-.34, .1), (0, -.08)], .05, RED, rot=(90, 0, 0))
+    r.mane(B, (.318, 0, .438), .213, grey)
     eyes(r, B, .484, .11, .492, .041, INK, None)
     tail = r.bone('tail', B, (-.32, 0, .143))
     fins = pair(r, 'fin', .19, .166, .185)
@@ -150,18 +149,18 @@ def sled_seal():
         flap(r, fins, p, 31, -13)
         sway(r, [scarf], p, 16, 13)
         r.pose(tail, (0, 20*cos(p)+39*k, 32*k))
-    return r, pose
+    return r, r.animate(pose, 1.04, 10)
 
 
 def boots_canary():
     r = model(.513)
     feet = pair(r, 'boot', .018, .168, .112, 'root')
     boots(r, feet)
-    r.ball(B, O, (.36, .362, .348), YELLOW)
-    r.ball(B, (.117, 0, .225), .249, YELLOW, outline=False)
+    r.plume(B, O, (.36, .362, .348), YELLOW)
+    r.plume(B, (.117, 0, .225), .249, YELLOW, outline=False)
     r.ring(B, (.099, 0, .111), .277, .026, RED, (0, 15, 0))
     bell = r.bone('bell', B, (.375, 0, .05))
-    r.lathe(bell, [(.111, -.147), (.077, -.1), (.061, -.023), (.024, 0)], GOLD, metal=1)
+    r.fluted(bell, [(.111, -.147), (.077, -.1), (.061, -.023), (.024, 0)], GOLD, metal=1)
     r.ball(bell, (0, 0, -.15), .036, UMBER7)
     eyes(r, B, .309, .118, .294, .055)
     r.cone(B, (.321, 0, .219), (.523, 0, .193), .097, 0, ORANGE)
@@ -169,7 +168,7 @@ def boots_canary():
     r.cone(jaw, O, (.166, 0, 0), .068, 0, RUST)
     wings = pair(r, 'wing', 0, .306, .077)
     for s, w in zip(SIDES, wings):
-        r.ball(w, (-.048, s*.076, 0), (.157, .08, .069), GOLD, (0, -23, 0))
+        r.plume(w, (-.048, s*.076, 0), (.157, .08, .069), GOLD, (0, -23, 0))
         r.cone(B, (.091, s*.038, .424), (-.028, s*.07, .59-.04*s), .053, 0, YELLOW)
         r.ball(B, (-.319, s*.058, .085), (.17, .07, .055), GOLD, (0, 27, -s*18))
 
@@ -182,20 +181,20 @@ def boots_canary():
         flap(r, wings, p*2, 39)
         r.pose(jaw, (0, 21+18*sin(2*p) if not attack else 8+38*back-8*hit, 0))
         r.pose(bell, (11*sin(p), 18*cos(p*2)-40*hit, 0))
-    return r, pose
+    return r, r.animate(pose, .8, -14)
 
 
 def frost_badger():
     r = model(.285, .48, .29)
     trot = quadruped(r, B, .225, .163, .285, .092, '#5d6b78', INK)
-    r.ball(B, (-.09, 0, .057), (.421, .283, .264), '#6c7b88')
+    r.fur(B, (-.09, 0, .057), (.421, .283, .264), '#6c7b88')
     r.ball(B, (-.13, 0, .1), (.39, .1, .245), SNOW)
     for i in range(4):
         for s in SIDES:
             x = -.29+i*.122
-            r.cone(B, (x, s*.104, .224), (x-.17, s*.17, .423+.048*sin(i/4)), .101, 0, ICE, seg=5)
+            r.horn(B, (x, s*.104, .224), (x-.17, s*.17, .423+.048*sin(i/4)), .101, 0, ICE, seg=5)
     h = r.bone('snarl', B, (.222, 0, .084))
-    r.ball(h, O, (.248, .235, .222), SNOW)
+    r.mane(h, O, (.248, .235, .222), SNOW)
     for s in SIDES:
         r.ball(h, (.062, s*.149, .085), (.201, .085, .079), INK, (0, 20, -s*16))
         r.ball(h, (-.046, .177*s, .163), .076, INK)
@@ -216,7 +215,7 @@ def frost_badger():
         r.pose(B, (7*sin(p)*(1-abs(k)), 11*back-27*hit, 0), (-.12*hit, 0, .035*abs(sin(p))*(1-abs(k))+.12*hit))
         r.pose(h, (0, 14*back+20*hit+5*cos(p)*(1-abs(k)), 0))
         r.pose(mist, scale=.3+.09*cos(p*2)*(1-abs(k))-.2*back+.68*hit)
-    return r, pose
+    return r, r.animate(pose, 1.25, 7)
 
 
 def mitten_pair():
@@ -227,9 +226,9 @@ def mitten_pair():
         r.cone(b, O, (1, 0, 0), .024, .024, PAPER, seg=8)
         r.ball(b, O, .026, PAPER)
     for s, m in zip(SIDES, hands):
-        r.ball(m, (0, 0, -.344), (.196, .152, .306), RED)
+        r.rag(m, (0, 0, -.344), (.196, .152, .306), RED)
         r.limb(m, (.115, 0, -.25), (.278, -.043*s, -.45), .082, .093, RED)
-        r.lathe(m, [(.169, -.17), (.187, -.14), (.187, .036), (.151, .063)], RED)
+        r.pleats(m, [(.169, -.17), (.187, -.14), (.187, .036), (.151, .063)], RED)
         r.ball(m, (0, 0, .062), (.143, .143, .013), '#572036', outline=False)
         for z in (-.136, .021):
             r.ring(m, (0, 0, z), .176, .025, SNOW)
@@ -255,19 +254,19 @@ def mitten_pair():
         for b, a, c in zip(yarn, pts, pts[1:]):
             n = dist(a, c)
             r.pose(b, (0, -degrees(asin((c[2]-a[2])/n)), degrees(atan2(c[1]-a[1], c[0]-a[0]))), a, (n, 1, 1))
-    return r, pose
+    return r, r.animate(pose, .88, -9)
 
 
 def stove_muskox():
     r = model(.353, .51, .36)
     trot = quadruped(r, B, .231, .197, .353, .098, UMBER7, INK)
-    r.ball(B, (-.087, 0, .13), (.444, .342, .358), UMBER7)
+    r.fur(B, (-.087, 0, .13), (.444, .342, .358), UMBER7)
     skirt = r.bone('fringe', B, (0, 0, .147))
     for s in SIDES:
         for i in range(5):
             x = -.405+.147*i
-            r.cone(skirt, (x, .221*s, 0), (x-.04, .282*s, -.367+.043*(i%2)), .115, .022, UMBER3, seg=7)
-        r.box(B, (-.104, .329*s, .111), (.391, .088, .331), INK, bevel=.052)
+            r.capped(skirt, (x, .221*s, 0), (x-.04, .282*s, -.367+.043*(i%2)), .115, .022, UMBER3, seg=7)
+        r.bind(B, (-.104, .329*s, .111), (.391, .088, .331), INK, bevel=.052)
         r.box(B, (-.104, .379*s, .111), (.289, .02, .224), '#ff812f', glow=1.6)
         for x in (-.19, -.105, -.02):
             r.box(B, (x, .396*s, .111), (.028, .03, .254), SLATE7, outline=False)
@@ -277,8 +276,8 @@ def stove_muskox():
     for i in range(3):
         r.ball(smoke, (-.055*i, 0, .086*i), .066+.02*i, '#b7acac', alpha=.53)
     h = r.bone('butt', B, (.305, 0, .118))
-    r.ball(h, O, (.235, .26, .254), UMBER7)
-    r.ball(h, (.174, 0, -.093), (.114, .181, .116), UMBER3)
+    r.mane(h, O, (.235, .26, .254), UMBER7)
+    r.muzzle(h, (.174, 0, -.093), (.114, .181, .116), UMBER3)
     eyes(r, h, .194, .128, .029, .042, GOLD)
     for s in SIDES:
         r.ball(h, (.272, s*.075, -.068), .032, INK, outline=False)
@@ -292,18 +291,18 @@ def stove_muskox():
         r.pose(h, (0, 26*k+4*cos(2*p), 0), (.092*k, 0, 0))
         sway(r, [skirt], p-.12, 12)
         bob(r, smoke, p, .043)
-    return r, pose
+    return r, r.animate(pose, 1.5, 9)
 
 
 def lunchbox_mimic():
     r = model(.245, .39, .313)
     trot = quadruped(r, B, .216, .186, .245, .071, UMBER3, RUST)
     tin = '#599caa'
-    r.box(B, O, (.638, .566, .211), tin, bevel=.052, metal=1)
+    r.bind(B, O, (.638, .566, .211), tin, bevel=.052, metal=1)
     r.box(B, (0, 0, .105), (.64, .578, .052), SLATE4)
     r.box(B, (0, 0, .139), (.594, .515, .036), INK)
     lid = r.bone('lid', B, (-.302, 0, .143))
-    r.box(lid, (.302, 0, .095), (.648, .587, .184), tin, bevel=.052, metal=1)
+    r.bind(lid, (.302, 0, .095), (.648, .587, .184), tin, bevel=.052, metal=1)
     r.box(lid, (.302, 0, .01), (.658, .596, .046), PAPER)
     r.path(lid, [(.302, -.143, .166), (.302, -.143, .29), (.302, .143, .29), (.302, .143, .166)], .033, .033, UMBER7)
     r.box(lid, (.635, 0, .07), (.045, .089, .125), GOLD)
@@ -327,19 +326,19 @@ def lunchbox_mimic():
         r.pose(lid, (0, -26+24*k if attack else -27+11*cos(2*p), 0))
         sway(r, tongue, p, 13, 11)
         r.pose(tongue[0], (0, 11*sin(p), 14*cos(p)), (-.28*max(0, k), 0, 0), 1-.64*max(0, k))
-    return r, pose
+    return r, r.animate(pose, 1.22, -14)
 
 
 def skate_hare():
     r = model(.53, .325, .265)
-    r.ball(B, O, (.152, .16, .262), SNOW)
+    r.fur(B, O, (.152, .16, .262), SNOW)
     r.ball(B, (-.156, 0, -.139), .094, SNOW)
-    r.ball(B, (.073, 0, .289), (.196, .175, .184), SNOW)
+    r.mane(B, (.073, 0, .289), (.196, .175, .184), SNOW)
     r.ball(B, (.251, 0, .263), .042, PINK)
     eyes(r, B, .197, .117, .326, .042, INK, None)
     r.ring(B, (.037, 0, .146), .155, .044, RED)
     scarf = r.bone('ribbon', B, (-.075, 0, .155))
-    r.plate(scarf, [(0, 0), (-.414, .087), (-.346, .016), (-.42, -.031), (0, -.099)], .05, RED, rot=(90, 0, 0))
+    r.shroud(scarf, [(0, 0), (-.414, .087), (-.346, .016), (-.42, -.031), (0, -.099)], .05, RED, rot=(90, 0, 0))
     ears = pair(r, 'ear', .04, .077, .403)
     arms = pair(r, 'arm', 0, .127, .079)
     legs = pair(r, 'leg', 0, .093, -.166)
@@ -350,7 +349,7 @@ def skate_hare():
         r.limb(l, O, (0, 0, -.231), .081, .06, SNOW)
         for z in (-.146, -.216):
             r.cone(l, (0, 0, z), (0, 0, z+.04), .07, .07, RED, outline=False)
-        r.ball(l, (.056, 0, -.257), (.149, .073, .06), SLATE7)
+        r.paw(l, (.056, 0, -.257), (.149, .073, .06), SLATE7)
         r.plate(l, [(-.108, -.36), (.193, -.36), (.236, -.294), (.144, -.32),
                     (.135, -.29), (-.036, -.29), (-.036, -.322), (-.108, -.322)], .037, ICE, rot=(90, 0, 0), metal=1)
 
@@ -362,15 +361,15 @@ def skate_hare():
         for s, l, e in zip(SIDES, legs, ears):
             r.pose(l, (s*(12+12*s*sin(p)), -95*k if attack and s < 0 else 21*s*cos(p), 14*s))
             r.pose(e, (0, 13*cos(p, .075*s), 0))
-    return r, pose
+    return r, r.animate(pose, .78, 14)
 
 
 def dynamite_porcupine():
     r = model(.255, .395, .316)
     trot = quadruped(r, B, .184, .128, .255, .059, UMBER7, INK)
-    r.ball(B, (-.076, 0, .068), (.348, .278, .266), UMBER7)
+    r.fur(B, (-.076, 0, .068), (.348, .278, .266), UMBER7)
     h = r.bone('worry', B, (.237, 0, .112))
-    r.ball(h, O, (.216, .204, .193), UMBER3)
+    r.mane(h, O, (.216, .204, .193), UMBER3)
     r.cone(h, (.116, 0, -.044), (.31, 0, -.114), .117, .045, PAPER)
     r.ball(h, (.306, 0, -.105), .052, INK)
     helmet(r, h, (-.018, 0, .117), .181, SLATE4)
@@ -382,7 +381,7 @@ def dynamite_porcupine():
         for j in range(-2, 3):
             q = r.bone(f'stick{i}_{j}', B, (-.026-.104*i, .079*j, .173-.036*i),
                        (-29*j, -15-31*i, 0))
-            r.cone(q, O, (0, 0, .372), .058, .058, RED)
+            r.capped(q, O, (0, 0, .372), .058, .058, RED)
             r.cone(q, (0, 0, .267), (0, 0, .319), .06, .06, PAPER, outline=False)
             r.cone(q, (0, 0, .37), (.023, 0, .457), .014, .014, INK, outline=False)
             spark = r.bone('spark'+q, q, (.023, 0, .461))
@@ -397,7 +396,7 @@ def dynamite_porcupine():
         for i, (q, spark) in enumerate(quills):
             r.pose(q, (0, 5*sin(p, i*.17), 0), scale=(1, 1, 1+.22*k))
             r.pose(spark, scale=1+.44*cos(3*p, i*.27))
-    return r, pose
+    return r, r.animate(pose, .85, 6)
 
 
 def long_john_yeti():
@@ -405,15 +404,15 @@ def long_john_yeti():
     legs = pair(r, 'pajamas', 0, .165, .077, 'root')
     for l in legs:
         r.ball(l, (.047, 0, 0), (.161, .121, .079), SNOW)
-        r.cone(l, (0, 0, .025), (0, 0, .297), .104, .145, RED)
+        r.capped(l, (0, 0, .025), (0, 0, .297), .104, .145, RED)
         r.ring(l, (0, 0, .065), .102, .017, PAPER)
     r.ball(B, (-.043, 0, -.128), (.279, .305, .209), RED)
     r.box(B, (-.303, 0, -.128), (.046, .31, .213), '#ff5250', bevel=.029)
     for s in SIDES:
         r.ball(B, (-.337, s*.105, -.067), .028, PAPER)
-    r.ball(B, (0, 0, .152), (.282, .346, .289), SNOW)
+    r.fur(B, (0, 0, .152), (.282, .346, .289), SNOW)
     for i in range(3):
-        r.box(B, (-.214, 0, .12+.113*i), (.198, .418-.062*i, .159), ICE, (0, 15, 0), bevel=.046)
+        r.bind(B, (-.214, 0, .12+.113*i), (.198, .418-.062*i, .159), ICE, (0, 15, 0), bevel=.046)
     arms = pair(r, 'fist', 0, .326, .18)
     for s, a in zip(SIDES, arms):
         r.limb(a, O, (.079, s*.08, -.381), .148, .106, SNOW)
@@ -421,8 +420,8 @@ def long_john_yeti():
         r.ball(a, (.189, -.026*s, -.394), .077, '#7b8ab1')
         r.cone(a, (0, 0, -.096), (-.055, s*.064, .134), .184, .139, ICE, seg=6)
         r.cone(a, (-.034, s*.074, .089), (-.118, .124*s, .266), .099, 0, ICE, seg=5)
-    r.ball(B, (.179, 0, .328), .216, SNOW)
-    r.ball(B, (.322, 0, .321), (.107, .18, .147), '#64779c')
+    r.mane(B, (.179, 0, .328), .216, SNOW)
+    r.muzzle(B, (.322, 0, .321), (.107, .18, .147), '#64779c')
     eyes(r, B, .407, .078, .356, .041)
     mouth(r, B, (.403, 0, .257), .044, .026)
     for s in SIDES:
@@ -434,15 +433,15 @@ def long_john_yeti():
         waddle(r, B, legs, p, k, roll=6)
         for s, a in zip(SIDES, arms):
             r.pose(a, (7*s, -81+62*k if attack else s*33*sin(p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.31, -13)
 
 
 def chandelier_spider():
     r = model(.314, .521, .54)
     step = scuttle(r, B, 4, .314, .41, .223, GOLD, .028)
-    r.lathe(B, [(.067, -.111), (.214, -.031), (.255, .088), (.109, .129), (.054, .35)], ICE, n=8, smooth=False)
+    r.fluted(B, [(.067, -.111), (.214, -.031), (.255, .088), (.109, .129), (.054, .35)], ICE, n=8, smooth=False)
     r.ring(B, (0, 0, .089), .246, .034, GOLD)
-    r.ball(B, (.213, 0, .017), (.121, .151, .113), SLATE7)
+    r.shell(B, (.213, 0, .017), (.121, .151, .113), SLATE7)
     eyes(r, B, .303, .069, .047, .051, BLUE, None, 1.6)
     drops = []
     for i in range(5):
@@ -462,18 +461,18 @@ def chandelier_spider():
         step(p, k)
         r.pose(B, (3*sin(p), 12*k, 4*cos(p)), (.052*k, 0, .027*abs(sin(p))+.061*abs(k)))
         sway(r, drops, p, 19, 8)
-    return r, pose
+    return r, r.animate(pose, .94, -2)
 
 
 def foreman_snowman():
     r = model(.255, .31, .31)
-    r.ball(B, O, (.311, .311, .279), SNOW)
-    r.ball(B, (0, 0, .326), .238, SNOW)
+    r.crag(B, O, (.311, .311, .279), SNOW)
+    r.crag(B, (0, 0, .326), .238, SNOW)
     h = r.bone('boss', B, (.025, 0, .62))
-    r.ball(h, O, .203, SNOW)
+    r.crag(h, O, .203, SNOW)
     eyes(r, h, .179, .083, .039, .04, INK, None)
     r.cone(h, (.177, 0, -.007), (.442, 0, -.043), .052, 0, ORANGE)
-    r.lathe(h, [(.236, .12), (.235, .153), (.157, .153), (.148, .26), (.103, .312), (.041, .327)], INK)
+    r.fluted(h, [(.236, .12), (.235, .153), (.157, .153), (.148, .26), (.103, .312), (.041, .327)], INK)
     r.ring(h, (0, 0, .181), .155, .022, RUST)
     r.limb(h, (.164, 0, -.082), (.264, 0, -.089), .023, .046, GOLD)
     r.ring(h, (.259, -.043, -.088), .028, .009, SLATE7, (90, 0, 0))
@@ -484,7 +483,7 @@ def foreman_snowman():
         r.path(a, [O, (.09, s*.157, -.108), (.247, s*.183, .022)], .031, .025, UMBER7)
         r.cone(a, (.192, s*.174, -.023), (.231, s*.254, .049), .023, .011, UMBER7)
     board = r.bone('clipboard', arms[0], (.263, -.189, .05), (0, -21, -22))
-    r.box(board, O, (.053, .304, .386), UMBER3)
+    r.boards(board, O, (.053, .304, .386), UMBER3)
     r.box(board, (.033, 0, 0), (.017, .253, .328), PAPER, outline=False)
     r.box(board, (.053, 0, .15), (.035, .126, .065), SLATE7)
     for i in range(3):
@@ -498,15 +497,15 @@ def foreman_snowman():
         r.pose(arms[0], (0, -24+59*k if attack else 13*sin(p), 21*k))
         r.pose(arms[1], (0, 26*cos(2*p), -12*sin(p)))
         r.pose(board, (0, 37*k, 0))
-    return r, pose
+    return r, r.animate(pose, 1.4, -9)
 
 
 def lantern(r, parent, loc):
     b = r.bone('lantern', parent, loc)
     r.ring(b, (0, 0, -.049), .069, .014, GOLD, (90, 0, 0))
-    r.cone(b, (0, 0, -.092), (0, 0, -.154), .045, .117, GOLD)
+    r.capped(b, (0, 0, -.092), (0, 0, -.154), .045, .117, GOLD)
     r.cone(b, (0, 0, -.148), (0, 0, -.307), .081, .081, '#ffd36e', glow=1.5)
-    r.cone(b, (0, 0, -.304), (0, 0, -.35), .105, .116, GOLD)
+    r.capped(b, (0, 0, -.304), (0, 0, -.35), .105, .116, GOLD)
     for s in SIDES:
         r.box(b, (0, s*.084, -.223), (.044, .023, .17), UMBER7)
     return b
@@ -516,12 +515,13 @@ def walking_beard():
     r = model(.795, .279, .326)
     feet = pair(r, 'toe', .016, .113, .056, 'root')
     for f in feet:
-        r.ball(f, O, (.151, .084, .054), '#d69c71')
+        r.paw(f, O, (.151, .084, .054), '#d69c71')
         for i in range(3):
             r.ball(f, (.119, (i-1)*.049, 0), .039, '#d69c71', outline=False)
-    eyes(r, B, .117, .106, .184, .048, BLUE, None, 1.23)
+    for s in SIDES:
+        r.ball(B, (.177, s*.104, .168), (.019, .06, .021), '#8cdcff', (s*19,0,0), glow=2.1)
     grey = '#a0a5b4'
-    r.ball(B, (-.028, 0, -.171), (.196, .282, .221), grey)
+    r.mane(B, (-.028, 0, -.171), (.196, .282, .221), grey)
     for i in (-1, 0, 1):
         r.cone(B, (-.109, i*.129, -.133), (-.069, i*.083, -.602+.082*abs(i)), .132, .012, grey)
     locks = []
@@ -544,17 +544,17 @@ def walking_beard():
         for i, b in enumerate(locks):
             r.pose(b, (7*sin(p, .13*i), 12*sin(p, -.11*i)-53*k, 8*cos(p, .16*i)))
         r.pose(lamp, (8*sin(p), 24*cos(p, -.12), 0))
-    return r, pose
+    return r, r.animate(pose, .94, -16)
 
 
 def tag_fifteen():
     r = model(.471)
     feet = pair(r, 'boot', 0, .13, .112, 'root')
     boots(r, feet)
-    r.lathe(B, [(.265, -.201), (.214, -.06), (.225, .153), (.142, .225)], UMBER3)
+    r.pleats(B, [(.265, -.201), (.214, -.06), (.225, .153), (.142, .225)], UMBER3)
     r.ring(B, (0, 0, .213), .15, .043, UMBER7)
     r.ball(B, (0, 0, .223), (.137, .137, .021), INK)
-    r.box(B, (.221, 0, -.01), (.04, .044, .344), UMBER7)
+    r.bind(B, (.221, 0, -.01), (.04, .044, .344), UMBER7)
     r.box(B, (.207, -.094, .068), (.045, .195, .151), GOLD, (0, 0, -23))
     tag = r.bone('digits', B, (.232, -.104, .068), (0, 0, -23))
     for y, z, w, h in [(-.046, 0, .021, .1), (.014, .025, .02, .055), (.058, -.025, .02, .055),
@@ -578,22 +578,22 @@ def tag_fifteen():
         r.pose(sleeves[0], (0, -42-49*k if attack else -21+19*sin(p), 0))
         r.pose(sleeves[1], (0, -22*sin(p), 0))
         r.pose(lamp, (0, 34-28*k if attack else 19+14*cos(p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.15, -12)
 
 
 def drill_ram():
     r = model(.327, .48, .317)
     trot = quadruped(r, B, .231, .173, .327, .078, SLATE7, INK)
-    r.ball(B, (-.109, 0, .116), (.406, .303, .284), SLATE4)
+    r.fur(B, (-.109, 0, .116), (.406, .303, .284), SLATE4)
     for i in range(10):
         r.ball(B, (-.114+.27*cos(i/10), .207*sin(i/10), .224+.044*cos(i*3/10)), .141, '#c0d3de', outline=False)
     h = r.bone('drive', B, (.227, 0, .065))
-    r.ball(h, (.038, 0, 0), (.207, .244, .225), SLATE7)
-    r.ball(h, (.171, 0, -.099), (.135, .139, .104), INK)
+    r.mane(h, (.038, 0, 0), (.207, .244, .225), SLATE7)
+    r.muzzle(h, (.171, 0, -.099), (.135, .139, .104), INK)
     eyes(r, h, .211, .097, .02, .045, YELLOW)
     bits = pair(r, 'auger', .035, .236, .12, h)
     for s, b in zip(SIDES, bits):
-        r.cone(b, (-.052, 0, 0), (.065, 0, 0), .133, .143, RUST, metal=1)
+        r.capped(b, (-.052, 0, 0), (.065, 0, 0), .133, .143, RUST, metal=1)
         r.cone(b, (.06, 0, 0), (.51, 0, 0), .126, 0, SLATE4, metal=1)
         for i in range(21):
             def helix(j):
@@ -601,7 +601,7 @@ def drill_ram():
                 return (.061+.019*j, d*cos(j/8), d*sin(j/8))
             r.cone(b, helix(i), helix(i+1), .029-.0008*i, .029-.0008*(i+1), SNOW, seg=6, outline=False, metal=1)
     r.cone(B, (.058, 0, .281), (.058, 0, .502), .032, .032, GOLD)
-    r.cone(B, (.058, -.04, .512), (.058, .042, .512), .118, .118, GOLD)
+    r.horn(B, (.058, -.04, .512), (.058, .042, .512), .118, .118, GOLD)
     r.ball(B, (.058, -.045, .512), (.098, .018, .098), PAPER, outline=False)
     r.cone(B, (.058, -.068, .512), (.117, -.068, .56), .014, .009, RED, outline=False)
 
@@ -612,13 +612,13 @@ def drill_ram():
         r.pose(h, (0, -5-7*k+4*cos(2*p), 0), (.127*k, 0, 0))
         for s, b in zip(SIDES, bits):
             r.pose(b, (s*360*p, 0, 0))
-    return r, pose
+    return r, r.animate(pose, 1.47, 7)
 
 
 def snowball_ewe():
     r = model(.444, .435, .41)
     ball = r.bone('roll', B)
-    r.ball(ball, O, .438, SNOW)
+    r.crag(ball, O, .438, SNOW)
     for i in range(8):
         r.ball(ball, (.327*cos(i/8), .18*(-1)**i, .327*sin(i/8)), .099, '#c2dcec', outline=False)
     helmet(r, ball, (-.129, -.121, .363), .125, RUST)
@@ -626,7 +626,7 @@ def snowball_ewe():
         r.path(ball, [(0, .33*s, .132), (-.044, .46*s, .274), (.031, .53*s, .335)], .024, .012, UMBER7)
         r.cone(ball, (-.044, .46*s, .274), (-.169, .526*s, .318), .019, 0, UMBER7)
     h = r.bone('face', B, (.389, 0, .093))
-    r.ball(h, O, (.143, .187, .207), INK)
+    r.mane(h, O, (.143, .187, .207), INK)
     eyes(r, h, .119, .077, .035, .056)
     r.ball(h, (.134, 0, -.074), (.035, .056, .031), PINK)
     legs = []
@@ -647,7 +647,7 @@ def snowball_ewe():
         r.pose(h, (8*sin(p), 5*cos(2*p)-14*k, 0), (.03*hit, 0, .03*abs(k)), 1+.12*hit)
         for i, l in enumerate(legs):
             r.pose(l, (29*sin(p, i*.25), 0, 24*cos(p, i*.25)))
-    return r, pose
+    return r, r.animate(pose, 1.27, 11)
 
 
 def frozen_shift():
@@ -655,8 +655,8 @@ def frozen_shift():
     feet = []
     for i in (-1, 0, 1):
         m = r.bone(f'miner{i}', B, (-.065*abs(i)+.087, .289*i, .314), (0, 13, i*19))
-        r.box(m, O, (.221, .206, .314), [RUST, UMBER7, SLATE7][i], bevel=.042)
-        r.ball(m, (.026, 0, .221), .122, '#f4c593')
+        r.bind(m, O, (.221, .206, .314), [RUST, UMBER7, SLATE7][i], bevel=.042)
+        r.crag(m, (.026, 0, .221), .122, '#f4c593')
         eyes(r, m, .129, .054, .228, .031, INK, None)
         helmet(r, m, (.019, 0, .284), .141)
         for s in SIDES:
@@ -667,7 +667,7 @@ def frozen_shift():
             r.box(f, O, (.267, .124, .185), UMBER7, bevel=.036)
             r.box(f, (0, 0, -.073), (.279, .129, .042), INK)
             feet.append((f, a))
-    r.box(B, (0, 0, .391), (.703, 1.014, .807), '#66c4ed', bevel=.066, alpha=.15)
+    r.bind(B, (0, 0, .391), (.703, 1.014, .807), '#66c4ed', bevel=.066, alpha=.15)
     for s in SIDES:
         r.box(B, (-.263, s*.475, .409), (.131, .053, .765), ICE, alpha=.68)
         r.box(B, (.347, .409*s, .617), (.025, .037, .214), SNOW, (s*21, 0, 0), alpha=.8)
@@ -681,7 +681,7 @@ def frozen_shift():
             r.pose(B, (3*sin(p), 0, 0), (0, 0, .018*abs(sin(p))))
         for f, a in feet:
             r.pose(f, (0, 13*a*sin(p), 0) if not attack else O, (.073*a*sin(p), 0, .055*max(0, a*cos(p))) if not attack else O)
-    return r, pose
+    return r, r.animate(pose, 1.27, -16)
 
 
 def lift_cage():
@@ -695,15 +695,15 @@ def lift_cage():
         for j in (-1, 0, 1):
             r.limb(l, (.034, 0, -.412), (.252-.06*abs(j), .134*j, -.447), .042, .027, YELLOW)
     for z in (0, .519):
-        r.box(B, (0, 0, z), (.574, .664, .067), RUST, bevel=.016, metal=1)
+        r.bind(B, (0, 0, z), (.574, .664, .067), RUST, bevel=.016, metal=1)
     r.box(B, (-.045, 0, .256), (.373, .533, .472), INK)
     for s in SIDES:
         for i in range(4):
-            r.box(B, (-.232+i*.156, s*.29, .257), (.042, .047, .493), SLATE4, metal=1)
+            r.bind(B, (-.232+i*.156, s*.29, .257), (.042, .047, .493), SLATE4, metal=1)
         for j in SIDES:
             r.box(B, (.239, s*.146, .254), (.036, .038, .532), RUST, (j*29, 0, 0))
         r.box(B, (.245, s*.29, .26), (.059, .048, .526), SLATE7)
-        r.ball(B, (.172, s*.143, .223), (.069, .126, .178), '#282f41')
+        r.rag(B, (.172, s*.143, .223), (.069, .126, .178), '#282f41')
         for j in SIDES:
             r.ball(B, (.214, s*.143+.055*j, .335), .042, '#ffefab', glow=1.6, outline=False)
         r.cone(B, (.204, s*.143, .258), (.364, s*.143, .239), .046, 0, ORANGE)
@@ -719,21 +719,21 @@ def lift_cage():
         wheel(r, pulley, p)
         for s, l in zip(SIDES, legs):
             r.pose(l, (0, -74*k if attack and s < 0 else 31*s*sin(p), 0), (0, 0, .088*max(0, s*cos(p))))
-    return r, pose
+    return r, r.animate(pose, 1.5, -13)
 
 
 def globe_hermit():
     r = model(.192, .423, .426)
     step = scuttle(r, B, 3, .192, .319, .121, ORANGE, .041)
-    r.ball(B, (.026, 0, 0), (.293, .258, .144), ORANGE)
+    r.shell(B, (.026, 0, 0), (.293, .258, .144), ORANGE)
     g = r.bone('globe', B, (-.123, 0, .086))
-    r.lathe(g, [(.312, .012), (.325, .067), (.284, .093), (.31, .144)], GOLD, metal=1)
+    r.fluted(g, [(.312, .012), (.325, .067), (.284, .093), (.31, .144)], GOLD, metal=1)
     r.box(g, (0, -.299, .081), (.185, .046, .089), PAPER)
     r.ball(g, (0, 0, .378), .388, '#96dcff', alpha=.205)
     r.ball(g, (0, 0, .157), (.294, .294, .067), SNOW)
     for i, (x, y, z) in enumerate([(-.11, .047, .432), (.109, .084, .339), (.05, -.13, .304)]):
         r.box(g, (x, y, (z+.18)/2), (.15, .137, z-.18), PAPER)
-        r.cone(g, (x, y, z), (x, y, z+.114), .154, 0, RED, seg=4)
+        r.capped(g, (x, y, z), (x, y, z+.114), .154, 0, RED, seg=4)
         r.box(g, (x, y-.071, z-.056), (.045, .023, .06), UMBER7, outline=False)
         r.box(g, (x+.076, y, z-.056), (.022, .06, .07), YELLOW, outline=False, glow=1.5)
         r.box(g, (x, y+.069, z-.056), (.06, .022, .07), YELLOW, outline=False, glow=1.5)
@@ -761,7 +761,7 @@ def globe_hermit():
         for s, c in zip(SIDES, claws):
             r.pose(c, (0, -12-30*back+20*hit, s*(34*back-26*hit)), (.05*hit, 0, .05*back), 1+.18*abs(k))
             r.pose('jaw'+c, (0, 0, s*((-14+9*cos(p*2))*(1-abs(k))-42*back+8*hit)))
-    return r, pose
+    return r, r.animate(pose, 1.23, -8)
 
 
 def pantry_golem():
@@ -769,7 +769,7 @@ def pantry_golem():
 
     def barrel(b, loc, radius):
         x, y, z = loc
-        r.lathe(b, [(radius*.83, -.155), (radius, 0), (radius*.83, .155)], UMBER3, loc, n=10, smooth=False)
+        r.fluted(b, [(radius*.83, -.155), (radius, 0), (radius*.83, .155)], UMBER3, loc, n=10, smooth=False)
         for s in SIDES:
             r.ring(b, (x, y, z+s*.101), radius*.906, .024, SLATE7)
 
@@ -789,12 +789,12 @@ def pantry_golem():
         barrel(a, (.061, s*.114, -.244), .155)
         cabbage(B, (-.077, .151*s, -.057), .192)
     barrel(B, (0, 0, .071), .282)
-    r.plate(B, [(-.218, -.234), (.218, -.234), (.154, .06), (.154, .18), (-.154, .18),
+    r.shroud(B, [(-.218, -.234), (.218, -.234), (.154, .06), (.154, .18), (-.154, .18),
                 (-.154, .06)], .041, PAPER, (.281, 0, -.015), (90, 0, 90))
-    r.box(B, (.306, 0, -.114), (.026, .211, .112), '#baa986')
+    r.bind(B, (.306, 0, -.114), (.026, .211, .112), '#baa986')
     h = r.bone('sprout', B, (.046, 0, .356))
     cabbage(h, O, .222)
-    r.ball(h, (-.019, 0, .166), (.169, .174, .065), SNOW)
+    r.crag(h, (-.019, 0, .166), (.169, .174, .065), SNOW)
     eyes(r, h, .211, .094, .063, .056)
     r.path(h, [(.218, -.061, -.023), (.24, 0, -.051), (.218, .061, -.023)], .012, .012, UMBER7, outline=False)
     links = []
@@ -811,24 +811,24 @@ def pantry_golem():
         r.pose(h, (4*sin(p), 6*cos(2*p), 0))
         for s, a in zip(SIDES, arms):
             r.pose(a, (s*(9-16*k), -44-48*k if attack else 22*s*sin(p), -s*31*k))
-    return r, pose
+    return r, r.animate(pose, 1.48, -9)
 
 
 def minecart_mammoth():
     r = model(.272, .478, .358)
-    r.box(B, O, (.621, .553, .295), SLATE7, bevel=.056, metal=1)
-    r.box(B, (0, 0, .125), (.694, .621, .072), SLATE4, metal=1)
+    r.bind(B, O, (.621, .553, .295), SLATE7, bevel=.056, metal=1)
+    r.bind(B, (0, 0, .125), (.694, .621, .072), SLATE4, metal=1)
     wheels = []
     for s in SIDES:
         for j in SIDES:
             w = r.bone(f'wheel{s}_{j}', B, (.195*j, .291*s, -.148))
-            r.cone(w, (0, -.052, 0), (0, .052, 0), .123, .123, INK)
+            r.capped(w, (0, -.052, 0), (0, .052, 0), .123, .123, INK)
             r.gear(w, (0, s*.054, 0), .101, SLATE4, teeth=6, rot=(90, 0, 0))
             r.ball(w, (0, s*.073, 0), .042, GOLD)
             wheels.append(w)
     fur = '#a86543'
     rump = r.bone('wool', B, (-.115, 0, .363))
-    r.ball(rump, O, (.393, .369, .336), fur)
+    r.fur(rump, O, (.393, .369, .336), fur)
     legs = []
     for s in SIDES:
         for j in SIDES:
@@ -839,12 +839,12 @@ def minecart_mammoth():
         for i in range(3):
             r.cone(rump, (-.274+.135*i, .207*s, .164), (-.352+.135*i, .304*s, -.029), .088, .008, ICE, seg=5)
     h = r.bone('head', rump, (.336, 0, .118))
-    r.ball(h, O, (.242, .279, .274), fur)
+    r.mane(h, O, (.242, .279, .274), fur)
     for s in SIDES:
         r.ball(h, (-.083, .265*s, .015), (.096, .138, .191), UMBER7)
         r.path(h, [(.115, s*.144, -.074), (.212, s*.199, -.251), (.362, s*.234, -.241),
                    (.461, s*.245, -.084)], .055, .007, PAPER)
-        r.cone(h, (.112, s*.091, .221), (.23, s*.069, .083), .097, .004, UMBER3)
+        r.horn(h, (.112, s*.091, .221), (.23, s*.069, .083), .097, .004, UMBER3)
     eyes(r, h, .202, .136, .049, .042)
     trunk = []
     for i, angle in enumerate((0, -13, -28, -52)):
@@ -863,7 +863,7 @@ def minecart_mammoth():
             r.pose(l, (0, 22*sin(p, i*.5), 0))
         for i, b in enumerate(trunk):
             r.pose(b, (9*sin(p, -.11*i), 11*cos(p, -.1*i)+((58*k-16 if i == 0 else 26*k-4) if attack else 0), 0))
-    return r, pose
+    return r, r.animate(pose, 1.58, 10)
 
 
 ENEMIES = {
@@ -894,50 +894,161 @@ ENEMIES = {
 
 
 def shovel_flamingo():
-    r = model(.62, .25, .2)
-    r.ball(B, O, (.23, .155, .16), PINK)
+    from patina import PatinaRig, cycle, joint
+    from mathutils import Vector
+
+    r = PatinaRig()
+    r.shadow(.24, .16)
+    r.portrait_yaw = 16
+    rose, blush, dark = '#d05a66', '#ffb2a1', '#431c32'
+    iron, steel, brass = '#293346', '#94afbc', '#db9a54'
+    wool, seam = '#155269', '#6ebbb8'
+    r.bone(B)
+
+    # Keel, mantle and overlapping ranks of coverts above the black flight feathers.
+    r.sweep(B, [(-.36, 0, .09), (-.25, 0, .045), (-.12, 0, .025), (.03, 0, 0),
+                (.16, 0, .002), (.22, 0, .02), (.25, 0, .041)],
+            [.012, (.093, .074), (.142, .135), (.158, .157), (.13, .135), .089, .032],
+            rose, across=(0, 1, 0), n=24)
+    wings = []
     for s in SIDES:
-        r.ball(B, (-.05, s*.125, .02), (.2, .05, .11), '#d9577c', (0, -12, 0))
-    for i in (-1, 0, 1):
-        r.cone(B, (-.2, i*.05, .04), (-.42, i*.1, .13), .06, .012, '#d9577c')
-    neck = r.bone('neck', B, (.19, 0, .05))
-    r.path(neck, [O, (.13, 0, .07), (.15, 0, .2), (.04, 0, .33), (-.01, 0, .46), (.07, 0, .57)], .055, .048, PINK)
-    r.ring(neck, (.13, 0, .22), .07, .036, BLUE, (0, -35, 0))
-    r.box(neck, (.07, -.1, .13), (.05, .06, .19), BLUE, (14, 0, 0))
-    head = r.bone('head', neck, (.08, 0, .59))
-    r.ball(head, O, (.13, .11, .11), PINK)
-    eyes(r, head, .07, .085, .04, .05, SNOW)
-    r.cone(head, (.08, 0, 0), (.18, 0, -.09), .045, .035, UMBER3)
-    r.plate(head, [(-.05, -.09), (.05, -.17), (.27, -.17), (.33, 0), (.27, .17), (.05, .17), (-.05, .09)], .035, SLATE4, (.17, 0, -.1), (0, 52, 0), metal=1)
-    r.box(head, (.36, 0, -.345), (.05, .32, .05), SNOW, (0, 52, 0))
-    legs = pair(r, 'leg', 0, .07, -.1)
-    for g in legs:
-        r.cone(g, O, (0, 0, -.47), .036, .03, '#ff9db5')
-        r.ball(g, (0, 0, -.24), .06, ICE)
-        r.ball(g, (.05, 0, -.49), (.12, .08, .03), ORANGE)
+        f = r.bone('wing'+str(s), B, (.11, .073*s, .045))
+        wings.append(f)
+        for row, (length, width, colors) in enumerate((
+            (.51, .048, ['#251c31', '#472039', '#73253b', '#a42a43']),
+            (.39, .061, ['#971935', '#bf2941', '#e34b53', '#f8746b']),
+            (.29, .052, ['#e6545e', '#fc847e', '#ff9d8b', '#ffb6a2']))):
+            for i, c in enumerate(colors):
+                z, y = -.103 + .041*i + .026*row, .063 + .016*row - .009*i
+                end = -length + .027*i
+                r.sweep(f, [(.045, s*.018, .003), (-.038, s*y, z), (end*.52, s*(y+.038), z+.009),
+                            (end*.81, s*(y+.02), z+.032), (end, s*(y-.016), z+.011+.014*i)],
+                        [.016, (width, .032), (width, .024), (.031, .014), .002], c, across=(0, 0, 1))
+        for i in range(4):
+            z = .077 - .034*i
+            r.sweep(f, [(.075, .009*s, .004), (.03, .057*s, z*.55), (-.047, .101*s, z),
+                        (-.134-.017*i, .113*s, z+.01)],
+                    [.008, (.035, .031), (.029, .023), .002], ['#ffbba4', '#ff9d8b', '#fc817a', '#f8746b'][i],
+                    across=(0, 0, 1))
+    neck = r.bone('neck', B, (.172, 0, .015))
+    r.sweep(neck, [O, (.085, 0, .002), (.152, 0, .028), (.192, 0, .084),
+                   (.194, 0, .141), (.166, 0, .201), (.081, 0, .29)],
+            [.101, .083, .071, .059, .053, .049, .046], '#ed7375', n=18)
+    throat = r.bone('throat', neck, (.081, 0, .29))
+    r.sweep(throat, [(.009, 0, -.01), (-.044, 0, .05), (-.09, 0, .127), (-.102, 0, .197),
+                     (-.09, 0, .264), (-.051, 0, .316), (.012, 0, .346)],
+            [.047, .044, .041, .04, .044, .056, .07], '#ff9b94', n=20)
+    # A scarf over the flexion point, with a striped, frayed end.
+    for i in range(3):
+        q = -.029 + i*.027
+        r.ring(neck, (.101-q, 0, .271+q), .057, .025, wool, (0, -43, 0))
+    r.ring(neck, (.086, 0, .287), .079, .006, seam, (0, -43, 0))
+    tails = []
+    for s in SIDES:
+        t = r.bone('scarf'+str(s), neck, (.105, s*.064, .268))
+        tails.append(t)
+        r.ball(t, O, .036, wool)
+        length = .253 if s < 0 else .19
+        for a, b, color in [(0, .72, wool), (.72, .79, seam), (.79, .88, wool), (.88, .94, seam), (.94, 1, wool)]:
+            def edge(u):
+                return [(-length*u, s*(.06*u+y), -.105*u+z+.019*sin(u)) for y, z in
+                        [(-.012, -.034), (.012, -.034), (.012, .034), (-.012, .034)]]
+            r.loft(t, [edge(a+(b-a)*i/6) for i in range(7)], color)
+        for j in range(4):
+            r.cone(t, (-length, s*.06, -.134+.019*j), (-length-.04, s*.06, -.15+.02*j), .01, .003, wool)
+    head = r.bone('head', throat, (.008, 0, .344))
+    r.ball(head, (-.015, 0, .01), (.113, .09, .1), blush)
+    r.sweep(head, [(-.047, 0, -.016), (.038, 0, .005), (.099, 0, -.007), (.147, 0, -.048), (.157, 0, -.087)],
+            [.067, (.086, .074), (.067, .055), .046, .044], '#e6c6a9', across=(0, 1, 0))
+    for s in SIDES:
+        r.ball(head, (.041, s*.074, .022), (.056, .023, .034), dark, (0, 18, 0))
+        r.ball(head, (.056, s*.092, .021), .017, '#ffb448', glow=1.6)
+        r.ball(head, (.061, s*.106, .021), .009, '#1b0e1c')
+        r.sweep(head, [(-.076, s*.068, .069), (.01, s*.088, .067), (.089, s*.073, .038)],
+                [.003, .023, .008], rose)
+        r.sweep(head, [(.014, s*.072, .065), (-.103, s*.069, .086), (-.165, s*.059, .067)],
+                [.021, (.036, .015), .001], rose, across=(0, 0, 1))
+        r.ball(head, (.116, s*.05, -.018), (.031, .011, .009), dark, (0, 38, 0))
+
+    # The bill curves into a forged, dished scoop. Raised ribs converge at the socket.
+    r.cone(head, (.136, 0, -.046), (.184, 0, -.118), .058, .042, iron, metal=.8)
+    r.cone(head, (.151, 0, -.067), (.16, 0, -.081), .06, .058, brass, metal=1)
+    blade = r.bone('scoop', head, (.165, 0, -.089), (0, 56, 0))
+
+    def shovel(u, v, dz=0):
+        width = .048+.101*min(1, u*2.35)
+        return (.273*u, v*width, -.034*sin(.5*u)+.037*v*v*sin(.5*u)+dz)
+
+    for a, b, c in [(0, .85, '#71899d'), (.85, 1, '#e1f4fa')]:
+        rings = []
+        for i in range(11):
+            u = a + (b-a)*i/10
+            rings.append([shovel(u, j/8, .009) for j in range(-8, 9)] +
+                         [shovel(u, j/8, -.009) for j in range(8, -9, -1)])
+        r.loft(blade, rings, c, metal=.85, bevel=.002)
+    for v in (-1, -.55, 0, .55, 1):
+        r.sweep(blade, [shovel(j/10, v, .01) for j in range(9)], [.013]*8+[.004], steel, metal=1)
+        r.ball(blade, shovel(.89, v, .011), .008, iron, metal=1)
+
+    legs = []
+    for s in SIDES:
+        upper, shin, foot = [r.bone(k+str(s)) for k in ('leg', 'shin', 'foot')]
+        legs.append((upper, shin, foot))
+        r.sweep(upper, [O, (0, 0, -.1), (0, 0, -.151), (0, 0, -.29), (0, 0, -.32)],
+                [.061, .044, .022, .019, .032], rose)
+        r.sweep(shin, [O, (0, 0, -.086), (0, 0, -.256), (0, 0, -.31)],
+                [.032, .019, .015, .023], '#ca6362')
+        r.ball(shin, O, (.043, .04, .055), '#448bbb')
+        for j in range(4):
+            y = s*(.01+.009*j)
+            r.cone(shin, (.021-.013*j, y, -.043), (-.008-.022*j, y, .046+.013*j),
+                   .023, .002, '#90e1ff', seg=5, smooth=False)
+        r.plate(foot, [(-.026, -.021), (.11, -.061), (.128, 0), (.11, .061), (-.026, .021)],
+                .014, '#a33832', loc=(0, 0, -.012), bevel=.006)
+        for j in (-1, 0, 1):
+            r.sweep(foot, [O, (.05, j*.026, -.003), (.119, j*.058, -.012), (.147-.02*abs(j), j*.061, -.022)],
+                    [.021, .015, .01, .002], '#e67951')
 
     def pose(p, attack):
-        k = swing(p) if attack else 0
-        r.pose(B, (4*sin(p), 8*k, 0), (.04*k, 0, .03*abs(cos(p))))
-        for s, g in zip(SIDES, legs):
-            r.pose(g, (0, 28*s*sin(p)*(1-abs(k))-8*k, 0), (0, 0, .07*max(0, s*cos(p))*(1-abs(k))))
-        r.pose(neck, (0, 7*sin(2*p)*(1-abs(k))+24*min(0, k)+48*max(0, k), 0))
-        r.pose(head, (0, -7*sin(2*p, -.1)*(1-abs(k))-34*k, 0))
+        # Tuck, drive the edge down, then lift the load as the wings open to balance it.
+        def key(*values):
+            return cycle(p, values) if attack else 0
+        walk = 0 if attack else 1
+        pitch = 3*sin(2*p)*walk + key(0, -4, -10, -5, 7, 14, 8, 1)
+        center = (-.11+key(0, -.016, -.04, -.04, 0, .018, .022, .01),
+                  .023*cos(p)*walk, .608+(.061-.019*cos(2*p))*walk+key(0, -.02, -.041, -.05, -.056, -.002, .018, .032))
+        r.pose(B, (0, pitch, 0), center)
+        for s, (upper, shin, foot) in zip(SIDES, legs):
+            q = (p + (.5 if s > 0 else 0)) % 1
+            x = cycle(q, [.231, .135, .039, -.057, -.153, -.231, -.13, .121])*walk
+            lift = cycle(q, [0, 0, 0, 0, 0, .064, .143, .091])*walk
+            hip = r.bones[B].matrix_basis @ Vector((.058, s*.064, -.061))
+            ankle = (x-.05+.066*s*attack, s*.072, .024+lift)
+            knee = joint(hip, ankle, .32, .31, -1)
+            r.span(upper, hip, knee, .32)
+            r.span(shin, knee, ankle, .31)
+            r.pose(foot, (0, cycle(q, [0, 0, 0, 0, 0, 26, 34, 8])*walk, 9*s), ankle)
+        r.pose(neck, (0, 6*sin(2*p, -.15)*walk+key(0, -8, -12, 4, 43, 65, 26, 6), 0))
+        r.pose(throat, (0, -4*sin(2*p, -.28)*walk+key(0, 6, 12, 26, 48, 55, 22, 5), 0))
+        r.pose(head, (0, -pitch+key(0, -2, -15, -12, -55, -123, -74, -49), 5*sin(p)))
+        for s, wing, tail in zip(SIDES, wings, tails):
+            r.pose(wing, (s*(4*sin(2*p, -.17)+key(0, 8, 10, 11, 24, 33, 22, 8)), 3*sin(2*p), -s*key(0, 2, 4, 5, 17, 26, 12, 4)))
+            r.pose(tail, (8*sin(p), 12*sin(2*p, .08*s)-key(0, 3, 5, 10, 16, 37, 46, 22), 6*cos(p)))
     return r, pose
 
 
 def bottle_dachshund():
     r = model(.2, .5, .24)
     trot = quadruped(r, B, .3, .13, .17, .055, '#a82230', INK)
-    r.ball(B, (0, 0, .1), (.47, .22, .15), RED)
+    r.rag(B, (0, 0, .1), (.47, .22, .15), RED)
     for i in range(-3, 4):
         r.ring(B, (i*.1, 0, .1), .17-.004*i*i, .022, '#ef6a68', (0, 90, 0))
     r.cone(B, (-.42, 0, .12), (-.53, 0, .15), .09, .075, RED)
     plug = r.bone('plug', B, (-.53, 0, .15))
-    r.cone(plug, O, (-.08, 0, .02), .095, .095, INK)
+    r.capped(plug, O, (-.08, 0, .02), .095, .095, INK)
     r.ring(plug, (-.13, 0, .05), .05, .018, SNOW, (90, 0, 0))
     head = r.bone('head', B, (.42, 0, .22))
-    r.ball(head, (.02, 0, .04), (.16, .14, .14), RED)
+    r.mane(head, (.02, 0, .04), (.16, .14, .14), RED)
     r.cone(head, (.08, 0, .01), (.32, 0, -.02), .1, .06, '#ef6a68')
     r.ball(head, (.33, 0, 0), .055, INK)
     eyes(r, head, .12, .085, .1, .055, SNOW)
@@ -959,7 +1070,7 @@ def bottle_dachshund():
         for i, b in enumerate(steam):
             q = (p+i/3) % 1
             r.pose(b, loc=(-.12*q, .03*sin(q), .28*q), scale=max(.02, sin(q/2)))
-    return r, pose
+    return r, r.animate(pose, .84, 16)
 
 
 def sleeping_bag_slug():
@@ -967,22 +1078,30 @@ def sleeping_bag_slug():
     segs = [r.bone(f'seg{i}', B, (-.36+.18*i, 0, 0)) for i in range(5)]
     for i, b in enumerate(segs):
         w = (.15, .22, .245, .24, .22)[i]
-        r.ball(b, (0, 0, w*.85), (.15, w, w*.9), ('#2c5fa8', '#3d7fd0')[i % 2])
+        # A padded baffle with a raised welt and a row of stitches over the crown.
+        r.sweep(b, [(x,0,.91*w) for x in (-.144,-.099,-.064,0,.064,.099,.144)],
+                [(w*q,.89*w*q) for q in (.52,.84,.96,1,.96,.84,.52)],
+                ('#2c5fa8', '#3d7fd0')[i % 2], across=(0,1,0), n=24)
+        def seam(t):
+            return (.084, w*.92*sin(t), w*(.91+.82*cos(t)))
+        r.path(b, [seam(j/32) for j in range(-13,14)], .012,.012, '#163056')
+        for j in range(-6,7):
+            r.limb(b, seam(j/20), seam(j/20+.022), .013,.013, '#a8bdd7')
     r.ring(segs[4], (.06, 0, .22), .19, .05, SNOW, (0, 78, 0))
     for i, b in enumerate(segs[:4]):
         w = (.15, .22, .245, .24)[i]
         r.box(b, (0, -w*.55, w*1.55), (.19, .035, .03), GOLD, outline=False)
     neck = r.bone('neck', segs[4], (.06, 0, .22))
     r.limb(neck, O, (.12, 0, .17), .16, .15, YELLOW)
-    r.ball(neck, (.17, 0, .24), (.18, .17, .16), YELLOW)
+    r.shell(neck, (.17, 0, .24), (.18, .17, .16), YELLOW)
     mouth(r, neck, (.345, 0, .2), .05, .035)
     for s in SIDES:
         r.cone(neck, (.2, s*.09, .34), (.26, s*.13, .5), .03, .026, YELLOW)
-        r.ball(neck, (.27, s*.13, .53), .07, SNOW)
-        r.ball(neck, (.33, s*.14, .51), .035, INK, outline=False)
+        r.ball(neck, (.27, s*.13, .53), .07, INK)
+        r.ball(neck, (.332, s*.14, .517), (.012,.037,.014), '#ffb449', glow=1.2)
         r.ball(neck, (.265, s*.13, .555), (.08, .08, .055), '#d9a520')
     cap = r.bone('cap', neck, (.1, 0, .37))
-    r.lathe(cap, [(.14, 0), (.14, .05)], SNOW)
+    r.pleats(cap, [(.14, 0), (.14, .05)], SNOW)
     r.cone(cap, (0, 0, .04), (-.1, 0, .22), .12, .06, RED)
     tip = r.bone('tip', cap, (-.1, 0, .22))
     r.cone(tip, O, (-.2, 0, -.06), .06, .02, RED)
@@ -996,7 +1115,7 @@ def sleeping_bag_slug():
         r.pose(neck, (5*sin(p), 5*cos(p)+28*k, 0))
         r.pose(cap, (0, 0, 0))
         r.pose(tip, (12*sin(p, -.2), 14*cos(p, -.2)-22*k, 0))
-    return r, pose
+    return r, r.animate(pose, .9, 9)
 
 
 ENEMIES.update({

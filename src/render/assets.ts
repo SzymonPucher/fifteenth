@@ -1,7 +1,7 @@
 // Asset loader: uses the final PNG/WebP when the manifest lists one, else the SVG placeholder.
 import { content } from '../core/content';
 
-/** An animated enemy sprite sheet: one row per facing, columns are the walk loop then the attack loop. */
+/** Row-major frames by facing, walk then attack. Large bosses use two rows per facing. */
 export interface EnemySheet {
   file: string;
   cell: number;

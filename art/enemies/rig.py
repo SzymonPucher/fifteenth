@@ -83,6 +83,10 @@ def R(x=0, y=0, z=0):
 
 
 class Rig:
+    cycle_frames = 8
+    portrait_yaw = -36
+    portrait_size = 128
+
     def __init__(self, outline=0.018):
         self.outline = outline
         self.shade = None

@@ -13,8 +13,12 @@ import { Trails } from './oddfx';
 
 const sheetKey = (id: string): string => `enemysheet_${id}`;
 const FLY_HEIGHT = 26;
-/** Sheets kept in memory; each takes 8 MB there. */
-const KEEP = 24;
+/** Budget for decoded RGBA textures. A regular sheet uses 16 MiB, a boss uses 64 MiB. */
+const SHEET_BUDGET = 192 * 1024 * 1024;
+function sheetBytes(key: string): number {
+  const sh = enemySheet(key.slice('enemysheet_'.length));
+  return sh ? sh.cell ** 2 * sh.dirs * (sh.walk + sh.attack) * 4 : 0;
+}
 /** Hovering enemies animate on the clock; the rest step in time with the ground they cover. */
 const HOVERS = new Set(['cinder_wisp', 'hollow_choir', 'pale_ferryman']);
 
@@ -83,8 +87,16 @@ export class EnemySprites {
     this.ready = who;
     const want = cast(plan);
     const shown = new Set([...this.sprites.values(), ...this.dying].map((s) => s.texture.key));
-    const old = this.scene.textures.getTextureKeys().filter((k) => k.startsWith('enemysheet_') && !want.has(k.slice('enemysheet_'.length)) && !shown.has(k));
-    for (const key of old.slice(0, Math.max(0, old.length + want.size - KEEP))) this.scene.textures.remove(key);
+    const needed = new Set([...want].map(sheetKey));
+    const sheets = new Set([...this.scene.textures.getTextureKeys(), ...this.loading, ...needed].filter((k) => k.startsWith('enemysheet_')));
+    let bytes = 0;
+    for (const key of sheets) bytes += sheetBytes(key);
+    for (const key of sheets) {
+      if (bytes <= SHEET_BUDGET) break;
+      if (needed.has(key) || shown.has(key) || this.loading.has(key)) continue;
+      this.scene.textures.remove(key);
+      bytes -= sheetBytes(key);
+    }
     for (const id of want) this.request(id);
   }
 
