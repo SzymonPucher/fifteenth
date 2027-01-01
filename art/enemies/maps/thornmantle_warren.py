@@ -1,7 +1,7 @@
 """Thornmantle Warren - the garden stampede."""
-from rig import Rig
+from carving import CarvedRig, eyes, mouth
 from enemies import sin, cos, swing, INK, GOLD, PAPER
-from bodies import eyes, mouth, scuttle, flap, bob, wheel, cord, lead
+from bodies import scuttle, flap, bob, wheel, cord, lead
 
 B, O, S = 'body', (0, 0, 0), (-1, 1)
 SIDE, FRONT = (90, 0, 0), (0, 90, 0)
@@ -21,7 +21,7 @@ def enemy(fn):
 
 
 def model(z, x=.33, y=.23):
-    r = Rig(.009 if x < .2 else .013)
+    r = CarvedRig()
     r.shadow(x, y)
     r.bone(B, loc=(0, 0, z))
     return r
@@ -51,9 +51,9 @@ def bramble_hare():
     arms = pair(r, 'arm', .05, .135, .215)
     ears = pair(r, 'ear', .14, .085, .52)
     r.ball(B, (-.235, 0, .06), .106, W)
-    r.ball(B, O, (.19, .16, .15), T)
+    r.fur(B, O, (.19, .16, .15), T)
     r.ball(B, (.035, 0, .16), (.14, .16, .225), U, (0, 24, 0))
-    r.ball(B, (.16, 0, .42), (.19, .19, .185), T)
+    r.mane(B, (.16, 0, .42), (.19, .19, .185), T)
     eyes(r, B, .286, .117, .466, .065)
     for s, e, a, f in zip(S, ears, arms, legs):
         r.ball(B, (.32, s*.061, .37), .085, W)
@@ -76,19 +76,19 @@ def bramble_hare():
             r.pose(f, (0, -64*k if attack else stride, 0))
             r.pose(a, (0, 55*k-stride, 0))
             r.pose(e, (s*8, 14*cos(p-.08*s), 0))
-    return r, pose
+    return r, r.animate(pose, .72, 11)
 
 
 @enemy
 def weaver_beetle():
     r = model(.106, .18, .14)
     step = scuttle(r, B, 3, .103, .091, .068, D, .019)
-    r.ball(B, O, (.164, .138, .109), D)
+    r.shell(B, O, (.164, .138, .109), D)
     jaws = pair(r, 'jaw', .183, .062, 0)
     for s, j in zip(S, jaws):
-        r.ball(B, (-.039, .061*s, .055), (.145, .081, .097), '#d98231', metal=.56)
+        r.shell(B, (-.039, .061*s, .055), (.145, .081, .097), '#d98231', metal=.56)
         r.path(j, [O, (.07, .05*s, 0), (.13, .03*s, .012), (.165, -.022*s, .026)], .035, .013, GOLD)
-    r.ball(B, (.13, 0, .012), (.093, .119, .084), K)
+    r.shell(B, (.13, 0, .012), (.093, .119, .084), K)
     eyes(r, B, .193, .065, .04, .033, Y)
     b = r.bone('wire', B, (-.145, 0, 0))
     r.ring(b, (-.12, 0, 0), .122, .017, L, (35, 0, 0))
@@ -103,19 +103,19 @@ def weaver_beetle():
         r.pose(b, (10*cos(p), 0, 23*sin(p)))
         for s, j in zip(S, jaws):
             r.pose(j, (0, 0, s*(8*(1-abs(k))+40*back-22*hit)), scale=1+.2*abs(k))
-    return r, pose
+    return r, r.animate(pose, .87, 4)
 
 
 @enemy
 def runaway_gnome():
     r = model(.25)
     legs = runners(r, -.24, .25, U, D, .073)
-    r.ball(B, (-.205, 0, .118), (.18, .208, .215), U)
-    r.ball(B, (-.15, 0, .375), .202, F)
-    r.cone(B, (-.17, 0, .47), (-.46, 0, .94), .235, .017, R)
+    r.rag(B, (-.205, 0, .118), (.18, .208, .215), U)
+    r.rag(B, (-.15, 0, .375), .202, F)
+    r.robe(B, (-.17, 0, .47), (-.46, 0, .94), .235, .017, R)
     r.ring(B, (-.17, 0, .47), .206, .039, R)
     for i in range(-2, 3):
-        r.cone(B, (-.015, i*.069, .33), (-.055, i*.083, .046+.047*abs(i)), .084, .014, W)
+        r.robe(B, (-.015, i*.069, .33), (-.055, i*.083, .046+.047*abs(i)), .084, .014, W)
     eyes(r, B, .014, .085, .41, .067)
     r.ball(B, (.086, 0, .337), .081, '#ff8157')
     mouth(r, B, (.062, 0, .239), .059, .069)
@@ -144,14 +144,14 @@ def runaway_gnome():
         wheel(r, w, p, 2)
         for s, f in zip(S, legs):
             r.pose(f, (0, s*72*sin(p), 0))
-    return r, pose
+    return r, r.animate(pose, .9, -13)
 
 
 @enemy
 def stilt_fox():
     r = model(.65)
-    r.ball(B, O, (.284, .132, .13), A)
-    r.ball(B, (.252, 0, .114), (.188, .196, .163), A)
+    r.fur(B, O, (.284, .132, .13), A)
+    r.mane(B, (.252, 0, .114), (.188, .196, .163), A)
     t = r.bone('brush', B, (-.2, 0, .028))
     r.limb(t, O, (-.32, 0, .053), .05, .107, A)
     r.cone(t, (-.347, 0, .055), (-.56, 0, .075), .107, 0, W)
@@ -177,13 +177,13 @@ def stilt_fox():
         for f, s, d in legs:
             r.pose(f, (0, 28*s*d*sin(p)-max(d, 0)*48*k, 0))
         r.pose(t, (0, 11*cos(p), 14*sin(p)))
-    return r, pose
+    return r, r.animate(pose, .87, 12)
 
 
 @enemy
 def thimble_wasp():
     r = model(.65, .135, .087)
-    r.cone(B, (-.185, 0, 0), (.071, 0, 0), .094, .145, I, metal=.45)
+    r.capped(B, (-.185, 0, 0), (.071, 0, 0), .094, .145, I, metal=.45)
     r.ring(B, (.06, 0, 0), .143, .019, W, FRONT)
     r.cone(B, (-.18, 0, 0), (-.415, 0, -.013), .022, 0, I)
     for i in range(10):
@@ -191,7 +191,7 @@ def thimble_wasp():
             a = (i+.5*j)/10
             u = .103+j*.013
             r.ball(B, (-.14+.065*j, u*sin(a), u*cos(a)), .016, '#547293', outline=False)
-    r.ball(B, (.15, 0, .018), .131, Y)
+    r.shell(B, (.15, 0, .018), .131, Y)
     eyes(r, B, .222, .08, .04, .057, K, W)
     wings = pair(r, 'wing', 0, .052, .1)
     for s, b in zip(S, wings):
@@ -205,7 +205,7 @@ def thimble_wasp():
         bob(r, B, p)
         flap(r, wings, 2*p, 54, 18)
         r.pose(t, (22*sin(p), 28*cos(p), 0))
-    return r, pose
+    return r, r.animate(pose, .64, 6)
 
 
 # --- shared parts of the second half ---------------------------------------
@@ -216,7 +216,7 @@ BLADE = [(0, 0), (.3, .24), (.66, .2), (1, 0), (.66, -.2), (.3, -.24)]
 
 
 def leaf(r, b, loc, size, color, rot=O, shape=IVY, thick=.022, **k):
-    r.plate(b, [(x*size, y*size) for x, y in shape], thick, color, loc, rot, **k)
+    r.shroud(b, [(x*size, y*size) for x, y in shape], thick, color, loc, rot, **k)
 
 
 def smooth(pts, n=4):
@@ -249,7 +249,7 @@ def gallop(r, parent, front, hind, y, z, rad, coat, shank, foot, name='g'):
             b = r.bone(f'{name}k{end}{s}', a, (0, 0, -u))
             r.limb(a, O, (0, 0, -u), rad*1.55, rad, coat)
             r.limb(b, O, (0, 0, rad-z+u), rad*.92, rad*.75, shank)
-            r.ball(b, (rad*.5, 0, rad*.85-z+u), (rad*1.6, rad*1.1, rad*.85), foot)
+            r.paw(b, (rad*.5, 0, rad*.85-z+u), (rad*1.6, rad*1.1, rad*.85), foot)
             legs.append((a, b, end, s))
 
     def run(p, reach=52, rear=0, kick=0):
@@ -281,11 +281,11 @@ def ivy_greyhound():
         tail.append(r.bone(f'tail{i}', tail[-1], (-.09, 0, .01)))
     run = gallop(r, B, .17, -.25, .085, .44, .044, G, W, T)
     # An open basket of twigs with something green alight inside
-    r.path(B, [(-.32, 0, .07), (-.12, 0, .12), (.08, 0, .11), (.24, 0, .13)], .042, .05, T)
+    r.tendril(B, [(-.32, 0, .07), (-.12, 0, .12), (.08, 0, .11), (.24, 0, .13)], .042, .05, T)
     r.ball(B, (.08, 0, -.02), (.14, .12, .1), '#8dff3a', glow=1.1, outline=False)
     for x, u in ((.19, .15), (.12, .18), (.05, .176), (-.02, .15), (-.09, .125)):
         r.ring(B, (x, 0, .11-u), u, .022, W, FRONT, n=16)
-    r.ball(B, (-.25, 0, .05), (.135, .16, .14), G)
+    r.fur(B, (-.25, 0, .05), (.135, .16, .14), G)
     r.ball(B, (.19, 0, .075), (.115, .15, .125), G)
     for i in range(4):
         for s in S:
@@ -294,7 +294,7 @@ def ivy_greyhound():
         leaf(r, h, (-.02, .055*s, .05), .23, L, (s*38, 20, 180-s*24))
     r.limb(n, O, (.17, 0, .19), .105, .08, G)
     r.ring(n, (.09, 0, .1), .082, .026, R, (0, 42, 0))
-    r.ball(h, (.03, 0, .01), (.13, .11, .1), G)
+    r.mane(h, (.03, 0, .01), (.13, .11, .1), G)
     r.cone(h, (.07, 0, .015), (.31, 0, -.03), .082, .044, '#2fae4d')
     r.ball(h, (.315, 0, -.025), .043, K)
     r.cone(j, O, (.24, 0, -.03), .06, .034, '#2fae4d')
@@ -319,7 +319,7 @@ def ivy_greyhound():
         r.pose(j, (0, (10+6*sin(2*p))*still+46*back+2*hit, 0))
         for i, b in enumerate(tail):
             r.pose(b, (0, 4+9*cos(p-.12*i), 12*sin(p-.12*i)))
-    return r, pose
+    return r, r.animate(pose, .79, 14)
 
 
 @enemy
@@ -331,13 +331,13 @@ def hat_tendril():
         t = i/7+.07
         b = r.bone(f'vine{i}', B, (.13*cos(t), .13*sin(t), -.02), (0, 0, t*360))
         c = r.bone(f'curl{i}', b, (.13, 0, -.15))
-        r.path(b, [O, (.08, 0, -.06), (.13, 0, -.15)], .04, .032, '#2f9a4a')
+        r.tendril(b, [O, (.08, 0, -.06), (.13, 0, -.15)], .04, .032, '#2f9a4a')
         r.path(c, [O, (.02, 0, -.1), (.1, 0, -.155), (.16, 0, -.12)], .032, .016, L)
         r.cone(c, (.0, 0, -.05), (.075, 0, -.02), .026, 0, W)
         r.cone(b, (.07, 0, -.05), (.12, .05, 0), .024, 0, W)
         vines.append((b, c, t))
     # Under the brim: dark, two rosebuds that look at you, a row of thorns
-    r.ball(B, (0, 0, .03), (.2, .2, .12), INK, outline=False)
+    r.shell(B, (0, 0, .03), (.2, .2, .12), INK, outline=False)
     for s in S:
         r.cone(B, (.1, .07*s, 0), (.28, .12*s, .03), .03, .024, '#2f9a4a')
         r.ball(B, (.31, .13*s, .04), .088, P)
@@ -346,13 +346,13 @@ def hat_tendril():
         r.ball(B, (.365, .13*s, .06), (.045, .062, .062), W, outline=False)
         r.ball(B, (.4, .137*s, .062), .034, INK, outline=False)
     hat = r.bone('hat', B, (-.2, 0, .1))
-    r.lathe(hat, [(.02, .0), (.4, -.02), (.43, .015), (.4, .04), (.24, .05)], felt, (.2, 0, 0))
-    r.lathe(hat, [(.24, .03), (.245, .1), (.22, .27), (.17, .33), (.02, .3)], felt, (.2, 0, 0))
+    r.fluted(hat, [(.02, .0), (.4, -.02), (.43, .015), (.4, .04), (.24, .05)], felt, (.2, 0, 0))
+    r.fluted(hat, [(.24, .03), (.245, .1), (.22, .27), (.17, .33), (.02, .3)], felt, (.2, 0, 0))
     r.lathe(hat, [(.25, .05), (.252, .125), (.24, .125)], R, (.2, 0, 0))
     r.limb(hat, (.12, 0, .34), (.32, 0, .33), .055, .05, dark)
     r.box(hat, (.2, -.25, .09), (.1, .04, .1), GOLD, bevel=.015)
     r.limb(hat, (.14, .25, .1), (-.08, .3, .3), .018, .014, W)
-    r.plate(hat, smooth([(0, -.03), (.12, -.08), (.3, -.07), (.42, .02), (.28, .08), (.1, .07), (0, .03)]), .02, U, (.1, .26, .13), (90, -46, 172))
+    r.shroud(hat, smooth([(0, -.03), (.12, -.08), (.3, -.07), (.42, .02), (.28, .08), (.1, .07), (0, .03)]), .02, U, (.1, .26, .13), (90, -46, 172))
     r.box(hat, (.28, .15, .2), (.13, .015, .12), '#d9a566', (0, 10, 38), bevel=.01)
     for i in range(-3, 4):
         r.cone(hat, (.2+.36*cos(i*.052), .36*sin(i*.052), .0), (.2+.35*cos(i*.052), .35*sin(i*.052), -.085), .032, 0, W)
@@ -366,25 +366,24 @@ def hat_tendril():
             fore = cos(t)
             r.pose(b, (0, 24*cos(q), 20*sin(q)*(1 if fore > 0 else -1)), (0, 0, .03*max(0, sin(q))))
             r.pose(c, (0, 34*sin(q), 0))
-    return r, pose
+    return r, r.animate(pose, .95, -8)
 
 
 @enemy
 def slingshot_frog():
     skin, belly = '#57d42e', '#fff6b0'
-    r = Rig(.013)
+    r = CarvedRig()
     r.shadow(.3, .25)
     r.bone('base')
     r.bone(B, 'base', (0, 0, .24))
-    r.ball(B, O, (.25, .2, .17), skin, (0, -14, 0))
+    r.scales(B, O, (.25, .2, .17), skin, (0, -14, 0))
     r.ball(B, (.09, 0, -.045), (.17, .165, .13), belly)
-    r.ball(B, (.17, 0, .1), (.175, .2, .125), skin)
+    r.scales(B, (.17, 0, .1), (.175, .2, .125), skin)
     r.limb(B, (.29, -.12, .055), (.325, 0, .04), .018, .018, '#1f6b2a', outline=False)
     r.limb(B, (.325, 0, .04), (.29, .12, .055), .018, .018, '#1f6b2a', outline=False)
+    eyes(r, B, .258, .169, .215, .065, '#ff3b2d')
     for s in S:
         r.ball(B, (.2, .145*s, .2), .078, skin)
-        r.ball(B, (.245, .17*s, .215), .062, '#ff3b2d', outline=False)
-        r.ball(B, (.293, .188*s, .22), (.022, .02, .044), INK, outline=False)
         r.ball(B, (.02, .175*s, .02), (.13, .03, .035), U, (0, -14, 0), outline=False)
     # Red flight cap with goggles pushed up
     r.ball(B, (.13, 0, .19), (.14, .13, .1), R)
@@ -394,7 +393,7 @@ def slingshot_frog():
         r.ball(B, (.27, .06*s, .266), .036, I, outline=False)
         r.limb(B, (.09, .13*s, .16), (-.02, .19*s, .07), .035, .02, R)
     fork = r.bone('fork', B, (-.1, 0, .08))
-    r.path(fork, [(.03, 0, -.1), (0, 0, .1), (-.01, 0, .22)], .045, .04, T)
+    r.tendril(fork, [(.03, 0, -.1), (0, 0, .1), (-.01, 0, .22)], .045, .04, T)
     tips = []
     for s in S:
         r.path(fork, [(-.01, 0, .2), (-.01, .1*s, .31), (-.01, .15*s, .46)], .04, .034, T)
@@ -431,17 +430,17 @@ def slingshot_frog():
         for s, b in zip(S, tips):
             # From the fork to its own toes, and on the shot they fly past the fork.
             lead(r, b, f'shin{s}', (-.13, .03*s, -.13), (.26, .06*s, .5), min(1, 1.4*max(0, k)) if attack else 0)
-    return r, pose
+    return r, r.animate(pose, .99, -14)
 
 
 @enemy
 def cartwheel_hedgehog():
     spine, tip, fur = '#7a2f4f', '#ffd9c2', '#e6b27c'
-    r = Rig(.012)
+    r = CarvedRig()
     r.shadow(.33, .22)
     r.bone('base')
     r.bone(B, 'base', (0, 0, .36))
-    r.ball(B, O, (.24, .2, .24), spine)
+    r.fur(B, O, (.24, .2, .24), spine)
     r.ring(B, O, .2, .055, spine, SIDE)
     for i in range(15):
         t = i/15
@@ -458,7 +457,7 @@ def cartwheel_hedgehog():
             r.cone(B, mid, end, .026, .002, tip, outline=False)
     # The face passes by with every turn
     f = r.bone('face', B, (.2, 0, .14), (0, -36, 0))
-    r.ball(f, (-.02, 0, 0), (.13, .15, .13), fur)
+    r.paw(f, (-.02, 0, 0), (.13, .15, .13), fur)
     r.cone(f, (.06, 0, -.02), (.21, 0, -.035), .07, .03, fur)
     r.ball(f, (.215, 0, -.03), .045, INK)
     eyes(r, f, .075, .075, .055, .05, W)
@@ -489,7 +488,7 @@ def cartwheel_hedgehog():
         for s, a, b in zip(S, paws, feet):
             r.pose(a, (0, -20*sin(p*2)-40*slam, s*(10+30*slam)))
             r.pose(b, (0, 20*sin(p*2)+30*slam, s*(10+30*slam)))
-    return r, pose
+    return r, r.animate(pose, .87, 8)
 
 
 @enemy
@@ -502,17 +501,17 @@ def barrel_elf():
         t = i/12
         c = ('#c98243', '#9c5729', '#b56f35')[i % 3]
         for a, b, ra, rb in ((-.27, 0, .185, .235), (0, .27, .235, .185)):
-            r.cone(cask, (a, ra*cos(t), ra*sin(t)), (b, rb*cos(t), rb*sin(t)), .058, .058, c, seg=8)
+            r.capped(cask, (a, ra*cos(t), ra*sin(t)), (b, rb*cos(t), rb*sin(t)), .058, .058, c, seg=8)
     r.ball(cask, O, (.25, .2, .2), '#6b3520', outline=False)
     for x, u in ((-.22, .225), (-.11, .26), (.11, .26), (.22, .225)):
         r.ring(cask, (x, 0, 0), u, .03, I, FRONT)
     r.cone(cask, (0, 0, .22), (0, 0, .33), .055, .045, R)
-    r.cone(tilt, (.24, 0, 0), (.262, 0, 0), .19, .19, INK, outline=False)
+    r.capped(tilt, (.24, 0, 0), (.262, 0, 0), .19, .19, INK, outline=False)
     r.cone(tilt, (-.24, 0, 0), (-.262, 0, 0), .19, .19, '#6b3520', outline=False)
     h = r.bone('head', tilt, (.36, 0, .06))
     r.cone(tilt, (.2, 0, 0), (.34, 0, .05), .09, .075, G)
-    r.ball(h, (.03, 0, .04), (.135, .13, .145), F)
-    r.ball(h, (-.03, 0, .1), (.14, .145, .12), '#ff9d1f')
+    r.rag(h, (.03, 0, .04), (.135, .13, .145), F)
+    r.mane(h, (-.03, 0, .1), (.14, .145, .12), '#ff9d1f')
     for i in range(-2, 3):
         r.cone(h, (.05, .05*i, .17), (-.13, .085*i, .27-.02*abs(i)), .06, .005, '#ff9d1f')
     for s in S:
@@ -540,7 +539,7 @@ def barrel_elf():
         for s, a, b in zip(S, arms, legs):
             r.pose(a, (s*(30*sin(2*p+.2*s)+10), 0, 24*cos(2*p)))
             r.pose(b, (0, s*66*sin(p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.04, -5)
 
 
 @enemy
@@ -554,20 +553,20 @@ def hose_viper():
         r.limb(b, (.055, 0, w*.76), (-.055, 0, w*.76), .036, .036, stripe, outline=False)
         if i % 3 == 1:
             r.ring(b, O, w+.004, .02, '#0f6b3a', FRONT)
-    r.cone(segs[-1], (-.05, 0, 0), (-.13, 0, 0), .112, .112, brass, seg=8)
+    r.capped(segs[-1], (-.05, 0, 0), (-.13, 0, 0), .112, .112, brass, seg=8)
     r.ring(segs[-1], (-.13, 0, 0), .095, .03, brass, FRONT)
     n0 = r.bone('n0', B, (.14, 0, 0))
     n1 = r.bone('n1', n0, (.06, 0, .22))
     h = r.bone('head', n1, (.05, 0, .25))
-    r.path(n0, [(-.05, 0, 0), (.04, 0, .07), (.06, 0, .22)], .118, .108, hose)
+    r.tendril(n0, [(-.05, 0, 0), (.04, 0, .07), (.06, 0, .22)], .118, .108, hose)
     r.path(n1, [O, (.02, 0, .12), (.05, 0, .25)], .108, .1, hose)
     # The hood is the rose of a watering can
-    r.lathe(n1, [(.07, 0), (.19, .03), (.335, .11), (.35, .155), (.32, .178), (.02, .192)], '#46d67e', (-.09, 0, .2), (0, 74, 0))
+    r.fluted(n1, [(.07, 0), (.19, .03), (.335, .11), (.35, .155), (.32, .178), (.02, .192)], '#46d67e', (-.09, 0, .2), (0, 74, 0))
     r.ring(n1, (.06, 0, .243), .35, .03, brass, (0, 74, 0))
     for i in range(9):
         t, u = i/8, .25
         r.ball(n1, (.09-.06*cos(t), u*sin(t), .25+u*cos(t)*.95), .032, INK, outline=False)
-    r.cone(h, (-.06, 0, .0), (.12, 0, .03), .11, .125, brass)
+    r.capped(h, (-.06, 0, .0), (.12, 0, .03), .11, .125, brass)
     r.cone(h, (.12, 0, .03), (.28, 0, .02), .075, .115, brass)
     r.ring(h, (.12, 0, .03), .12, .032, R, FRONT)
     r.cone(h, (.275, 0, .02), (.286, 0, .02), .09, .09, INK, outline=False)
@@ -600,7 +599,7 @@ def hose_viper():
             f = (p*2+i/3) % 1
             r.pose(b, loc=(-.05*f, 0, -.34*f*f), scale=max(.05, 1-.4*f if not attack else .05))
         r.pose(jet, (0, 0, 0), scale=max(.02, k)*.85)
-    return r, pose
+    return r, r.animate(pose, .84, -3)
 
 
 @enemy
@@ -611,10 +610,10 @@ def squirrel_cavalry():
     r.limb(fore, O, (.2, 0, .03), .125, .115, coat)
     r.limb(fore, (.03, 0, -.05), (.2, 0, -.025), .092, .09, W, outline=False)
     r.limb(rear, O, (-.2, 0, 0), .125, .115, coat)
-    r.ball(B, (-.01, 0, 0), .127, coat, outline=False)
+    r.fur(B, (-.01, 0, 0), .127, coat, outline=False)
     neck = r.bone('neck', fore, (.22, 0, .05))
     r.limb(neck, O, (.12, 0, .1), .088, .075, coat)
-    r.ball(neck, (.18, 0, .12), (.115, .085, .078), coat)
+    r.mane(neck, (.18, 0, .12), (.115, .085, .078), coat)
     r.ball(neck, (.24, 0, .095), (.072, .06, .05), W)
     r.ball(neck, (.305, 0, .11), .028, K)
     eyes(r, neck, .215, .06, .155, .034, W)
@@ -633,9 +632,9 @@ def squirrel_cavalry():
     # A leaf for a saddle, and the knight on it
     leaf(r, B, (-.22, 0, .115), .42, L, O, BLADE, .03)
     k0 = r.bone('knight', B, (.0, 0, .15))
-    r.ball(k0, (0, 0, .1), (.1, .095, .13), red)
+    r.fur(k0, (0, 0, .1), (.1, .095, .13), red)
     r.ball(k0, (.05, 0, .09), (.065, .07, .1), W)
-    r.ball(k0, (.05, 0, .27), (.105, .095, .09), red)
+    r.mane(k0, (.05, 0, .27), (.105, .095, .09), red)
     r.ball(k0, (.13, 0, .25), (.05, .055, .04), W)
     r.ball(k0, (.178, 0, .262), .02, K)
     eyes(r, k0, .125, .06, .29, .034, W)
@@ -674,7 +673,7 @@ def squirrel_cavalry():
         for i, b in enumerate(plume):
             r.pose(b, (0, 8*sin(p-.13*i)-4, 6*cos(p-.1*i)))
         r.pose(arm, (0, 3*sin(p-.1)-16*max(0, -k)+6*max(0, k), 5), (.2*max(0, k)-.12*max(0, -k), 0, 0))
-    return r, pose
+    return r, r.animate(pose, .85, 11)
 
 
 @enemy
@@ -687,9 +686,9 @@ def moth_lynx():
         for s in S:
             r.ball(B, (x, s*y, z), (.03, .024, .024), D, outline=False)
     h = r.bone('head', B, (.27, 0, .09))
-    r.ball(h, O, (.155, .165, .15), coat)
+    r.mane(h, O, (.155, .165, .15), coat)
     for s in S:
-        r.cone(h, (.0, .13*s, -.02), (-.06, .23*s, -.12), .085, .004, W)
+        r.horn(h, (.0, .13*s, -.02), (-.06, .23*s, -.12), .085, .004, W)
         r.ball(h, (.115, .042*s, -.04), (.05, .05, .042), W)
         r.cone(h, (-.02, .09*s, .08), (-.05, .15*s, .24), .066, .012, coat)
         r.cone(h, (-.045, .14*s, .21), (-.07, .175*s, .34), .026, .003, K)
@@ -714,9 +713,9 @@ def moth_lynx():
     wings = pair(r, 'wing', .02, .075, .1)
     lower = pair(r, 'lower', -.08, .07, .08)
     for s, b, c in zip(S, wings, lower):
-        r.plate(b, smooth([(x-.04, y*s) for x, y in big])[::s], .028, wing)
+        r.shroud(b, smooth([(x-.04, y*s) for x, y in big])[::s], .028, wing)
         r.plate(b, smooth([(x*.8-.03, y*s*.84+.05*s) for x, y in big])[::s], .036, '#b8757a', O, outline=False)
-        r.plate(c, smooth([(x-.04, y*s) for x, y in low])[::s], .026, wing)
+        r.shroud(c, smooth([(x-.04, y*s) for x, y in low])[::s], .026, wing)
         for bb, x, y, u in ((b, .0, .4, 1.1), (c, -.21, .24, .9)):
             for q, (rad, col) in enumerate(((.115, D), (.09, Y), (.058, U), (.026, W))):
                 r.ball(bb, (x, y*s, .012+.006*q), (rad*u, rad*u, .012), col, outline=False)
@@ -731,14 +730,14 @@ def moth_lynx():
         for s, a, b in zip(S, paws, back):
             r.pose(a, (0, 14*sin(p-.1*s)-6, 8*s))
             r.pose(b, (0, 14*cos(p-.1*s)+4, -8*s))
-    return r, pose
+    return r, r.animate(pose, .88, 6)
 
 
 @enemy
 def lark_herald():
     coat = '#b98047'
     r = model(.68, .2, .17)
-    r.ball(B, O, (.23, .215, .2), coat)
+    r.plume(B, O, (.23, .215, .2), coat)
     r.ball(B, (.05, 0, -.035), (.195, .19, .17), W, outline=False)
     # Tabard: two halves of cloth, front and back, quartered
     for x, turn in ((.13, -28), (-.13, 28)):
@@ -747,19 +746,19 @@ def lark_herald():
                 r.box(B, (x*(1.25+.25*j), .076*s, .03-.14*j), (.034, .15, .145), (R, U)[(s > 0) ^ j], (0, turn*(1-.4*j), 0), bevel=.01)
     r.ring(B, (.03, 0, .115), .12, .026, GOLD, (0, 16, 0))
     h = r.bone('head', B, (.1, 0, .19))
-    r.ball(h, O, (.125, .125, .12), coat)
+    r.plume(h, O, (.125, .125, .12), coat)
     r.ball(h, (.055, 0, -.03), (.08, .1, .075), W, outline=False)
     eyes(r, h, .088, .073, .025, .036, W)
     r.cone(h, (.1, 0, -.01), (.18, 0, -.005), .04, .018, A)
     r.ball(h, (-.03, 0, .1), (.15, .15, .05), U, (0, -10, 0))
     r.ring(h, (-.02, 0, .08), .125, .026, GOLD, (0, -10, 0))
     fe = r.bone('feather', h, (-.06, .05, .13))
-    r.plate(fe, smooth([(0, -.03), (.1, -.085), (.26, -.09), (.36, -.01), (.25, .06), (.1, .06), (0, .03)]), .028, W, O, (90, -58, 180))
+    r.shroud(fe, smooth([(0, -.03), (.1, -.085), (.26, -.09), (.36, -.01), (.25, .06), (.1, .06), (0, .03)]), .028, W, O, (90, -58, 180))
     r.limb(fe, O, (-.14, 0, .22), .014, .01, GOLD, outline=False)
     # A trumpet nearly as long as he is, and its banner
     t = r.bone('trumpet', h, (.17, 0, -.005))
     r.cone(t, O, (.35, 0, .045), .032, .036, GOLD, metal=.5)
-    r.lathe(t, [(.034, 0), (.05, .06), (.09, .12), (.125, .14), (.1, .143), (.02, .1)], GOLD, (.33, 0, .042), (0, 83, 0), metal=.5)
+    r.fluted(t, [(.034, 0), (.05, .06), (.09, .12), (.125, .14), (.1, .143), (.02, .1)], GOLD, (.33, 0, .042), (0, 83, 0), metal=.5)
     r.ring(t, (.15, 0, .02), .042, .016, GOLD, FRONT)
     ban = r.bone('banner', t, (.2, 0, 0))
     r.box(ban, (0, 0, -.12), (.2, .024, .22), R, bevel=.008)
@@ -769,7 +768,7 @@ def lark_herald():
         r.ball(ban, (0, .014*s, -.12), (.055, .012, .065), GOLD, outline=False)
     tail = r.bone('tail', B, (-.18, 0, .03))
     for i in (-1, 0, 1):
-        r.plate(tail, smooth([(0, -.03), (-.14, -.05), (-.24, 0), (-.14, .05), (0, .03)]), .026, (coat, D, coat)[i+1], (0, .045*i, .01*abs(i)), (0, 14, 20*i))
+        r.shroud(tail, smooth([(0, -.03), (-.14, -.05), (-.24, 0), (-.14, .05), (0, .03)]), .026, (coat, D, coat)[i+1], (0, .045*i, .01*abs(i)), (0, 14, 20*i))
     feet = r.bone('feet', B, (-.03, 0, -.15))
     for s in S:
         r.limb(feet, (0, .06*s, 0), (-.05, .06*s, -.09), .02, .018, A)
@@ -777,7 +776,7 @@ def lark_herald():
     wings = pair(r, 'wing', -.02, .14, .07)
     for s, b in zip(S, wings):
         for i, (l, c) in enumerate(((.3, D), (.27, coat), (.2, W))):
-            r.plate(b, smooth([(x, y*s) for x, y in ((.07-.03*i, 0), (.09-.03*i, l*.6), (-.03, l), (-.13+.02*i, l*.7), (-.11, 0))])[::s], .024, c, (0, 0, .012*i))
+            r.shroud(b, smooth([(x, y*s) for x, y in ((.07-.03*i, 0), (.09-.03*i, l*.6), (-.03, l), (-.13+.02*i, l*.7), (-.11, 0))])[::s], .024, c, (0, 0, .012*i))
 
     def pose(p, attack):
         r.pose(B, (4*sin(p), 4*cos(p)-6, 0), (0, 0, .04*sin(2*p)))
@@ -788,13 +787,13 @@ def lark_herald():
         r.pose(fe, (6*sin(p), 12*cos(2*p-.1), 0))
         r.pose(tail, (0, 12*cos(2*p), 0))
         r.pose(feet, (0, 18+10*sin(p), 0))
-    return r, pose
+    return r, r.animate(pose, .76, 5)
 
 
 @enemy
 def dandelion_runner():
     r = model(.42, .3, .26)
-    r.path(B, [(-.04, 0, -.06), (-.01, 0, .08), (.05, 0, .2)], .085, .06, L)
+    r.tendril(B, [(-.04, 0, -.06), (-.01, 0, .08), (.05, 0, .2)], .085, .06, L)
     leaf(r, B, (.02, 0, .05), .3, G, (0, -112, 180), BLADE)
     legs = []
     for s in S:
@@ -811,7 +810,7 @@ def dandelion_runner():
     h = r.bone('head', B, (.09, 0, .33))
     r.cone(h, (-.03, 0, -.11), (0, 0, -.05), .05, .1, G)
     # The clock: a pale core, and a full round of little parachutes
-    r.ball(h, (0, 0, .05), .17, '#f4ecd8')
+    r.mane(h, (0, 0, .05), .17, '#f4ecd8')
     n = 46
     for i in range(n):
         z = 1-2*(i+.5)/n
@@ -850,18 +849,18 @@ def dandelion_runner():
                 r.pose(b, (0, 50, 40*(i % 3-1)), (.16+.5*g*(.55+.07*i), side*1.7*g, -.06*(i % 2)-.05*g+.14*(i % 4)*g), scale=max(.02, 1.15*min(1, 8*g)*(1-g*g)))
             else:
                 r.pose(b, (0, -46, 60*f), (-.2-.3*f, side*(.6+f), .02+.06*(i % 4)+.05*sin(f)), scale=max(.02, 1-f*f)*min(1, 6*f+.02))
-    return r, pose
+    return r, r.animate(pose, .71, -7)
 
 
 @enemy
 def shears_heron():
     grey, blue, rust = '#a9bccb', '#5b7690', '#c65a30'
     r = model(.54, .3, .26)
-    r.ball(B, (-.04, 0, 0), (.3, .24, .22), grey, (0, 10, 0))
+    r.plume(B, (-.04, 0, 0), (.3, .24, .22), grey, (0, 10, 0))
     r.ball(B, (.11, 0, -.02), (.16, .19, .185), W, outline=False)
     tail = r.bone('tail', B, (-.24, 0, -.02))
     for i in (-1, 0, 1):
-        r.plate(tail, smooth([(0, -.04), (-.13, -.045), (-.2, 0), (-.13, .045), (0, .04)]), .026, blue, (0, .04*i, 0), (0, -18, 16*i))
+        r.shroud(tail, smooth([(0, -.04), (-.13, -.045), (-.2, 0), (-.13, .045), (0, .04)]), .026, blue, (0, .04*i, 0), (0, -18, 16*i))
     wings = pair(r, 'wing', .04, .22, .07)
     for s, b in zip(S, wings):
         r.ball(b, (-.1, 0, -.02), (.24, .045, .145), blue, (0, 14, 0))
@@ -873,14 +872,14 @@ def shears_heron():
     r.limb(n[0], O, (.09, 0, .16), .115, .095, grey)
     r.limb(n[1], O, (-.07, 0, .2), .095, .085, W)
     h = n[2]
-    r.ball(h, (.02, 0, .02), (.145, .13, .12), W)
+    r.plume(h, (.02, 0, .02), (.145, .13, .12), W)
     r.ball(h, (-.03, 0, .11), (.14, .095, .05), INK)
     eyes(r, h, .1, .095, .07, .054, Y)
     # Shears: two blades past the pivot, two handles that cross behind the head
     blades = []
     for s in S:
         b = r.bone(f'blade{s}', h, (.13, .018*s, .0))
-        r.plate(b, smooth([(-.02, -.055), (.16, -.095), (.32, -.06), (.44, .0), (.28, .012), (0, .03)], 3), .046, rust if s < 0 else '#d8e2ea', O, (90, 0, 0) if s > 0 else (-90, 0, 0), metal=.4)
+        r.shroud(b, smooth([(-.02, -.055), (.16, -.095), (.32, -.06), (.44, .0), (.28, .012), (0, .03)], 3), .046, rust if s < 0 else '#d8e2ea', O, (90, 0, 0) if s > 0 else (-90, 0, 0), metal=.4)
         r.limb(b, (0, 0, 0), (-.15, .125*s, .015*s), .034, .032, '#8d9aa5')
         r.limb(b, (-.15, .125*s, .015*s), (-.36, .07*s, .09*s), .056, .052, '#ffb13a')
         blades.append(b)
@@ -914,7 +913,7 @@ def shears_heron():
             q = s*sin(p)
             r.pose(a, (0, -52*q, 0))
             r.pose(b, (0, 56*max(0, -s*cos(p+.12)), 0))
-    return r, pose
+    return r, r.animate(pose, .88, 14)
 
 
 @enemy
@@ -930,12 +929,12 @@ def topiary_horse():
         r.box(b, (x, y, z+size[2]/2-cap/2+.008), (size[0]*1.03, size[1]*1.04, cap), top, rot if rot == O else rot, bevel=.014)
 
     clip(B, (-.02, 0, .04), (.56, .27, .25))
-    r.box(B, (.2, 0, -.05), (.17, .22, .16), mid, (0, 45, 0), bevel=.02)
+    r.bind(B, (.2, 0, -.05), (.17, .22, .16), mid, (0, 45, 0), bevel=.02)
     r.box(B, (-.22, 0, -.02), (.19, .285, .2), mid, bevel=.02)
     n = r.bone('neck', B, (.2, 0, .12))
-    r.box(n, (.075, 0, .13), (.18, .17, .34), dark, (0, 32, 0), bevel=.022)
+    r.bind(n, (.075, 0, .13), (.18, .17, .34), dark, (0, 32, 0), bevel=.022)
     h = r.bone('head', n, (.16, 0, .29))
-    r.box(h, (.09, 0, -.01), (.3, .15, .15), mid, (0, 26, 0), bevel=.022)
+    r.bind(h, (.09, 0, -.01), (.3, .15, .15), mid, (0, 26, 0), bevel=.022)
     r.box(h, (.06, 0, .06), (.2, .156, .05), top, (0, 26, 0), bevel=.014)
     r.box(h, (.205, 0, -.085), (.1, .165, .12), dark, (0, 26, 0), bevel=.02)
     for s in S:
@@ -976,7 +975,7 @@ def topiary_horse():
         for i, b in enumerate(cut):
             f = (p+i/3) % 1
             r.pose(b, (90*f, 200*f, 0), (-.2*f, (.2 if i % 2 else -.2), .1-.5*f*f), scale=max(.02, 1-f*f))
-    return r, pose
+    return r, r.animate(pose, 1.15, 10)
 
 
 @enemy
@@ -985,7 +984,7 @@ def antler_spider():
     r = model(.33, .42, .4)
     step = scuttle(r, B, 4, .33, .42, .17, hair, .042)
     ab = r.bone('abdomen', B, (-.14, 0, .05))
-    r.ball(ab, (-.17, 0, .05), (.25, .22, .2), hair)
+    r.fur(ab, (-.17, 0, .05), (.25, .22, .2), hair)
     for i in range(4):
         for s in S:
             r.limb(ab, (-.02-.09*i, 0, .235-.015*i*i), (-.07-.09*i, .1*s, .2-.02*i*i), .022, .012, pale, outline=False)
@@ -995,13 +994,13 @@ def antler_spider():
         x, y = u*.24*cos(t), u*.21*sin(t)
         z = .2*(1-u*u*.98)**.5
         r.cone(ab, (-.17+x, y, .05+z*.94), (-.23+x*1.35, y*1.35, .1+z*1.35), .028, .002, hair)
-    r.ball(B, (.02, 0, .02), (.17, .15, .125), hair)
+    r.mane(B, (.02, 0, .02), (.17, .15, .125), hair)
     n = r.bone('neck', B, (.14, 0, .07))
     h = r.bone('head', n, (.1, 0, .15))
     r.limb(n, O, (.1, 0, .15), .09, .075, pale)
     r.ball(n, (.05, 0, .03), (.085, .1, .08), W, outline=False)
-    r.ball(h, (.03, 0, .02), (.12, .105, .105), pale)
-    r.cone(h, (.08, 0, .0), (.24, 0, -.055), .085, .055, pale)
+    r.mane(h, (.03, 0, .02), (.12, .105, .105), pale)
+    r.horn(h, (.08, 0, .0), (.24, 0, -.055), .085, .055, pale)
     r.ball(h, (.24, 0, -.055), (.06, .066, .056), W)
     r.ball(h, (.283, 0, -.035), (.032, .042, .032), INK)
     for s in S:
@@ -1010,13 +1009,13 @@ def antler_spider():
         r.ball(h, (.095, .087*s, .072), (.048, .036, .025), '#b5763f', (s*-14, 0, 0), outline=False)
         r.ball(h, (-.02, .15*s, .05), (.035, .1, .045), pale, (s*22, 0, 0))
         r.ball(h, (.0, .155*s, .052), (.02, .07, .028), P, (s*22, 0, 0), outline=False)
-        r.path(h, [(-.01, .05*s, .1), (-.06, .13*s, .22), (-.05, .26*s, .32), (.02, .36*s, .45), (.03, .37*s, .55)], .042, .018, bone)
+        r.tendril(h, [(-.01, .05*s, .1), (-.06, .13*s, .22), (-.05, .26*s, .32), (.02, .36*s, .45), (.03, .37*s, .55)], .042, .018, bone)
         r.path(h, [(-.055, .17*s, .25), (.09, .2*s, .33), (.13, .19*s, .43)], .032, .014, bone)
         r.path(h, [(-.05, .27*s, .33), (-.12, .25*s, .46), (-.1, .21*s, .55)], .032, .014, bone)
         r.path(h, [(.0, .33*s, .4), (.1, .4*s, .43)], .026, .012, bone)
     # A web between the antlers, with a fly in it
     web = r.bone('web', h, (-.03, 0, .33))
-    r.plate(web, [(-.19, -.24), (.08, -.2), (.13, 0), (.08, .2), (-.19, .24), (-.1, 0)], .006, '#f4fbff', (0, 0, 0), (0, -72, 0), alpha=.3)
+    r.shroud(web, [(-.19, -.24), (.08, -.2), (.13, 0), (.08, .2), (-.19, .24), (-.1, 0)], .006, '#f4fbff', (0, 0, 0), (0, -72, 0), alpha=.3)
     for i in range(-2, 3):
         r.limb(web, (-.01, 0, .02), (.03, .11*i, .14-.015*i*i), .008, .008, '#ffffff', outline=False)
     for z, w in ((.05, .07), (.1, .15)):
@@ -1031,7 +1030,7 @@ def antler_spider():
         r.pose(n, (0, 10*cos(2*p-.1)*(not attack)+38*max(0, -k)-26*max(0, k), 0))
         r.pose(h, (0, 24*max(0, -k)-30*max(0, k), 5*sin(p)))
         r.pose(web, (0, 5*sin(2*p-.1), 0))
-    return r, pose
+    return r, r.animate(pose, 1.1, 5)
 
 
 @enemy
@@ -1040,7 +1039,7 @@ def rose_cheetah():
     r = model(.38, .42, .15)
     fore, rear = r.bone('fore', B, (.02, 0, 0)), r.bone('rear', B, (-.04, 0, 0))
     r.limb(fore, O, (.16, 0, .02), .13, .15, coat)
-    r.ball(fore, (.12, 0, -.065), (.17, .11, .1), W, outline=False)
+    r.fur(fore, (.12, 0, -.065), (.17, .11, .1), W, outline=False)
     r.limb(rear, O, (-.17, 0, .02), .128, .145, coat)
     r.ball(B, O, .13, coat, outline=False)
     fl = gallop(r, fore, .18, .18, .085, .38, .043, coat, coat, W, 'f')
@@ -1063,8 +1062,8 @@ def rose_cheetah():
                 r.ball(b, (x, (y+.032)*s, z), .02, '#7a1022', outline=False)
     h = r.bone('head', fore, (.29, 0, .14))
     r.limb(fore, (.18, 0, .05), (.28, 0, .1), .11, .1, coat)
-    r.ball(h, O, (.13, .125, .12), coat)
-    r.ball(h, (.095, 0, -.035), (.06, .066, .046), W)
+    r.mane(h, O, (.13, .125, .12), coat)
+    r.muzzle(h, (.095, 0, -.035), (.06, .066, .046), W)
     r.ball(h, (.145, 0, -.012), (.026, .034, .022), INK)
     eyes(r, h, .092, .064, .04, .044, '#d8ff4a')
     for s in S:
@@ -1117,7 +1116,7 @@ def rose_cheetah():
         for i, b in enumerate(petals):
             f = (p+i/6) % 1
             r.pose(b, (300*f, 200*f, 90*i), (-.12-.3*f, (.17 if i % 2 else -.17)*(.6+.6*f), .1-.34*f*f), scale=max(.02, 1.1-.8*f))
-    return r, pose
+    return r, r.animate(pose, .8, 14)
 
 
 @enemy
@@ -1125,22 +1124,20 @@ def bramble_boar():
     hide, dark = '#8d4a5a', '#552a3a'
     r = model(.36, .4, .25)
     trot = quadruped_run(r, .2, .13, .35)
-    r.ball(B, (-.05, 0, .02), (.33, .215, .21), hide)
-    r.ball(B, (.14, 0, .07), (.2, .205, .2), hide, outline=False)
-    h = r.bone('head', B, (.27, 0, .0))
-    r.ball(h, O, (.17, .155, .15), hide)
+    r.fur(B, (-.05, 0, .02), (.33, .215, .21), hide)
+    r.fur(B, (.14, 0, .07), (.2, .205, .2), hide, outline=False)
+    h = r.bone('head', B, (.309, 0, .018))
+    r.mane(h, O, (.17, .155, .15), hide)
     r.cone(h, (.08, 0, -.02), (.25, 0, -.06), .11, .08, hide)
-    r.ball(h, (.255, 0, -.06), (.035, .085, .075), P)
+    r.muzzle(h, (.255, 0, -.06), (.035, .085, .075), P)
+    eyes(r, h, .122, .118, .061, .044, '#ffbc4c', glow=1.7)
     for s in S:
         r.ball(h, (.285, .032*s, -.055), (.014, .016, .022), INK, outline=False)
-        r.ball(h, (.115, .1*s, .055), .04, '#ffe14a', glow=.8, outline=False)
-        r.ball(h, (.147, .108*s, .058), .021, INK, outline=False)
-        r.limb(h, (.09, .06*s, .11), (.16, .13*s, .085), .025, .02, dark)
-        r.cone(h, (-.04, .1*s, .1), (-.09, .19*s, .22), .06, .004, dark)
-        r.path(h, [(.16, .085*s, -.09), (.25, .16*s, -.09), (.31, .165*s, .03)], .04, .012, W)
+        r.horn(h, (-.04, .1*s, .1), (-.09, .19*s, .22), .06, .004, dark)
+        r.tendril(h, [(.16, .085*s, -.09), (.25, .16*s, -.09), (.31, .165*s, .03)], .04, .012, W)
     # What is left of somebody's fence
-    fence = r.bone('fence', h, (.29, 0, -.02))
-    r.box(fence, (.0, 0, .03), (.03, .5, .045), '#fff8e6', (7, 0, 0), bevel=.006)
+    fence = r.bone('fence', h, (.29, 0, -.076), (0, 23, 0))
+    r.boards(fence, (.0, 0, .03), (.03, .5, .045), '#fff8e6', (7, 0, 0), bevel=.006)
     for i, tilt in enumerate((14, -8, 5, -17)):
         y = -.19+.127*i
         r.box(fence, (.02, y, .0), (.03, .075, .27), '#fff8e6', (tilt, 0, 0), bevel=.006)
@@ -1173,7 +1170,7 @@ def bramble_boar():
         r.pose(fence, (4*sin(2*p), 5*cos(2*p), 0))
         r.pose(hedge, (4*sin(p-.1), 5*cos(p-.12), 0), scale=1+.03*sin(2*p))
         r.pose(t, (0, 30*cos(2*p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.34, 8)
 
 
 def quadruped_run(r, x, y, z):
@@ -1186,12 +1183,12 @@ def quadruped_run(r, x, y, z):
 def sprinting_snail():
     skin, shell = '#ffd9a0', '#ee2f3f'
     r = model(.02, .42, .21)
-    r.ball(B, (-.02, 0, .06), (.4, .15, .085), skin)
+    r.shell(B, (-.02, 0, .06), (.4, .15, .085), skin)
     r.ball(B, (-.33, 0, .035), (.18, .09, .05), skin)
     n = r.bone('neck', B, (.24, 0, .08))
     r.path(n, [(-.05, 0, -.02), (.06, 0, .1), (.11, 0, .24)], .125, .1, skin)
     h = r.bone('head', n, (.12, 0, .26))
-    r.ball(h, O, (.13, .125, .11), skin)
+    r.shell(h, O, (.13, .125, .11), skin)
     r.limb(h, (.115, -.05, -.035), (.125, .05, -.03), .016, .016, '#a4493a', outline=False)
     stalks = pair(r, 'stalk', .03, .055, .08, h)
     for s, b in zip(S, stalks):
@@ -1206,7 +1203,7 @@ def sprinting_snail():
     for i in range(7):
         t = i/6
         w = .055+.115*sin(t*.5)
-        r.cone(c, (-.004, -.16+.32*t-.028, 0), (-.004, -.16+.32*t+.028, 0), (.19+.075*sin(t*.5)), (.19+.075*sin(min(1, t+.05)*.5)), (shell, W)[i % 2], seg=24)
+        r.capped(c, (-.004, -.16+.32*t-.028, 0), (-.004, -.16+.32*t+.028, 0), (.19+.075*sin(t*.5)), (.19+.075*sin(min(1, t+.05)*.5)), (shell, W)[i % 2], seg=24)
     for s in S:
         r.cone(c, (0, .17*s, 0), (0, .2*s, 0), .165, .15, '#ffffff', seg=24)
         ink = lambda pts: r.path(c, [(s*-1*x, .206*s, z) for x, z in pts], .022, .022, INK, outline=False)
@@ -1242,7 +1239,7 @@ def sprinting_snail():
         for i, b in enumerate(sparks):
             f = (2*p+i/6) % 1
             r.pose(b, loc=(-.26*f, (.29 if i % 2 else -.29)+.07*sin(i/5), .05*sin(i/3)-.1*f*f), scale=max(.02, 1.2*(1-f)))
-    return r, pose
+    return r, r.animate(pose, .92, 13)
 
 
 @enemy
@@ -1254,8 +1251,8 @@ def beetle_chariot():
     for i in range(-4, 5):
         t = i*.062
         hi = .3-.012*i*i
-        r.box(car, (.17*cos(t)-.02, .19*sin(t), .05+hi/2), (.05, .075, hi), (bronze, '#f0b14d')[i % 2], (0, 0, t*360), bevel=.012, metal=.5)
-    r.box(car, (-.03, 0, .03), (.3, .36, .05), '#8d4f22', bevel=.015)
+        r.bind(car, (.17*cos(t)-.02, .19*sin(t), .05+hi/2), (.05, .075, hi), (bronze, '#f0b14d')[i % 2], (0, 0, t*360), bevel=.012, metal=.5)
+    r.boards(car, (-.03, 0, .03), (.3, .36, .05), '#8d4f22', bevel=.015)
     r.box(car, (-.18, 0, .05), (.03, .42, .07), GOLD, bevel=.012)
     for i in range(-4, 4):
         a, b = i*.062, (i+1)*.062
@@ -1272,8 +1269,8 @@ def beetle_chariot():
         wheels.append(w)
     # The coachman is also beetles
     m = r.bone('driver', car, (-.04, 0, .06))
-    r.lathe(m, [(.21, .0), (.19, .12), (.13, .28), (.12, .34), (.15, .42), (.13, .52), (.04, .6)], '#6c3a9c', n=20)
-    r.cone(m, (.0, 0, .57), (-.12, 0, .66), .07, .01, '#6c3a9c')
+    r.fluted(m, [(.21, .0), (.19, .12), (.13, .28), (.12, .34), (.15, .42), (.13, .52), (.04, .6)], '#6c3a9c', n=20)
+    r.capped(m, (.0, 0, .57), (-.12, 0, .66), .07, .01, '#6c3a9c')
     cols = ('#d070ee', '#a457dc', '#ff9cea')
     q = 0
     for ring, (u, z, n) in enumerate(((.215, .05, 9), (.185, .15, 8), (.155, .25, 7), (.15, .36, 7), (.15, .46, 7))):
@@ -1298,7 +1295,7 @@ def beetle_chariot():
     for s in S:
         b = r.bone(f'stag{s}', B, (.22, .15*s, .15))
         st = scuttle(r, b, 3, .15, .14, .1, INK, .024, f'k{s}_')
-        r.ball(b, (-.05, 0, .02), (.19, .115, .1), shine, metal=.6)
+        r.shell(b, (-.05, 0, .02), (.19, .115, .1), shine, metal=.6)
         r.limb(b, (-.22, 0, .075), (.04, 0, .125), .012, .012, INK, outline=False)
         r.ball(b, (-.08, .05*s, .1), (.06, .02, .02), '#c8fff6', outline=False)
         r.ball(b, (.12, 0, .025), (.085, .1, .08), dark, metal=.5)
@@ -1327,7 +1324,7 @@ def beetle_chariot():
             r.pose(g, (0, 16*max(0, -k)-34*max(0, k), 6*sin(2*p)*(1-abs(k))), scale=1+.15*max(0, k))
         for b, to in reins:
             lead(r, b, to, (.07, 0, .12))
-    return r, pose
+    return r, r.animate(pose, 1.18, 8)
 
 
 @enemy
@@ -1337,13 +1334,13 @@ def pumpkin_coach():
     for i in range(10):
         t = i/10
         r.ball(B, (.155*cos(t), .145*sin(t), 0), (.2, .19, .27), (skin, deep)[i % 2] if i not in (0,) else skin, (0, 0, t*360))
-    r.path(B, [(0, 0, .22), (-.02, 0, .32), (-.09, .02, .39)], .06, .045, '#5b8f2c')
+    r.tendril(B, [(0, 0, .22), (-.02, 0, .32), (-.09, .02, .39)], .06, .045, '#5b8f2c')
     for i in range(5):
         leaf(r, B, (0, 0, .245), .2, (L, '#3fae3a')[i % 2], (0, 14, i*72+30))
     # Carved face, lit from inside
     f = r.bone('face', B, (.315, 0, .02))
     for s in S:
-        r.cone(f, (-.06, .105*s, .075), (.035, .115*s, .065), .085, .068, INK, seg=3, outline=False)
+        r.capped(f, (-.06, .105*s, .075), (.035, .115*s, .065), .085, .068, INK, seg=3, outline=False)
         r.cone(f, (-.05, .108*s, .075), (.045, .115*s, .062), .068, .05, glow, seg=3, glow=1.7, outline=False)
         r.limb(f, (.02, .05*s, .125), (-.03, .2*s, .18), .026, .022, deep)
     maw = r.bone('maw', f, (.0, 0, -.045))
@@ -1399,21 +1396,21 @@ def pumpkin_coach():
             wheel(r, w, p)
         for a, u in legs:
             r.pose(a, (0, -34*sin(p+u), 0), (0, 0, .05*max(0, cos(p+u))))
-    return r, pose
+    return r, r.animate(pose, 1.37, 3)
 
 
 def can_hen():
     r = model(.27, .36, .23)
-    r.lathe(B, [(.23, 0), (.24, .02), (.21, .3), (.19, .34)], U, (-.05, 0, -.02))
+    r.fluted(B, [(.23, 0), (.24, .02), (.21, .3), (.19, .34)], U, (-.05, 0, -.02))
     r.ring(B, (-.05, 0, .02), .23, .025, I)
     r.ring(B, (-.05, 0, .31), .195, .028, I)
     r.ball(B, (-.05, 0, .3), (.18, .18, .03), '#5cc8f0', outline=False)
     r.path(B, [(-.1, 0, .31), (-.13, 0, .5), (-.3, 0, .5), (-.36, 0, .3), (-.25, 0, .1)], .028, .028, I)
     neck = r.bone('neck', B, (.12, 0, .07))
-    r.cone(neck, O, (.27, 0, .36), .07, .045, U)
+    r.capped(neck, O, (.27, 0, .36), .07, .045, U)
     r.ring(neck, (.13, 0, .175), .064, .018, I, (0, 37, 0))
     head = r.bone('head', neck, (.28, 0, .38))
-    r.ball(head, O, (.13, .125, .125), W)
+    r.plume(head, O, (.13, .125, .125), W)
     r.cone(head, (.09, 0, -.01), (.15, 0, -.02), .06, .1, A)
     r.ball(head, (.155, 0, -.02), (.022, .095, .095), Y)
     for y, z in ((0, 0), (.045, .03), (-.045, .03), (.03, -.045), (-.03, -.045)):
@@ -1423,7 +1420,7 @@ def can_hen():
         r.ball(head, (x, 0, .12), (.045, .035, h), R)
     wings = pair(r, 'wing', -.03, .22, .17)
     for s, w in zip(S, wings):
-        r.ball(w, (-.06, s*.02, -.03), (.18, .045, .11), W)
+        r.plume(w, (-.06, s*.02, -.03), (.18, .045, .11), W)
         r.ball(w, (-.17, s*.02, -.03), (.09, .035, .06), T)
     for i in (-1, 0, 1):
         r.cone(B, (-.24, i*.06, .16), (-.45, i*.13, .27), .06, .02, (W, T, W)[i+1])
@@ -1446,26 +1443,26 @@ def can_hen():
         for i, b in enumerate(drops):
             q = (p+i/3) % 1
             r.pose(b, loc=(.09*q, (i-1)*.06, -.3*q*q), scale=max(.02, sin(q/2)))
-    return r, pose
+    return r, r.animate(pose, .87, 10)
 
 
 def mower_lizard():
     r = model(.17, .5, .26)
     legs = []
-    r.ball(B, (-.06, 0, .06), (.3, .15, .12), L)
+    r.scales(B, (-.06, 0, .06), (.3, .15, .12), L)
     for i in range(4):
         r.cone(B, (-.24+.12*i, 0, .15), (-.29+.12*i, 0, .27), .05, .005, G)
     tail = [r.bone('tail0', B, (-.3, 0, .06))]
     r.limb(tail[0], O, (-.2, 0, -.02), .1, .07, L)
     tail.append(r.bone('tail1', tail[0], (-.2, 0, -.02)))
     r.limb(tail[1], O, (-.22, 0, 0), .07, .02, G)
-    r.box(B, (.27, 0, .09), (.32, .44, .15), R, bevel=.05)
+    r.bind(B, (.27, 0, .09), (.32, .44, .15), R, bevel=.05)
     r.box(B, (.21, 0, .2), (.17, .2, .13), K, bevel=.03)
     r.ball(B, (.16, 0, .28), (.05, .05, .03), Y)
+    eyes(r, B, .351, .17, .31, .074, '#ff9d26')
     for s in S:
-        r.cone(B, (.27, s*.16, .15), (.27, s*.16, .28), .07, .07, L)
-        r.ball(B, (.29, s*.16, .3), .095, W)
-        r.ball(B, (.37, s*.17, .31), .045, K, outline=False)
+        r.capped(B, (.27, s*.16, .15), (.27, s*.16, .28), .07, .07, L)
+        r.ball(B, (.29, s*.16, .3), .089, L)
     reel = r.bone('reel', B, (.47, 0, .03))
     r.cone(reel, (0, -.21, 0), (0, .21, 0), .035, .035, K)
     for i in range(5):
@@ -1497,7 +1494,7 @@ def mower_lizard():
         for i, b in enumerate(bits):
             q = (p+i/4) % 1
             r.pose(b, (300*q, 200*q, 0), (-.3*q, 0, .34*sin(q/2)), max(.02, sin(q/2)))
-    return r, pose
+    return r, r.animate(pose, 1.14, 9)
 
 
 ENEMIES['can_hen'] = (can_hen, 128, 1.6, True)

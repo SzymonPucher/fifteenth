@@ -1,7 +1,7 @@
 """Obsidian Spire – every applicant of the month, and no two alike."""
-from rig import Rig
+from carving import CarvedRig, eyes, mouth
 from enemies import sin, cos, swing, INK
-from bodies import eyes, mouth, waddle, quadruped, hop, scuttle, flap, sway, bob, wheel
+from bodies import waddle, quadruped, hop, scuttle, flap, sway, bob, wheel
 
 B, O, S = 'body', (0, 0, 0), (-1, 1)
 WHITE, PAPER, CREAM = '#fffaf0', '#f7e7bb', '#e3cc92'
@@ -20,7 +20,7 @@ def enemy(fn):
 
 
 def model(z, x=.32, y=.27, outline=.015):
-    r = Rig(outline)
+    r = CarvedRig()
     r.shadow(x, y)
     r.bone(B, loc=(0, 0, z))
     return r
@@ -62,8 +62,8 @@ def filed_complaint():
     for i in range(11):
         b, z = (B, .05 * i) if i < 6 else (top, .05 * (i - 6) + .02)
         r.box(b, (.012 * (-1) ** i, .014 * ((i * 3) % 5 - 2), z), (.4, .5, .046), (PAPER, CREAM, WHITE)[i % 3], (0, 0, ((i * 7) % 9 - 4) * 1.7), bevel=.006)
-    r.box(B, (.012, -.15, .13), (.43, .05, .32), RED)
-    r.box(top, (.012, -.15, .1), (.43, .05, .24), RED)
+    r.bind(B, (.012, -.15, .13), (.43, .05, .32), RED)
+    r.bind(top, (.012, -.15, .1), (.43, .05, .24), RED)
     for d in S:
         r.ball(top, (.03, -.15 + d * .1, .26), (.05, .1, .055), RED, (d * 24, 0, 0))
     r.ball(top, (.03, -.15, .25), .045, '#a81f2d')
@@ -89,7 +89,7 @@ def filed_complaint():
         r.limb(l, (.1, .1, .08), (.15, .13 + .03 * (q - 1), .15), .016, .013, INK, outline=False)
     loose = [r.bone(f'sheet{i}', B, (-.1, .12 * (i - 1), .55)) for i in range(3)]
     for b in loose:
-        r.plate(b, [(-.1, -.075), (.1, -.075), (.1, .075), (-.1, .075)], .016, WHITE)
+        r.shroud(b, [(-.1, -.075), (.1, -.075), (.1, .075), (-.1, .075)], .016, WHITE)
         for q in S:
             r.box(b, (.0, .03 * q, .01), (.13, .014, .008), IRON, outline=False, bevel=0)
 
@@ -102,7 +102,7 @@ def filed_complaint():
         for i, b in enumerate(loose):
             q = (p + i / 3) % 1
             r.pose(b, (160 * q, 40 * sin(q), 200 * q), (-.42 * q, .07 * sin(q), .1 + .3 * sin(q / 2)), max(.02, min(1, 5 * q, 5 * (1 - q))))
-    return r, pose
+    return r, r.animate(pose, .95, -9)
 
 
 @enemy
@@ -113,7 +113,7 @@ def glass_gnat():
     r.cone(B, (.02, 0, 0), (.12, 0, .03), .085, .06, FACET, **k)
     for x in (-.06, -.14):
         r.ring(B, (x, 0, -.02 + .27 * x), .075 + .22 * x, .013, SHINE, (0, 105, 0), n=5, outline=False)
-    r.ball(B, (.18, 0, .04), (.08, .085, .075), GLASS)
+    r.crag(B, (.18, 0, .04), (.08, .085, .075), GLASS)
     for s in S:
         r.ball(B, (.205, s * .062, .065), .05, '#ff4fd0', glow=1.3, outline=False)
         r.cone(B, (.17, s * .03, .1), (.23, s * .09, .2), .014, .003, SHINE, outline=False)
@@ -122,27 +122,27 @@ def glass_gnat():
     r.cone(B, (.24, 0, .02), (.45, 0, -.1), .032, .002, SHINE, **k)
     wings = pair(r, 'wing', .03, .04, .075)
     for s, w in zip(S, wings):
-        r.plate(w, [(.05, 0), (.13, s * .2), (.06, s * .35), (-.05, s * .33), (-.07, s * .1)][::s], .012, '#d79bff', alpha=.7)
+        r.shroud(w, [(.05, 0), (.13, s * .2), (.06, s * .35), (-.05, s * .33), (-.07, s * .1)][::s], .012, '#d79bff', alpha=.7)
         r.plate(w, [(-.03, 0), (-.05, s * .15), (-.15, s * .24), (-.17, s * .1)][::s], .012, '#a06bff', alpha=.7)
         r.limb(w, (.04, 0, .006), (.06, s * .34, .006), .009, .006, WHITE, outline=False)
 
     def pose(p, attack):
         bob(r, B, p, .05, .04)
         flap(r, wings, (2 * p) % 1, 44, 14)
-    return r, pose
+    return r, r.animate(pose, .63, 9)
 
 
 @enemy
 def loose_knight():
     r = model(0, .3, .28)
     black, lit = '#3b3358', '#7a69b8'
-    r.lathe(B, [(.27, .0), (.27, .05)], GREEN)
-    r.lathe(B, [(.29, .05), (.3, .1), (.27, .15), (.2, .18), (.21, .22), (.15, .27), (.13, .34)], black)
+    r.fluted(B, [(.27, .0), (.27, .05)], GREEN)
+    r.fluted(B, [(.29, .05), (.3, .1), (.27, .15), (.2, .18), (.21, .22), (.15, .27), (.13, .34)], black)
     r.ring(B, (0, 0, .105), .295, .026, GOLD)
     r.ring(B, (0, 0, .27), .15, .026, GOLD)
     h = r.bone('horse', B, (0, 0, .3))
     prof = [(-.14, 0), (-.2, .18), (-.17, .38), (-.07, .53), (.05, .6), (.11, .55), (.2, .44), (.33, .3), (.32, .2), (.22, .17), (.13, .22), (.09, .15), (.15, 0)]
-    r.plate(h, prof, .17, black, rot=(90, 0, 0), bevel=.045, smooth=True)
+    r.shroud(h, prof, .17, black, rot=(90, 0, 0), bevel=.045, smooth=True)
     r.ball(h, (.07, 0, .38), (.13, .125, .12), lit)
     r.ball(h, (.24, 0, .27), (.11, .085, .085), black)
     for s in S:
@@ -156,7 +156,7 @@ def loose_knight():
     mane = []
     for i in range(6):
         b = r.bone(f'mane{i}', h, (-.0 - .15 * (i / 5) ** .7 - .03, 0, .56 - .1 * i))
-        r.plate(b, [(0, -.05), (-.15, .02 + .02 * (i % 2)), (-.2, .1), (-.06, .07), (.03, .06)], .07, (VIOLET, SHINE)[i % 2], rot=(90, 0, 0))
+        r.shroud(b, [(0, -.05), (-.15, .02 + .02 * (i % 2)), (-.2, .1), (-.06, .07), (.03, .06)], .07, (VIOLET, SHINE)[i % 2], rot=(90, 0, 0))
         mane.append(b)
 
     def pose(p, attack):
@@ -168,18 +168,18 @@ def loose_knight():
         r.pose(h, (0, -8 * sin(p, -.1) + 10 * k, 5 * sin(p)))
         for i, b in enumerate(mane):
             r.pose(b, (0, 15 * sin(p, -.1 - .04 * i) - 12 * k, 0))
-    return r, pose
+    return r, r.animate(pose, 1.3, -16)
 
 
 @enemy
 def ballerina_shark():
     r = model(.6, .22, .22)
     grey, belly = '#6f8fb8', '#f2f7ff'
-    r.ball(B, (0, 0, .2), (.17, .175, .33), grey)
+    r.scales(B, (0, 0, .2), (.17, .175, .33), grey)
     r.ball(B, (.06, 0, .18), (.13, .14, .27), belly)
     h = r.bone('head', B, (.02, 0, .46), (0, 12, 0))
-    r.ball(h, (.0, 0, .04), (.17, .16, .16), grey)
-    r.cone(h, (.02, 0, .07), (.36, 0, .12), .15, .03, grey)
+    r.scales(h, (.0, 0, .04), (.17, .16, .16), grey)
+    r.horn(h, (.02, 0, .07), (.36, 0, .12), .15, .03, grey)
     r.ball(h, (.36, 0, .12), .032, grey)
     r.ball(h, (.13, 0, -.03), (.12, .125, .07), '#7c1f3c', outline=False)
     j = r.bone('jaw', h, (-.02, 0, -.05))
@@ -202,13 +202,13 @@ def ballerina_shark():
     for i in range(5):
         r.cone(h, (.055 - .03 * abs(i - 2), .042 * (i - 2), .19), (.06 - .03 * abs(i - 2), .046 * (i - 2), .31 - .035 * abs(i - 2)), .026, .004, GOLD)
     r.ball(h, (.075, 0, .24), .026, '#ff4f9a', outline=False, glow=1)
-    r.plate(B, [(.0, -.14), (-.2, .1), (-.02, .13)], .045, grey, (-.13, 0, .22), (90, 0, 0))
+    r.fin(B, [(.0, -.14), (-.2, .1), (-.02, .13)], .045, grey, (-.13, 0, .22), (90, 0, 0))
     t = r.bone('tail', B, (-.12, 0, -.02))
     r.limb(t, O, (-.22, 0, .02), .09, .035, grey)
-    r.plate(t, [(0, 0), (-.17, .2), (-.08, .03), (-.13, -.13)], .04, grey, (-.2, 0, .02), (90, 0, 0))
+    r.fin(t, [(0, 0), (-.17, .2), (-.08, .03), (-.13, -.13)], .04, grey, (-.2, 0, .02), (90, 0, 0))
     skirt = r.bone('tutu', B, (0, 0, -.02))
     for z, R1, c in ((.0, .32, '#ff7fb2'), (.05, .27, '#ffc2dc')):
-        r.lathe(skirt, [(.13, z + .07), (R1 * .6, z + .055), (R1, z + .0), (R1, z - .025), (R1 * .6, z + .015), (.13, z + .03)][::-1], c)
+        r.pleats(skirt, [(.13, z + .07), (R1 * .6, z + .055), (R1, z + .0), (R1, z - .025), (R1 * .6, z + .015), (.13, z + .03)][::-1], c)
         for i in range(12):
             a = i / 12
             r.ball(skirt, (R1 * cos(a), R1 * sin(a), z - .012), (.05, .05, .034), c, outline=False)
@@ -236,28 +236,28 @@ def ballerina_shark():
         for s, f in zip(S, fins):
             r.pose(f, (s * (10 * sin(2 * p) + 45 * max(0, k)), -26 * k, 0))
         r.pose(t, (0, 9 * sin(2 * p), 14 * cos(2 * p)))
-    return r, pose
+    return r, r.animate(pose, .9, 9)
 
 
 @enemy
 def ink_clerk():
     r = model(.44, .4, .38)
     skin, pale = '#4d78e0', '#b3c8ff'
-    r.lathe(B, [(.17, -.12), (.2, -.03), (.18, .14), (.1, .2)], '#d9963a')
+    r.pleats(B, [(.17, -.12), (.2, -.03), (.18, .14), (.1, .2)], '#d9963a')
     for i in range(3):
         r.ball(B, (.19 - .01 * i, 0, -.03 + .07 * i), .022, WHITE, outline=False)
-    r.plate(B, [(-.06, .0), (.0, .1), (.06, .0), (.0, -.03)], .02, WHITE, (.17, 0, .13), (90, 0, 90), outline=False)
+    r.shroud(B, [(-.06, .0), (.0, .1), (.06, .0), (.0, -.03)], .02, WHITE, (.17, 0, .13), (90, 0, 90), outline=False)
     r.plate(B, [(-.07, .035), (0, 0), (-.07, -.035)], .03, RED, (.19, 0, .14), (90, 0, 90))
     r.plate(B, [(.07, .035), (0, 0), (.07, -.035)], .03, RED, (.19, 0, .14), (90, 0, 90))
     h = r.bone('head', B, (0, 0, .4))
-    r.ball(h, (-.06, 0, .06), (.27, .235, .25), skin)
+    r.rag(h, (-.06, 0, .06), (.27, .235, .25), skin)
     r.ball(h, (.07, 0, -.07), (.17, .19, .12), skin)
     eyes(r, h, .19, .1, .01, .085)
     r.ball(h, (.235, 0, -.105), (.02, .05, .016), INK, outline=False)
     r.ring(h, (-.03, 0, .125), .225, .028, '#1d5d38', (0, -4, 0))
-    r.plate(h, [(.0, -.23), (.12, -.21), (.19, -.12), (.21, 0), (.19, .12), (.12, .21), (0, .23)], .026, '#35e07c', (.06, 0, .12), (0, -4, 0))
+    r.shroud(h, [(.0, -.23), (.12, -.21), (.19, -.12), (.21, 0), (.19, .12), (.12, .21), (0, .23)], .026, '#35e07c', (.06, 0, .12), (0, -4, 0))
     ink = r.bone('ink', h, (-.07, 0, .3))
-    r.lathe(ink, [(.12, 0), (.13, .03), (.13, .13), (.06, .17), (.06, .21), (.08, .23)], '#2b2450')
+    r.fluted(ink, [(.12, 0), (.13, .03), (.13, .13), (.06, .17), (.06, .21), (.08, .23)], '#2b2450')
     r.box(ink, (.12, 0, .08), (.03, .15, .08), WHITE, outline=False)
     r.path(ink, [(.02, .02, .2), (-.06, .07, .38), (-.15, .09, .5)], .014, .008, WHITE, outline=False)
     r.plate(ink, [(-.02, 0), (.05, .12), (.0, .28), (-.05, .12)], .02, WHITE, (-.06, .07, .3), (90, 26, 0))
@@ -296,7 +296,7 @@ def ink_clerk():
                 r.pose(b, (0, 30 * max(0, w) - 58 * max(0, -w), 0), (.1 * max(0, w), 0, .1 * max(0, -w) - .04 * max(0, w)))
             else:
                 r.pose(b, (0, 15 * sin(p, i * .25), 0))
-    return r, pose
+    return r, r.animate(pose, 1.12, -8)
 
 
 @enemy
@@ -308,14 +308,14 @@ def lava_peacock():
         r.limb(f, O, (-.02, 0, .33), .024, .034, rock)
         for i in (-1, 0, 1):
             r.limb(f, O, (.12, .06 * i, -.015), .022, .014, lava)
-    r.ball(B, (.0, 0, .0), (.25, .18, .18), rock)
+    r.plume(B, (.0, 0, .0), (.25, .18, .18), rock)
     for pts in ([(.18, -.12, .05), (.08, -.17, -.02), (.0, -.17, .06), (-.1, -.16, -.03)], [(.18, .12, .05), (.08, .17, -.02), (.0, .17, .06), (-.1, .16, -.03)],
                 [(.24, 0, -.02), (.2, .03, -.09), (.12, -.03, -.15)]):
         r.path(B, pts, .018, .015, lava, glow=1.4, outline=False)
     n = r.bone('neck', B, (.17, 0, .07))
     r.path(n, [O, (.07, 0, .13), (.05, 0, .26), (.08, 0, .36)], .1, .062, '#2f6fd8')
     r.ring(n, (.06, 0, .19), .077, .018, lava, glow=1.2, outline=False)
-    r.ball(n, (.1, 0, .4), (.095, .08, .08), '#2f6fd8')
+    r.plume(n, (.1, 0, .4), (.095, .08, .08), '#2f6fd8')
     r.cone(n, (.17, 0, .39), (.29, 0, .36), .036, .003, GOLD)
     eyes(r, n, .135, .062, .425, .034)
     for i in (-1, 0, 1):
@@ -327,7 +327,7 @@ def lava_peacock():
         a = (i - 5) * 17
         b = r.bone(f'plume{i}', tail, (0, 0, 0), (a, 0, 0))
         L = .66 - .012 * abs(i - 5)
-        r.plate(b, [(-.02, .08), (-.075, L * .62), (-.11, L * .82), (-.05, L * .92), (-.03, L * 1.1), (.0, L * .98), (.03, L * 1.12), (.05, L * .92), (.11, L * .82), (.075, L * .62), (.02, .08)],
+        r.shroud(b, [(-.02, .08), (-.075, L * .62), (-.11, L * .82), (-.05, L * .92), (-.03, L * 1.1), (.0, L * .98), (.03, L * 1.12), (.05, L * .92), (.11, L * .82), (.075, L * .62), (.02, .08)],
                 .035, (ORANGE, '#e8431c')[i % 2], (-.012 * (i % 2), 0, 0), (90, 0, 90))
         r.ball(b, (.02, 0, L * .77), (.018, .066, .085), FLAME, glow=1.35, outline=False)
         r.ball(b, (.034, 0, L * .77), (.016, .038, .05), '#7a1420', outline=False)
@@ -342,13 +342,13 @@ def lava_peacock():
         for b, i in feathers:
             f = sin(2 * p, i * .19)
             r.pose(b, (2.5 * sin(p, .1 * i) + (i - 5) * (3.5 * max(0, k) - 7 * max(0, -k)), 2.5 * f, 0), scale=(1, 1 + .15 * max(0, k), 1 + .05 * f + .1 * max(0, k)))
-    return r, pose
+    return r, r.animate(pose, .87, -13)
 
 
 @enemy
 def upside_cow():
     r = model(.72, .28, .2)
-    r.ball(B, O, (.34, .22, .21), WHITE)
+    r.fur(B, O, (.34, .22, .21), WHITE)
     for x, y, z, a, b, c in ((.1, .13, .08, .13, .1, .12), (-.17, -.13, .07, .13, .1, .12), (-.12, .15, -.08, .12, .08, .1), (.12, -.15, -.07, .12, .08, .11), (-.02, 0, -.17, .13, .12, .06)):
         r.ball(B, (x, y, z), (a, b, c), '#2f2a38', outline=False)
     # What should hang, stands.
@@ -361,14 +361,14 @@ def upside_cow():
     for x in (.2, -.24):
         for s in S:
             b = r.bone(f'leg{x}{s}', B, (x, s * .13, .12))
-            r.cone(b, O, (0, 0, .26), .066, .05, WHITE)
+            r.horn(b, O, (0, 0, .26), .066, .05, WHITE)
             if x * s > 0:
                 r.ring(b, (0, 0, .13), .054, .02, '#2f2a38', outline=False)
             r.cone(b, (0, 0, .25), (0, 0, .33), .056, .062, '#5a4a5e')
             legs.append((b, s * (1 if x > 0 else -1)))
     h = r.bone('head', B, (.34, 0, -.02))
     r.limb(h, (-.1, 0, 0), (.02, 0, -.02), .12, .11, WHITE)
-    r.ball(h, (.1, 0, -.04), (.14, .13, .14), '#2f2a38')
+    r.mane(h, (.1, 0, -.04), (.14, .13, .14), '#2f2a38')
     r.ball(h, (.12, 0, -.04), (.13, .05, .14), WHITE, outline=False)
     r.ball(h, (.2, 0, .06), (.11, .12, .085), PINK)
     for s in S:
@@ -385,7 +385,7 @@ def upside_cow():
     r.ring(B, (.27, 0, .0), .165, .025, RED, (0, 78, 0))
     bell = r.bone('bell', B, (.26, 0, .16))
     r.limb(bell, O, (0, 0, .07), .012, .012, RED, outline=False)
-    r.lathe(bell, [(.02, .06), (.05, .08), (.06, .16), (.09, .2)], GOLD)
+    r.fluted(bell, [(.02, .06), (.05, .08), (.06, .16), (.09, .2)], GOLD)
     r.ball(bell, (0, 0, .21), .035, '#8a5a1a', outline=False)
     t = r.bone('tail', B, (-.33, 0, .02))
     r.path(t, [O, (-.09, 0, .06), (-.1, 0, .2), (-.14, 0, .29)], .022, .014, WHITE)
@@ -400,7 +400,7 @@ def upside_cow():
         r.pose(bell, (20 * sin(p, -.15), 16 * cos(p, -.15), 0))
         r.pose(ud, (9 * sin(p, -.2), 7 * cos(p, -.2), 0))
         r.pose(t, (24 * sin(p, -.2), 14 * cos(p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.09, 11)
 
 
 @enemy
@@ -408,23 +408,23 @@ def hourglass_widow():
     r = model(.3, .42, .42)
     dark = '#40335c'
     step = scuttle(r, B, 4, .28, .5, .13, dark, .03)
-    r.ball(B, (.04, 0, 0), (.19, .15, .12), dark)
+    r.shell(B, (.04, 0, 0), (.19, .15, .12), dark)
     h = r.bone('head', B, (.24, 0, .02))
-    r.ball(h, O, (.12, .125, .11), dark)
+    r.shell(h, O, (.12, .125, .11), dark)
     for x, y, z, q in ((.1, .045, .05, .036), (.075, .095, .04, .028), (.105, .035, -.01, .022), (.07, .06, .09, .024)):
         for s in S:
             r.ball(h, (x, s * y, z), q, '#ff3b4e', glow=1.5, outline=False)
     for s in S:
         r.path(h, [(.08, s * .05, -.05), (.14, s * .06, -.09), (.13, s * .035, -.17)], .028, .008, GOLD)
     g = r.bone('glass', B, (-.12, 0, .06), (0, -24, 0))
-    r.lathe(g, [(.2, 0), (.215, .03), (.2, .06)], BRASS)
+    r.fluted(g, [(.2, 0), (.215, .03), (.2, .06)], BRASS)
     r.lathe(g, [(.2, .6), (.215, .63), (.2, .66)], BRASS)
     for i in range(3):
         a = i / 3 + .5
         r.limb(g, (.19 * cos(a), .19 * sin(a), .05), (.19 * cos(a), .19 * sin(a), .61), .02, .02, BRASS)
     r.lathe(g, [(.12, .06), (.155, .12), (.14, .22), (.035, .33), (.14, .44), (.155, .54), (.12, .6)], '#cfeaff', alpha=.42)
     r.lathe(g, [(.13, .065), (.14, .12), (.08, .19), (.005, .25)], '#ff3b3b')
-    r.lathe(g, [(.02, .345), (.11, .43), (.135, .5), (.002, .47)], '#ff3b3b')
+    r.fluted(g, [(.02, .345), (.11, .43), (.135, .5), (.002, .47)], '#ff3b3b')
     grains = [r.bone(f'grain{i}', g, (0, 0, .34)) for i in range(3)]
     for b in grains:
         r.ball(b, O, .02, '#ffb03a', glow=1.3, outline=False)
@@ -437,14 +437,14 @@ def hourglass_widow():
         r.pose(g, (8 * sin(p, -.1), 6 * cos(2 * p) + 44 * max(0, k) - 14 * max(0, -k), 0))
         for i, b in enumerate(grains):
             r.pose(b, loc=(0, 0, -.12 * ((2 * p + i / 3) % 1)))
-    return r, pose
+    return r, r.animate(pose, 1.04, 4)
 
 
 @enemy
 def eye_bouquet():
     r = model(.2, .33, .33)
     step = scuttle(r, B, 3, .18, .33, .13, '#a8703f', .036)
-    r.lathe(B, [(.13, -.04), (.2, .05), (.23, .17), (.18, .3), (.11, .37), (.15, .43)], '#eef4ff')
+    r.fluted(B, [(.13, -.04), (.2, .05), (.23, .17), (.18, .3), (.11, .37), (.15, .43)], '#eef4ff')
     for z, R1 in ((.07, .212), (.29, .19)):
         r.ring(B, (0, 0, z), R1, .018, BLUE, outline=False)
     for i in range(6):
@@ -481,7 +481,7 @@ def eye_bouquet():
                 r.pose(e, (0, 8 - 26 * max(0, k), -55 * y * max(0, k)), scale=1 + .22 * max(0, k) - .1 * max(0, -k))
             else:
                 r.pose(e, (0, 14 * sin(p, i * .33), 48 * sin(p, i * .41)))
-    return r, pose
+    return r, r.animate(pose, .86, -11)
 
 
 CURVE = ((-.25, 0), (-.125, -1), (0, 1), (.125, .4), (.25, 0))
@@ -492,7 +492,7 @@ def swan_tank():
     r = model(.22, .5, .42)
     H = r.bone('hull', B)
     steel, dark = '#8ea6c4', '#55647f'
-    r.box(H, (0, 0, .08), (.72, .4, .2), steel, bevel=.04)
+    r.bind(H, (0, 0, .08), (.72, .4, .2), steel, bevel=.04)
     r.box(H, (.3, 0, .1), (.2, .38, .12), '#9db2ca', (0, 38, 0))
     wheels = []
     for s in S:
@@ -505,20 +505,20 @@ def swan_tank():
             wheels.append(w)
         for i in range(9):
             t = r.bone(f'link{s}{i}', H, (0, s * .27, .135))
-            r.box(t, O, (.045, .16, .03), '#2f394c', outline=False, bevel=0)
+            r.bind(t, O, (.045, .16, .03), '#2f394c', outline=False, bevel=0)
         wing = r.bone(f'wing{s}', H, (.16, s * .23, .2))
         for i in range(5):
-            r.plate(wing, [(.1, -.01), (.05, .1), (-.12, .11), (-.42 + .05 * i, .04), (-.44 + .05 * i, -.02), (-.1, -.05)], .032, (WHITE, '#dfe9f7')[i % 2],
+            r.shroud(wing, [(.1, -.01), (.05, .1), (-.12, .11), (-.42 + .05 * i, .04), (-.44 + .05 * i, -.02), (-.1, -.05)], .032, (WHITE, '#dfe9f7')[i % 2],
                     (.0 - .015 * i, s * .024 * (5 - i), -.06 + .03 * i), (90, 0, 0))
         for x in (-.28, -.1, .08, .26):
             r.ball(H, (x, s * .2, .19), .02, GOLD, outline=False)
-    r.lathe(H, [(.2, .18), (.21, .24), (.17, .28)], dark, (-.04, 0, 0))
+    r.fluted(H, [(.2, .18), (.21, .24), (.17, .28)], dark, (-.04, 0, 0))
     necks = []
     for i, (x, y, yaw, L) in enumerate(((.02, 0, 0, 1.55), (-.14, -.13, -30, 1.25), (-.14, .13, 30, 1.25))):
         b = r.bone(f'neck{i}', B, (x, y, .24), (0, 0, yaw))
         r.path(b, [O, (-.1 * L, 0, .12 * L), (-.07 * L, 0, .27 * L), (.06 * L, 0, .38 * L), (.07 * L, 0, .5 * L)], .062, .048, WHITE)
         h = r.bone(f'swan{i}', b, (.11 * L, 0, .53 * L))
-        r.ball(h, (.02, 0, 0), (.115, .088, .088), WHITE)
+        r.plume(h, (.02, 0, 0), (.115, .088, .088), WHITE)
         r.cone(h, (.09, 0, -.01), (.28, 0, -.045), .068, .034, ORANGE)
         r.ball(h, (.115, 0, .035), .036, INK, outline=False)
         r.ball(h, (.25, 0, -.045), .024, INK, outline=False)
@@ -555,29 +555,29 @@ def swan_tank():
             r.pose(b, (0, 13 * sin(p, i / 3) * calm + 42 * hit - 24 * back, 14 * cos(p, i / 3) * calm))
             r.pose(h, (0, -9 * sin(p, i / 3) * calm - 22 * hit + 14 * back, 0))
             r.pose(f, scale=max(.01, 1.7 * hit - .3))
-    return r, pose
+    return r, r.animate(pose, 1.46, 12)
 
 
 @enemy
 def former_contractor():
     r = model(.16, .27, .25)
     coat, dark, skin = '#8fdcbf', '#4f9c88', '#d6ffe9'
-    r.lathe(B, [(.05, -.08), (.13, .06), (.2, .2), (.22, .34), (.17, .52), (.2, .64), (.09, .73)], coat)
+    r.pleats(B, [(.05, -.08), (.13, .06), (.2, .2), (.22, .34), (.17, .52), (.2, .64), (.09, .73)], coat)
     tails = []
     for i in range(7):
         a = i / 7
         b = r.bone(f'rag{i}', B, (.17 * cos(a), .17 * sin(a), .24))
-        r.plate(b, [(-.085, .05), (.085, .05), (.07, -.16), (.02, -.26 - .05 * (i % 2)), (-.05, -.17)], .03, (coat, dark)[i % 2], rot=(94, 0, 90 + 360 * a))
+        r.shroud(b, [(-.085, .05), (.085, .05), (.07, -.16), (.02, -.26 - .05 * (i % 2)), (-.05, -.17)], .03, (coat, dark)[i % 2], rot=(94, 0, 90 + 360 * a))
         tails.append((b, a))
     r.limb(B, (.17, 0, .66), (.2, 0, .3), .012, .012, dark, outline=False)
     for s in S:
-        r.plate(B, [(0, 0), (.08, .02), (.05, -.17)][::s], .03, dark, (.13, s * .05, .68), (90, 0, 90 if s > 0 else -90))
+        r.shroud(B, [(0, 0), (.08, .02), (.05, -.17)][::s], .03, dark, (.13, s * .05, .68), (90, 0, 90 if s > 0 else -90))
     page = r.bone('page', B, (.215, .02, .47))
     r.box(page, (.0, 0, 0), (.02, .24, .25), WHITE)
     r.box(page, (.006, 0, .1), (.022, .24, .055), RED, outline=False)
     fifteen(r, page, (.018, 0, -.025), .13, INK, .11)
     h = r.bone('head', B, (.04, 0, .82))
-    r.ball(h, O, (.135, .13, .15), skin)
+    r.rag(h, O, (.135, .13, .15), skin)
     r.ball(h, (.13, 0, -.02), (.05, .03, .04), skin, outline=False)
     for s in S:
         r.ball(h, (.115, s * .057, .025), (.034, .048, .042), WHITE, outline=False)
@@ -585,8 +585,8 @@ def former_contractor():
         r.ball(h, (.12, s * .057, .048), (.034, .048, .024), '#a8e6cc', outline=False)
         r.path(h, [(.115, s * .02, -.02), (.12, s * .06, -.035), (.1, s * .095, -.015)], .01, .01, dark, outline=False)
         r.limb(h, (.12, 0, -.065), (.09, s * .08, -.08), .024, .012, '#5d7a78', outline=False)
-    r.ball(h, (-.02, 0, .11), (.155, .155, .12), GOLD)
-    r.lathe(h, [(.175, .1), (.175, .12), (.15, .13)], GOLD, (.02, 0, 0), (0, -10, 0))
+    r.crag(h, (-.02, 0, .11), (.155, .155, .12), GOLD)
+    r.fluted(h, [(.175, .1), (.175, .12), (.15, .13)], GOLD, (.02, 0, 0), (0, -10, 0))
     r.box(h, (-.02, 0, .22), (.25, .05, .04), '#ffe48a')
     a, l = r.bone('wrench', B, (.0, -.2, .6)), r.bone('contract', B, (.02, .2, .6))
     r.limb(a, O, (.12, -.06, -.17), .062, .055, coat)
@@ -609,7 +609,7 @@ def former_contractor():
         r.pose(h, (5 * sin(p), -16 + 4 * sin(2 * p), 9 * cos(p)), (.02, 0, .02), 1.14)
         r.pose(a, (0, 10 * sin(p) + (-45 + 80 * k if attack else 0), 0))
         r.pose(l, (0, -8 * sin(p), 0))
-    return r, pose
+    return r, r.animate(pose, 1.09, -12)
 
 
 @enemy
@@ -621,8 +621,8 @@ def stair_centipede():
     for i in range(n):
         b = r.bone(f'step{i}', B, (.36 - .15 * i, 0, 0))
         top = .1 + .062 * i
-        r.box(b, (0, 0, top / 2 - .05), (.15, .48, top + .1), stone, bevel=.012)
-        r.box(b, (.01, 0, top), (.17, .53, .045), light, bevel=.012)
+        r.bind(b, (0, 0, top / 2 - .05), (.15, .48, top + .1), stone, bevel=.012)
+        r.boards(b, (.01, 0, top), (.17, .53, .045), light, bevel=.012)
         r.box(b, (.01, 0, top + .027), (.175, .3, .02), RED, outline=False, bevel=0)
         r.box(b, (.082, 0, top - .05), (.025, .3, .13), RED, outline=False, bevel=0)
         for s in S:
@@ -633,7 +633,7 @@ def stair_centipede():
                 legs.append((f, i, s, q))
         segs.append(b)
     h = r.bone('head', segs[0], (.1, 0, .0))
-    r.box(h, (.04, 0, .06), (.12, .46, .3), stone, bevel=.03)
+    r.bind(h, (.04, 0, .06), (.12, .46, .3), stone, bevel=.03)
     r.box(h, (.04, 0, .22), (.16, .5, .05), light, bevel=.012)
     r.box(h, (.045, 0, .25), (.16, .24, .02), RED, outline=False, bevel=0)
     eyes(r, h, .1, .125, .12, .07, '#ffe9a8')
@@ -642,7 +642,7 @@ def stair_centipede():
         r.box(h, (.112, .052 * (i - 2), .01), (.02, .04, .04), WHITE, outline=False, bevel=0)
     feelers = pair(r, 'banister', .05, .2, .24, h)
     for s, f in zip(S, feelers):
-        r.lathe(f, [(.035, 0), (.05, .03), (.028, .07), (.045, .12), (.03, .16)], '#c98a4a')
+        r.fluted(f, [(.035, 0), (.05, .03), (.028, .07), (.045, .12), (.03, .16)], '#c98a4a')
         r.ball(f, (0, 0, .2), .05, GOLD)
         r.path(f, [(0, 0, .19), (.12, s * .04, .31), (.24, s * .1, .27), (.3, s * .13, .17)], .026, .018, '#c98a4a')
         r.ball(f, (.3, s * .13, .16), .035, GOLD)
@@ -665,7 +665,7 @@ def stair_centipede():
         r.pose(h, (0, 5 * sin(2 * p) + 18 * k, 7 * sin(p)))
         for s, f in zip(S, feelers):
             r.pose(f, (s * 9 * sin(p), 9 * cos(2 * p), s * 9 * cos(p)))
-    return r, pose
+    return r, r.animate(pose, 1.35, 17)
 
 
 @enemy
@@ -677,12 +677,12 @@ def mirror_minotaur():
     for f in feet:
         r.lathe(f, [(.085, -.06), (.1, .0), (.07, .03)], edge, **k6)
         r.lathe(f, [(.06, .02), (.085, .16), (.12, .36)], body, **k6)
-    r.lathe(B, [(.16, -.08), (.19, .02), (.33, .28), (.3, .42), (.13, .5)], body, **k6)
+    r.fluted(B, [(.16, -.08), (.19, .02), (.33, .28), (.3, .42), (.13, .5)], body, **k6)
     for i, a in enumerate((-.06, .06)):
-        r.plate(B, [(-.1, -.09), (.1, -.09), (.12, .08), (-.08, .1)], .03, (lit, '#8fd6ff')[i], (.27, .115 * (-1 if a < 0 else 1), .28), (90, 0, 90 + a * 220))
+        r.shroud(B, [(-.1, -.09), (.1, -.09), (.12, .08), (-.08, .1)], .03, (lit, '#8fd6ff')[i], (.27, .115 * (-1 if a < 0 else 1), .28), (90, 0, 90 + a * 220))
     r.lathe(B, [(.2, -.03), (.205, .03)], edge, **k6)
     for s in S:
-        r.plate(B, [(-.1, -.1), (.08, -.13), (.1, .1)], .03, (lit, '#ff9ad8')[s > 0], (-.17, s * .19, .28), (90, 0, 145 * s))
+        r.shroud(B, [(-.1, -.1), (.08, -.13), (.1, .1)], .03, (lit, '#ff9ad8')[s > 0], (-.17, s * .19, .28), (90, 0, 145 * s))
         r.ball(B, (0, s * .33, .4), (.14, .13, .13), lit, smooth=False)
         r.cone(B, (0, s * .36, .47), (-.02, s * .45, .66), .06, .004, edge, seg=5, smooth=False)
     arms = pair(r, 'arm', .0, .36, .38)
@@ -691,7 +691,7 @@ def mirror_minotaur():
         r.cone(a, (.05, s * .09, -.2), (.16, s * .05, -.4), .085, .1, lit, seg=6, smooth=False)
         r.ball(a, (.18, s * .045, -.44), (.105, .095, .09), edge, smooth=False)
     h = r.bone('head', B, (.17, 0, .54))
-    r.lathe(h, [(.1, -.08), (.16, .0), (.13, .12), (.05, .16)], body, **k6)
+    r.fluted(h, [(.1, -.08), (.16, .0), (.13, .12), (.05, .16)], body, **k6)
     r.cone(h, (.05, 0, .02), (.27, 0, -.06), .13, .095, lit, seg=6, smooth=False)
     for s in S:
         r.ball(h, (.13, s * .1, .075), (.04, .04, .032), '#ff3fd0', glow=2, outline=False)
@@ -713,7 +713,7 @@ def mirror_minotaur():
         r.pose(ring, (16 * sin(p, -.15), 12 * cos(2 * p) - 26 * k, 0))
         for s, a in zip(S, arms):
             r.pose(a, (s * 8, 24 * s * sin(p) + 30 * abs(k), 0))
-    return r, pose
+    return r, r.animate(pose, 1.56, -11)
 
 
 @enemy
@@ -721,17 +721,17 @@ def drawer_crab():
     r = model(.23, .42, .42)
     shell, claw = '#ff7048', '#cfdcf0'
     step = scuttle(r, B, 3, .22, .5, .17, shell, .042)
-    r.ball(B, (.06, 0, .0), (.29, .3, .13), shell)
-    r.ball(B, (.14, 0, -.03), (.23, .24, .08), '#ffd0a8')
+    r.shell(B, (.06, 0, .0), (.29, .3, .13), shell)
+    r.casing(B, (.14, 0, -.03), (.23, .24, .08), '#ffd0a8')
     c = r.bone('cabinet', B, (-.06, 0, .1))
-    r.box(c, (0, 0, .3), (.4, .46, .62), '#8b99b5', bevel=.025)
+    r.bind(c, (0, 0, .3), (.4, .46, .62), '#8b99b5', bevel=.025)
     r.box(c, (0, 0, .62), (.43, .49, .04), '#b7c4dc')
     for s in S:
         r.box(c, (0, s * .235, .3), (.3, .012, .5), '#7383a1', outline=False, bevel=0)
     drawers = []
     for i in range(3):
         d = r.bone(f'drawer{i}', c, (.2, 0, .12 + .19 * i))
-        r.box(d, (-.12, 0, -.01), (.28, .37, .14), '#66748f', outline=False, bevel=0)
+        r.bind(d, (-.12, 0, -.01), (.28, .37, .14), '#66748f', outline=False, bevel=0)
         r.box(d, (.02, 0, 0), (.04, .42, .17), '#b7c4dc', bevel=.012)
         r.box(d, (.045, 0, -.035), (.03, .15, .03), GOLD)
         r.box(d, (.043, 0, .035), (.012, .13, .05), WHITE, outline=False, bevel=0)
@@ -741,8 +741,10 @@ def drawer_crab():
     stalks = pair(r, 'stalk', .25, .1, .07)
     for s, b in zip(S, stalks):
         r.limb(b, O, (.05, s * .03, .12), .028, .024, shell)
-        r.ball(b, (.06, s * .035, .16), .065, WHITE)
-        r.ball(b, (.108, s * .04, .17), .036, INK, outline=False)
+        r.ball(b, (.06, s * .035, .16), .071, shell)
+        r.ball(b, (.103, s*.047, .165), (.038, .054, .047), INK)
+        r.ball(b, (.137, s*.052, .164), (.009, .029, .016), '#ffad37', glow=1.6)
+        r.limb(b, (.126, s*.008,.181), (.114, s*.096,.213), .014, .022, shell)
     claws = pair(r, 'claw', .2, .25, .02)
     for s, b in zip(S, claws):
         r.limb(b, O, (.15, s * .11, .03), .05, .045, shell)
@@ -769,7 +771,7 @@ def drawer_crab():
         for i, b in enumerate(flying):
             q = (p + i / 3) % 1
             r.pose(b, (130 * q, 50 * sin(q), 180 * q), (.12 - .4 * q, .12 * sin(q) + .1 * (i - 1), .12 + .27 * sin(q / 2)), max(.02, min(1, 5 * q, 5 * (1 - q))))
-    return r, pose
+    return r, r.animate(pose, 1.2, -14)
 
 
 @enemy
@@ -777,23 +779,25 @@ def riddle_sphinx():
     r = model(.42, .44, .3)
     fur, trim = '#54477e', '#7f6db5'
     trot = quadruped(r, B, .22, .15, .42, .078, fur, GOLD)
-    r.ball(B, (-.05, 0, .02), (.36, .2, .19), fur)
-    r.ball(B, (.18, 0, .08), (.2, .21, .22), trim)
+    r.fur(B, (-.05, 0, .02), (.36, .2, .19), fur)
+    r.mane(B, (.18, 0, .08), (.2, .21, .22), trim)
     r.ring(B, (.2, 0, .16), .175, .034, GOLD, (0, 18, 0))
     wings = pair(r, 'wing', .02, .15, .16)
     for s, w in zip(S, wings):
         for i in range(5):
-            r.plate(w, [(.08, -.02), (.05, .1), (-.1, .13), (-.44 + .055 * i, .16 + .05 * i), (-.4 + .05 * i, .06 + .04 * i), (-.12, -.05)], .03, (GOLD, '#ffe08a')[i % 2],
+            r.fin(w, [(.08, -.02), (.05, .1), (-.1, .13), (-.44 + .055 * i, .16 + .05 * i), (-.4 + .05 * i, .06 + .04 * i), (-.12, -.05)], .03, (GOLD, '#ffe08a')[i % 2],
                     (.0, s * (.055 - .008 * i), .02 + .035 * i), (90 - s * 12, 0, 0))
     h = r.bone('head', B, (.26, 0, .32))
-    r.lathe(h, [(.17, -.22), (.21, -.12), (.2, .04), (.13, .17), (.02, .2)], NAVY, (-.05, 0, 0))
+    r.fluted(h, [(.17, -.22), (.21, -.12), (.2, .04), (.13, .17), (.02, .2)], NAVY, (-.05, 0, 0))
     for i in range(4):
         r.ring(h, (-.05, 0, -.17 + .085 * i), (.198, .216, .21, .185)[i], .02, GOLD, outline=False)
-    r.ball(h, (.09, 0, .0), (.12, .135, .165), '#e0a35a')
+    r.sweep(h, [(.109,0,z) for z in (-.159,-.128,-.066,.015,.077,.145,.164)],
+            [(.044,.046),(.084,.072),(.089,.107),(.098,.134),(.093,.137),(.064,.094),(.024,.068)],
+            '#e0a35a', across=(1,0,0), metal=.6, n=18)
     for s in S:
         r.path(h, [(.195, s * .025, .035), (.2, s * .06, .05), (.175, s * .1, .035)], .013, .013, INK, outline=False)
         r.limb(h, (.195, s * .025, .075), (.17, s * .11, .08), .012, .01, INK, outline=False)
-        r.ball(h, (.0, s * .17, -.1), (.07, .045, .14), NAVY)
+        r.rag(h, (.0, s * .17, -.1), (.07, .045, .14), NAVY)
         r.ring(h, (.0, s * .172, -.16), .07, .016, GOLD, outline=False)
     r.limb(h, (.205, 0, .05), (.225, 0, -.02), .015, .022, '#c98540', outline=False)
     r.path(h, [(.19, -.045, -.075), (.205, 0, -.085), (.19, .045, -.07)], .013, .013, '#8a3f2a', outline=False)
@@ -824,7 +828,7 @@ def riddle_sphinx():
         for i, b in enumerate(runes):
             a = (p + i) / 5
             r.pose(b, (0, 0, 360 * a), (.52 * cos(a) - .02, .46 * sin(a), .06 * sin(p, i * .4)))
-    return r, pose
+    return r, r.animate(pose, 1.08, -22)
 
 
 @enemy
@@ -832,7 +836,7 @@ def thunder_stag():
     r = model(.47, .38, .28)
     coat, deep, eel = '#3d6fe0', '#27459c', '#e4f03a'
     trot = quadruped(r, B, .22, .15, .47, .068, coat, '#7ff4ff')
-    r.ball(B, (-.04, 0, .03), (.36, .21, .21), coat)
+    r.fur(B, (-.04, 0, .03), (.36, .21, .21), coat)
     r.ball(B, (.17, 0, .08), (.2, .2, .24), coat)
     for i in range(6):
         r.cone(B, (.12 - .09 * i, .04 * (-1) ** i, .19), (.04 - .1 * i, .08 * (-1) ** i, .39 - .015 * i), .065, .004, deep)
@@ -841,8 +845,8 @@ def thunder_stag():
     for i in range(4):
         r.cone(n, (.08 - .03 * i, .05 * (-1) ** i, .02), (.2 - .05 * i, .12 * (-1) ** i, -.15), .07, .004, '#dbe8ff')
     h = r.bone('head', n, (.12, 0, .27))
-    r.ball(h, (.02, 0, .0), (.145, .12, .12), coat)
-    r.cone(h, (.05, 0, -.01), (.24, 0, -.07), .1, .066, '#dbe8ff')
+    r.mane(h, (.02, 0, .0), (.145, .12, .12), coat)
+    r.horn(h, (.05, 0, -.01), (.24, 0, -.07), .1, .066, '#dbe8ff')
     r.ball(h, (.26, 0, -.06), (.04, .055, .04), INK)
     eyes(r, h, .105, .09, .045, .05, '#fffbe0')
     for s in S:
@@ -877,7 +881,7 @@ def thunder_stag():
             on = sin(2 * p, i * .29) > .2 or k > .4
             r.pose(b, (0, 0, 40 * i), scale=(1 + .5 * max(0, k)) if on else .01)
         r.pose(t, (0, 0, 20 * sin(2 * p)))
-    return r, pose
+    return r, r.animate(pose, 1.34, 8)
 
 
 @enemy
@@ -888,37 +892,37 @@ def hungry_wardrobe():
     for x in S:
         for s in S:
             f = r.bone(f'foot{x}{s}', 'root', (.14 * x, .21 * s, .04))
-            r.ball(f, (0, 0, .05), (.075, .075, .085), GOLD)
+            r.paw(f, (0, 0, .05), (.075, .075, .085), GOLD)
             for q in (-1, 0, 1):
                 r.limb(f, (.04, .035 * q, .0), (.12, .055 * q, -.02), .03, .018, GOLD)
             feet.append((f, x * s))
-    r.box(B, (-.03, 0, .42), (.36, .64, .84), oak, bevel=.02)
-    r.box(B, (.155, 0, .42), (.02, .54, .74), '#2a1226', outline=False, bevel=0)
+    r.bind(B, (-.03, 0, .42), (.36, .64, .84), oak, bevel=.02)
+    r.boards(B, (.155, 0, .42), (.02, .54, .74), '#2a1226', outline=False, bevel=0)
     r.box(B, (0, 0, .0), (.42, .7, .07), dark)
     r.box(B, (0, 0, .85), (.43, .72, .07), dark)
-    r.plate(B, [(-.33, 0), (.33, 0), (.24, .1), (.1, .13), (0, .23), (-.1, .13), (-.24, .1)], .1, oak, (.1, 0, .88), (90, 0, 90))
+    r.shroud(B, [(-.33, 0), (.33, 0), (.24, .1), (.1, .13), (0, .23), (-.1, .13), (-.24, .1)], .1, oak, (.1, 0, .88), (90, 0, 90))
     r.ball(B, (.17, 0, .97), (.03, .05, .05), GOLD, outline=False)
     eyes(r, B, .17, .17, .93, .072, FLAME)
     for s in S:
         r.limb(B, (.19, s * .09, .99), (.17, s * .26, 1.04), .024, .02, dark)
     tongue = r.bone('scarf', B, (.17, 0, .16))
-    r.path(tongue, [(-.02, 0, 0), (.13, .02, .02), (.2, .0, -.1), (.28, -.04, -.17)], .07, .055, RED)
+    r.tendril(tongue, [(-.02, 0, 0), (.13, .02, .02), (.2, .0, -.1), (.28, -.04, -.17)], .07, .055, RED)
     for i in range(3):
         r.ring(tongue, (.05 + .06 * i, .01, .01 - .03 * i), .066, .016, WHITE, (0, 90 + 14 * i, 0), outline=False)
     for i, (y, c) in enumerate(((-.17, '#8a5fc0'), (0, '#e8dcc0'), (.17, '#3f9a8a'))):
-        r.ball(B, (.15, y, .48), (.07, .085, .23), c, outline=False)
+        r.crag(B, (.15, y, .48), (.07, .085, .23), c, outline=False)
         r.ball(B, (.17, y, .69), (.055, .07, .04), WHITE, outline=False)
     doors = []
     for s in S:
         d = r.bone(f'door{s}', B, (.16, s * .31, .42))
-        r.box(d, (.02, -s * .15, 0), (.045, .3, .76), oak, bevel=.012)
+        r.bind(d, (.02, -s * .15, 0), (.045, .3, .76), oak, bevel=.012)
         for z in (-.19, .19):
             r.box(d, (.048, -s * .15, z), (.02, .19, .27), '#d99a5c', bevel=.01)
         r.ball(d, (.07, -s * .265, .0), .034, GOLD)
         # Hangers for teeth.
         for i in range(5):
             z = -.3 + .15 * i
-            r.plate(d, [(0, -.055), (-s * .13, 0), (0, .055)][::s], .022, WHITE, (-.005, -s * .3, z), (90, 0, 90), outline=True)
+            r.shroud(d, [(0, -.055), (-s * .13, 0), (0, .055)][::s], .022, WHITE, (-.005, -s * .3, z), (90, 0, 90), outline=True)
         doors.append(d)
     arms = pair(r, 'sleeve', .16, .13, .55)
     for s, a, c in zip(S, arms, ('#8a5fc0', '#3f9a8a')):
@@ -940,16 +944,16 @@ def hungry_wardrobe():
         r.pose(tongue, (0, 8 * sin(2 * p), 20 * sin(p)), scale=1 - .3 * max(0, k))
         for s, a in zip(S, arms):
             r.pose(a, (0, 15 * sin(p, .25 * s) - 24 * max(0, -k), s * (10 * cos(p) + 14 * max(0, -k) - 30 * max(0, k))), (-.05 * max(0, k), 0, 0))
-    return r, pose
+    return r, r.animate(pose, 1.45, -15)
 
 
 @enemy
 def lantern_brain():
     r = model(.62, .22, .22)
     iron, h6 = '#5d5478', dict(n=6, smooth=False)
-    r.lathe(B, [(.06, -.38), (.1, -.33), (.24, -.29), (.27, -.25), (.27, -.21)], iron, **h6)
+    r.fluted(B, [(.06, -.38), (.1, -.33), (.24, -.29), (.27, -.25), (.27, -.21)], iron, **h6)
     r.ball(B, (0, 0, -.4), .05, GOLD)
-    r.lathe(B, [(.3, .25), (.3, .28), (.17, .35), (.08, .41), (.05, .5)], iron, **h6)
+    r.fluted(B, [(.3, .25), (.3, .28), (.17, .35), (.08, .41), (.05, .5)], iron, **h6)
     r.ring(B, (0, 0, -.22), .27, .024, GOLD, n=6)
     r.ring(B, (0, 0, .26), .3, .026, GOLD, n=6)
     for i in range(6):
@@ -989,7 +993,7 @@ def lantern_brain():
             r.pose(b, (0, 0, 0), scale=1 if sin(3 * p, i * .37) > 0 else .01)
         for i, b in enumerate(chain):
             r.pose(b, (0, 12 * sin(p, -.12 * i) - 6, 20 * cos(p, -.12 * i)))
-    return r, pose
+    return r, r.animate(pose, .88, 3)
 
 
 @enemy
@@ -1000,7 +1004,7 @@ def iron_tax():
     for f in feet:
         r.cone(f, (0, 0, -.02), (0, 0, .16), .09, .1, iron)
         r.box(f, (.05, 0, -.02), (.27, .19, .09), '#4a4166', bevel=.03)
-    r.box(B, (-.03, 0, .27), (.46, .62, .56), iron, bevel=.045)
+    r.bind(B, (-.03, 0, .27), (.46, .62, .56), iron, bevel=.045)
     for s in S:
         for z in (.03, .51):
             for x in S:
@@ -1013,10 +1017,10 @@ def iron_tax():
         for y in range(3):
             r.box(B, (.215, .15 * (y - 1), .13 + .13 * z), (.06, .125, .085), GOLD, bevel=.018)
     d = r.bone('door', B, (.22, .28, .27))
-    r.box(d, (.03, -.27, 0), (.08, .54, .5), lit, bevel=.035)
+    r.bind(d, (.03, -.27, 0), (.08, .54, .5), lit, bevel=.035)
     r.box(d, (.05, -.27, 0), (.07, .46, .42), '#93a2c8', bevel=.03)
     dial = r.bone('dial', d, (.1, -.27, -.05))
-    r.lathe(dial, [(.13, -.02), (.13, .015), (.1, .03)], '#e9eefb', rot=(0, 90, 0))
+    r.fluted(dial, [(.13, -.02), (.13, .015), (.1, .03)], '#e9eefb', rot=(0, 90, 0))
     r.ring(dial, (.02, 0, 0), .125, .022, GOLD, (0, 90, 0))
     for i in range(3):
         a = i / 6
@@ -1028,7 +1032,7 @@ def iron_tax():
         r.limb(d, (.11, -.27 + s * .04, .17), (.1, -.27 + s * .2, .225), .024, .02, INK, outline=False)
         r.ball(d, (.0, -.0, .16 * s), (.05, .04, .06), GOLD)
     hat = r.bone('hat', B, (-.03, 0, .56))
-    r.lathe(hat, [(.27, 0), (.27, .03), (.17, .04), (.18, .3), (.185, .32)], '#54497a')
+    r.fluted(hat, [(.27, 0), (.27, .03), (.17, .04), (.18, .3), (.185, .32)], '#54497a')
     r.lathe(hat, [(.18, .045), (.184, .14)], RED)
     r.lathe(hat, [(.182, .14), (.185, .16)], GOLD)
     r.box(hat, (.17, .05, .16), (.02, .1, .14), PAPER, (0, 0, 14))
@@ -1063,7 +1067,7 @@ def iron_tax():
         for i, b in enumerate(coin):
             q = (p + i / 2) % 1
             r.pose(b, (0, 0, 360 * q), (.12 * q, 0, .16 * sin(q * .5 + 0) - .42 * q * q), max(.01, min(1, 6 * q, 6 * (1 - q))))
-    return r, pose
+    return r, r.animate(pose, 1.47, -13)
 
 
 @enemy
@@ -1080,9 +1084,9 @@ def worm_crown():
                    (L * .2 * cos(t) + .06 * cos(a), L * .2 * sin(t) + .06 * sin(a), .04), (L * .5 * cos(t) + .05 * cos(a), L * .5 * sin(t) + .05 * sin(a), -.02)]
             r.path(b, pts, .062, .048, pk[(i + ring) % 3])
             worms.append((b, a, ring))
-    r.lathe(B, [(.26, .02), (.24, .2), (.16, .4), (.11, .6)], '#c9486a')
+    r.fluted(B, [(.26, .02), (.24, .2), (.16, .4), (.11, .6)], '#c9486a')
     cape = r.bone('cape', B, (-.08, 0, .62))
-    r.plate(cape, [(-.18, .0), (.18, .0), (.3, -.3), (.36, -.6), (-.36, -.6), (-.3, -.3)], .05, '#c0203f', (-.09, 0, 0), (107, 0, 90))
+    r.shroud(cape, [(-.18, .0), (.18, .0), (.3, -.3), (.36, -.6), (-.36, -.6), (-.3, -.3)], .05, '#c0203f', (-.09, 0, 0), (107, 0, 90))
     r.plate(cape, [(-.33, -.5), (.33, -.5), (.38, -.63), (-.38, -.63)], .075, WHITE, (-.09, 0, 0), (107, 0, 90))
     for i in range(6):
         r.ball(cape, (-.285, .11 * (i - 2.5), -.545), (.02, .018, .035), INK, outline=False)
@@ -1090,17 +1094,17 @@ def worm_crown():
     for i in range(7):
         r.ball(B, (.2 * cos(i / 7 + .07), .2 * sin(i / 7 + .07), .625), (.02, .02, .025), INK, outline=False)
     h = r.bone('head', B, (.0, 0, .74))
-    r.ball(h, O, (.15, .16, .13), pk[1])
+    r.scales(h, O, (.15, .16, .13), pk[1])
     for s in S:
         r.path(h, [(.1, s * .02, -.06), (.15, s * .08, -.03), (.13, s * .14, .03), (.08, s * .16, .0)], .038, .03, pk[2], outline=False)
         r.ball(h, (.14, s * .07, .035), .05, WHITE, outline=False)
         r.ball(h, (.18, s * .075, .04), .026, INK, outline=False)
     crown = r.bone('crown', h, (0, 0, .1), (0, 6, 0))
-    r.lathe(crown, [(.24, 0), (.26, .02), (.26, .1), (.25, .12)], GOLD)
+    r.fluted(crown, [(.24, 0), (.26, .02), (.26, .1), (.25, .12)], GOLD)
     for i in range(8):
         a = i / 8
         c, s = cos(a), sin(a)
-        r.cone(crown, (.25 * c, .25 * s, .09), (.31 * c, .31 * s, .34), .085, .012, GOLD, seg=8)
+        r.horn(crown, (.25 * c, .25 * s, .09), (.31 * c, .31 * s, .34), .085, .012, GOLD, seg=8)
         r.ball(crown, (.312 * c, .312 * s, .35), .042, (RED, '#4fd0ff')[i % 2])
         r.ball(crown, (.262 * cos(a, 1 / 16), .262 * sin(a, 1 / 16), .06), .036, ('#4fe08a', '#ff5fa8')[i % 2], glow=.9, outline=False)
     r.ball(crown, (0, 0, .06), (.22, .22, .1), '#a01c4a')
@@ -1122,7 +1126,7 @@ def worm_crown():
         r.pose(h, (-7 * sin(p), 6 * cos(2 * p) - 6 * k, 8 * cos(p)))
         r.pose(crown, (7 * sin(p, -.15), 5 * cos(2 * p, -.1), 0))
         r.pose(fist, (0, 10 * sin(2 * p) - 58 * max(0, -k) + 12 * max(0, k), 16 * sin(p) - 24 * max(0, -k)), scale=1 + .45 * max(0, k))
-    return r, pose
+    return r, r.animate(pose, 1.1, -4)
 
 
 @enemy
@@ -1131,7 +1135,7 @@ def orchid_elephant():
     grow(r)
     hide, dark = '#93a0b8', '#6b7894'
     trot = quadruped(r, B, .22, .18, .44, .105, hide, '#d9deea')
-    r.ball(B, (-.08, 0, .06), (.38, .3, .29), hide)
+    r.casing(B, (-.08, 0, .06), (.38, .3, .29), hide)
     r.ball(B, (.14, 0, .1), (.22, .25, .24), hide)
     for pts in ([(.2, -.24, .1), (.05, -.31, .2), (-.12, -.3, .12), (-.28, -.24, .22)], [(.2, .24, .1), (.05, .31, .2), (-.12, .3, .12), (-.28, .24, .22)], [(-.1, -.2, .27), (-.14, 0, .36), (-.1, .2, .27)]):
         r.path(B, pts, .024, .018, LEAF)
@@ -1144,7 +1148,7 @@ def orchid_elephant():
     petals = []
     for a, L, w, c in ((0, .42, .13, '#fff0f8'), (120, .4, .13, '#fff0f8'), (-120, .4, .13, '#fff0f8'), (66, .44, .21, '#ff9ccf'), (-66, .44, .21, '#ff9ccf')):
         b = r.bone(f'petal{a}', h, (.02 if w < .2 else .05, 0, 0), (a, 0, 0))
-        r.plate(b, [(-.04, .02), (-w * .8, L * .35), (-w, L * .62), (-w * .55, L * .9), (0, L), (w * .55, L * .9), (w, L * .62), (w * .8, L * .35), (.04, .02)], .04, c, rot=(98, 0, 90), bevel=.012)
+        r.fin(b, [(-.04, .02), (-w * .8, L * .35), (-w, L * .62), (-w * .55, L * .9), (0, L), (w * .55, L * .9), (w, L * .62), (w * .8, L * .35), (.04, .02)], .04, c, rot=(98, 0, 90), bevel=.012)
         for q in (-1, 0, 1):
             r.limb(b, (.03, .015 * q, .07), (.0 - .12 * L, q * w * .55, L * .72), .014, .007, '#e0408f', outline=False)
         petals.append((b, a))
@@ -1160,7 +1164,7 @@ def orchid_elephant():
         r.ball(lip, (.07 + .022 * i, 0, .045 - .062 * i), .018, FLAME, outline=False)
     t = r.bone('tail', B, (-.44, 0, .12))
     r.path(t, [O, (-.06, 0, -.1), (-.04, 0, -.2)], .022, .014, dark)
-    r.plate(t, [(0, 0), (.05, -.05), (0, -.14), (-.05, -.05)], .03, GREEN, (-.04, 0, -.18), (90, 0, 60))
+    r.fin(t, [(0, 0), (.05, -.05), (0, -.14), (-.05, -.05)], .03, GREEN, (-.04, 0, -.18), (90, 0, 60))
 
     def pose(p, attack):
         r.pose('size', scale=1.14)
@@ -1174,14 +1178,14 @@ def orchid_elephant():
         r.pose(lip, (0, 12 * sin(p) - 38 * max(0, -k) + 6 * max(0, k), 14 * cos(p)))
         r.pose(l2, (0, 16 * sin(p, -.15) - 34 * max(0, -k), 0))
         r.pose(t, (20 * sin(p), 0, 0))
-    return r, pose
+    return r, r.animate(pose, 1.48, 8)
 
 
 @enemy
 def rhinomoth():
     r = model(.7, .36, .28)
     hide, dark, dust = '#8c94a8', '#667085', '#b06be8'
-    r.ball(B, (-.06, 0, 0), (.34, .22, .21), hide)
+    r.fur(B, (-.06, 0, 0), (.34, .22, .21), hide)
     r.ball(B, (.12, 0, .03), (.19, .2, .19), hide)
     for x in (-.24, -.06):
         r.ring(B, (x, 0, 0), .205 + .08 * x, .022, dark, (0, 90, 0), outline=False)
@@ -1189,9 +1193,9 @@ def rhinomoth():
         a = i / 12
         r.ball(B, (.24, .16 * cos(a), .16 * sin(a) + .02), (.07, .07, .07), ('#fff1d6', '#ffd9a8')[i % 2])
     h = r.bone('head', B, (.3, 0, .0), (0, 12, 0))
-    r.ball(h, (.06, 0, 0), (.17, .13, .13), hide)
-    r.ball(h, (.2, 0, -.03), (.13, .105, .1), hide)
-    r.path(h, [(.27, 0, .04), (.33, 0, .14), (.34, 0, .29)], .062, .008, WHITE)
+    r.shell(h, (.06, 0, 0), (.17, .13, .13), hide)
+    r.muzzle(h, (.2, 0, -.03), (.13, .105, .1), hide)
+    r.tendril(h, [(.27, 0, .04), (.33, 0, .14), (.34, 0, .29)], .062, .008, WHITE)
     r.cone(h, (.16, 0, .09), (.17, 0, .19), .036, .004, WHITE)
     eyes(r, h, .13, .1, .06, .042)
     for s in S:
@@ -1205,9 +1209,9 @@ def rhinomoth():
             r.limb(a, (c[0] - .05, c[1] + s * .0, c[2] + .045), (c[0] + .05, c[1], c[2] - .03), .012, .01, '#ffe9c0', outline=False)
     fore, hind = pair(r, 'fore', .08, .12, .14), pair(r, 'hind', -.12, .12, .12)
     for s, w, v in zip(S, fore, hind):
-        r.plate(w, [(.08, 0), (.24, s * .3), (.22, s * .52), (.08, s * .66), (-.06, s * .58), (-.14, s * .3), (-.1, 0)][::s], .03, dust)
+        r.fin(w, [(.08, 0), (.24, s * .3), (.22, s * .52), (.08, s * .66), (-.06, s * .58), (-.14, s * .3), (-.1, 0)][::s], .03, dust)
         r.plate(w, [(.2, s * .42), (.19, s * .52), (.07, s * .62), (-.03, s * .56), (.06, s * .5)][::s], .036, '#e6c4ff', outline=False)
-        r.plate(v, [(.06, 0), (.07, s * .3), (-.07, s * .47), (-.25, s * .44), (-.3, s * .25), (-.14, 0)][::s], .03, '#8648bf')
+        r.fin(v, [(.06, 0), (.07, s * .3), (-.07, s * .47), (-.25, s * .44), (-.3, s * .25), (-.14, 0)][::s], .03, '#8648bf')
         for b, x, y, q in ((w, .06, .34, .09), (v, -.13, .28, .075)):
             for z, f, c in ((.018, 1, '#2a1a44'), (.026, .74, FLAME), (.034, .4, INK)):
                 r.ball(b, (x, s * y, z), (q * f, q * f, .008), c, outline=False)
@@ -1234,7 +1238,7 @@ def rhinomoth():
         for b, s in legs:
             r.pose(b, (0, 13 + 12 * sin(p, .12 * s), 0))
         r.pose(t, (0, 14 * sin(p), 12 * cos(p)))
-    return r, pose
+    return r, r.animate(pose, 1.32, 9)
 
 
 @enemy
@@ -1244,10 +1248,10 @@ def calendar_cyclops():
     feet = pair(r, 'foot', 0, .16, .06, 'root')
     for f in feet:
         r.limb(f, (0, 0, .0), (0, 0, .24), .09, .1, skin)
-        r.ball(f, (.06, 0, -.01), (.17, .11, .06), skin)
+        r.paw(f, (.06, 0, -.01), (.17, .11, .06), skin)
         for q in range(3):
             r.ball(f, (.2, .06 * (q - 1), -.015), .034, '#dfe6f4', outline=False)
-    r.ball(B, (0, 0, .2), (.29, .33, .3), skin)
+    r.casing(B, (0, 0, .2), (.29, .33, .3), skin)
     r.ball(B, (-.01, 0, .4), (.24, .35, .19), skin)
     pages = []
     for row, (z, R1, n) in enumerate(((.05, .335, 11), (.2, .355, 11), (.35, .33, 10))):
@@ -1256,7 +1260,7 @@ def calendar_cyclops():
             if row == 2 and cos(a) > .8:
                 continue
             b = r.bone(f'day{row}_{i}', B, (R1 * .87 * cos(a), R1 * sin(a), z + .06))
-            r.plate(b, [(-.085, 0), (.085, 0), (.085, -.17), (.02, -.185), (-.05, -.165), (-.085, -.18)], .018, (WHITE, PAPER)[(i + row) % 2], rot=(97, 0, 90 + 360 * a))
+            r.shroud(b, [(-.085, 0), (.085, 0), (.085, -.17), (.02, -.185), (-.05, -.165), (-.085, -.18)], .018, (WHITE, PAPER)[(i + row) % 2], rot=(97, 0, 90 + 360 * a))
             r.plate(b, [(-.085, 0), (.085, 0), (.085, -.045), (-.085, -.045)], .024, RED if (i + row) % 3 else '#3f6fd0', rot=(97, 0, 90 + 360 * a), outline=False)
             pages.append((b, a, row))
     h = r.bone('head', B, (.09, 0, .62))
@@ -1268,7 +1272,7 @@ def calendar_cyclops():
         r.ball(h, (-.02, s * .22, .03), (.05, .035, .06), skin)
         r.cone(h, (-.04, s * .12, .2), (-.06, s * .19, .34), .05, .006, '#dfe6f4')
     e = r.bone('eye', h, (.2, 0, .1), (0, -14, 0))
-    r.box(e, (0, 0, 0), (.03, .3, .29), WHITE, bevel=.01)
+    r.bind(e, (0, 0, 0), (.03, .3, .29), WHITE, bevel=.01)
     r.box(e, (.006, 0, .125), (.034, .3, .06), RED, outline=False, bevel=0)
     for s in S:
         r.ring(e, (.01, s * .08, .16), .026, .01, INK, (90, 0, 0), n=10, outline=False)
@@ -1282,7 +1286,7 @@ def calendar_cyclops():
         r.limb(b, (.06, s * .06, -.22), (.2, s * .02, -.28), .085, .085, skin)
         r.ball(b, (.24, s * .01, -.29), .105, skin)
     r.limb(a, (.24, -.01, -.42), (.24, -.01, .06), .036, .04, '#a8703f')
-    r.lathe(a, [(.17, .05), (.17, .1)], BRASS, (.24, -.01, 0))
+    r.fluted(a, [(.17, .05), (.17, .1)], BRASS, (.24, -.01, 0))
     r.lathe(a, [(.17, .5), (.17, .55)], BRASS, (.24, -.01, 0))
     r.lathe(a, [(.13, .1), (.15, .17), (.05, .3), (.15, .43), (.13, .5)], '#ffce6b', (.24, -.01, 0))
     r.lathe(a, [(.055, .28), (.06, .3), (.055, .32)], RED, (.24, -.01, 0))
@@ -1290,7 +1294,7 @@ def calendar_cyclops():
         r.limb(a, (.24 + .15 * cos(i / 3), -.01 + .15 * sin(i / 3), .08), (.24 + .15 * cos(i / 3), -.01 + .15 * sin(i / 3), .52), .018, .018, BRASS)
     torn = [r.bone(f'torn{i}', B, (-.15, .16 * (i - 1), .6)) for i in range(3)]
     for b in torn:
-        r.plate(b, [(-.07, -.07), (.07, -.07), (.07, .07), (-.07, .06)], .015, WHITE)
+        r.shroud(b, [(-.07, -.07), (.07, -.07), (.07, .07), (-.07, .06)], .015, WHITE)
         r.box(b, (0, .05, .008), (.13, .03, .008), RED, outline=False, bevel=0)
 
     def pose(p, attack):
@@ -1306,22 +1310,22 @@ def calendar_cyclops():
         for i, b in enumerate(torn):
             q = (p + i / 3) % 1
             r.pose(b, (150 * q, 40 * sin(q), 210 * q), (-.36 * q, .08 * sin(q), .24 * sin(q / 2)), max(.02, min(1, 5 * q, 5 * (1 - q))))
-    return r, pose
+    return r, r.animate(pose, 1.53, -13)
 
 
 def stamp_kangaroo():
     r = model(0, .27, .25)
-    r.box(B, (0, 0, .05), (.42, .5, .1), RED, bevel=.015)
+    r.bind(B, (0, 0, .05), (.42, .5, .1), RED, bevel=.015)
     r.box(B, (0, 0, .15), (.46, .54, .1), '#c98a4e', bevel=.02)
-    r.lathe(B, [(.07, 0), (.045, .06), (.045, .12), (.075, .17), (.03, .2)], '#8a4a24', (0, 0, .19))
+    r.fluted(B, [(.07, 0), (.045, .06), (.045, .12), (.075, .17), (.03, .2)], '#8a4a24', (0, 0, .19))
     roo = r.bone('roo', B, (0, 0, .4))
-    r.ball(roo, (-.03, 0, .13), (.17, .165, .23), ORANGE)
+    r.fur(roo, (-.03, 0, .13), (.17, .165, .23), ORANGE)
     r.ball(roo, (.07, 0, .1), (.11, .13, .17), CREAM)
     r.box(roo, (.17, 0, .13), (.02, .17, .16), WHITE, (0, 12, 8))
     r.box(roo, (.185, .02, .12), (.02, .15, .14), PAPER, (0, 12, -8))
     r.ball(roo, (.14, 0, .04), (.09, .13, .08), '#d9601a')
     head = r.bone('head', roo, (.03, 0, .37))
-    r.ball(head, (.02, 0, .05), (.13, .11, .11), ORANGE)
+    r.mane(head, (.02, 0, .05), (.13, .11, .11), ORANGE)
     r.cone(head, (.08, 0, .03), (.24, 0, -.01), .085, .055, CREAM)
     r.ball(head, (.25, 0, .01), .04, INK)
     eyes(r, head, .1, .08, .09, .048, WHITE)
@@ -1348,19 +1352,19 @@ def stamp_kangaroo():
         for s, e in zip(S, ears):
             r.pose(e, (-s*(9+12*sin(p, -.15)), -14*sin(p, -.2), 0))
         r.pose(tail, (0, 20*sin(p, -.15), 0))
-    return r, pose
+    return r, r.animate(pose, 1.08, 7)
 
 
 def key_scorpion():
     r = model(.2, .42, .34)
     step = scuttle(r, B, 3, .19, .33, .17, '#7a43b0', .036)
-    r.ball(B, (.02, 0, .04), (.27, .19, .12), VIOLET)
+    r.shell(B, (.02, 0, .04), (.27, .19, .12), VIOLET)
     for i in range(3):
         r.ball(B, (-.12+.12*i, 0, .1), (.055, .17-.02*abs(i-1), .08), '#7a43b0')
     eyes(r, B, .25, .075, .12, .06, FLAME, INK)
     mouth(r, B, (.285, 0, .025), .05, .022)
     tail = r.bone('tail', B, (-.22, 0, .08))
-    r.path(tail, [O, (-.17, 0, .12), (-.2, 0, .3), (-.1, 0, .45)], .09, .06, VIOLET)
+    r.tendril(tail, [O, (-.17, 0, .12), (-.2, 0, .3), (-.1, 0, .45)], .09, .06, VIOLET)
     for x, z in ((-.17, .12), (-.2, .3)):
         r.ball(tail, (x, 0, z), .105, '#7a43b0')
     k0 = r.bone('key', tail, (-.08, 0, .48))
@@ -1372,7 +1376,7 @@ def key_scorpion():
     shackles = []
     for s, c in zip(S, claws):
         r.limb(c, O, (.12, s*.14, .02), .05, .045, VIOLET)
-        r.box(c, (.24, s*.16, .02), (.2, .2, .17), BRASS, bevel=.03)
+        r.bind(c, (.24, s*.16, .02), (.2, .2, .17), BRASS, bevel=.03)
         r.ball(c, (.345, s*.16, .03), (.015, .035, .035), INK, outline=False)
         r.box(c, (.345, s*.16, -.01), (.015, .025, .06), INK, outline=False, bevel=0)
         h = r.bone('shackle'+str(s), c, (.24, s*.16, .1))
@@ -1388,15 +1392,15 @@ def key_scorpion():
         for s, c, h in zip(S, claws, shackles):
             r.pose(c, (0, 5*sin(p, s*.25), s*9*sin(p, s*.2)))
             r.pose(h, (0, 0, 0), (0, 0, .03+.03*sin(2*p, s*.25)))
-    return r, pose
+    return r, r.animate(pose, .84, 9)
 
 
 def bookcase_gorilla():
     r = model(.27, .4, .36)
     fur, wood = '#4a4f78', '#a8622f'
     torso = r.bone('torso', B, (-.03, 0, .06), (0, 12, 0))
-    r.box(torso, (0, 0, .22), (.26, .6, .54), wood, bevel=.03)
-    r.box(torso, (.115, 0, .22), (.05, .53, .47), '#5a3020', outline=False)
+    r.bind(torso, (0, 0, .22), (.26, .6, .54), wood, bevel=.03)
+    r.boards(torso, (.115, 0, .22), (.05, .53, .47), '#5a3020', outline=False)
     for z in (0, .22, .45):
         r.box(torso, (.12, 0, z), (.09, .58, .035), '#d18a4a')
     books = []
@@ -1407,25 +1411,26 @@ def bookcase_gorilla():
             r.box(b, (0, 0, h/2), (.1, .072, h), (RED, FLAME, BLUE, GREEN, WHITE, VIOLET)[(i+row*2) % 6], bevel=.008)
             books.append(b)
     head = r.bone('head', torso, (.08, 0, .53))
-    r.ball(head, (0, 0, .07), (.18, .18, .17), fur)
+    r.mane(head, (0, 0, .07), (.18, .18, .17), fur)
     r.ball(head, (-.03, 0, .19), (.12, .1, .1), fur)
-    r.ball(head, (.12, 0, .02), (.12, .13, .095), '#c9a68a')
+    r.muzzle(head, (.12, 0, .02), (.12, .13, .095), '#c9a68a')
     r.box(head, (.12, 0, .15), (.09, .28, .045), fur, bevel=.02)
     mouth(r, head, (.235, 0, -.015), .07, .014)
+    eyes(r, head, .183, .078, .107, .048, '#fec35d')
     for s in S:
-        r.ball(head, (.16, s*.075, .095), (.03, .05, .05), WHITE, outline=False)
-        r.ball(head, (.19, s*.07, .09), .022, INK, outline=False)
-        r.ring(head, (.19, s*.078, .095), .062, .015, GOLD, (0, 90, 0))
+        r.ring(head, (.213, s*.078, .105), .062, .012, GOLD, (0, 90, 0))
+        r.limb(head, (.213,s*.14,.12), (.054,s*.175,.102), .011,.008, GOLD)
+    r.limb(head, (.213, -.025, .112), (.213, .025, .112), .009,.009, GOLD)
     arms = pair(r, 'arm', .0, .33, .46, torso)
     for s, a in zip(S, arms):
-        r.ball(a, O, .14, fur)
+        r.fur(a, O, .14, fur)
         r.limb(a, O, (.12, s*.1, -.26), .11, .095, fur)
         r.limb(a, (.12, s*.1, -.26), (.24, s*.08, -.53), .1, .1, fur)
         r.ball(a, (.27, s*.08, -.6), (.125, .11, .1), '#c9a68a')
     feet = pair(r, 'foot', -.06, .17, .07, 'root')
     for f in feet:
         r.limb(f, (0, 0, .15), O, .1, .08, fur)
-        r.ball(f, (.06, 0, -.01), (.15, .1, .06), '#c9a68a')
+        r.paw(f, (.06, 0, -.01), (.15, .1, .06), '#c9a68a')
 
     def pose(p, attack):
         k = swing(p) if attack else 0
@@ -1439,7 +1444,7 @@ def bookcase_gorilla():
             r.pose(f, loc=(-s*.08*sin(p)*(1-abs(k)), 0, .05*max(0, -s*cos(p))*(1-abs(k))))
         for i, b in enumerate(books):
             r.pose(b, (3*sin(p, i*.23), 0, 0), (.03*max(0, sin(p, i*.23))+.05*hit*(i % 3 == 0), 0, .012*abs(sin(p, i*.17))))
-    return r, pose
+    return r, r.animate(pose, 1.55, -14)
 
 
 ENEMIES['stamp_kangaroo'] = (stamp_kangaroo, 128, 1.6, True)

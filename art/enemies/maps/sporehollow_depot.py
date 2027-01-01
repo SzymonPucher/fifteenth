@@ -1,8 +1,8 @@
 """Sporehollow Depot. Everything here has tenants."""
 from math import cos as mcos, radians, sin as msin
-from rig import Rig
+from carving import CarvedRig, eyes, mouth
 from enemies import sin, cos, swing, INK
-from bodies import eyes, mouth, quadruped, hop, flap, bob
+from bodies import quadruped, hop, flap, bob
 
 B, O, S = 'body', (0, 0, 0), (-1, 1)
 W, R, G, L = '#fff0cc', '#ec3831', '#408339', '#acda42'
@@ -19,7 +19,7 @@ def enemy(fn):
 
 
 def model(z, x=.32, y=.28, pivot=False):
-    r = Rig(.012)
+    r = CarvedRig()
     r.shadow(x, y)
     r.bone(B, r.bone('lean') if pivot else 'root', loc=(0, 0, z))
     return r
@@ -51,7 +51,7 @@ def heavy(r, p, k, pitch=9):
 
 def mushroom(r, b, x, y, z, a, color=R):
     r.cone(b, (x,y,z), (x,y,z+a), a*.45, a*.29, W)
-    r.lathe(b, [(a*.92,0),(a,.24*a),(.61*a,.78*a),(.26*a,.87*a)], color, (x,y,z+.84*a))
+    r.fluted(b, [(a*.92,0),(a,.24*a),(.61*a,.78*a),(.26*a,.87*a)], color, (x,y,z+.84*a))
     for i in range(3):
         r.ball(b, (x+.62*a*cos(i/3), y+.62*a*sin(i/3), z+1.54*a), a*.185, W, outline=False)
 
@@ -65,8 +65,8 @@ def sprouts(r, b, x, y, z, a):
 def acorn_squire():
     r = model(.55)
     walk = steps(r, .155, D)
-    r.lathe(B, [(.05,-.36),(.24,-.26),(.315,-.08),(.32,.18),(.22,.26)], '#da8136')
-    r.lathe(B, [(.37,.105),(.38,.19),(.29,.32),(.12,.38)], D)
+    r.fluted(B, [(.05,-.36),(.24,-.26),(.315,-.08),(.32,.18),(.22,.26)], '#da8136')
+    r.fluted(B, [(.37,.105),(.38,.19),(.29,.32),(.12,.38)], D)
     r.path(B, [(0,0,.33),(-.04,0,.46),(-.14,0,.51)], .057,.031,T)
     for i in range(12):
         r.ball(B, (.31*cos(i/12),.31*sin(i/12),.21), (.078,.078,.084), T, outline=False)
@@ -74,7 +74,7 @@ def acorn_squire():
     mouth(r,B,(.314,0,-.104),.05,.026)
     cape = r.bone('leaf',B,(-.26,0,.16))
     for i in range(3):
-        r.ball(cape, (-.095*i,0,-.13-.155*i), (.076,.31-.048*i,.17), G,(0,30,0))
+        r.rag(cape, (-.095*i,0,-.13-.155*i), (.076,.31-.048*i,.17), G,(0,30,0))
     arms = pair(r,'arm',0,.28,-.04)
     for b in arms:
         r.limb(b,O,(.205,0,-.072),.045,.074,D)
@@ -89,14 +89,14 @@ def acorn_squire():
         r.pose(b,(26,17+60*k+9*sin(p),-15))
         r.pose(arms[1],(0,-24*sin(p),0))
         r.pose(cape,(0,14*cos(p-.1)-16*k,0))
-    return r, pose
+    return r, r.animate(pose, .9, -11)
 
 
 @enemy
 def moss_tot():
     r = model(.265,.18,.16,pivot=True)
     walk = steps(r,.1,'#85858a',.074)
-    r.ball(B,O,(.191,.206,.18),G)
+    r.fur(B,O,(.191,.206,.18),G)
     for i in range(9):
         x,y = .142*cos(i/9),.164*sin(i/9)
         r.ball(B,(x,y,.046),(.094,.091,.119+.036*(i%2)),L if i%3 else '#6faf28',outline=False)
@@ -112,11 +112,11 @@ def moss_tot():
         walk(p,k)
         r.pose(hat,(9*sin(p)*(1-abs(k)),11*k,0),(0,0,.015*sin(2*p-.2)*(1-abs(k))),1+.12*max(0,k))
         r.pose('lean',(0,42*max(0,k)-19*max(0,-k),0),(.07*max(0,k),0,.03*max(0,-k)))
-    return r, pose
+    return r, r.animate(pose, .79, -16)
 
 
 def frog(r, b, c):
-    r.ball(b,(0,0,.21),(.31,.36,.19),c)
+    r.scales(b,(0,0,.21),(.31,.36,.19),c)
     r.ball(b,(.125,0,.316),(.3,.4,.132),c)
     r.ball(b,(.216,0,.238),(.211,.319,.069),W)
     mouth(r,b,(.393,0,.27),.185,.018)
@@ -145,7 +145,7 @@ def totem_solo():
         k = swing(p) if attack else 0
         hop(r,B,p,.115,.06*k)
         r.pose(tongue,(0,19*k,13*sin(p)),scale=max(.01,k))
-    return r, pose
+    return r, r.animate(pose, 1.04, -14)
 
 
 @enemy
@@ -153,7 +153,7 @@ def puffball_sumo():
     r = model(.546,.405,.38)
     walk = steps(r,.255,A,.154)
     gut = r.bone('gut',B)
-    r.lathe(gut,[(.24,-.34),(.416,-.21),(.456,-.033),(.395,.181),(.25,.36),(.13,.41)],W)
+    r.pleats(gut,[(.24,-.34),(.416,-.21),(.456,-.033),(.395,.181),(.25,.36),(.13,.41)],W)
     r.ring(gut,(0,0,-.185),.422,.043,T)
     for i in range(22):
         r.ball(gut,(.442*cos(i/22),.442*sin(i/22),-.185),.048,A,outline=False)
@@ -177,17 +177,17 @@ def puffball_sumo():
         for s,b in zip(S,arms):
             r.pose(b,(0,-39*k+s*13*sin(p),-s*14*k),(.23*k,0,0))
         r.pose(dust,loc=(-.06*sin(p),0,.085*cos(p)),scale=.8+.24*sin(2*p))
-    return r, pose
+    return r, r.animate(pose, 1.43, -6)
 
 
 @enemy
 def hive_bee():
     r = model(.65,.142,.118,pivot=True)
-    r.ball(B,O,(.243,.166,.17),INK)
+    r.fur(B,O,(.243,.166,.17),INK)
     for x in (-.123,.015):
         r.ball(B,(x,0,0),(.069,.176-abs(x)*.21,.184-abs(x)*.21),'#ff931c')
     r.cone(B,(-.174,0,0),(-.409,0,-.092),.095,0,W)
-    r.ball(B,(.148,0,.016),.16,Y)
+    r.mane(B,(.148,0,.016),.16,Y)
     eyes(r,B,.267,.076,.033,.059)
     wings = pair(r,'wing',-.01,.064,.125)
     for s,b in zip(S,wings):
@@ -200,7 +200,7 @@ def hive_bee():
         bob(r,B,p,.038)
         flap(r,wings,p,48,21)
         r.pose('lean',(0,0,8*sin(p)))
-    return r, pose
+    return r, r.animate(pose, .72, 8)
 
 
 
@@ -227,14 +227,14 @@ def toadstool_toad():
         r.pose(load,(7*sin(p),-12*sin(p-.1),0))
         r.pose(throat,scale=.99+.12*cos(p)-.38*k)
         r.pose(shot,loc=(.096+.28*max(k,0),0,.087+.05*sin(p)),scale=.34+.14*sin(p)+.71*max(0,k))
-    return r, pose
+    return r, r.animate(pose, 1.22, -14)
 
 
 @enemy
 def pinecone_pangolin():
     r = model(.34,.45,.253)
     trot = quadruped(r,B,.224,.146,.34,.086,T,D)
-    r.ball(B,O,(.392,.228,.234),D)
+    r.scales(B,O,(.392,.228,.234),D)
     scales = []
     for i in range(5):
         h = .157-.022*(i-2)**2
@@ -248,7 +248,7 @@ def pinecone_pangolin():
     r.ball(head,(.324,0,-.166),.055,INK)
     eyes(r,head,.094,.103,.013,.046)
     tail = r.bone('curl',B,(-.31,0,0))
-    r.path(tail,[O,(-.203,0,-.068),(-.324,0,.054),(-.316,0,.246),(-.21,0,.294)],.116,.038,T)
+    r.tendril(tail,[O,(-.203,0,-.068),(-.324,0,.054),(-.316,0,.246),(-.21,0,.294)],.116,.038,T)
     sprouts(r,tail,-.21,0,.293,.101)
 
     def pose(p, attack):
@@ -267,15 +267,15 @@ def pinecone_pangolin():
             r.pose(b,(0,18*sin(p-i*.135)*(1-c)-14*c,0))
         r.pose(head,(0,11*sin(2*p)*(1-c)+116*c,0),(-.03*c,0,-.02*c),1-.25*c)
         r.pose(tail,(0,14*cos(p)*(1-c)-112*c,12*sin(p)*(1-c)),scale=1-.25*c)
-    return r, pose
+    return r, r.animate(pose, 1.2, 13)
 
 
 @enemy
 def bathtub_procession():
     r = model(.308,.49,.312)
     tub = r.bone('bath',B)
-    r.box(tub,O,(.93,.529,.201),'#d0e7e0',bevel=.095)
-    r.box(tub,(0,0,.127),(1.074,.607,.263),W,bevel=.116)
+    r.bind(tub,O,(.93,.529,.201),'#d0e7e0',bevel=.095)
+    r.boards(tub,(0,0,.127),(1.074,.607,.263),W,bevel=.116)
     r.box(tub,(0,0,.239),(1.129,.66,.095),'#ffffff',bevel=.046)
     water = r.bone('swamp',tub,(0,0,.285))
     r.ball(water,O,(.505,.279,.044),'#73b638')
@@ -294,7 +294,7 @@ def bathtub_procession():
         for s in S:
             b = r.bone('porter'+str(i)+str(s),'root',(.35*(1-i),s*.25,.151))
             crew.append((b,i,s))
-            r.ball(b,O,(.135,.121,.121),G)
+            r.shell(b,O,(.135,.121,.121),G)
             r.ball(b,(0,s*.03,.062),(.121,.112,.088),L)
             r.ball(b,(.018,0,-.108),(.098,.086,.049),INK)
             for x in (-.049,.049):
@@ -313,7 +313,7 @@ def bathtub_procession():
         r.pose(wave,scale=max(.01,1.1*hit))
         r.pose(tub,(0,14*hit-10*back+4*sin(p)*(1-abs(k)),0),(.03*hit,0,.036+.05*back+.03*hit))
         r.pose(water,(4*sin(p-.16),-6*cos(p)-9*k,0))
-    return r, pose
+    return r, r.animate(pose, 1.15, 7)
 
 
 @enemy
@@ -321,11 +321,11 @@ def sofa_moth():
     r = model(.72,.238,.166)
     wings = pair(r,'wing',0,.073,0)
     rose, plum = '#dd8f85','#803457'
-    r.box(B,O,(.596,.252,.248),plum,bevel=.108)
+    r.bind(B,O,(.596,.252,.248),plum,bevel=.108)
     eyes(r,B,.278,.081,.064,.067)
     for b,s in zip(wings,S):
         for x,y,a in ((.05,.305,.301),(-.206,.216,.178)):
-            r.ball(b,(x,s*y,0),(a*.73,a,.058),rose,(0,0,-s*19))
+            r.rag(b,(x,s*y,0),(a*.73,a,.058),rose,(0,0,-s*19))
             for i in range(5):
                 r.ball(b,(x+a*.406*cos(i/5),s*y+a*.408*sin(i/5),.05),
                        (a*.17,a*.183,.021),W,outline=False)
@@ -341,7 +341,7 @@ def sofa_moth():
     def pose(p, attack):
         bob(r,B,p)
         flap(r,wings,p,34,11)
-    return r, pose
+    return r, r.animate(pose, .93, -5)
 
 
 def roots(r, feet):
@@ -355,7 +355,7 @@ def hanging_sloth():
     r = model(.46,.382,.246)
     walk = steps(r,.132,T,.107,-.281)
     roots(r,['foot-1','foot1'])
-    r.path(B,[(-.29,0,-.319),(-.375,0,.029),(-.306,0,.422),(.413,0,.475)],.122,.05,T)
+    r.tendril(B,[(-.29,0,-.319),(-.375,0,.029),(-.306,0,.422),(.413,0,.475)],.122,.05,T)
     for x in (-.32,.37):
         r.ball(B,(x,0,.503),(.185,.191,.103),G)
         sprouts(r,B,x,0,.534,.106)
@@ -369,7 +369,7 @@ def hanging_sloth():
         r.limb(b,O,(.099,0,.299),.082,.054,'#897044')
         r.cone(b,(.099,0,.29),(.166,0,.34),.043,.009,W)
     head = r.bone('yawn',swingseat,(.204,0,-.385))
-    r.ball(head,O,(.181,.218,.2),A)
+    r.mane(head,O,(.181,.218,.2),A)
     for s in S:
         r.ball(head,(.132,s*.109,0),(.059,.103,.064),D,(s*23,0,0))
     eyes(r,head,.181,.091,.002,.025,W,None)
@@ -385,7 +385,7 @@ def hanging_sloth():
         r.pose(head,(0,12*cos(p),0))
         r.pose(jaw,scale=(1,1,.65+.52*sin(p)))
         r.pose(arms[0],(0,113*max(k,0)+27*k if attack else 7*sin(p),0))
-    return r, pose
+    return r, r.animate(pose, 1.1, -11)
 
 
 
@@ -395,11 +395,11 @@ def umbrella_fungus():
     walk = steps(r,.107,T,.083)
     roots(r,['foot-1','foot1'])
     stem = r.bone('stem',B,(0,0,-.327))
-    r.lathe(stem,[(.142,-.327),(.079,-.139),(.108,.047),(.067,.277),(.139,.399)],W,(0,0,.327))
+    r.fluted(stem,[(.142,-.327),(.079,-.139),(.108,.047),(.067,.277),(.139,.399)],W,(0,0,.327))
     eyes(r,B,.092,.057,.003,.045,INK,None)
     mouth(r,B,(.098,0,-.071),.031,.034)
     cap = r.bone('parasol',B,(0,0,.397))
-    r.lathe(cap,[(.568,-.092),(.546,.043),(.423,.211),(.218,.293),(.074,.312)],'#ff7516')
+    r.fluted(cap,[(.568,-.092),(.546,.043),(.423,.211),(.218,.293),(.074,.312)],'#ff7516')
     r.ball(cap,(0,0,-.064),(.557,.56,.091),A)
     threads = []
     for i in range(16):
@@ -423,7 +423,7 @@ def umbrella_fungus():
         r.pose(cap,(0,12*k,0),(0,0,-.38*max(0,k)+.043*cos(p)),(1+a,1+a,1-2*a))
         for i,b in enumerate(threads):
             r.pose(b,(12*cos(p+i/8),17*sin(p-.16)-21*k,0))
-    return r, pose
+    return r, r.animate(pose, .77, -8)
 
 
 def rings(r,b,loc,a,rot=O):
@@ -435,18 +435,18 @@ def rings(r,b,loc,a,rot=O):
 def log_croc():
     r = model(.253,.506,.218)
     trot = quadruped(r,B,.253,.194,.253,.084,G,'#87a338')
-    r.cone(B,(-.491,0,0),(.226,0,0),.244,.216,T)
+    r.capped(B,(-.491,0,0),(.226,0,0),.244,.216,T)
     r.cone(B,(-.495,0,0),(-.512,0,0),.215,.214,A)
     rings(r,B,(-.516,0,0),.238,F)
     r.ball(B,(-.52,0,0),(.014,.093,.092),D)
     for i in range(10):
         y,z = .213*cos(i/10),.213*sin(i/10)
         r.limb(B,(-.463,y,z),(.181,y,z),.041,.033,G if z>.1 else D)
-    r.ball(B,(.225,0,.031),(.191,.237,.189),G)
+    r.scales(B,(.225,0,.031),(.191,.237,.189),G)
     jaw = r.bone('snap',B,(.242,0,.021))
     for s in S:
         b = jaw if s==1 else B
-        r.box(b,(.203 if s==1 else .445,0,.079*s),(.428,.351,.117),G,bevel=.054)
+        r.boards(b,(.203 if s==1 else .445,0,.079*s),(.428,.351,.117),G,bevel=.054)
         for t in S:
             for i in range(4):
                 x = .102+.089*i+(.28 if s<0 else 0)
@@ -468,7 +468,7 @@ def log_croc():
         heavy(r,p,k,4)
         r.pose(jaw,(0,-9+7*cos(p)+min(0,k)*41+7*max(0,k),0))
         r.pose(nest,(11*sin(p-.1),9*cos(2*p),0))
-    return r, pose
+    return r, r.animate(pose, 1.26, 16)
 
 
 def tower(count):
@@ -480,8 +480,8 @@ def tower(count):
         for i,c in enumerate((R,W,R)):
             r.ball(base,(.07-i*.069,s*.383,.32),(.035,.025,.089),c,(0,22,0),outline=False)
     b = r.bone('boss',B,(0,0,.41 if count==3 else .44))
-    r.ball(b,(0,0,.178),(.173,.21,.233),'#59505a')
-    r.ball(b,(.053,0,.366),(.209,.249,.177),W)
+    r.fur(b,(0,0,.178),(.173,.21,.233),'#59505a')
+    r.mane(b,(.053,0,.366),(.209,.249,.177),W)
     r.cone(b,(.147,0,.357),(.338,0,.302),.136,.055,W)
     r.ball(b,(.334,0,.31),(.054,.078,.049),INK)
     fists = pair(r,'punch',.058,.175,.235,b)
@@ -497,7 +497,7 @@ def tower(count):
     r.box(b,(.174,0,.496),(.114,.077,.034),R,(0,29,0))
     if count==3:
         owl = r.bone('owl',b,(0,0,.512))
-        r.ball(owl,(0,0,.146),(.156,.207,.168),R)
+        r.plume(owl,(0,0,.146),(.156,.207,.168),R)
         wings = pair(r,'fan',0,.148,.154,owl)
         for s,w in zip(S,wings):
             r.cone(owl,(0,s*.124,.203),(-.029,s*.211,.347),.079,0,D)
@@ -519,7 +519,7 @@ def tower(count):
         if count==3:
             r.pose(owl,(15*sin(p-.162)*still,9*hit-12*back,0),(.12*hit-.05*back,0,.03*abs(k)))
             flap(r,wings,p,21*still,38*back-30*hit)
-    return r, pose
+    return r, r.animate(pose, 1.2, -14)
 
 
 @enemy
@@ -532,20 +532,20 @@ def truffle_boar():
     r = model(.34,.476,.32)
     coat = '#9a5a4a'
     trot = quadruped(r,B,.216,.19,.34,.108,coat,D)
-    r.ball(B,(-.131,0,.04),(.44,.35,.36),coat)
+    r.fur(B,(-.131,0,.04),(.44,.35,.36),coat)
     for i in range(6):
         x = -.395+i*.096
         r.cone(B,(x,0,.26),(x-.092,0,.42+.091*sin(i/11)),.1,.008,'#e09c58')
     head = r.bone('doze',B,(.169,0,.061))
-    r.ball(head,O,(.275,.31,.285),coat)
-    r.ball(head,(.214,0,-.043),(.115,.175,.12),'#eb947b')
+    r.mane(head,O,(.275,.31,.285),coat)
+    r.muzzle(head,(.214,0,-.043),(.115,.175,.12),'#eb947b')
     eyes(r,head,.185,.2,.09,.066,Y)
     for s in S:
-        r.cone(head,(0,s*.166,.144),(-.137,s*.325,.248),.123,0,T)
-        r.path(head,[(.127,s*.224,-.124),(.27,s*.335,-.121),(.43,s*.311,.153)],.073,.012,W)
+        r.horn(head,(0,s*.166,.144),(-.137,s*.325,.248),.123,0,T)
+        r.tendril(head,[(.127,s*.224,-.124),(.27,s*.335,-.121),(.43,s*.311,.153)],.073,.012,W)
         r.ball(head,(.264,s*.07,.032),.041,D)
     ball = r.bone('truffle',head,(.4,0,-.126))
-    r.ball(ball,O,(.24,.324,.264),'#3f344d')
+    r.crag(ball,O,(.24,.324,.264),'#3f344d')
     for i in range(21):
         z = (i-10)/11
         a = (1-z*z)**.5
@@ -561,7 +561,7 @@ def truffle_boar():
             r.pose(B,(5*cos(p)*still,9*hit-8*back,4*sin(p)*still),(-.02*hit-.12*back,0,.032*cos(2*p)*still))
         r.pose(head,(0,7*cos(2*p)*still-16*back+4*hit,0),(.08*hit-.05*back,0,0))
         r.pose(ball,(0,17*sin(p-.18)*still-30*back+75*hit,0),(.08*hit,0,.023*sin(p*2)*still-.03*hit))
-    return r, pose
+    return r, r.animate(pose, 1.34, 10)
 
 
 
@@ -571,37 +571,37 @@ def exchange_oak():
     walk = steps(r,.148,T,.116)
     bark = '#c07a45'
     roots(r,['foot-1','foot1'])
-    r.lathe(B,[(.284,-.299),(.194,-.163),(.232,.111),(.174,.399)],bark,n=9)
+    r.fluted(B,[(.284,-.299),(.194,-.163),(.232,.111),(.174,.399)],bark,n=9)
     eyes(r,B,.203,.112,.129,.071,Y,INK,1.2)
-    r.cone(B,(.176,0,-.076),(.259,0,-.076),.168,.168,INK)
+    r.capped(B,(.176,0,-.076),(.259,0,-.076),.168,.168,INK)
     r.ring(B,(.266,0,-.076),.118,.056,W,F)
     r.ball(B,(.29,0,-.076),(.03,.05,.05),R,outline=False)
     for i in range(9):
         r.ball(B,(.325,.118*cos(i/9),-.076+.118*sin(i/9)),.024,INK,outline=False)
     phones = pair(r,'phone',.01,.463,.415)
     for s,b in zip(S,phones):
-        r.path(B,[(0,0,.104),(-.057,s*.292,.226),(.01,s*.463,.416)],.113,.055,bark)
-        r.ball(B,(-.041,s*.341,.462),(.182,.208,.114),G)
+        r.tendril(B,[(0,0,.104),(-.057,s*.292,.226),(.01,s*.463,.416)],.113,.055,bark)
+        r.plume(B,(-.041,s*.341,.462),(.182,.208,.114),G)
         r.limb(B,(.249,s*.047,.207),(.134,s*.194,.236),.041,.051,D)
         for i in range(7):
             r.ring(b,(0,0,-.039*i),.045,.018,'#787d96',(18,0,0),outline=False)
-        r.path(b,[(.188,0,-.378),(.12,0,-.296),(-.12,0,-.296),(-.188,0,-.378)],.058,.058,'#474c63',metal=.4)
+        r.tendril(b,[(.188,0,-.378),(.12,0,-.296),(-.12,0,-.296),(-.188,0,-.378)],.058,.058,'#474c63',metal=.4)
         for t in S:
             r.cone(b,(t*.164,0,-.334),(t*.194,0,-.446),.075,.108,'#474c63',metal=.4)
             r.ring(b,(t*.194,0,-.439),.086,.024,W)
         r.path(B,[(0,s*.175,-.159),(.061,s*.279,-.366),(.231,s*.244,-.375)],.024,.021,INK)
-        r.box(B,(.231,s*.244,-.375),(.086,.08,.066),INK)
+        r.bind(B,(.231,s*.244,-.375),(.086,.08,.066),INK)
         for t in S:
             r.cone(B,(.264,s*.244+.019*t,-.375),(.319,s*.244+.019*t,-.375),.008,.008,Y)
     for i in range(3):
-        r.ball(B,(-.042,.125*(i-1),.408+.082*(i%2)),(.196,.156,.148),L if i==1 else G)
+        r.plume(B,(-.042,.125*(i-1),.408+.082*(i%2)),(.196,.156,.148),L if i==1 else G)
 
     def pose(p, attack):
         k = swing(p) if attack else 0
         walk(p,k)
         for s,b in zip(S,phones):
             r.pose(b,(s*(12+9*cos(p)),s*26*sin(p-.1)-82*k,s*31*k))
-    return r, pose
+    return r, r.animate(pose, 1.52, -10)
 
 
 @enemy
@@ -611,7 +611,7 @@ def pickle_jar():
     for f in ('foot-1','foot1'):
         r.cone(f,(.062,0,0),(.201,0,-.072),.061,0,W)
         sprouts(r,f,0,0,.042,.076)
-    r.lathe(B,[(.28,-.339),(.347,-.286),(.347,.266),(.289,.337),(.289,.4)],'#a5f7df',alpha=.105)
+    r.fluted(B,[(.28,-.339),(.347,-.286),(.347,.266),(.289,.337),(.289,.4)],'#a5f7df',alpha=.105)
     for z in (-.299,.32):
         r.ring(B,(0,0,z),.313,.022,'#cdfffc')
     brine = r.bone('brine',B)
@@ -624,7 +624,7 @@ def pickle_jar():
     eyes(r,pickle,.197,.103,.057,.082,W,INK,1.1)
     r.path(pickle,[(.21,-.092,-.104),(.235,0,-.053),(.21,.092,-.104)],.024,.024,INK)
     lid = r.bone('lid',B,(-.3,0,.31))
-    r.lathe(lid,[(.364,.292),(.282,.401),(.201,.459),(.072,.473)],R,(.3,0,-.31))
+    r.fluted(lid,[(.364,.292),(.282,.401),(.201,.459),(.072,.473)],R,(.3,0,-.31))
     r.ring(lid,(.3,0,.053),.315,.026,W)
     for s in S:
         r.ring(lid,(.612,.064*s,.057),.063,.017,W,F)
@@ -648,7 +648,7 @@ def pickle_jar():
         r.pose(brine,(-5*cos(p),-7*k+4*sin(2*p),0))
         r.pose(pickle,(9*sin(p-.15),-11*k,0),(0,0,.029*sin(2*p)))
         r.pose(drops,loc=(.06*hit,0,.04*hit),scale=max(.001,k))
-    return r, pose
+    return r, r.animate(pose, 1.1, -8)
 
 
 @enemy
@@ -656,8 +656,8 @@ def hive_bear():
     r = model(.419,.373,.343)
     coat = '#502922'
     walk = steps(r,.195,coat,.153,-.078)
-    r.ball(B,(-.096,0,.04),(.314,.334,.374),coat)
-    r.ball(B,(-.263,0,.221),(.198,.287,.241),D)
+    r.fur(B,(-.096,0,.04),(.314,.334,.374),coat)
+    r.mane(B,(-.263,0,.221),(.198,.287,.241),D)
     r.ball(B,(-.383,0,-.063),.095,T)
     arms = pair(r,'paw',.061,.246,.158)
     for s,b in zip(S,arms):
@@ -690,7 +690,7 @@ def hive_bear():
         r.pose(swarm,(0,12*sin(p),360*p))
         for s,b in zip(S,arms):
             r.pose(b,(s*14, -52+59*k if attack else s*19*sin(p),-s*13*k))
-    return r, pose
+    return r, r.animate(pose, 1.45, -9)
 
 
 @enemy
@@ -701,7 +701,7 @@ def caterpillar_sofa():
     for i in range(5):
         b = r.bone('seat'+str(i),B,(.418-.209*i,0,0))
         seats.append(b)
-        r.box(b,O,(.242,.532,.209),velvet,bevel=.072)
+        r.bind(b,O,(.242,.532,.209),velvet,bevel=.072)
         r.box(b,(0,0,.119),(.247,.494,.151),piping,bevel=.07)
         r.box(b,(0,.211,.218),(.244,.183,.431),velvet,(-11,0,0),bevel=.078)
         r.ball(b,(0,.141,.32),.036,Y)
@@ -729,7 +729,7 @@ def caterpillar_sofa():
         for f,i,j,s in shoes:
             q = p-.155*i+.12*j
             r.pose(f,(0,s*36*sin(q),0),(0,0,.042*max(0,s*cos(q))))
-    return r, pose
+    return r, r.animate(pose, 1.12, 8)
 
 
 @enemy
@@ -748,8 +748,8 @@ def yellow_door():
             legs.append((f,s*t))
             r.cone(f,O,(.056*t,.059*s,-.202),.054,.031,D)
             r.ball(f,(.049*t,.053*s,-.164),.045,T)
-    r.box(B,O,(.404,.765,.092),D)
-    r.box(B,(-.044,0,.457),(.066,.561,.837),'#fff584',glow=1.8)
+    r.bind(B,O,(.404,.765,.092),D)
+    r.boards(B,(-.044,0,.457),(.066,.561,.837),'#fff584',glow=1.8)
     for s in S:
         r.box(B,(0,s*.313,.464),(.163,.088,.956),T)
         r.box(B,(-.031,s*.394,.455),(.046,.095,.858),'#dbbd85')
@@ -758,9 +758,9 @@ def yellow_door():
         r.box(B,(.04,s*.413,.718),(.019,.132,.209),W,(s*24,-38,0))
     r.box(B,(0,0,.934),(.201,.798,.099),D)
     door = r.bone('hinge',B,(.056,.269,.048))
-    r.box(door,(0,-.268,.416),(.068,.538,.833),'#ffdf17')
+    r.bind(door,(0,-.268,.416),(.068,.538,.833),'#ffdf17')
     for z in (.211,.615):
-        r.box(door,(.038,-.271,z),(.028,.414,.324),'#b8810d')
+        r.boards(door,(.038,-.271,z),(.028,.414,.324),'#b8810d')
         r.box(door,(.058,-.271,z),(.025,.355,.27),'#f3d529')
     r.ball(door,(.113,-.432,.421),.057,D)
     for i in range(4):
@@ -774,7 +774,7 @@ def yellow_door():
         for f,s in legs:
             r.pose(f,(0,s*26*sin(p),0),(0,0,.051*max(0,s*cos(p))))
         r.pose(door,(0,0,24+11*sin(p)-54*min(0,k)-15*max(0,k)))
-    return r, pose
+    return r, r.animate(pose, 1.27, -16)
 
 
 @enemy
@@ -782,16 +782,16 @@ def stump_giant():
     r = model(.531,.403,.36)
     walk = steps(r,.187,D,.152)
     roots(r,['foot-1','foot1'])
-    r.lathe(B,[(.336,-.308),(.258,-.157),(.327,.166),(.319,.358)],T,n=11)
-    r.cone(B,(0,0,.355),(0,0,.372),.304,.302,A)
+    r.fluted(B,[(.336,-.308),(.258,-.157),(.327,.166),(.319,.358)],T,n=11)
+    r.capped(B,(0,0,.355),(0,0,.372),.304,.302,A)
     rings(r,B,(0,0,.375),.332)
     for i in range(1,10):
         x,y = cos(i/10),sin(i/10)
-        r.cone(B,(.365*x,.365*y,-.256),(.291*x,.291*y,.352),.081,.031,D if i%2 else T,seg=6)
+        r.horn(B,(.365*x,.365*y,-.256),(.291*x,.291*y,.352),.081,.031,D if i%2 else T,seg=6)
     eyes(r,B,.281,.154,.118,.074,'#ffb927',INK,1.3)
     mouth(r,B,(.279,0,-.042),.17,.064)
     for i in range(-3,4):
-        r.path(B,[(.257,.071*i,-.083),(.336,.063*i,-.163),(.292,.077*i,-.379+.056*abs(i))],
+        r.tendril(B,[(.257,.071*i,-.083),(.336,.063*i,-.163),(.292,.077*i,-.379+.056*abs(i))],
                .049,.008,A if i%2 else T)
     arms = pair(r,'club',0,.296,.127)
     for s,b in zip(S,arms):
@@ -812,7 +812,7 @@ def stump_giant():
         r.pose(axe,(0,14*sin(2*p-.13)+11*k,0))
         for s,b in zip(S,arms):
             r.pose(b,(s*9,-59+79*k if attack else s*25*sin(p),0))
-    return r, pose
+    return r, r.animate(pose, 1.54, -5)
 
 
 def steam(r,b,x,y,z):
@@ -823,7 +823,7 @@ def steam(r,b,x,y,z):
 @enemy
 def snail_cottage():
     r = model(.14,.531,.209)
-    r.ball(B,(-.069,0,-.012),(.574,.236,.127),W)
+    r.shell(B,(-.069,0,-.012),(.574,.236,.127),W)
     r.cone(B,(-.701,0,-.086),(-.296,0,0),.014,.129,A)
     head = r.bone('neck',B,(.304,0,.013))
     r.limb(head,O,(.176,0,.264),.117,.145,W)
@@ -833,8 +833,8 @@ def snail_cottage():
         r.limb(b,O,(.044,s*.069,.198),.034,.061,A)
         r.ball(b,(.077,s*.084,.206),.035,INK)
     home = r.bone('house',B,(-.129,0,.087),(0,-7,0))
-    r.lathe(home,[(.306,0),(.237,.215),(.26,.414)],'#e5b577')
-    r.lathe(home,[(.414,.351),(.397,.441),(.261,.623),(.12,.708)],R)
+    r.fluted(home,[(.306,0),(.237,.215),(.26,.414)],'#e5b577')
+    r.fluted(home,[(.414,.351),(.397,.441),(.261,.623),(.12,.708)],R)
     for i in range(13):
         x,y = cos(i/13),sin(i/13)
         r.ball(home,(.351*x,.351*y,.389),(.091,.071,.061),'#ce3921',(0,29,360*i/13))
@@ -843,11 +843,11 @@ def snail_cottage():
     for s in S:
         r.ring(home,(0,s*.244,.211),.103,.026,D,SIDE)
         r.ball(home,(0,s*.25,.211),(.086,.024,.086),Y,glow=1.7)
-        r.box(home,(0,s*.276,.211),(.018,.014,.193),D)
+        r.bind(home,(0,s*.276,.211),(.018,.014,.193),D)
     r.box(home,(.247,0,.126),(.074,.161,.254),D,bevel=.034)
     r.ball(home,(.292,-.039,.111),.023,Y)
     r.box(home,(-.216,0,.643),(.126,.144,.295),T)
-    r.box(home,(-.216,0,.779),(.162,.181,.069),D)
+    r.boards(home,(-.216,0,.779),(.162,.181,.069),D)
     smoke = r.bone('smoke',home,(-.216,0,.829))
     steam(r,smoke,0,0,0)
     r.limb(home,(-.197,-.164,.331),(-.526,-.164,.242),.013,.014,D)
@@ -863,28 +863,28 @@ def snail_cottage():
         for s,b in zip(S,stalks):
             r.pose(b,(s*15*sin(p),21-16*cos(p)+14*k,0))
         r.pose(smoke,(0,13*sin(p),0),scale=.87+.24*cos(p))
-    return r, pose
+    return r, r.animate(pose, 1.35, 11)
 
 
 @enemy
 def compost_elephant():
     r = model(.424,.439,.336)
     trot = quadruped(r,B,.252,.204,.424,.129,'#7a4630',A)
-    r.ball(B,(-.077,0,.087),(.414,.337,.376),'#7a4630')
+    r.shell(B,(-.077,0,.087),(.414,.337,.376),'#7a4630')
     for i in range(7):
         r.ball(B,(-.12+.36*cos(.3+i*.1),.3*sin(.3+i*.1),.0+.1*(i%3)),(.045,.05,.03),W,(20*i,30,0),outline=False)
     for i in range(3):
         for j in range(9):
             x,y = cos(j/9+.055*i),sin(j/9+.055*i)
-            r.ball(B,(-.078+(.339-.036*i)*x,(.284-.034*i)*y,-.017+.143*i),
+            r.crag(B,(-.078+(.339-.036*i)*x,(.284-.034*i)*y,-.017+.143*i),
                    (.124,.159,.079),('#b8673a','#f08a34','#9cc845','#7a4630')[(i+j)%4],(0,-29,40*j+19*i))
     r.ball(B,(.262,0,.135),(.249,.266,.287),'#96593a')
     ears = pair(r,'rhubarb',.201,.169,.221)
     for s,b in zip(S,ears):
         for i in range(3):
-            r.ball(b,(0,s*(.184+.042*sin(i/4)),.112-.131*i),(.064,.201,.133),G,(-s*19*i,0,0))
+            r.plume(b,(0,s*(.184+.042*sin(i/4)),.112-.131*i),(.064,.201,.133),G,(-s*19*i,0,0))
             r.cone(b,(.057,0,0),(.058,s*.342,.184-.157*i),.023,.008,L,outline=False)
-        r.path(B,[(.379,s*.127,.061),(.511,s*.188,-.037),(.634,s*.203,.068)],.061,.009,W)
+        r.tendril(B,[(.379,s*.127,.061),(.511,s*.188,-.037),(.634,s*.203,.068)],.061,.009,W)
         r.path(B,[(.399,s*.189,.228),(.456,s*.143,.291),(.481,s*.093,.248)],.023,.018,'#ff8b89')
     eyes(r,B,.441,.125,.186,.067)
     trunk = r.bone('trunk',B,(.441,0,.136))
@@ -900,7 +900,7 @@ def compost_elephant():
         r.lathe(pile,[(.037,0),(.073,.033),(.089,.108)],W,(.023,s*.184,-.034),n=7)
     r.lathe(pile,[(.075,0),(.036,.073),(.076,.146)],W,(.068,0,.036))
     for z in (.049,.188):
-        r.ball(pile,(.068,0,z),(.092,.091,.037),R)
+        r.crag(pile,(.068,0,z),(.092,.091,.037),R)
     r.cone(pile,(.068,0,.188),(.112,0,.278),.017,.01,D)
     smoke = r.bone('steam',pile,(-.047,0,.199))
     steam(r,smoke,0,0,0)
@@ -918,26 +918,26 @@ def compost_elephant():
         r.pose(tip,(0,-17*cos(p-.132)*still-45*back+16*hit,0))
         for s,b in zip(S,ears):
             r.pose(b,(s*9*cos(p),0,s*(24*sin(p-.124)+22*k)))
-    return r, pose
+    return r, r.animate(pose, 1.55, 9)
 
 
 def wheelbarrow_mole():
     r = model(.13, .5, .28)
-    r.ball(B, (-.27, 0, .22), (.24, .25, .3), '#4b3a5c')
+    r.fur(B, (-.27, 0, .22), (.24, .25, .3), '#4b3a5c')
     r.ball(B, (-.17, 0, .17), (.17, .2, .22), '#7d6590')
     head = r.bone('head', B, (-.18, 0, .47))
-    r.ball(head, O, (.18, .17, .15), '#4b3a5c')
+    r.mane(head, O, (.18, .17, .15), '#4b3a5c')
     r.cone(head, (.1, 0, 0), (.27, 0, -.02), .1, .05, '#7d6590')
     r.ball(head, (.28, 0, -.01), .065, '#ff8fa0')
     eyes(r, head, .12, .09, .07, .045, W)
-    r.lathe(head, [(.3, 0), (.29, .025), (.16, .04), (.14, .15), (.02, .17)], Y, (-.02, 0, .09))
+    r.fluted(head, [(.3, 0), (.29, .025), (.16, .04), (.14, .15), (.02, .17)], Y, (-.02, 0, .09))
     r.ring(head, (-.02, 0, .145), .15, .022, R)
     feet = pair(r, 'foot', -.27, .13, .05, 'root')
     for f in feet:
-        r.ball(f, (.04, 0, 0), (.14, .09, .06), '#ff8fa0')
+        r.paw(f, (.04, 0, 0), (.14, .09, .06), '#ff8fa0')
     cart = r.bone('cart', B, (.36, 0, .02))
-    r.plate(cart, [(-.27, .12), (.24, .12), (.34, .36), (-.34, .36)], .42, G, rot=SIDE)
-    r.box(cart, (0, 0, .345), (.6, .36, .05), D, outline=False)
+    r.shroud(cart, [(-.27, .12), (.24, .12), (.34, .36), (-.34, .36)], .42, G, rot=SIDE)
+    r.boards(cart, (0, 0, .345), (.6, .36, .05), D, outline=False)
     for s in S:
         r.cone(cart, (-.2, s*.21, .2), (-.5, s*.21, .28), .03, .03, T)
         r.ball(cart, (-.5, s*.21, .28), (.07, .06, .055), '#ff8fa0')
@@ -951,7 +951,7 @@ def wheelbarrow_mole():
     for i, b in enumerate(load):
         if i == 1:
             r.cone(b, O, (0, 0, .15), .055, .05, W)
-            r.lathe(b, [(.16, 0), (.15, .05), (.09, .12), (.02, .14)], R, (0, 0, .12))
+            r.fluted(b, [(.16, 0), (.15, .05), (.09, .12), (.02, .14)], R, (0, 0, .12))
             for x, y in ((.09, -.06), (.1, .06), (0, -.11)):
                 r.ball(b, (x, y, .185), .026, W, outline=False)
         else:
@@ -969,7 +969,7 @@ def wheelbarrow_mole():
         r.pose(tyre, (0, 180*p, 0))
         for i, b in enumerate(load):
             r.pose(b, (7*sin(p, i/4), 6*cos(p, i/4), 0), (0, 0, .025*abs(sin(p, i/4))+.05*max(0, k)))
-    return r, pose
+    return r, r.animate(pose, 1.21, 12)
 
 
 ENEMIES['wheelbarrow_mole'] = (wheelbarrow_mole, 128, 1.6, True)
